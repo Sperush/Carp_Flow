@@ -1,0 +1,2420 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a47e2c15d8f4b30a61e8c3274f90b11, type: 3}
+  m_Name: FeedbackConfig
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.FeedbackConfig
+  jsonSource: {fileID: 4900000, guid: b824d9f03c174e65920a7d416e8b3c22, type: 3}
+  loadFromJson: 1
+  fallbackCatalog: {fileID: 11400000, guid: 33e369d2a1dedf54394b3b56e71600ba, type: 2}
+  mixer:
+    sfxPoolSize: 20
+    minComboCooldownSec: 0.04
+    minPitchClamp: 0.55
+    maxPitchClamp: 2.2
+    headroomWindowSec: 0.22
+    headroomScalePerVoice: 0.32
+    progressiveAttenuationStartVoice: 2
+    progressiveVoiceScaleFactor: 0.78
+    maxTotalActiveSfx: 6
+    tonalBusMinGapSec: 0.048
+    voiceChokeFadeSec: 0.016
+    sfxBurstBgmDuckMultiplier: 0.85
+    sfxBurstBgmDuckHoldSec: 0.16
+    ascendComboWindowSec: 2.8
+    pentatonicScaleRatios:
+    - 1
+    - 1.122
+    - 1.26
+    - 1.498
+    - 1.682
+    - 2
+    majorTriadRatios:
+    - 1
+    - 1.26
+    - 1.498
+    schoolChainPitchRatios:
+    - 1
+    - 1.122
+    - 1.26
+    - 1.498
+    - 1.682
+    - 2
+    linearPitchStep: 0.05
+    linearPitchMaxOffset: 0.5
+    inverseLinearMinPitch: 0.95
+    inverseLinearMaxPitch: 1.12
+    toggleOnPitch: 1.06
+    toggleOffPitch: 0.88
+    fastSpeedTogglePitch: 1.08
+    normalSpeedTogglePitch: 0.94
+    directionPositivePitch: 1.04
+    directionNegativePitch: 0.96
+    rainbowPitchMultiplier: 1
+    superHardAlertPitchMultiplier: 0.92
+    pearlChargeMinStack: 4
+    pearlChargePitchStep: 0.08
+    dangerGraceDurationSec: 1.2
+    dangerGraceTickIntervalSec: 0.42
+    dangerGracePitchStep: 0.06
+    confettiDelayAfterWinSec: 0.08
+    reviveBgmResumeDelaySec: 0.45
+    climaxComboThreshold: 5
+    climaxExitHoldSec: 1
+    fastSpeedBgmPitch: 1
+    normalSpeedBgmPitch: 1
+    focusVolumeMultiplier: 0.6
+    focusLowPassCutoffHz: 900
+    normalLowPassCutoffHz: 22000
+    focusTransitionSec: 0.22
+    dangerLevel1StemMultiplier: 0.45
+    dangerLevel2StemMultiplier: 1
+    dangerLevel2BedMultiplier: 0.63
+    codexSanctuaryBedMultiplier: 0.72
+    codexRitualDuckMultiplier: 0.35
+  haptics:
+    coalesceWindowSec: 0.045
+    preemptScoreMargin: 0.12
+    rollingWindowSec: 0.5
+    maxPulsesPerRollingWindow: 8
+    maxConcurrentPatterns: 2
+    lowEndMinIntensityThreshold: 0.35
+    lowEndMaxDurationMs: 35
+    comboMidTierThreshold: 3
+    comboDoubleTapThreshold: 5
+    comboMidIntensity: 0.5
+    comboMidSharpness: 0.75
+    comboMidDurationMs: 18
+    comboHighPattern:
+    - modeKey: Transient
+      mode: 0
+      delayMs: 0
+      intensity: 0.45
+      endIntensity: 0.45
+      sharpness: 0.8
+      durationMs: 16
+    - modeKey: Transient
+      mode: 0
+      delayMs: 45
+      intensity: 0.72
+      endIntensity: 0.72
+      sharpness: 0.95
+      durationMs: 20
+    starHitIntensities:
+    - 0.4
+    - 0.6
+    - 0.88
+    starHitSharpnesses:
+    - 0.7
+    - 0.8
+    - 0.95
+    starHitDurationsMs: 140000001900000028000000
+    toggleOnIntensity: 0.4
+    toggleOnSharpness: 0.85
+    toggleOnDurationMs: 18
+    toggleOffIntensity: 0.25
+    toggleOffSharpness: 0.4
+    toggleOffDurationMs: 15
+  duckingTiers:
+  - tierKey: None
+    tier: 0
+    volumeMultiplier: 1
+    attackSec: 0.05
+    holdSec: 0
+    releaseSec: 0.15
+  - tierKey: TierC_Transparent
+    tier: 0
+    volumeMultiplier: 1
+    attackSec: 0.05
+    holdSec: 0
+    releaseSec: 0.15
+  - tierKey: TierB_MusicalAccent
+    tier: 0
+    volumeMultiplier: 0.63
+    attackSec: 0.07
+    holdSec: 0.3
+    releaseSec: 0.45
+  - tierKey: TierA_DeepHero
+    tier: 0
+    volumeMultiplier: 0.42
+    attackSec: 0.045
+    holdSec: 0.5
+    releaseSec: 0.65
+  - tierKey: TierS_FullStageCut
+    tier: 0
+    volumeMultiplier: 0
+    attackSec: 0.12
+    holdSec: 1.35
+    releaseSec: 0.65
+  staggerRules:
+  - incomingKey: SFX_CORE_TASK_COMPLETE
+    incomingId: 0
+    recentTriggerKey: SFX_CORE_DRAGON_ASCEND
+    recentTriggerId: 0
+    withinWindowSec: 0.08
+    delaySec: 0.09
+  - incomingKey: SFX_MECH_BAMBOO_UNLOCK
+    incomingId: 0
+    recentTriggerKey: SFX_CORE_TASK_COMPLETE
+    recentTriggerId: 0
+    withinWindowSec: 0.12
+    delaySec: 0.11
+  - incomingKey: SFX_META_REWARD_POPUP
+    incomingId: 0
+    recentTriggerKey: SFX_CORE_DRAGON_ASCEND
+    recentTriggerId: 0
+    withinWindowSec: 0.12
+    delaySec: 0.16
+  - incomingKey: SFX_CORE_DRAGON_ASCEND
+    incomingId: 0
+    recentTriggerKey: SFX_COMBO_ASCEND_CHAIN
+    recentTriggerId: 0
+    withinWindowSec: 0.08
+    delaySec: 0.06
+  - incomingKey: SFX_COMBO_PEARL_CHARGE
+    incomingId: 0
+    recentTriggerKey: SFX_COMBO_ASCEND_CHAIN
+    recentTriggerId: 0
+    withinWindowSec: 0.08
+    delaySec: 0.055
+  - incomingKey: SFX_CORE_FISH_TO_GATE
+    incomingId: 0
+    recentTriggerKey: SFX_COMBO_ASCEND_CHAIN
+    recentTriggerId: 0
+    withinWindowSec: 0.07
+    delaySec: 0.05
+  - incomingKey: SFX_MECH_COLOR_FUSION
+    incomingId: 0
+    recentTriggerKey: SFX_CORE_DRAGON_ASCEND
+    recentTriggerId: 0
+    withinWindowSec: 0.09
+    delaySec: 0.065
+  legacySfxMappings:
+  - sfxKey: UiClick
+    sfxId: 0
+    feedbackKey: UI_BTN_TAP
+    feedbackId: 0
+  - sfxKey: FishTap
+    sfxId: 0
+    feedbackKey: SFX_CORE_FISH_TAP
+    feedbackId: 0
+  - sfxKey: Splash
+    sfxId: 0
+    feedbackKey: SFX_CORE_POND_SPLASH
+    feedbackId: 0
+  - sfxKey: Blocked
+    sfxId: 0
+    feedbackKey: SFX_MECH_LANE_LOCKED
+    feedbackId: 0
+  - sfxKey: FishToGate
+    sfxId: 0
+    feedbackKey: SFX_CORE_FISH_TO_GATE
+    feedbackId: 0
+  - sfxKey: DragonAscend
+    sfxId: 0
+    feedbackKey: SFX_CORE_DRAGON_ASCEND
+    feedbackId: 0
+  - sfxKey: TaskComplete
+    sfxId: 0
+    feedbackKey: SFX_CORE_TASK_COMPLETE
+    feedbackId: 0
+  - sfxKey: Warning
+    sfxId: 0
+    feedbackKey: SFX_DANGER_POND_FULL_TAP
+    feedbackId: 0
+  - sfxKey: Booster
+    sfxId: 0
+    feedbackKey: SFX_BOOST_TARGET_START
+    feedbackId: 0
+  - sfxKey: Win
+    sfxId: 0
+    feedbackKey: SFX_RESULT_WIN_FANFARE
+    feedbackId: 0
+  - sfxKey: Lose
+    sfxId: 0
+    feedbackKey: SFX_RESULT_LOSE_SIGH
+    feedbackId: 0
+  - sfxKey: Confetti
+    sfxId: 0
+    feedbackKey: SFX_RESULT_CONFETTI_BURST
+    feedbackId: 0
+  - sfxKey: LevelStart
+    sfxId: 0
+    feedbackKey: SFX_CORE_LEVEL_START
+    feedbackId: 0
+  - sfxKey: Reward
+    sfxId: 0
+    feedbackKey: SFX_META_REWARD_POPUP
+    feedbackId: 0
+  legacyMusicMappings:
+  - musicKey: Menu
+    musicId: 0
+    bgmStateKey: BGM_MENU_ZEN
+    bgmStateId: 0
+  - musicKey: Game
+    musicId: 0
+    bgmStateKey: BGM_GAME_FLOW
+    bgmStateId: 0
+  - musicKey: None
+    musicId: 0
+    bgmStateKey: None
+    bgmStateId: 0
+  legacyHapticPresets:
+  - kindKey: Selection
+    kind: 0
+    intensity: 0.25
+    sharpness: 0.75
+    durationMs: 12
+    pattern: []
+  - kindKey: Light
+    kind: 0
+    intensity: 0.4
+    sharpness: 0.7
+    durationMs: 16
+    pattern: []
+  - kindKey: Medium
+    kind: 0
+    intensity: 0.6
+    sharpness: 0.65
+    durationMs: 24
+    pattern: []
+  - kindKey: Heavy
+    kind: 0
+    intensity: 0.85
+    sharpness: 0.55
+    durationMs: 38
+    pattern: []
+  - kindKey: Warning
+    kind: 0
+    intensity: 0.75
+    sharpness: 0.85
+    durationMs: 80
+    pattern:
+    - modeKey: Transient
+      mode: 0
+      delayMs: 0
+      intensity: 0.75
+      endIntensity: 0.75
+      sharpness: 0.85
+      durationMs: 20
+    - modeKey: Transient
+      mode: 0
+      delayMs: 55
+      intensity: 0.6
+      endIntensity: 0.6
+      sharpness: 0.8
+      durationMs: 20
+  - kindKey: Success
+    kind: 0
+    intensity: 0.75
+    sharpness: 0.85
+    durationMs: 95
+    pattern:
+    - modeKey: Transient
+      mode: 0
+      delayMs: 0
+      intensity: 0.5
+      endIntensity: 0.5
+      sharpness: 0.75
+      durationMs: 18
+    - modeKey: Transient
+      mode: 0
+      delayMs: 60
+      intensity: 0.82
+      endIntensity: 0.82
+      sharpness: 0.9
+      durationMs: 25
+  - kindKey: Failure
+    kind: 0
+    intensity: 0.7
+    sharpness: 0.45
+    durationMs: 120
+    pattern:
+    - modeKey: Transient
+      mode: 0
+      delayMs: 0
+      intensity: 0.7
+      endIntensity: 0.7
+      sharpness: 0.5
+      durationMs: 24
+    - modeKey: Transient
+      mode: 0
+      delayMs: 80
+      intensity: 0.48
+      endIntensity: 0.48
+      sharpness: 0.3
+      durationMs: 30
+  bgmStates:
+  - stateKey: BGM_MENU_ZEN
+    state: 1
+    hasFallbackMusic: 1
+    fallbackMusicKey: Menu
+    fallbackCatalogMusic: 1
+    mainClip: {fileID: 8300000, guid: 3c7d9ed95fba3294da84575be82c3f02, type: 3}
+    climaxStemClip: {fileID: 0}
+    dangerStemClip: {fileID: 0}
+    volume: 0.42
+    climaxStemVolume: 0
+    dangerStemVolume: 0
+    crossfadeOutSec: 0.45
+    crossfadeInSec: 0.9
+    fadeInDelaySec: 0
+    applyLowPass: 0
+    lowPassCutoffHz: 22000
+  - stateKey: BGM_CODEX_SANCTUARY
+    state: 2
+    hasFallbackMusic: 1
+    fallbackMusicKey: Menu
+    fallbackCatalogMusic: 1
+    mainClip: {fileID: 8300000, guid: 2444c6fc221ff9847928083cbebd4174, type: 3}
+    climaxStemClip: {fileID: 0}
+    dangerStemClip: {fileID: 0}
+    volume: 0.24
+    climaxStemVolume: 0
+    dangerStemVolume: 0
+    crossfadeOutSec: 0.65
+    crossfadeInSec: 0.65
+    fadeInDelaySec: 0
+    applyLowPass: 1
+    lowPassCutoffHz: 2400
+  - stateKey: BGM_GAME_FLOW
+    state: 3
+    hasFallbackMusic: 1
+    fallbackMusicKey: Game
+    fallbackCatalogMusic: 2
+    mainClip: {fileID: 8300000, guid: 452e763b5f7203341a74eab49f629256, type: 3}
+    climaxStemClip: {fileID: 8300000, guid: e5707a902f19c2f49a6a2c4cd30a435b, type: 3}
+    dangerStemClip: {fileID: 8300000, guid: deb68fde97332724a9be12e942aa4237, type: 3}
+    volume: 0.38
+    climaxStemVolume: 0
+    dangerStemVolume: 0
+    crossfadeOutSec: 0.35
+    crossfadeInSec: 0.65
+    fadeInDelaySec: 0.25
+    applyLowPass: 0
+    lowPassCutoffHz: 22000
+  - stateKey: BGM_GAME_CLIMAX
+    state: 4
+    hasFallbackMusic: 1
+    fallbackMusicKey: Game
+    fallbackCatalogMusic: 2
+    mainClip: {fileID: 8300000, guid: 452e763b5f7203341a74eab49f629256, type: 3}
+    climaxStemClip: {fileID: 8300000, guid: e5707a902f19c2f49a6a2c4cd30a435b, type: 3}
+    dangerStemClip: {fileID: 8300000, guid: deb68fde97332724a9be12e942aa4237, type: 3}
+    volume: 0.4
+    climaxStemVolume: 0.72
+    dangerStemVolume: 0
+    crossfadeOutSec: 1.2
+    crossfadeInSec: 0.3
+    fadeInDelaySec: 0
+    applyLowPass: 0
+    lowPassCutoffHz: 22000
+  - stateKey: BGM_GAME_DANGER
+    state: 5
+    hasFallbackMusic: 1
+    fallbackMusicKey: Game
+    fallbackCatalogMusic: 2
+    mainClip: {fileID: 8300000, guid: 452e763b5f7203341a74eab49f629256, type: 3}
+    climaxStemClip: {fileID: 8300000, guid: e5707a902f19c2f49a6a2c4cd30a435b, type: 3}
+    dangerStemClip: {fileID: 8300000, guid: deb68fde97332724a9be12e942aa4237, type: 3}
+    volume: 0.32
+    climaxStemVolume: 0
+    dangerStemVolume: 0.45
+    crossfadeOutSec: 0.35
+    crossfadeInSec: 0.4
+    fadeInDelaySec: 0
+    applyLowPass: 1
+    lowPassCutoffHz: 2600
+  - stateKey: BGM_GAME_FOCUS
+    state: 6
+    hasFallbackMusic: 1
+    fallbackMusicKey: Game
+    fallbackCatalogMusic: 2
+    mainClip: {fileID: 8300000, guid: 452e763b5f7203341a74eab49f629256, type: 3}
+    climaxStemClip: {fileID: 8300000, guid: e5707a902f19c2f49a6a2c4cd30a435b, type: 3}
+    dangerStemClip: {fileID: 8300000, guid: deb68fde97332724a9be12e942aa4237, type: 3}
+    volume: 0.24
+    climaxStemVolume: 0
+    dangerStemVolume: 0
+    crossfadeOutSec: 0.25
+    crossfadeInSec: 0.2
+    fadeInDelaySec: 0
+    applyLowPass: 1
+    lowPassCutoffHz: 900
+  - stateKey: BGM_RESULT_WIN
+    state: 7
+    hasFallbackMusic: 1
+    fallbackMusicKey: Menu
+    fallbackCatalogMusic: 1
+    mainClip: {fileID: 8300000, guid: ebfa08a3701a25740903274fd4576d1a, type: 3}
+    climaxStemClip: {fileID: 0}
+    dangerStemClip: {fileID: 0}
+    volume: 0.26
+    climaxStemVolume: 0
+    dangerStemVolume: 0
+    crossfadeOutSec: 0.12
+    crossfadeInSec: 0.85
+    fadeInDelaySec: 1.6
+    applyLowPass: 0
+    lowPassCutoffHz: 22000
+  - stateKey: BGM_RESULT_LOSE
+    state: 8
+    hasFallbackMusic: 1
+    fallbackMusicKey: Menu
+    fallbackCatalogMusic: 1
+    mainClip: {fileID: 8300000, guid: a290d75a8f73d4e40863ce6d58b49be6, type: 3}
+    climaxStemClip: {fileID: 0}
+    dangerStemClip: {fileID: 0}
+    volume: 0.18
+    climaxStemVolume: 0
+    dangerStemVolume: 0
+    crossfadeOutSec: 0.15
+    crossfadeInSec: 0.9
+    fadeInDelaySec: 1.2
+    applyLowPass: 1
+    lowPassCutoffHz: 1100
+  events:
+  - eventKey: UI_BTN_TAP
+    id: 100
+    hasFallbackSfx: 1
+    fallbackSfxKey: UiClick
+    fallbackCatalogSfx: 0
+    clips: []
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.65
+    volumeJitter: 0.05
+    basePitch: 1
+    pitchJitter: 0.015
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.04
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0.25
+      sharpness: 0.75
+      durationMs: 12
+      pattern: []
+  - eventKey: UI_BTN_PLAY_START
+    id: 101
+    hasFallbackSfx: 1
+    fallbackSfxKey: LevelStart
+    fallbackCatalogSfx: 12
+    clips: []
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierB_MusicalAccent
+    duckingTier: 2
+    volume: 0.82
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.3
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Medium
+      fallbackKind: 1
+      intensity: 0.7
+      sharpness: 0.8
+      durationMs: 95
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.45
+        endIntensity: 0.45
+        sharpness: 0.6
+        durationMs: 18
+      - modeKey: Transient
+        mode: 0
+        delayMs: 55
+        intensity: 0.7
+        endIntensity: 0.7
+        sharpness: 0.8
+        durationMs: 25
+  - eventKey: UI_TAB_SWITCH
+    id: 102
+    hasFallbackSfx: 1
+    fallbackSfxKey: UiClick
+    fallbackCatalogSfx: 0
+    clips: []
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.58
+    volumeJitter: 0.04
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: LinearStep
+    pitchScaleMode: 3
+    pitchStepAmount: 0.06
+    cooldownSec: 0.05
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0.3
+      sharpness: 0.8
+      durationMs: 15
+      pattern: []
+  - eventKey: UI_TAB_LOCKED
+    id: 103
+    hasFallbackSfx: 1
+    fallbackSfxKey: Blocked
+    fallbackCatalogSfx: 3
+    clips: []
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.65
+    volumeJitter: 0.02
+    basePitch: 1
+    pitchJitter: 0.01
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.12
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Warning
+      fallbackKind: 6
+      intensity: 0.45
+      sharpness: 0.35
+      durationMs: 80
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.45
+        endIntensity: 0.45
+        sharpness: 0.35
+        durationMs: 18
+      - modeKey: Transient
+        mode: 0
+        delayMs: 55
+        intensity: 0.3
+        endIntensity: 0.3
+        sharpness: 0.25
+        durationMs: 18
+  - eventKey: UI_POPUP_OPEN
+    id: 104
+    hasFallbackSfx: 1
+    fallbackSfxKey: UiClick
+    fallbackCatalogSfx: 0
+    clips: []
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.45
+    volumeJitter: 0.03
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.1
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Light
+      fallbackKind: 0
+      intensity: 0.28
+      sharpness: 0.3
+      durationMs: 60
+      pattern:
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 0
+        intensity: 0.15
+        endIntensity: 0.32
+        sharpness: 0.3
+        durationMs: 60
+  - eventKey: UI_POPUP_CLOSE
+    id: 105
+    hasFallbackSfx: 1
+    fallbackSfxKey: UiClick
+    fallbackCatalogSfx: 0
+    clips: []
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.42
+    volumeJitter: 0.03
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.08
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0.2
+      sharpness: 0.45
+      durationMs: 12
+      pattern: []
+  - eventKey: UI_TOGGLE_SWITCH
+    id: 106
+    hasFallbackSfx: 1
+    fallbackSfxKey: UiClick
+    fallbackCatalogSfx: 0
+    clips: []
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.65
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: StateTogglePair
+    pitchScaleMode: 4
+    pitchStepAmount: 0
+    cooldownSec: 0.05
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0.4
+      sharpness: 0.85
+      durationMs: 18
+      pattern: []
+  - eventKey: UI_SPEED_TOGGLE
+    id: 107
+    hasFallbackSfx: 1
+    fallbackSfxKey: FishTap
+    fallbackCatalogSfx: 1
+    clips: []
+    priorityKey: P3_Medium
+    priority: 3
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.68
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: StateTogglePair
+    pitchScaleMode: 4
+    pitchStepAmount: 0
+    cooldownSec: 0.08
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Light
+      fallbackKind: 0
+      intensity: 0.5
+      sharpness: 0.85
+      durationMs: 60
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.3
+        endIntensity: 0.3
+        sharpness: 0.7
+        durationMs: 15
+      - modeKey: Transient
+        mode: 0
+        delayMs: 45
+        intensity: 0.55
+        endIntensity: 0.55
+        sharpness: 0.9
+        durationMs: 18
+  - eventKey: UI_TOAST_POP
+    id: 108
+    hasFallbackSfx: 1
+    fallbackSfxKey: Splash
+    fallbackCatalogSfx: 2
+    clips: []
+    priorityKey: P5_Ambient
+    priority: 5
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.32
+    volumeJitter: 0.04
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.25
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 0
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0
+      sharpness: 0
+      durationMs: 0
+      pattern: []
+  - eventKey: UI_TUTORIAL_PROMPT
+    id: 109
+    hasFallbackSfx: 1
+    fallbackSfxKey: FishToGate
+    fallbackCatalogSfx: 4
+    clips: []
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.48
+    volumeJitter: 0.02
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.2
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Light
+      fallbackKind: 0
+      intensity: 0.28
+      sharpness: 0.5
+      durationMs: 25
+      pattern: []
+  - eventKey: SFX_CORE_LEVEL_START
+    id: 200
+    hasFallbackSfx: 1
+    fallbackSfxKey: LevelStart
+    fallbackCatalogSfx: 12
+    clips:
+    - {fileID: 8300000, guid: 7506f38bb04c71e42a4bf01f25672573, type: 3}
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierB_MusicalAccent
+    duckingTier: 2
+    volume: 0.78
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.5
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Light
+      fallbackKind: 0
+      intensity: 0.45
+      sharpness: 0.45
+      durationMs: 390
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 150
+        intensity: 0.25
+        endIntensity: 0.25
+        sharpness: 0.3
+        durationMs: 16
+      - modeKey: Transient
+        mode: 0
+        delayMs: 260
+        intensity: 0.35
+        endIntensity: 0.35
+        sharpness: 0.4
+        durationMs: 18
+      - modeKey: Transient
+        mode: 0
+        delayMs: 380
+        intensity: 0.45
+        endIntensity: 0.45
+        sharpness: 0.5
+        durationMs: 22
+  - eventKey: SFX_CORE_DIFFICULTY_ALERT
+    id: 201
+    hasFallbackSfx: 1
+    fallbackSfxKey: Warning
+    fallbackCatalogSfx: 7
+    clips:
+    - {fileID: 8300000, guid: 2ca485cb75e1989459834008ff81cc89, type: 3}
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierB_MusicalAccent
+    duckingTier: 2
+    volume: 0.84
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.5
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Heavy
+      fallbackKind: 2
+      intensity: 0.9
+      sharpness: 0.6
+      durationMs: 230
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.85
+        endIntensity: 0.85
+        sharpness: 0.65
+        durationMs: 30
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 90
+        intensity: 0.95
+        endIntensity: 0.35
+        sharpness: 0.45
+        durationMs: 140
+  - eventKey: SFX_CORE_FISH_TAP
+    id: 202
+    hasFallbackSfx: 1
+    fallbackSfxKey: FishTap
+    fallbackCatalogSfx: 1
+    clips:
+    - {fileID: 8300000, guid: c12d26ec301b18543ad3d1c04f61fe86, type: 3}
+    priorityKey: P3_Medium
+    priority: 3
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.78
+    volumeJitter: 0.08
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.045
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Light
+      fallbackKind: 0
+      intensity: 0.42
+      sharpness: 0.78
+      durationMs: 18
+      pattern: []
+  - eventKey: SFX_CORE_PRECLAIM_SPARK
+    id: 203
+    hasFallbackSfx: 1
+    fallbackSfxKey: FishToGate
+    fallbackCatalogSfx: 4
+    clips:
+    - {fileID: 8300000, guid: d88fcd6b95ecc6b4d8de999a91446372, type: 3}
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.34
+    volumeJitter: 0.04
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.055
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 0
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0
+      sharpness: 0
+      durationMs: 0
+      pattern: []
+  - eventKey: SFX_CORE_POND_SPLASH
+    id: 204
+    hasFallbackSfx: 1
+    fallbackSfxKey: Splash
+    fallbackCatalogSfx: 2
+    clips:
+    - {fileID: 8300000, guid: 40ea3c1a64b78d14586e03053b84f62b, type: 3}
+    - {fileID: 8300000, guid: ebdebd485baa1a445b87dcd7b8ba8828, type: 3}
+    - {fileID: 8300000, guid: f1604528672b1db4081bfd369de63b37, type: 3}
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.56
+    volumeJitter: 0.12
+    basePitch: 1
+    pitchJitter: 0.04
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.075
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0.22
+      sharpness: 0.2
+      durationMs: 22
+      pattern: []
+  - eventKey: SFX_CORE_POND_SWIPE_TICK
+    id: 205
+    hasFallbackSfx: 1
+    fallbackSfxKey: Splash
+    fallbackCatalogSfx: 2
+    clips:
+    - {fileID: 8300000, guid: 7e9368eb945b76d47978c20769161004, type: 3}
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.38
+    volumeJitter: 0.05
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: LinearStep
+    pitchScaleMode: 3
+    pitchStepAmount: 0.03
+    cooldownSec: 0.07
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0.2
+      sharpness: 0.3
+      durationMs: 10
+      pattern: []
+  - eventKey: SFX_CORE_POND_REVERSE
+    id: 206
+    hasFallbackSfx: 1
+    fallbackSfxKey: Splash
+    fallbackCatalogSfx: 2
+    clips:
+    - {fileID: 8300000, guid: e73d64ab3c1b00a4ab0a37060e8f6925, type: 3}
+    priorityKey: P3_Medium
+    priority: 3
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.68
+    volumeJitter: 0.04
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: DirectionPair
+    pitchScaleMode: 6
+    pitchStepAmount: 0
+    cooldownSec: 0.18
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Medium
+      fallbackKind: 1
+      intensity: 0.65
+      sharpness: 0.4
+      durationMs: 70
+      pattern:
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 0
+        intensity: 0.35
+        endIntensity: 0.65
+        sharpness: 0.4
+        durationMs: 70
+  - eventKey: SFX_CORE_FISH_TO_GATE
+    id: 207
+    hasFallbackSfx: 1
+    fallbackSfxKey: FishToGate
+    fallbackCatalogSfx: 4
+    clips:
+    - {fileID: 8300000, guid: e63267df2db95be49a073b73a578129a, type: 3}
+    priorityKey: P3_Medium
+    priority: 3
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.74
+    volumeJitter: 0.05
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: PentatonicCombo
+    pitchScaleMode: 1
+    pitchStepAmount: 0
+    cooldownSec: 0.045
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Light
+      fallbackKind: 0
+      intensity: 0.38
+      sharpness: 0.65
+      durationMs: 16
+      pattern: []
+  - eventKey: SFX_CORE_DRAGON_ASCEND
+    id: 208
+    hasFallbackSfx: 1
+    fallbackSfxKey: DragonAscend
+    fallbackCatalogSfx: 5
+    clips:
+    - {fileID: 8300000, guid: 836e52b82bbf05f4eb28b319e91daca6, type: 3}
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.8
+    volumeJitter: 0.07
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.08
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Light
+      fallbackKind: 0
+      intensity: 0.45
+      sharpness: 0.65
+      durationMs: 110
+      pattern:
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 0
+        intensity: 0.45
+        endIntensity: 0.15
+        sharpness: 0.7
+        durationMs: 110
+  - eventKey: SFX_CORE_TASK_COMPLETE
+    id: 209
+    hasFallbackSfx: 1
+    fallbackSfxKey: TaskComplete
+    fallbackCatalogSfx: 6
+    clips:
+    - {fileID: 8300000, guid: 7c408c2daaafeb64fbbaa4f61fec2e5b, type: 3}
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierB_MusicalAccent
+    duckingTier: 2
+    volume: 0.85
+    volumeJitter: 0.03
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.1
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Success
+      fallbackKind: 3
+      intensity: 0.8
+      sharpness: 0.85
+      durationMs: 110
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.55
+        endIntensity: 0.55
+        sharpness: 0.7
+        durationMs: 18
+      - modeKey: Transient
+        mode: 0
+        delayMs: 60
+        intensity: 0.8
+        endIntensity: 0.8
+        sharpness: 0.85
+        durationMs: 25
+  - eventKey: SFX_CORE_HINT_NUDGE
+    id: 210
+    hasFallbackSfx: 1
+    fallbackSfxKey: FishTap
+    fallbackCatalogSfx: 1
+    clips:
+    - {fileID: 8300000, guid: 618e4db76db058b42ae0f9aec769e78f, type: 3}
+    priorityKey: P5_Ambient
+    priority: 5
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.25
+    volumeJitter: 0.04
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 3.5
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 0
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0
+      sharpness: 0
+      durationMs: 0
+      pattern: []
+  - eventKey: SFX_MECH_LANE_LOCKED
+    id: 300
+    hasFallbackSfx: 1
+    fallbackSfxKey: Blocked
+    fallbackCatalogSfx: 3
+    clips:
+    - {fileID: 8300000, guid: 9932e319e513a694d92a0da31e6546d0, type: 3}
+    priorityKey: P3_Medium
+    priority: 3
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.68
+    volumeJitter: 0.04
+    basePitch: 1
+    pitchJitter: 0.015
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.08
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Warning
+      fallbackKind: 6
+      intensity: 0.65
+      sharpness: 0.9
+      durationMs: 75
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.65
+        endIntensity: 0.65
+        sharpness: 0.9
+        durationMs: 18
+      - modeKey: Transient
+        mode: 0
+        delayMs: 50
+        intensity: 0.45
+        endIntensity: 0.45
+        sharpness: 0.85
+        durationMs: 16
+  - eventKey: SFX_MECH_BAMBOO_UNLOCK
+    id: 301
+    hasFallbackSfx: 1
+    fallbackSfxKey: TaskComplete
+    fallbackCatalogSfx: 6
+    clips:
+    - {fileID: 8300000, guid: 448f67306e506b345b60be2aa607ffb5, type: 3}
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.8
+    volumeJitter: 0.03
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.08
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Medium
+      fallbackKind: 1
+      intensity: 0.75
+      sharpness: 0.95
+      durationMs: 95
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.75
+        endIntensity: 0.75
+        sharpness: 0.95
+        durationMs: 20
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 22
+        intensity: 0.28
+        endIntensity: 0.05
+        sharpness: 0.5
+        durationMs: 70
+  - eventKey: SFX_MECH_CLOUD_REVEAL
+    id: 302
+    hasFallbackSfx: 1
+    fallbackSfxKey: FishTap
+    fallbackCatalogSfx: 1
+    clips:
+    - {fileID: 8300000, guid: f95b0b6543cb8674c9b455349f0115a1, type: 3}
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.48
+    volumeJitter: 0.05
+    basePitch: 1
+    pitchJitter: 0.02
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.06
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0.22
+      sharpness: 0.4
+      durationMs: 18
+      pattern: []
+  - eventKey: SFX_MECH_CAVE_EMIT
+    id: 303
+    hasFallbackSfx: 1
+    fallbackSfxKey: Splash
+    fallbackCatalogSfx: 2
+    clips:
+    - {fileID: 8300000, guid: c7c615b804e04bd4fa5261fa58f8a44d, type: 3}
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.55
+    volumeJitter: 0.05
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: PentatonicCombo
+    pitchScaleMode: 1
+    pitchStepAmount: 0.04
+    cooldownSec: 0.065
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Light
+      fallbackKind: 0
+      intensity: 0.35
+      sharpness: 0.25
+      durationMs: 25
+      pattern: []
+  - eventKey: SFX_MECH_CAVE_CLOSE
+    id: 304
+    hasFallbackSfx: 1
+    fallbackSfxKey: Blocked
+    fallbackCatalogSfx: 3
+    clips:
+    - {fileID: 8300000, guid: daf695d0e4c3f8548b10625cf0881c55, type: 3}
+    priorityKey: P3_Medium
+    priority: 3
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.58
+    volumeJitter: 0.03
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.1
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Medium
+      fallbackKind: 1
+      intensity: 0.45
+      sharpness: 0.35
+      durationMs: 35
+      pattern: []
+  - eventKey: SFX_MECH_SCHOOL_CHAIN
+    id: 305
+    hasFallbackSfx: 1
+    fallbackSfxKey: FishTap
+    fallbackCatalogSfx: 1
+    clips:
+    - {fileID: 8300000, guid: 20755d7f723fe6841b3efc09d623aa49, type: 3}
+    priorityKey: P3_Medium
+    priority: 3
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.72
+    volumeJitter: 0.04
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: PentatonicCombo
+    pitchScaleMode: 1
+    pitchStepAmount: 0.1
+    cooldownSec: 0.05
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Light
+      fallbackKind: 0
+      intensity: 0.35
+      sharpness: 0.75
+      durationMs: 14
+      pattern: []
+  - eventKey: SFX_MECH_JADE_SLUICE
+    id: 306
+    hasFallbackSfx: 1
+    fallbackSfxKey: UiClick
+    fallbackCatalogSfx: 0
+    clips:
+    - {fileID: 8300000, guid: 6501b5058c7645b4f93bd93cbfc436db, type: 3}
+    priorityKey: P3_Medium
+    priority: 3
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.56
+    volumeJitter: 0.03
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: StateTogglePair
+    pitchScaleMode: 4
+    pitchStepAmount: 0
+    cooldownSec: 0.06
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Medium
+      fallbackKind: 1
+      intensity: 0.48
+      sharpness: 0.82
+      durationMs: 20
+      pattern: []
+  - eventKey: SFX_MECH_BUBBLE_POP
+    id: 307
+    hasFallbackSfx: 1
+    fallbackSfxKey: Splash
+    fallbackCatalogSfx: 2
+    clips:
+    - {fileID: 8300000, guid: 1de60a5a8779c1b4f91d3056a5641b6f, type: 3}
+    priorityKey: P3_Medium
+    priority: 3
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.7
+    volumeJitter: 0.04
+    basePitch: 1
+    pitchJitter: 0.02
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.055
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Medium
+      fallbackKind: 1
+      intensity: 0.5
+      sharpness: 0.9
+      durationMs: 16
+      pattern: []
+  - eventKey: SFX_MECH_COLOR_FUSION
+    id: 308
+    hasFallbackSfx: 1
+    fallbackSfxKey: FishToGate
+    fallbackCatalogSfx: 4
+    clips:
+    - {fileID: 8300000, guid: 5b65faa372feed54f84d8b76e81f8444, type: 3}
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.8
+    volumeJitter: 0.03
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.08
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Medium
+      fallbackKind: 1
+      intensity: 0.65
+      sharpness: 0.8
+      durationMs: 85
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.35
+        endIntensity: 0.35
+        sharpness: 0.5
+        durationMs: 15
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 20
+        intensity: 0.4
+        endIntensity: 0.68
+        sharpness: 0.8
+        durationMs: 65
+  - eventKey: SFX_BOOST_TARGET_START
+    id: 309
+    hasFallbackSfx: 1
+    fallbackSfxKey: Booster
+    fallbackCatalogSfx: 8
+    clips:
+    - {fileID: 8300000, guid: 1189828970fb49d4898db463376668a9, type: 3}
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.82
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.12
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Medium
+      fallbackKind: 1
+      intensity: 0.45
+      sharpness: 0.65
+      durationMs: 35
+      pattern: []
+  - eventKey: SFX_BOOST_DRAGON_STORM
+    id: 310
+    hasFallbackSfx: 1
+    fallbackSfxKey: DragonAscend
+    fallbackCatalogSfx: 5
+    clips:
+    - {fileID: 8300000, guid: 7e92a9ec4da5a544383d0cd535599da5, type: 3}
+    priorityKey: P1_Critical
+    priority: 1
+    duckingKey: TierA_DeepHero
+    duckingTier: 3
+    volume: 0.95
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.25
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Heavy
+      fallbackKind: 2
+      intensity: 0.95
+      sharpness: 0.8
+      durationMs: 300
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.95
+        endIntensity: 0.95
+        sharpness: 0.8
+        durationMs: 28
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 30
+        intensity: 0.72
+        endIntensity: 0.32
+        sharpness: 0.5
+        durationMs: 270
+  - eventKey: SFX_BOOST_RAINBOW_BLESS
+    id: 311
+    hasFallbackSfx: 1
+    fallbackSfxKey: Booster
+    fallbackCatalogSfx: 8
+    clips:
+    - {fileID: 8300000, guid: de252958e5ed44a4fb3f642ecfc14644, type: 3}
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierB_MusicalAccent
+    duckingTier: 2
+    volume: 0.86
+    volumeJitter: 0.02
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.15
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Success
+      fallbackKind: 3
+      intensity: 0.7
+      sharpness: 0.95
+      durationMs: 140
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.35
+        endIntensity: 0.35
+        sharpness: 0.6
+        durationMs: 16
+      - modeKey: Transient
+        mode: 0
+        delayMs: 55
+        intensity: 0.5
+        endIntensity: 0.5
+        sharpness: 0.8
+        durationMs: 18
+      - modeKey: Transient
+        mode: 0
+        delayMs: 115
+        intensity: 0.7
+        endIntensity: 0.7
+        sharpness: 0.95
+        durationMs: 24
+  - eventKey: SFX_BOOST_VORTEX_SWIRL
+    id: 312
+    hasFallbackSfx: 1
+    fallbackSfxKey: Booster
+    fallbackCatalogSfx: 8
+    clips:
+    - {fileID: 8300000, guid: 7d13130c1171fc940a7fafff2d77c62f, type: 3}
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierB_MusicalAccent
+    duckingTier: 2
+    volume: 0.88
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.2
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Heavy
+      fallbackKind: 2
+      intensity: 0.8
+      sharpness: 0.65
+      durationMs: 320
+      pattern:
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 0
+        intensity: 0.3
+        endIntensity: 0.82
+        sharpness: 0.55
+        durationMs: 160
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 160
+        intensity: 0.82
+        endIntensity: 0.25
+        sharpness: 0.75
+        durationMs: 160
+  - eventKey: SFX_COMBO_ASCEND_CHAIN
+    id: 400
+    hasFallbackSfx: 1
+    fallbackSfxKey: FishToGate
+    fallbackCatalogSfx: 4
+    clips:
+    - {fileID: 8300000, guid: 1202aa1941e66f240bcf4e3a1e2ad152, type: 3}
+    priorityKey: P3_Medium
+    priority: 3
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.82
+    volumeJitter: 0.04
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: PentatonicCombo
+    pitchScaleMode: 1
+    pitchStepAmount: 0
+    cooldownSec: 0.048
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Light
+      fallbackKind: 0
+      intensity: 0.35
+      sharpness: 0.6
+      durationMs: 15
+      pattern: []
+  - eventKey: SFX_COMBO_PEARL_CHARGE
+    id: 401
+    hasFallbackSfx: 1
+    fallbackSfxKey: FishToGate
+    fallbackCatalogSfx: 4
+    clips:
+    - {fileID: 8300000, guid: 1746781dcd3acbe479073895b18a0f93, type: 3}
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.48
+    volumeJitter: 0.02
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: PentatonicCombo
+    pitchScaleMode: 1
+    pitchStepAmount: 0.08
+    cooldownSec: 0.06
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 0
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0
+      sharpness: 0
+      durationMs: 0
+      pattern: []
+  - eventKey: SFX_COMBO_FEVER_IGNITE
+    id: 402
+    hasFallbackSfx: 1
+    fallbackSfxKey: Booster
+    fallbackCatalogSfx: 8
+    clips:
+    - {fileID: 8300000, guid: 897c7cc9772361c459c6ee722eebb1b3, type: 3}
+    priorityKey: P1_Critical
+    priority: 1
+    duckingKey: TierA_DeepHero
+    duckingTier: 3
+    volume: 0.96
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.5
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Heavy
+      fallbackKind: 2
+      intensity: 0.88
+      sharpness: 0.9
+      durationMs: 280
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.85
+        endIntensity: 0.85
+        sharpness: 0.9
+        durationMs: 24
+      - modeKey: Transient
+        mode: 0
+        delayMs: 55
+        intensity: 0.6
+        endIntensity: 0.6
+        sharpness: 0.7
+        durationMs: 18
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 80
+        intensity: 0.75
+        endIntensity: 0.2
+        sharpness: 0.65
+        durationMs: 200
+  - eventKey: SFX_COMBO_FEVER_END
+    id: 403
+    hasFallbackSfx: 1
+    fallbackSfxKey: FishToGate
+    fallbackCatalogSfx: 4
+    clips:
+    - {fileID: 8300000, guid: 6e0b8c26802faca44916ddb7962e80bd, type: 3}
+    priorityKey: P3_Medium
+    priority: 3
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.52
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.4
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Light
+      fallbackKind: 0
+      intensity: 0.3
+      sharpness: 0.3
+      durationMs: 80
+      pattern:
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 0
+        intensity: 0.3
+        endIntensity: 0.05
+        sharpness: 0.3
+        durationMs: 80
+  - eventKey: SFX_DANGER_LAST_SLOT
+    id: 500
+    hasFallbackSfx: 1
+    fallbackSfxKey: Blocked
+    fallbackCatalogSfx: 3
+    clips: []
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.52
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 2.5
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Warning
+      fallbackKind: 6
+      intensity: 0.45
+      sharpness: 0.4
+      durationMs: 140
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.45
+        endIntensity: 0.45
+        sharpness: 0.4
+        durationMs: 22
+      - modeKey: Transient
+        mode: 0
+        delayMs: 110
+        intensity: 0.3
+        endIntensity: 0.3
+        sharpness: 0.3
+        durationMs: 20
+  - eventKey: SFX_DANGER_POND_FULL_TAP
+    id: 501
+    hasFallbackSfx: 1
+    fallbackSfxKey: Warning
+    fallbackCatalogSfx: 7
+    clips: []
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.68
+    volumeJitter: 0.03
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.1
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Warning
+      fallbackKind: 6
+      intensity: 0.8
+      sharpness: 0.85
+      durationMs: 110
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.8
+        endIntensity: 0.8
+        sharpness: 0.85
+        durationMs: 22
+      - modeKey: Transient
+        mode: 0
+        delayMs: 70
+        intensity: 0.65
+        endIntensity: 0.65
+        sharpness: 0.75
+        durationMs: 22
+  - eventKey: SFX_DANGER_GRACE_TICK
+    id: 502
+    hasFallbackSfx: 1
+    fallbackSfxKey: Warning
+    fallbackCatalogSfx: 7
+    clips: []
+    priorityKey: P1_Critical
+    priority: 1
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.72
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: LinearStep
+    pitchScaleMode: 3
+    pitchStepAmount: 0.06
+    cooldownSec: 0.32
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Heavy
+      fallbackKind: 2
+      intensity: 0.9
+      sharpness: 0.55
+      durationMs: 135
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.65
+        endIntensity: 0.65
+        sharpness: 0.35
+        durationMs: 25
+      - modeKey: Transient
+        mode: 0
+        delayMs: 95
+        intensity: 0.9
+        endIntensity: 0.9
+        sharpness: 0.55
+        durationMs: 32
+  - eventKey: SFX_RESULT_WIN_FANFARE
+    id: 600
+    hasFallbackSfx: 1
+    fallbackSfxKey: Win
+    fallbackCatalogSfx: 9
+    clips: []
+    priorityKey: P1_Critical
+    priority: 1
+    duckingKey: TierS_FullStageCut
+    duckingTier: 4
+    volume: 0.92
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.5
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Success
+      fallbackKind: 3
+      intensity: 0.9
+      sharpness: 0.85
+      durationMs: 450
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.9
+        endIntensity: 0.9
+        sharpness: 0.75
+        durationMs: 28
+      - modeKey: Transient
+        mode: 0
+        delayMs: 110
+        intensity: 0.55
+        endIntensity: 0.55
+        sharpness: 0.8
+        durationMs: 18
+      - modeKey: Transient
+        mode: 0
+        delayMs: 200
+        intensity: 0.7
+        endIntensity: 0.7
+        sharpness: 0.85
+        durationMs: 22
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 225
+        intensity: 0.5
+        endIntensity: 0.05
+        sharpness: 0.55
+        durationMs: 225
+  - eventKey: SFX_RESULT_CONFETTI_BURST
+    id: 601
+    hasFallbackSfx: 1
+    fallbackSfxKey: Confetti
+    fallbackCatalogSfx: 11
+    clips: []
+    priorityKey: P3_Medium
+    priority: 3
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.75
+    volumeJitter: 0.04
+    basePitch: 1
+    pitchJitter: 0.02
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.15
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 0
+      fallbackKindKey: Light
+      fallbackKind: 0
+      intensity: 0
+      sharpness: 0
+      durationMs: 0
+      pattern: []
+  - eventKey: SFX_RESULT_STAR_HIT
+    id: 602
+    hasFallbackSfx: 1
+    fallbackSfxKey: FishToGate
+    fallbackCatalogSfx: 4
+    clips: []
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.85
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: MajorTriadStep
+    pitchScaleMode: 2
+    pitchStepAmount: 0
+    cooldownSec: 0.08
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 3
+    haptic:
+      enabled: 1
+      fallbackKindKey: Medium
+      fallbackKind: 1
+      intensity: 0.6
+      sharpness: 0.8
+      durationMs: 25
+      pattern: []
+  - eventKey: SFX_RESULT_LOSE_SIGH
+    id: 603
+    hasFallbackSfx: 1
+    fallbackSfxKey: Lose
+    fallbackCatalogSfx: 10
+    clips: []
+    priorityKey: P1_Critical
+    priority: 1
+    duckingKey: TierS_FullStageCut
+    duckingTier: 4
+    volume: 0.8
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.5
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Failure
+      fallbackKind: 4
+      intensity: 0.7
+      sharpness: 0.5
+      durationMs: 320
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.7
+        endIntensity: 0.7
+        sharpness: 0.5
+        durationMs: 25
+      - modeKey: Transient
+        mode: 0
+        delayMs: 90
+        intensity: 0.5
+        endIntensity: 0.5
+        sharpness: 0.35
+        durationMs: 22
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 115
+        intensity: 0.4
+        endIntensity: 0.05
+        sharpness: 0.15
+        durationMs: 205
+  - eventKey: SFX_RESULT_REVIVE_BLESS
+    id: 604
+    hasFallbackSfx: 1
+    fallbackSfxKey: Reward
+    fallbackCatalogSfx: 13
+    clips: []
+    priorityKey: P1_Critical
+    priority: 1
+    duckingKey: TierA_DeepHero
+    duckingTier: 3
+    volume: 0.9
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.4
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Success
+      fallbackKind: 3
+      intensity: 0.9
+      sharpness: 0.9
+      durationMs: 235
+      pattern:
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 0
+        intensity: 0.25
+        endIntensity: 0.85
+        sharpness: 0.7
+        durationMs: 200
+      - modeKey: Transient
+        mode: 0
+        delayMs: 205
+        intensity: 0.9
+        endIntensity: 0.9
+        sharpness: 0.9
+        durationMs: 25
+  - eventKey: SFX_META_COIN_FLY_LAND
+    id: 700
+    hasFallbackSfx: 1
+    fallbackSfxKey: UiClick
+    fallbackCatalogSfx: 0
+    clips: []
+    priorityKey: P3_Medium
+    priority: 3
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.64
+    volumeJitter: 0.04
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: PentatonicCombo
+    pitchScaleMode: 1
+    pitchStepAmount: 0.05
+    cooldownSec: 0.05
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Light
+      fallbackKind: 0
+      intensity: 0.32
+      sharpness: 0.92
+      durationMs: 12
+      pattern: []
+  - eventKey: SFX_META_REWARD_POPUP
+    id: 701
+    hasFallbackSfx: 1
+    fallbackSfxKey: Reward
+    fallbackCatalogSfx: 13
+    clips: []
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierB_MusicalAccent
+    duckingTier: 2
+    volume: 0.85
+    volumeJitter: 0.02
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.15
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Success
+      fallbackKind: 3
+      intensity: 0.8
+      sharpness: 0.9
+      durationMs: 105
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.5
+        endIntensity: 0.5
+        sharpness: 0.75
+        durationMs: 18
+      - modeKey: Transient
+        mode: 0
+        delayMs: 65
+        intensity: 0.8
+        endIntensity: 0.8
+        sharpness: 0.9
+        durationMs: 25
+  - eventKey: SFX_META_SHOP_PURCHASE
+    id: 702
+    hasFallbackSfx: 1
+    fallbackSfxKey: Reward
+    fallbackCatalogSfx: 13
+    clips: []
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierB_MusicalAccent
+    duckingTier: 2
+    volume: 0.86
+    volumeJitter: 0.02
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.12
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Success
+      fallbackKind: 3
+      intensity: 0.85
+      sharpness: 0.95
+      durationMs: 95
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 0.6
+        endIntensity: 0.6
+        sharpness: 0.85
+        durationMs: 18
+      - modeKey: Transient
+        mode: 0
+        delayMs: 60
+        intensity: 0.85
+        endIntensity: 0.85
+        sharpness: 0.95
+        durationMs: 24
+  - eventKey: SFX_META_SPIN_PEG_TICK
+    id: 703
+    hasFallbackSfx: 1
+    fallbackSfxKey: UiClick
+    fallbackCatalogSfx: 0
+    clips: []
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.58
+    volumeJitter: 0.03
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: InverseLinearStep
+    pitchScaleMode: 5
+    pitchStepAmount: 0.17
+    cooldownSec: 0.045
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0.28
+      sharpness: 0.95
+      durationMs: 8
+      pattern: []
+  - eventKey: SFX_META_CHEST_OPEN_SEQ
+    id: 704
+    hasFallbackSfx: 1
+    fallbackSfxKey: Booster
+    fallbackCatalogSfx: 8
+    clips: []
+    priorityKey: P2_High
+    priority: 2
+    duckingKey: TierB_MusicalAccent
+    duckingTier: 2
+    volume: 0.84
+    volumeJitter: 0.02
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.25
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 1
+    haptic:
+      enabled: 1
+      fallbackKindKey: Heavy
+      fallbackKind: 2
+      intensity: 0.92
+      sharpness: 0.9
+      durationMs: 490
+      pattern:
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 0
+        intensity: 0.2
+        endIntensity: 0.65
+        sharpness: 0.6
+        durationMs: 450
+      - modeKey: Transient
+        mode: 0
+        delayMs: 455
+        intensity: 0.92
+        endIntensity: 0.92
+        sharpness: 0.9
+        durationMs: 35
+  - eventKey: SFX_META_CODEX_SLIDE
+    id: 705
+    hasFallbackSfx: 1
+    fallbackSfxKey: Splash
+    fallbackCatalogSfx: 2
+    clips:
+    - {fileID: 8300000, guid: a4c459e74913f4c4489345d779c6f7b2, type: 3}
+    priorityKey: P4_Low
+    priority: 4
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.38
+    volumeJitter: 0.04
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: DirectionPair
+    pitchScaleMode: 6
+    pitchStepAmount: 0
+    cooldownSec: 0.06
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0.22
+      sharpness: 0.45
+      durationMs: 14
+      pattern: []
+  - eventKey: SFX_META_BLESSING_RITUAL
+    id: 706
+    hasFallbackSfx: 1
+    fallbackSfxKey: DragonAscend
+    fallbackCatalogSfx: 5
+    clips:
+    - {fileID: 8300000, guid: 110ab94f9893219468532243af563b4b, type: 3}
+    priorityKey: P1_Critical
+    priority: 1
+    duckingKey: TierA_DeepHero
+    duckingTier: 3
+    volume: 0.92
+    volumeJitter: 0
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: None
+    pitchScaleMode: 0
+    pitchStepAmount: 0
+    cooldownSec: 0.2
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Success
+      fallbackKind: 3
+      intensity: 1
+      sharpness: 0.95
+      durationMs: 300
+      pattern:
+      - modeKey: Transient
+        mode: 0
+        delayMs: 0
+        intensity: 1
+        endIntensity: 1
+        sharpness: 0.95
+        durationMs: 40
+      - modeKey: Continuous
+        mode: 1
+        delayMs: 45
+        intensity: 0.55
+        endIntensity: 0.08
+        sharpness: 0.6
+        durationMs: 250
+  - eventKey: SFX_META_ZEN_POND_TOUCH
+    id: 707
+    hasFallbackSfx: 1
+    fallbackSfxKey: Splash
+    fallbackCatalogSfx: 2
+    clips: []
+    priorityKey: P5_Ambient
+    priority: 5
+    duckingKey: TierC_Transparent
+    duckingTier: 1
+    volume: 0.36
+    volumeJitter: 0.05
+    basePitch: 1
+    pitchJitter: 0
+    pitchScaleModeKey: PentatonicCombo
+    pitchScaleMode: 1
+    pitchStepAmount: 0
+    cooldownSec: 0.22
+    enforceAntiSpamFloor: 1
+    maxConcurrentVoices: 2
+    haptic:
+      enabled: 1
+      fallbackKindKey: Selection
+      fallbackKind: 5
+      intensity: 0.15
+      sharpness: 0.25
+      durationMs: 10
+      pattern: []

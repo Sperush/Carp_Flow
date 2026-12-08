@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 604cc6f3e5d69874f926d9dda4a910cb
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 300626
+  packageName: Anti Cheat Pro | Keep hackers & cheaters away | v2026
+  packageVersion: 2026.4.1
+  assetPath: Assets/GUPS/AntiCheat/Tests/Protected/Protected_Collection_Tests.cs
+  uploadId: 1012334

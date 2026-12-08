@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af54281681258c64ab85283b0c7c32dd, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.GameConfig
+  palette: {fileID: 11400000, guid: 15fee1c92e8d3be4aa30346636bd53bb, type: 2}
+  levels: {fileID: 11400000, guid: 81b6918d21a73234b934f85852e86305, type: 2}
+  levelCurves: []
+  boosters: {fileID: 11400000, guid: 71b747f5dcb684e48a5c792780976a43, type: 2}
+  economy: {fileID: 11400000, guid: 44806a2306d03b646975cbc222e36667, type: 2}
+  audio: {fileID: 11400000, guid: 33e369d2a1dedf54394b3b56e71600ba, type: 2}
+  feedback: {fileID: 11400000, guid: e513a7c84f294d18b35c9a028d7f4e33, type: 2}
+  soundPacks: {fileID: 11400000, guid: a68dea9c75ab89b438bd31e109fb14e1, type: 2}
+  vfx: {fileID: 11400000, guid: 5abbf24befc47634eabc657627a9ee94, type: 2}
+  dailyTasks: {fileID: 11400000, guid: 56074710ab5a48e48a53702f2a8ed98f, type: 2}
+  luckySpin: {fileID: 11400000, guid: a9e8cf3110f7ccb479c0a08fdac53d5d, type: 2}
+  shop: {fileID: 11400000, guid: fa64ca646e5a55f4f889a8d652c9f51f, type: 2}
+  tutorials: {fileID: 11400000, guid: 6fad49e45bfbf0f4c95e9c198bf952c1, type: 2}
+  fishCollection: {fileID: 11400000, guid: f64d93a4bdc489d49937a8c6314a2640, type: 2}
+  koiFood: {fileID: 11400000, guid: 43c080a5e48504e4bbf445d67934f89c, type: 2}
+  chapterMonetization: {fileID: 11400000, guid: f5d4fb631964b09428ddeced074000c2, type: 2}
+  profile: {fileID: 11400000, guid: 2dc26e97947a3c948841fcfc5d250e66, type: 2}
+  metaProgression: {fileID: 11400000, guid: 75e89d1c013881f45b55096c7c82caad, type: 2}
+  themes: {fileID: 11400000, guid: 419c934251f8c634dbf3b8e8d734679c, type: 2}
+  v4Themes: {fileID: 11400000, guid: b363296410cdfd3478faa7f718c22279, type: 2}
+  cavePrefab: {fileID: 8740739859807624624, guid: 696362ad05f56234cbfb795a71e82609, type: 3}
+  bambooPrefab: {fileID: 5629614477567474078, guid: 48ad69d4316be994cb227dcdb3c66096, type: 3}
+  koiSprite: {fileID: 21300000, guid: 5d8a2ade5fc4ea540964addefb768e00, type: 3}
+  cloudSprite: {fileID: 21300000, guid: 4b9ff69588015574a8462ab360b88e46, type: 3}
+  dragonSprite: {fileID: 21300000, guid: f5e6173317d730e4ba984a257f222816, type: 3}
+  gemIcon: {fileID: 0}
+  koiMaterial: {fileID: 2100000, guid: efcc64a83ed59bb4388a52eb9c5261d8, type: 2}
+  font: {fileID: 11400000, guid: 7723cdf3ae9841e48a41aeb427856f63, type: 2}
+  analytics: {fileID: 11400000, guid: 8425ca29221ab8e4d920b7a7bd92dc8f, type: 2}
+  remoteConfig: {fileID: 11400000, guid: 0c2c55823768c4246bfeb854fc477047, type: 2}
+  challengeUnlockLevel: 16
+  appVersion: v1.0.0
+  durationLoading: 2

@@ -1,0 +1,32 @@
+{
+  "name": "Sperush.Advertisement.Admob",
+  "rootNamespace": "Sperush.Advertisement.Admob",
+  "references": [
+    "Sperush.Advertisement",
+    "Sperush",
+    "Sperush.Fsn",
+    "AdjustSdk.Scripts",
+    "GoogleMobileAds.Mediation.AppLovin.Api",
+    "GoogleMobleAds.BannerRefresh",
+    "GoogleMobileAds.Mediation.Amazon.Api",
+    "GoogleMobileAds.Mediation.InMobi.Api",
+    "GoogleMobileAds.Mediation.IronSource.Api",
+    "GoogleMobileAds.Mediation.LiftoffMonetize.Api",
+    "GoogleMobileAds.Mediation.Pangle",
+    "GoogleMobileAds.Mediation.UnityAds.Api"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "noEngineReferences": false,
+  "versionDefines": [
+    {
+      "name": "com.google.firebase.analytics",
+      "expression": "",
+      "define": "SPERUSH_ADMOB_FIREBASE_ANALYTICS"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+    "name": "Flamework.Runtime",
+    "rootNamespace": "",
+    "references": [
+        "GUID:cb389fca594cea849986880997dc8c77",
+        "Unity.TextMeshPro",
+        "UniTask",
+        "DOTween.Modules"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

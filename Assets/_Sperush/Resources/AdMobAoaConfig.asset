@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2058c91bdb5a08848b124a1e4f3dd3da, type: 3}
+  m_Name: AdMobAoaConfig
+  m_EditorClassIdentifier: Sperush.Advertisement.AdmobAoa::Sperush.Advertisement.AdmobAoa.AdMobAoaConfig
+  isAoaEnabled: 1
+  android: ca-app-pub-5443233120432899/4151232685
+  ios: 

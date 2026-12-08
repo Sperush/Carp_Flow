@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f43792d546c75624890db8dcf1ddd625, type: 3}
+  m_Name: KoiFoodConfig
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.Data.KoiFoodConfig
+  dailyFreeFoodId: pellets
+  dailyFreeQuantity: 5
+  dailyFreeAdsPerDay: 3
+  foods:
+  - foodId: pellets
+    displayName: Koi Pellets
+    displayNameKey: ui.food.pellets
+    shortName: Pellets
+    rarityTag: COMMON
+    rarityColor: {r: 0.32156864, g: 0.69803923, b: 1, a: 1}
+    expPerFeed: 15
+    packQuantity: 10
+    gemCost: 30
+    icon: {fileID: 21300000, guid: 910cef6f90beb4140b358cbd2d25910e, type: 3}
+    dropSprite: {fileID: 21300000, guid: d0ef27d6fd482e941a29b276e345a028, type: 3}
+    piecesPerTap: 5
+    accentColor: {r: 0.4862745, g: 0.9098039, b: 1, a: 1}
+  - foodId: spirulina
+    displayName: Spirulina
+    displayNameKey: ui.food.spirulina
+    shortName: Spirulina
+    rarityTag: RARE
+    rarityColor: {r: 0.28235295, g: 0.8784314, b: 0.5882353, a: 1}
+    expPerFeed: 35
+    packQuantity: 10
+    gemCost: 80
+    icon: {fileID: 21300000, guid: 7f7697f4313694743b083e0c327db605, type: 3}
+    dropSprite: {fileID: 21300000, guid: f3fb0d3bab55dff48b5ebfc3e46510f7, type: 3}
+    piecesPerTap: 5
+    accentColor: {r: 0.32156864, g: 0.92156863, b: 0.44705883, a: 1}
+  - foodId: shrimp
+    displayName: Dried Shrimp
+    displayNameKey: ui.food.shrimp
+    shortName: Shrimp
+    rarityTag: POPULAR
+    rarityColor: {r: 1, g: 0.7058824, b: 0.21960784, a: 1}
+    expPerFeed: 65
+    packQuantity: 10
+    gemCost: 150
+    icon: {fileID: 21300000, guid: bfd20ddbb2e07644bbe363aeb5acbb04, type: 3}
+    dropSprite: {fileID: 21300000, guid: abeb60ac7e6e007479d85641ce2b4a31, type: 3}
+    piecesPerTap: 5
+    accentColor: {r: 1, g: 0.8352941, b: 0.30980393, a: 1}
+  - foodId: silkworm
+    displayName: Silkworm
+    displayNameKey: ui.food.silkworm
+    shortName: Silkworm
+    rarityTag: BEST VALUE
+    rarityColor: {r: 0.9254902, g: 0.38431373, b: 1, a: 1}
+    expPerFeed: 120
+    packQuantity: 10
+    gemCost: 280
+    icon: {fileID: 21300000, guid: 196f04fdc78bda14db8fa5e5e57ab3ac, type: 3}
+    dropSprite: {fileID: 21300000, guid: 71b2a2d9ac81b0e4e8aedc65d222c51e, type: 3}
+    piecesPerTap: 5
+    accentColor: {r: 0.8392157, g: 0.50980395, b: 1, a: 1}
+  upgradeTiers:
+  - level: 1
+    expRequired: 100
+    gemBonusPercent: 2
+    auraLabel: Lv.1 Aura
+    auraTint: {r: 0.4862745, g: 0.9098039, b: 1, a: 1}
+  - level: 2
+    expRequired: 100
+    gemBonusPercent: 5
+    auraLabel: Lv.2 Aura
+    auraTint: {r: 0.32156864, g: 0.92156863, b: 0.44705883, a: 1}
+  - level: 3
+    expRequired: 100
+    gemBonusPercent: 7
+    auraLabel: Lv.3 Aura
+    auraTint: {r: 1, g: 0.8352941, b: 0.30980393, a: 1}
+  - level: 4
+    expRequired: 150
+    gemBonusPercent: 10
+    auraLabel: Lv.4 Aura
+    auraTint: {r: 1, g: 0.53333336, b: 0.26666668, a: 1}
+  - level: 5
+    expRequired: 0
+    gemBonusPercent: 12
+    auraLabel: Lv.5 MAX
+    auraTint: {r: 0.89411765, g: 0.47058824, b: 1, a: 1}

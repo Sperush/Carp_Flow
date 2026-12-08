@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: a0c74d88587e0494b986a1e5b00d95ce
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - m_ViewDataDictionary: {instanceID: 0}
+  - newFont: {fileID: 11400000, guid: 3941c788a2291354e832d3a465cc1cf9, type: 2}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

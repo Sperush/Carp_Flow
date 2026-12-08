@@ -1,0 +1,677 @@
+{
+  "sharedParameters": {
+    "startGem": 200,
+    "winsPerDay": 8,
+    "freeSpin": 1,
+    "adSpin": 1,
+    "paidSpin": 0,
+    "tasks": 4,
+    "taskBonusClaim": 1,
+    "gift": 1,
+    "bronze": 1,
+    "silver": 0,
+    "passActive": 0,
+    "passReward": 100,
+    "passDays": 30,
+    "firstRevive": 0.5,
+    "secondRevive": 0.1,
+    "hudPriceShare": 0.5,
+    "fishShare": 0.7,
+    "extraGemNetPerDay": 0,
+    "iap500": 0,
+    "iap1200": 0,
+    "iap3200": 0,
+    "iap7000": 0,
+    "iap16000": 0,
+    "StormUnlock": 5,
+    "StormUse": 3.3,
+    "StormGift": 3,
+    "StormAd": 0.3,
+    "RainbowUnlock": 10,
+    "RainbowUse": 2.2,
+    "RainbowGift": 3,
+    "RainbowAd": 0.3,
+    "VortexUnlock": 15,
+    "VortexUse": 1.4,
+    "VortexGift": 3,
+    "VortexAd": 0.3
+  },
+  "models": {
+    "baseline": {
+      "parameters": {
+        "oldNormalGem": 15,
+        "oldHardGem": 25,
+        "oldBossGem": 50,
+        "oldBonusGem": 30,
+        "oldAdSpinCap": 3,
+        "oldPaidSpinCap": 0,
+        "oldBronzeCap": 3,
+        "oldBonusGemAllTasks": 200,
+        "oldPaidSpinCost": 0,
+        "oldSilverCost": 300,
+        "oldReviveFirstCost": 0,
+        "oldReviveSecondCost": 0,
+        "oldMonoCost": 20,
+        "oldMonoChance": 0.5,
+        "oldMonoReward": 20,
+        "oldBiCost": 30,
+        "oldBiChance": 0.4,
+        "oldBiReward": 30,
+        "oldSpinEVGem": 52.58064516129032,
+        "oldSpinEVStorm": 0.0967741935483871,
+        "oldSpinEVRainbow": 0.07741935483870968,
+        "oldSpinEVVortex": 0.06451612903225806,
+        "oldTaskEVGem": 51.42857142857143,
+        "oldTaskEVStorm": 0.14285714285714285,
+        "oldTaskEVRainbow": 0.14285714285714285,
+        "oldTaskEVVortex": 0,
+        "oldGiftEVGem": 30,
+        "oldGiftEVStorm": 0,
+        "oldGiftEVRainbow": 0,
+        "oldGiftEVVortex": 0,
+        "oldBronzeEVGem": 25,
+        "oldBronzeEVStorm": 0.5,
+        "oldBronzeEVRainbow": 0,
+        "oldBronzeEVVortex": 0,
+        "oldSilverEVGem": 0,
+        "oldSilverEVStorm": 0.3333333333333333,
+        "oldSilverEVRainbow": 0.3333333333333333,
+        "oldSilverEVVortex": 0.3333333333333333,
+        "oldStormPrice": 100,
+        "oldRainbowPrice": 120,
+        "oldVortexPrice": 150
+      },
+      "registers": [
+        {
+          "label": "Ngày mô phỏng",
+          "formula": "min(30,max(0,floor(a)))",
+          "inputs": [
+            "EV ngày"
+          ]
+        },
+        {
+          "label": "Số màn đã thắng",
+          "formula": "a*min(20,max(1,floor(winsPerDay)))",
+          "inputs": [
+            "Ngày mô phỏng"
+          ]
+        },
+        {
+          "label": "Màn Normal",
+          "formula": "a<=120 ? [0,1,2,3,4,5,5,6,7,7,7,8,9,9,9,9,10,11,11,11,11,12,13,13,13,13,14,15,15,15,15,16,17,17,17,17,18,19,19,19,19,20,21,21,21,21,22,23,23,23,23,24,25,25,25,25,26,27,27,27,27,28,29,29,29,29,30,31,31,31,31,32,33,33,33,33,34,35,35,35,35,36,37,37,37,37,38,39,39,39,39,40,41,41,41,41,42,43,43,43,43,44,45,45,45,45,46,47,47,47,47,48,49,49,49,49,50,51,51,51,51][a+1] : 51+floor((a-120)/20)*8+[0,1,2,3,4,5,5,6,7,7,7,8,9,9,9,9,10,11,11,11,11,12,13,13,13,13,14,15,15,15,15,16,17,17,17,17,18,19,19,19,19,20,21,21,21,21,22,23,23,23,23,24,25,25,25,25,26,27,27,27,27,28,29,29,29,29,30,31,31,31,31,32,33,33,33,33,34,35,35,35,35,36,37,37,37,37,38,39,39,39,39,40,41,41,41,41,42,43,43,43,43,44,45,45,45,45,46,47,47,47,47,48,49,49,49,49,50,51,51,51,51][31+mod(a-120,20)]-15",
+          "inputs": [
+            "Số màn đã thắng"
+          ]
+        },
+        {
+          "label": "Màn Hard",
+          "formula": "a<=120 ? [0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,2,3,4,4,4,4,5,6,6,6,6,7,8,8,8,8,9,10,10,10,10,11,12,12,12,12,13,14,14,14,14,15,16,16,16,16,17,18,18,18,18,19,20,20,20,20,21,22,22,22,22,23,24,24,24,24,25,26,26,26,26,27,28,28,28,28,29,30,30,30,30,31,32,32,32,32,33,34,34,34,34,35,36,36,36,36,37,38,38,38,38,39,40,40,40,40,41,42,42,42,42,43,44,44][a+1] : 44+floor((a-120)/20)*8+[0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,2,3,4,4,4,4,5,6,6,6,6,7,8,8,8,8,9,10,10,10,10,11,12,12,12,12,13,14,14,14,14,15,16,16,16,16,17,18,18,18,18,19,20,20,20,20,21,22,22,22,22,23,24,24,24,24,25,26,26,26,26,27,28,28,28,28,29,30,30,30,30,31,32,32,32,32,33,34,34,34,34,35,36,36,36,36,37,38,38,38,38,39,40,40,40,40,41,42,42,42,42,43,44,44][31+mod(a-120,20)]-8",
+          "inputs": [
+            "Số màn đã thắng"
+          ]
+        },
+        {
+          "label": "Màn Boss",
+          "formula": "a<=120 ? [0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,12][a+1] : 12+floor((a-120)/20)*2+[0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,12][31+mod(a-120,20)]-3",
+          "inputs": [
+            "Số màn đã thắng"
+          ]
+        },
+        {
+          "label": "Màn Bonus",
+          "formula": "a<=120 ? [0,0,0,0,0,0,1,1,1,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13][a+1] : 13+floor((a-120)/20)*2+[0,0,0,0,0,0,1,1,1,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13][31+mod(a-120,20)]-4",
+          "inputs": [
+            "Số màn đã thắng"
+          ]
+        },
+        {
+          "label": "Gem thắng màn lũy kế",
+          "formula": "a*oldNormalGem+b*oldHardGem+c*oldBossGem+d*oldBonusGem",
+          "inputs": [
+            "Màn Normal",
+            "Màn Hard",
+            "Màn Boss",
+            "Màn Bonus"
+          ]
+        },
+        {
+          "label": "Gem lặp ròng mỗi ngày",
+          "formula": "(min(freeSpin,1)+min(adSpin,oldAdSpinCap)+min(paidSpin,oldPaidSpinCap))*oldSpinEVGem+min(tasks,4)*oldTaskEVGem+min(gift,1)*oldGiftEVGem+min(bronze,oldBronzeCap)*oldBronzeEVGem+silver*oldSilverEVGem+(tasks>=4 ? taskBonusClaim*oldBonusGemAllTasks : 0)-min(paidSpin,oldPaidSpinCap)*oldPaidSpinCost-silver*oldSilverCost-firstRevive*oldReviveFirstCost-secondRevive*oldReviveSecondCost+500*iap500+1200*iap1200+3200*iap3200+7000*iap7000+16000*iap16000+extraGemNetPerDay",
+          "inputs": []
+        },
+        {
+          "label": "Chi chúc phúc lũy kế",
+          "formula": "fishShare*((2*(a>=1)+(a>=2)+(a>=4)+(a>=7)+(a>=10)+(a>=12))*(oldMonoCost/oldMonoChance-oldMonoReward)+min(21,max(0,floor((a-16)/5)+1))*(oldBiCost/oldBiChance-oldBiReward))",
+          "inputs": [
+            "Số màn đã thắng"
+          ]
+        },
+        {
+          "label": "Storm quà mỗi ngày",
+          "formula": "(min(freeSpin,1)+min(adSpin,oldAdSpinCap)+min(paidSpin,oldPaidSpinCap))*oldSpinEVStorm+min(tasks,4)*oldTaskEVStorm+min(gift,1)*oldGiftEVStorm+min(bronze,oldBronzeCap)*oldBronzeEVStorm+silver*oldSilverEVStorm",
+          "inputs": []
+        },
+        {
+          "label": "Storm ngày mở",
+          "formula": "max(1,ceil((StormUnlock-1)/min(20,max(1,floor(winsPerDay)))))",
+          "inputs": []
+        },
+        {
+          "label": "Storm kho ngày mở",
+          "formula": "(a-1)*b+StormGift",
+          "inputs": [
+            "Storm ngày mở",
+            "Storm quà mỗi ngày"
+          ]
+        },
+        {
+          "label": "Storm thiếu mỗi ngày",
+          "formula": "StormUse-a",
+          "inputs": [
+            "Storm quà mỗi ngày"
+          ]
+        },
+        {
+          "label": "Storm số ngày đã mở",
+          "formula": "max(0,a-b+1)",
+          "inputs": [
+            "Ngày mô phỏng",
+            "Storm ngày mở"
+          ]
+        },
+        {
+          "label": "Storm số ngày tồn kho đủ",
+          "formula": "b>0 ? floor(a/b) : 0",
+          "inputs": [
+            "Storm kho ngày mở",
+            "Storm thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Storm mua lũy kế",
+          "formula": "(a<=b or d<=0) ? 0 : max(0,d*(b+1)-c-StormAd)+max(0,a-b-1)*max(0,d-StormAd)",
+          "inputs": [
+            "Storm số ngày đã mở",
+            "Storm số ngày tồn kho đủ",
+            "Storm kho ngày mở",
+            "Storm thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Storm tồn cuối ngày",
+          "formula": "a<=0 ? b*c : max(0,d-a*e)",
+          "inputs": [
+            "Storm số ngày đã mở",
+            "Ngày mô phỏng",
+            "Storm quà mỗi ngày",
+            "Storm kho ngày mở",
+            "Storm thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Rainbow quà mỗi ngày",
+          "formula": "(min(freeSpin,1)+min(adSpin,oldAdSpinCap)+min(paidSpin,oldPaidSpinCap))*oldSpinEVRainbow+min(tasks,4)*oldTaskEVRainbow+min(gift,1)*oldGiftEVRainbow+min(bronze,oldBronzeCap)*oldBronzeEVRainbow+silver*oldSilverEVRainbow",
+          "inputs": []
+        },
+        {
+          "label": "Rainbow ngày mở",
+          "formula": "max(1,ceil((RainbowUnlock-1)/min(20,max(1,floor(winsPerDay)))))",
+          "inputs": []
+        },
+        {
+          "label": "Rainbow kho ngày mở",
+          "formula": "(a-1)*b+RainbowGift",
+          "inputs": [
+            "Rainbow ngày mở",
+            "Rainbow quà mỗi ngày"
+          ]
+        },
+        {
+          "label": "Rainbow thiếu mỗi ngày",
+          "formula": "RainbowUse-a",
+          "inputs": [
+            "Rainbow quà mỗi ngày"
+          ]
+        },
+        {
+          "label": "Rainbow số ngày đã mở",
+          "formula": "max(0,a-b+1)",
+          "inputs": [
+            "Ngày mô phỏng",
+            "Rainbow ngày mở"
+          ]
+        },
+        {
+          "label": "Rainbow số ngày tồn kho đủ",
+          "formula": "b>0 ? floor(a/b) : 0",
+          "inputs": [
+            "Rainbow kho ngày mở",
+            "Rainbow thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Rainbow mua lũy kế",
+          "formula": "(a<=b or d<=0) ? 0 : max(0,d*(b+1)-c-RainbowAd)+max(0,a-b-1)*max(0,d-RainbowAd)",
+          "inputs": [
+            "Rainbow số ngày đã mở",
+            "Rainbow số ngày tồn kho đủ",
+            "Rainbow kho ngày mở",
+            "Rainbow thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Rainbow tồn cuối ngày",
+          "formula": "a<=0 ? b*c : max(0,d-a*e)",
+          "inputs": [
+            "Rainbow số ngày đã mở",
+            "Ngày mô phỏng",
+            "Rainbow quà mỗi ngày",
+            "Rainbow kho ngày mở",
+            "Rainbow thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Vortex quà mỗi ngày",
+          "formula": "(min(freeSpin,1)+min(adSpin,oldAdSpinCap)+min(paidSpin,oldPaidSpinCap))*oldSpinEVVortex+min(tasks,4)*oldTaskEVVortex+min(gift,1)*oldGiftEVVortex+min(bronze,oldBronzeCap)*oldBronzeEVVortex+silver*oldSilverEVVortex",
+          "inputs": []
+        },
+        {
+          "label": "Vortex ngày mở",
+          "formula": "max(1,ceil((VortexUnlock-1)/min(20,max(1,floor(winsPerDay)))))",
+          "inputs": []
+        },
+        {
+          "label": "Vortex kho ngày mở",
+          "formula": "(a-1)*b+VortexGift",
+          "inputs": [
+            "Vortex ngày mở",
+            "Vortex quà mỗi ngày"
+          ]
+        },
+        {
+          "label": "Vortex thiếu mỗi ngày",
+          "formula": "VortexUse-a",
+          "inputs": [
+            "Vortex quà mỗi ngày"
+          ]
+        },
+        {
+          "label": "Vortex số ngày đã mở",
+          "formula": "max(0,a-b+1)",
+          "inputs": [
+            "Ngày mô phỏng",
+            "Vortex ngày mở"
+          ]
+        },
+        {
+          "label": "Vortex số ngày tồn kho đủ",
+          "formula": "b>0 ? floor(a/b) : 0",
+          "inputs": [
+            "Vortex kho ngày mở",
+            "Vortex thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Vortex mua lũy kế",
+          "formula": "(a<=b or d<=0) ? 0 : max(0,d*(b+1)-c-VortexAd)+max(0,a-b-1)*max(0,d-VortexAd)",
+          "inputs": [
+            "Vortex số ngày đã mở",
+            "Vortex số ngày tồn kho đủ",
+            "Vortex kho ngày mở",
+            "Vortex thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Vortex tồn cuối ngày",
+          "formula": "a<=0 ? b*c : max(0,d-a*e)",
+          "inputs": [
+            "Vortex số ngày đã mở",
+            "Ngày mô phỏng",
+            "Vortex quà mỗi ngày",
+            "Vortex kho ngày mở",
+            "Vortex thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Gem mua booster lũy kế",
+          "formula": "a*(oldStormPrice*(1-hudPriceShare)+100*hudPriceShare)+b*(oldRainbowPrice*(1-hudPriceShare)+100*hudPriceShare)+c*(oldVortexPrice*(1-hudPriceShare)+100*hudPriceShare)",
+          "inputs": [
+            "Storm mua lũy kế",
+            "Rainbow mua lũy kế",
+            "Vortex mua lũy kế"
+          ]
+        },
+        {
+          "label": "Ví gem cuối ngày",
+          "formula": "startGem+b+a*c-d-e+passReward*passActive*a",
+          "inputs": [
+            "Ngày mô phỏng",
+            "Gem thắng màn lũy kế",
+            "Gem lặp ròng mỗi ngày",
+            "Chi chúc phúc lũy kế",
+            "Gem mua booster lũy kế"
+          ]
+        }
+      ],
+      "day30Target": 10612.751152073737
+    },
+    "proposal": {
+      "parameters": {
+        "newNormalGem": 18,
+        "newHardGem": 28,
+        "newBossGem": 55,
+        "newBonusGem": 33,
+        "newAdSpinCap": 1,
+        "newPaidSpinCap": 3,
+        "newBronzeCap": 1,
+        "newBonusGemAllTasks": 20,
+        "newPaidSpinCost": 80,
+        "newSilverCost": 120,
+        "newReviveFirstCost": 100,
+        "newReviveSecondCost": 150,
+        "newMonoCost": 30,
+        "newMonoChance": 0.5,
+        "newMonoReward": 20,
+        "newBiCost": 50,
+        "newBiChance": 0.5,
+        "newBiReward": 30,
+        "newSpinEVGem": 15.8,
+        "newSpinEVStorm": 0.17,
+        "newSpinEVRainbow": 0.13,
+        "newSpinEVVortex": 0.09,
+        "newTaskEVGem": 13.5,
+        "newTaskEVStorm": 0.17,
+        "newTaskEVRainbow": 0.17,
+        "newTaskEVVortex": 0.16,
+        "newGiftEVGem": 15,
+        "newGiftEVStorm": 0.17,
+        "newGiftEVRainbow": 0.17,
+        "newGiftEVVortex": 0.16,
+        "newBronzeEVGem": 18,
+        "newBronzeEVStorm": 0.4,
+        "newBronzeEVRainbow": 0,
+        "newBronzeEVVortex": 0,
+        "newSilverEVGem": 6,
+        "newSilverEVStorm": 0.3,
+        "newSilverEVRainbow": 0.25,
+        "newSilverEVVortex": 0.15,
+        "newStormPrice": 100,
+        "newRainbowPrice": 120,
+        "newVortexPrice": 150
+      },
+      "registers": [
+        {
+          "label": "Ngày mô phỏng",
+          "formula": "min(30,max(0,floor(a)))",
+          "inputs": [
+            "EV ngày"
+          ]
+        },
+        {
+          "label": "Số màn đã thắng",
+          "formula": "a*min(20,max(1,floor(winsPerDay)))",
+          "inputs": [
+            "Ngày mô phỏng"
+          ]
+        },
+        {
+          "label": "Màn Normal",
+          "formula": "a<=120 ? [0,1,2,3,4,5,5,6,7,7,7,8,9,9,9,9,10,11,11,11,11,12,13,13,13,13,14,15,15,15,15,16,17,17,17,17,18,19,19,19,19,20,21,21,21,21,22,23,23,23,23,24,25,25,25,25,26,27,27,27,27,28,29,29,29,29,30,31,31,31,31,32,33,33,33,33,34,35,35,35,35,36,37,37,37,37,38,39,39,39,39,40,41,41,41,41,42,43,43,43,43,44,45,45,45,45,46,47,47,47,47,48,49,49,49,49,50,51,51,51,51][a+1] : 51+floor((a-120)/20)*8+[0,1,2,3,4,5,5,6,7,7,7,8,9,9,9,9,10,11,11,11,11,12,13,13,13,13,14,15,15,15,15,16,17,17,17,17,18,19,19,19,19,20,21,21,21,21,22,23,23,23,23,24,25,25,25,25,26,27,27,27,27,28,29,29,29,29,30,31,31,31,31,32,33,33,33,33,34,35,35,35,35,36,37,37,37,37,38,39,39,39,39,40,41,41,41,41,42,43,43,43,43,44,45,45,45,45,46,47,47,47,47,48,49,49,49,49,50,51,51,51,51][31+mod(a-120,20)]-15",
+          "inputs": [
+            "Số màn đã thắng"
+          ]
+        },
+        {
+          "label": "Màn Hard",
+          "formula": "a<=120 ? [0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,2,3,4,4,4,4,5,6,6,6,6,7,8,8,8,8,9,10,10,10,10,11,12,12,12,12,13,14,14,14,14,15,16,16,16,16,17,18,18,18,18,19,20,20,20,20,21,22,22,22,22,23,24,24,24,24,25,26,26,26,26,27,28,28,28,28,29,30,30,30,30,31,32,32,32,32,33,34,34,34,34,35,36,36,36,36,37,38,38,38,38,39,40,40,40,40,41,42,42,42,42,43,44,44][a+1] : 44+floor((a-120)/20)*8+[0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,2,3,4,4,4,4,5,6,6,6,6,7,8,8,8,8,9,10,10,10,10,11,12,12,12,12,13,14,14,14,14,15,16,16,16,16,17,18,18,18,18,19,20,20,20,20,21,22,22,22,22,23,24,24,24,24,25,26,26,26,26,27,28,28,28,28,29,30,30,30,30,31,32,32,32,32,33,34,34,34,34,35,36,36,36,36,37,38,38,38,38,39,40,40,40,40,41,42,42,42,42,43,44,44][31+mod(a-120,20)]-8",
+          "inputs": [
+            "Số màn đã thắng"
+          ]
+        },
+        {
+          "label": "Màn Boss",
+          "formula": "a<=120 ? [0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,12][a+1] : 12+floor((a-120)/20)*2+[0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,12][31+mod(a-120,20)]-3",
+          "inputs": [
+            "Số màn đã thắng"
+          ]
+        },
+        {
+          "label": "Màn Bonus",
+          "formula": "a<=120 ? [0,0,0,0,0,0,1,1,1,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13][a+1] : 13+floor((a-120)/20)*2+[0,0,0,0,0,0,1,1,1,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,11,11,11,11,12,12,12,12,12,12,12,12,12,12,13,13,13,13,13,13][31+mod(a-120,20)]-4",
+          "inputs": [
+            "Số màn đã thắng"
+          ]
+        },
+        {
+          "label": "Gem thắng màn lũy kế",
+          "formula": "a*newNormalGem+b*newHardGem+c*newBossGem+d*newBonusGem",
+          "inputs": [
+            "Màn Normal",
+            "Màn Hard",
+            "Màn Boss",
+            "Màn Bonus"
+          ]
+        },
+        {
+          "label": "Gem lặp ròng mỗi ngày",
+          "formula": "(min(freeSpin,1)+min(adSpin,newAdSpinCap)+min(paidSpin,newPaidSpinCap))*newSpinEVGem+min(tasks,4)*newTaskEVGem+min(gift,1)*newGiftEVGem+min(bronze,newBronzeCap)*newBronzeEVGem+silver*newSilverEVGem+(tasks>=4 ? taskBonusClaim*newBonusGemAllTasks : 0)-min(paidSpin,newPaidSpinCap)*newPaidSpinCost-silver*newSilverCost-firstRevive*newReviveFirstCost-secondRevive*newReviveSecondCost+500*iap500+1200*iap1200+3200*iap3200+7000*iap7000+16000*iap16000+extraGemNetPerDay",
+          "inputs": []
+        },
+        {
+          "label": "Chi chúc phúc lũy kế",
+          "formula": "fishShare*((2*(a>=1)+(a>=2)+(a>=4)+(a>=7)+(a>=10)+(a>=12))*(newMonoCost/newMonoChance-newMonoReward)+min(21,max(0,floor((a-16)/5)+1))*(newBiCost/newBiChance-newBiReward))",
+          "inputs": [
+            "Số màn đã thắng"
+          ]
+        },
+        {
+          "label": "Storm quà mỗi ngày",
+          "formula": "(min(freeSpin,1)+min(adSpin,newAdSpinCap)+min(paidSpin,newPaidSpinCap))*newSpinEVStorm+min(tasks,4)*newTaskEVStorm+min(gift,1)*newGiftEVStorm+min(bronze,newBronzeCap)*newBronzeEVStorm+silver*newSilverEVStorm",
+          "inputs": []
+        },
+        {
+          "label": "Storm ngày mở",
+          "formula": "max(1,ceil((StormUnlock-1)/min(20,max(1,floor(winsPerDay)))))",
+          "inputs": []
+        },
+        {
+          "label": "Storm kho ngày mở",
+          "formula": "(a-1)*b+StormGift",
+          "inputs": [
+            "Storm ngày mở",
+            "Storm quà mỗi ngày"
+          ]
+        },
+        {
+          "label": "Storm thiếu mỗi ngày",
+          "formula": "StormUse-a",
+          "inputs": [
+            "Storm quà mỗi ngày"
+          ]
+        },
+        {
+          "label": "Storm số ngày đã mở",
+          "formula": "max(0,a-b+1)",
+          "inputs": [
+            "Ngày mô phỏng",
+            "Storm ngày mở"
+          ]
+        },
+        {
+          "label": "Storm số ngày tồn kho đủ",
+          "formula": "b>0 ? floor(a/b) : 0",
+          "inputs": [
+            "Storm kho ngày mở",
+            "Storm thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Storm mua lũy kế",
+          "formula": "(a<=b or d<=0) ? 0 : max(0,d*(b+1)-c-(StormAd/max(1,StormAd+RainbowAd+VortexAd)))+max(0,a-b-1)*max(0,d-(StormAd/max(1,StormAd+RainbowAd+VortexAd)))",
+          "inputs": [
+            "Storm số ngày đã mở",
+            "Storm số ngày tồn kho đủ",
+            "Storm kho ngày mở",
+            "Storm thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Storm tồn cuối ngày",
+          "formula": "a<=0 ? b*c : max(0,d-a*e)",
+          "inputs": [
+            "Storm số ngày đã mở",
+            "Ngày mô phỏng",
+            "Storm quà mỗi ngày",
+            "Storm kho ngày mở",
+            "Storm thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Rainbow quà mỗi ngày",
+          "formula": "(min(freeSpin,1)+min(adSpin,newAdSpinCap)+min(paidSpin,newPaidSpinCap))*newSpinEVRainbow+min(tasks,4)*newTaskEVRainbow+min(gift,1)*newGiftEVRainbow+min(bronze,newBronzeCap)*newBronzeEVRainbow+silver*newSilverEVRainbow",
+          "inputs": []
+        },
+        {
+          "label": "Rainbow ngày mở",
+          "formula": "max(1,ceil((RainbowUnlock-1)/min(20,max(1,floor(winsPerDay)))))",
+          "inputs": []
+        },
+        {
+          "label": "Rainbow kho ngày mở",
+          "formula": "(a-1)*b+RainbowGift",
+          "inputs": [
+            "Rainbow ngày mở",
+            "Rainbow quà mỗi ngày"
+          ]
+        },
+        {
+          "label": "Rainbow thiếu mỗi ngày",
+          "formula": "RainbowUse-a",
+          "inputs": [
+            "Rainbow quà mỗi ngày"
+          ]
+        },
+        {
+          "label": "Rainbow số ngày đã mở",
+          "formula": "max(0,a-b+1)",
+          "inputs": [
+            "Ngày mô phỏng",
+            "Rainbow ngày mở"
+          ]
+        },
+        {
+          "label": "Rainbow số ngày tồn kho đủ",
+          "formula": "b>0 ? floor(a/b) : 0",
+          "inputs": [
+            "Rainbow kho ngày mở",
+            "Rainbow thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Rainbow mua lũy kế",
+          "formula": "(a<=b or d<=0) ? 0 : max(0,d*(b+1)-c-(RainbowAd/max(1,StormAd+RainbowAd+VortexAd)))+max(0,a-b-1)*max(0,d-(RainbowAd/max(1,StormAd+RainbowAd+VortexAd)))",
+          "inputs": [
+            "Rainbow số ngày đã mở",
+            "Rainbow số ngày tồn kho đủ",
+            "Rainbow kho ngày mở",
+            "Rainbow thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Rainbow tồn cuối ngày",
+          "formula": "a<=0 ? b*c : max(0,d-a*e)",
+          "inputs": [
+            "Rainbow số ngày đã mở",
+            "Ngày mô phỏng",
+            "Rainbow quà mỗi ngày",
+            "Rainbow kho ngày mở",
+            "Rainbow thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Vortex quà mỗi ngày",
+          "formula": "(min(freeSpin,1)+min(adSpin,newAdSpinCap)+min(paidSpin,newPaidSpinCap))*newSpinEVVortex+min(tasks,4)*newTaskEVVortex+min(gift,1)*newGiftEVVortex+min(bronze,newBronzeCap)*newBronzeEVVortex+silver*newSilverEVVortex",
+          "inputs": []
+        },
+        {
+          "label": "Vortex ngày mở",
+          "formula": "max(1,ceil((VortexUnlock-1)/min(20,max(1,floor(winsPerDay)))))",
+          "inputs": []
+        },
+        {
+          "label": "Vortex kho ngày mở",
+          "formula": "(a-1)*b+VortexGift",
+          "inputs": [
+            "Vortex ngày mở",
+            "Vortex quà mỗi ngày"
+          ]
+        },
+        {
+          "label": "Vortex thiếu mỗi ngày",
+          "formula": "VortexUse-a",
+          "inputs": [
+            "Vortex quà mỗi ngày"
+          ]
+        },
+        {
+          "label": "Vortex số ngày đã mở",
+          "formula": "max(0,a-b+1)",
+          "inputs": [
+            "Ngày mô phỏng",
+            "Vortex ngày mở"
+          ]
+        },
+        {
+          "label": "Vortex số ngày tồn kho đủ",
+          "formula": "b>0 ? floor(a/b) : 0",
+          "inputs": [
+            "Vortex kho ngày mở",
+            "Vortex thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Vortex mua lũy kế",
+          "formula": "(a<=b or d<=0) ? 0 : max(0,d*(b+1)-c-(VortexAd/max(1,StormAd+RainbowAd+VortexAd)))+max(0,a-b-1)*max(0,d-(VortexAd/max(1,StormAd+RainbowAd+VortexAd)))",
+          "inputs": [
+            "Vortex số ngày đã mở",
+            "Vortex số ngày tồn kho đủ",
+            "Vortex kho ngày mở",
+            "Vortex thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Vortex tồn cuối ngày",
+          "formula": "a<=0 ? b*c : max(0,d-a*e)",
+          "inputs": [
+            "Vortex số ngày đã mở",
+            "Ngày mô phỏng",
+            "Vortex quà mỗi ngày",
+            "Vortex kho ngày mở",
+            "Vortex thiếu mỗi ngày"
+          ]
+        },
+        {
+          "label": "Gem mua booster lũy kế",
+          "formula": "a*newStormPrice+b*newRainbowPrice+c*newVortexPrice",
+          "inputs": [
+            "Storm mua lũy kế",
+            "Rainbow mua lũy kế",
+            "Vortex mua lũy kế"
+          ]
+        },
+        {
+          "label": "Ví gem cuối ngày",
+          "formula": "startGem+b+a*c-d-e+passReward*passActive*min(a,passDays)",
+          "inputs": [
+            "Ngày mô phỏng",
+            "Gem thắng màn lũy kế",
+            "Gem lặp ròng mỗi ngày",
+            "Chi chúc phúc lũy kế",
+            "Gem mua booster lũy kế"
+          ]
+        }
+      ],
+      "day30Target": 1014.0000000000013
+    }
+  }
+}

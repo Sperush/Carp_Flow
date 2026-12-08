@@ -1,0 +1,142 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c4c264c6eb887049b16bf287e6878d9, type: 3}
+  m_Name: ChapterMonetizationConfig
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.Data.ChapterMonetizationConfig
+  levelsPerChapter: 15
+  dailySoundTrialAdsPerDay: 3
+  defaultDailyTrialPackId: lunar_festival
+  chapters:
+  - chapterNumber: 1
+    startLevel: 1
+    clearLevel: 15
+    isDefaultFree: 1
+    themeId: default
+    themeName: Classic Zen
+    themeSubtitle: Peaceful stone pond & cherry blossoms
+    scopeTags:
+    - Home
+    - Map
+    - Gameplay
+    previewSprite: {fileID: 21300000, guid: 7763c34f954174f4c893593e19a89215, type: 3}
+    heroPreviewSprite: {fileID: 21300000, guid: d0d8a0a0d80a3af488a165e5672a3d7d, type: 3}
+    wideBannerSprite: {fileID: 21300000, guid: 7763c34f954174f4c893593e19a89215, type: 3}
+    unlockShowcaseSprite: {fileID: 21300000, guid: 25f8a521f6e50b445aa001fd43113b3e, type: 3}
+    themeAccentColor: {r: 0.2509804, g: 0.78431374, b: 1, a: 1}
+    exclusiveSoundPackId: 
+    exclusiveSoundTitle: 
+    exclusiveSoundSubtitle: 
+    offerDurationHours: 24
+    basicGemCost: 0
+    basicIapProductId: 
+    basicPriceLabel: $2.99
+    basicOldPriceLabel: $4.99
+    bundleIapProductId: 
+    bundlePriceLabel: $3.99
+    bundleOldPriceLabel: $6.99
+    bundleBoosterEach: 2
+    shopGemCost: 0
+    shopIapProductId: 
+    shopPriceLabel: $4.99
+  - chapterNumber: 2
+    startLevel: 16
+    clearLevel: 30
+    isDefaultFree: 0
+    themeId: halloween
+    themeName: Halloween Harvest
+    themeSubtitle: Spooky pond, lanterns & mist
+    scopeTags:
+    - Home
+    - Map
+    - Gameplay
+    previewSprite: {fileID: 21300000, guid: ac24bddbceb2df0469f600940144363c, type: 3}
+    heroPreviewSprite: {fileID: 21300000, guid: 7fd0140a258451c4fa538f8e5cf2960b, type: 3}
+    wideBannerSprite: {fileID: 21300000, guid: 1662c6967925b6645a64881bbdc969e8, type: 3}
+    unlockShowcaseSprite: {fileID: 21300000, guid: 707a118d17b7d5f44930bb941b4d2f1f, type: 3}
+    themeAccentColor: {r: 0.7058824, g: 0.42352942, b: 1, a: 1}
+    exclusiveSoundPackId: theme_halloween_party
+    exclusiveSoundTitle: Spooky Sound Pack
+    exclusiveSoundSubtitle: Theremin & cauldron
+    offerDurationHours: 24
+    basicGemCost: 650
+    basicIapProductId: com.carpflow.theme_halloween_basic
+    basicPriceLabel: $2.99
+    basicOldPriceLabel: $4.99
+    bundleIapProductId: com.carpflow.theme_halloween_bundle
+    bundlePriceLabel: $3.99
+    bundleOldPriceLabel: $6.99
+    bundleBoosterEach: 2
+    shopGemCost: 1000
+    shopIapProductId: com.carpflow.theme_halloween
+    shopPriceLabel: $4.99
+  - chapterNumber: 3
+    startLevel: 31
+    clearLevel: 45
+    isDefaultFree: 0
+    themeId: christmas
+    themeName: Christmas Frost
+    themeSubtitle: Snowy pines, frost & glacier pond
+    scopeTags:
+    - Home
+    - Map
+    - Gameplay
+    previewSprite: {fileID: 21300000, guid: 2ccbab561be7eda4185574a80c04d839, type: 3}
+    heroPreviewSprite: {fileID: 21300000, guid: 9920a1d30968dbd409ece35755b182e5, type: 3}
+    wideBannerSprite: {fileID: 21300000, guid: 5604ef4a559c04747a7acbe4b20b61a9, type: 3}
+    unlockShowcaseSprite: {fileID: 21300000, guid: c4e0559667034c94a80ca9913a188c2f, type: 3}
+    themeAccentColor: {r: 0.28235295, g: 0.8392157, b: 1, a: 1}
+    exclusiveSoundPackId: theme_christmas_noel
+    exclusiveSoundTitle: Christmas Jingle
+    exclusiveSoundSubtitle: Sleigh bells & cathedral chimes
+    offerDurationHours: 24
+    basicGemCost: 650
+    basicIapProductId: com.carpflow.theme_christmas_basic
+    basicPriceLabel: $2.99
+    basicOldPriceLabel: $4.99
+    bundleIapProductId: com.carpflow.theme_christmas_bundle
+    bundlePriceLabel: $3.99
+    bundleOldPriceLabel: $6.99
+    bundleBoosterEach: 2
+    shopGemCost: 1000
+    shopIapProductId: com.carpflow.theme_christmas
+    shopPriceLabel: $4.99
+  - chapterNumber: 4
+    startLevel: 46
+    clearLevel: 60
+    isDefaultFree: 0
+    themeId: tet
+    themeName: "T\u1EBFt Lunar Year"
+    themeSubtitle: Blossoms, lanterns & golden pond
+    scopeTags:
+    - Home
+    - Map
+    - Gameplay
+    previewSprite: {fileID: 21300000, guid: 26b43359e4ed49e498413867a38f6891, type: 3}
+    heroPreviewSprite: {fileID: 21300000, guid: d86887dbcccee7f409780e8c02b67de6, type: 3}
+    wideBannerSprite: {fileID: 21300000, guid: 221d2334b41a5b147b71420c8a31b025, type: 3}
+    unlockShowcaseSprite: {fileID: 21300000, guid: 98cbfe834d364e146b9bf99736eda27f, type: 3}
+    themeAccentColor: {r: 1, g: 0.43137255, b: 0.28235295, a: 1}
+    exclusiveSoundPackId: theme_tet_xuan
+    exclusiveSoundTitle: "T\u1EBFt Fireworks"
+    exclusiveSoundSubtitle: "\u0110\xE0n Tranh, lion drums & fireworks"
+    offerDurationHours: 24
+    basicGemCost: 650
+    basicIapProductId: com.carpflow.theme_tet_basic
+    basicPriceLabel: $2.99
+    basicOldPriceLabel: $4.99
+    bundleIapProductId: com.carpflow.theme_tet_bundle
+    bundlePriceLabel: $3.99
+    bundleOldPriceLabel: $6.99
+    bundleBoosterEach: 2
+    shopGemCost: 1000
+    shopIapProductId: com.carpflow.theme_tet
+    shopPriceLabel: $4.99

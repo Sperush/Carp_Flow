@@ -1,0 +1,20 @@
+{
+    "name": "Sperush.Advertisement.AdmobMaxFighter",
+    "rootNamespace": "Sperush.Advertisement.AdmobMaxFighter",
+    "references": [
+        "Sperush.Advertisement",
+        "Sperush",
+        "MaxSdk.Scripts",
+        "AdjustSdk.Scripts",
+        "GoogleMobileAds.Mediation.AppLovin.Api",
+        "GoogleMobleAds.BannerRefresh",
+        "Sperush.Advertisement.Admob"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "noEngineReferences": false
+}

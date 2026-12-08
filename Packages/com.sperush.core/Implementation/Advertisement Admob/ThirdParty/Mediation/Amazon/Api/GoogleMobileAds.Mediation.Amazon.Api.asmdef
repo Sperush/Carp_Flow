@@ -1,0 +1,20 @@
+{
+    "name": "GoogleMobileAds.Mediation.Amazon.Api",
+    "rootNamespace": "",
+    "references": [
+        "GoogleMobileAds.Api.Mediation",
+        "GoogleMobileAds.Mediation.Amazon.Mediation",
+        "GoogleMobileAds.Mediation.Amazon.Common",
+        "GoogleMobileAds.Mediation.Amazon.Android",
+        "GoogleMobileAds.Mediation.Amazon.iOS"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

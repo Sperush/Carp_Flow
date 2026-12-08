@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 6af59827f80779a4b9b82d6b77bb4074
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 300626
+  packageName: Anti Cheat Pro | Keep hackers & cheaters away | v2026
+  packageVersion: 2026.4.1
+  assetPath: Assets/GUPS/AntiCheat/Demos/Demo_Memory/Source/Punisher/ShowMessagePunisher.cs
+  uploadId: 1012334

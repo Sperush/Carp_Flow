@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="855" height="1846" viewBox="0 0 855 1846">
+  <title>Settings Screen - Editable Layers</title>
+  <defs>
+    <linearGradient id="sett_wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5E3119"/>
+      <stop offset="100%" stop-color="#2D1509"/>
+    </linearGradient>
+    <linearGradient id="bamboo_on" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#AEEA00"/>
+      <stop offset="100%" stop-color="#64DD17"/>
+    </linearGradient>
+    <linearGradient id="bamboo_off" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#BDBDBD"/>
+      <stop offset="100%" stop-color="#757575"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. Dimmed Background -->
+  <rect id="Overlay" width="855" height="1846" fill="#140904" fill-opacity="0.8"/>
+
+  <!-- 2. Settings Window Container -->
+  <g id="Layer_Settings_Dialog" transform="translate(85, 300)">
+    <rect id="Frame_Bg" width="685" height="960" rx="32" fill="url(#sett_wood)" stroke="#220D04" stroke-width="6"/>
+    <rect id="Inner_Bg" x="18" y="20" width="649" height="920" rx="22" fill="#241208"/>
+    <rect id="Gold_Border" x="26" y="28" width="633" height="904" rx="16" fill="none" stroke="#DDA853" stroke-width="3" stroke-dasharray="14 7"/>
+
+    <!-- Tiêu đề: SETTINGS -->
+    <g id="Header_Settings" transform="translate(342, 60)">
+      <rect x="-180" y="-35" width="360" height="70" rx="16" fill="#FDF3E3" stroke="#934D21" stroke-width="3"/>
+      <text id="Txt_Title_Settings" x="0" y="12" fill="#5D2800" font-family="'Impact', 'Arial Black', sans-serif" font-size="38" font-weight="bold" text-anchor="middle">SETTINGS</text>
+    </g>
+
+    <!-- Nút Đóng (Close Button X) -->
+    <g id="Btn_Close_X" transform="translate(610, 20)">
+      <circle cx="28" cy="28" r="26" fill="#D32F2F" stroke="#FFE082" stroke-width="3"/>
+      <text x="28" y="38" fill="#FFFFFF" font-family="'Arial Black', sans-serif" font-size="28" font-weight="bold" text-anchor="middle">X</text>
+    </g>
+
+    <!-- HÀNG 1: MUSIC TOGGLE -->
+    <g id="Row_1_Music" transform="translate(50, 160)">
+      <rect width="585" height="90" rx="18" fill="#F5E8D3" stroke="#8D5531" stroke-width="2"/>
+      <text id="Txt_Label_Music" x="35" y="54" fill="#3D1D0D" font-family="'Inter', sans-serif" font-size="28" font-weight="bold">Music (Âm nhạc)</text>
+      <!-- Toggle Button Ống Tre ON -->
+      <g id="Toggle_Music" transform="translate(420, 20)">
+        <rect width="130" height="50" rx="25" fill="url(#bamboo_on)" stroke="#33691E" stroke-width="2"/>
+        <circle cx="105" cy="25" r="21" fill="#FFFFFF"/>
+        <text id="Txt_Toggle_Music" x="48" y="34" fill="#FFFFFF" font-family="'Impact', sans-serif" font-size="22" font-weight="bold" text-anchor="middle">ON</text>
+      </g>
+    </g>
+
+    <!-- HÀNG 2: SOUND FX TOGGLE -->
+    <g id="Row_2_Sound_FX" transform="translate(50, 280)">
+      <rect width="585" height="90" rx="18" fill="#F5E8D3" stroke="#8D5531" stroke-width="2"/>
+      <text id="Txt_Label_Sound" x="35" y="54" fill="#3D1D0D" font-family="'Inter', sans-serif" font-size="28" font-weight="bold">Sound FX (Hiệu ứng)</text>
+      <g id="Toggle_Sound" transform="translate(420, 20)">
+        <rect width="130" height="50" rx="25" fill="url(#bamboo_on)" stroke="#33691E" stroke-width="2"/>
+        <circle cx="105" cy="25" r="21" fill="#FFFFFF"/>
+        <text id="Txt_Toggle_Sound" x="48" y="34" fill="#FFFFFF" font-family="'Impact', sans-serif" font-size="22" font-weight="bold" text-anchor="middle">ON</text>
+      </g>
+    </g>
+
+    <!-- HÀNG 3: VIBRATION TOGGLE -->
+    <g id="Row_3_Vibration" transform="translate(50, 400)">
+      <rect width="585" height="90" rx="18" fill="#F5E8D3" stroke="#8D5531" stroke-width="2"/>
+      <text id="Txt_Label_Vibe" x="35" y="54" fill="#3D1D0D" font-family="'Inter', sans-serif" font-size="28" font-weight="bold">Vibration (Rung)</text>
+      <g id="Toggle_Vibration" transform="translate(420, 20)">
+        <rect width="130" height="50" rx="25" fill="url(#bamboo_off)" stroke="#424242" stroke-width="2"/>
+        <circle cx="25" cy="25" r="21" fill="#FFFFFF"/>
+        <text id="Txt_Toggle_Vibe" x="80" y="34" fill="#FFFFFF" font-family="'Impact', sans-serif" font-size="22" font-weight="bold" text-anchor="middle">OFF</text>
+      </g>
+    </g>
+
+    <!-- HÀNG 4: LANGUAGE -->
+    <g id="Row_4_Language" transform="translate(50, 520)">
+      <rect width="585" height="90" rx="18" fill="#F5E8D3" stroke="#8D5531" stroke-width="2"/>
+      <text id="Txt_Label_Lang" x="35" y="54" fill="#3D1D0D" font-family="'Inter', sans-serif" font-size="28" font-weight="bold">Language</text>
+      <g id="Box_Language_Select" transform="translate(320, 15)">
+        <rect width="230" height="60" rx="12" fill="#5D2800" stroke="#E5B25D" stroke-width="2"/>
+        <text id="Txt_Current_Lang" x="115" y="38" fill="#FFFFFF" font-family="'Inter', sans-serif" font-size="24" font-weight="bold" text-anchor="middle">Tiếng Việt</text>
+      </g>
+    </g>
+
+    <!-- HÀNG 5: SAVE PROGRESS -->
+    <g id="Row_5_Cloud_Save" transform="translate(50, 640)">
+      <rect width="585" height="90" rx="18" fill="#F5E8D3" stroke="#8D5531" stroke-width="2"/>
+      <text id="Txt_Label_Save" x="35" y="54" fill="#3D1D0D" font-family="'Inter', sans-serif" font-size="28" font-weight="bold">Save Progress</text>
+      <g id="Btn_Connect_Account" transform="translate(350, 15)">
+        <rect width="200" height="60" rx="12" fill="#2E7D32" stroke="#FFFFFF" stroke-width="2"/>
+        <text id="Txt_Btn_Connect" x="100" y="38" fill="#FFFFFF" font-family="'Inter', sans-serif" font-size="22" font-weight="bold" text-anchor="middle">CONNECTED</text>
+      </g>
+    </g>
+
+    <!-- CÁC NÚT PHỤ BÊN DƯỚI -->
+    <g id="Row_Footer_Buttons" transform="translate(50, 780)">
+      <g id="Btn_Support">
+        <rect width="275" height="80" rx="16" fill="#8D431B" stroke="#E5B25D" stroke-width="2"/>
+        <text id="Txt_Btn_Support" x="137" y="48" fill="#FFFFFF" font-family="'Inter', sans-serif" font-size="24" font-weight="bold" text-anchor="middle">HELP &amp; SUPPORT</text>
+      </g>
+      <g id="Btn_Privacy" transform="translate(310, 0)">
+        <rect width="275" height="80" rx="16" fill="#8D431B" stroke="#E5B25D" stroke-width="2"/>
+        <text id="Txt_Btn_Privacy" x="137" y="48" fill="#FFFFFF" font-family="'Inter', sans-serif" font-size="24" font-weight="bold" text-anchor="middle">PRIVACY POLICY</text>
+      </g>
+    </g>
+  </g>
+</svg>

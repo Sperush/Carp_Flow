@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19ec9481072faa54eb8be8bb859285e5, type: 3}
+  m_Name: SoundPackCatalog
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.SoundPackCatalog
+  defaultPackId: zen_classic
+  forceCatalogDefaultAtRuntime: 0
+  packs:
+  - {fileID: 11400000, guid: a8d33dcc787db0f408151f7abca6d006, type: 2}
+  - {fileID: 11400000, guid: 15bdfe33e72be494ab838e8e4504a2c2, type: 2}
+  - {fileID: 11400000, guid: 4c4c1add2386e1649b030d441a1db641, type: 2}
+  - {fileID: 11400000, guid: 3a9b28f4d325b97439673ba69951e810, type: 2}
+  - {fileID: 11400000, guid: 8b46def4e8e95084e9915fd4771810a9, type: 2}
+  - {fileID: 11400000, guid: 370946250312579498133543fc9c065b, type: 2}
+  - {fileID: 11400000, guid: a41e2e67af8c07c46ab30e5c6a8057ba, type: 2}
+  - {fileID: 11400000, guid: 7fdf8117b31f76248b36fff4c50f507c, type: 2}
+  - {fileID: 11400000, guid: 80fe85106e69f8f42a53a0da61882374, type: 2}
+  - {fileID: 11400000, guid: c57d319b7ca2457468c05b41b537bac5, type: 2}
+  - {fileID: 11400000, guid: fa437a524ad272743be5c1ee9d364521, type: 2}
+  - {fileID: 11400000, guid: ae12e0fcf2936c24a98c0d875ec2ad32, type: 2}
+  - {fileID: 11400000, guid: b5197b28fc5ca73458d98fa93e709dba, type: 2}
+  - {fileID: 11400000, guid: 4dc0f1ab47412e84faa197dfa3cc9385, type: 2}
+  - {fileID: 11400000, guid: 263b234e03f6a6b48b8c4ca86f207342, type: 2}
+  - {fileID: 11400000, guid: 43af640c9f58572448f1565886c57f8a, type: 2}
+  - {fileID: 11400000, guid: e593a3b273222544990a0b980d7f5dae, type: 2}
+  - {fileID: 11400000, guid: f1974a531716f3a45a2d774578d456c8, type: 2}

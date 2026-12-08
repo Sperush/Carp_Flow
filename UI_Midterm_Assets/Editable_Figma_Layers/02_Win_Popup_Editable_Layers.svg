@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="855" height="1846" viewBox="0 0 855 1846">
+  <title>Win Screen - Editable Layers</title>
+  <defs>
+    <linearGradient id="popup_wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7A3E1D"/>
+      <stop offset="100%" stop-color="#3D1D0D"/>
+    </linearGradient>
+    <linearGradient id="green_btn_grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8CE82A"/>
+      <stop offset="100%" stop-color="#389E06"/>
+    </linearGradient>
+    <linearGradient id="gold_grad_2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF2A3"/>
+      <stop offset="50%" stop-color="#FBB034"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. Dimmed Background -->
+  <g id="Layer_01_Dimmed_Overlay">
+    <rect width="855" height="1846" fill="#140904" fill-opacity="0.8"/>
+  </g>
+
+  <!-- 2. Popup Dialog Container -->
+  <g id="Layer_02_Win_Dialog" transform="translate(75, 220)">
+    <!-- Mái Cổng Torii Đền Thờ -->
+    <g id="Torii_Roof" transform="translate(352, -20)">
+      <path d="M -260 0 L 260 0 L 240 25 L -240 25 Z" fill="#D32F2F" stroke="#260C02" stroke-width="4"/>
+      <rect x="-180" y="25" width="360" height="15" fill="#8D2114"/>
+      <rect x="-150" y="40" width="30" height="40" fill="#D32F2F"/>
+      <rect x="120" y="40" width="30" height="40" fill="#D32F2F"/>
+    </g>
+
+    <!-- Khung gỗ sơn mài chính -->
+    <rect id="Popup_Wood_Frame" width="705" height="1100" rx="36" fill="url(#popup_wood)" stroke="#241006" stroke-width="6"/>
+    <rect id="Popup_Inner_Tray" x="18" y="20" width="669" height="1060" rx="26" fill="#241208"/>
+    <rect id="Gold_Inner_Border" x="26" y="28" width="653" height="1044" rx="20" fill="none" stroke="#DDA853" stroke-width="3" stroke-dasharray="16 8"/>
+
+    <!-- Banner Cuộn Thư Tiêu Đề: LEVEL CLEAR! -->
+    <g id="Title_Banner" transform="translate(352, 100)">
+      <rect x="-240" y="-45" width="480" height="90" rx="18" fill="url(#gold_grad_2)" stroke="#5D2800" stroke-width="4"/>
+      <text id="Txt_Victory_Title" x="0" y="15" fill="#4A1E02" font-family="'Impact', 'Arial Black', sans-serif" font-size="46" font-weight="bold" text-anchor="middle">LEVEL CLEAR!</text>
+    </g>
+
+    <!-- 3 Ngôi Sao Vàng Đánh Giá -->
+    <g id="Group_3_Stars" transform="translate(352, 260)">
+      <polygon id="Star_Left" points="-140,-35 -127,-2 -92,-2 -120,19 -109,52 -140,32 -171,52 -160,19 -188,-2 -153,-2" fill="url(#gold_grad_2)" stroke="#B45309" stroke-width="3"/>
+      <polygon id="Star_Center" points="0,-55 16,-15 58,-15 24,11 37,51 0,27 -37,51 -24,11 -58,-15 -16,-15" fill="url(#gold_grad_2)" stroke="#B45309" stroke-width="3"/>
+      <polygon id="Star_Right" points="140,-35 153,-2 188,-2 160,19 171,52 140,32 109,52 120,19 92,-2 127,-2" fill="url(#gold_grad_2)" stroke="#B45309" stroke-width="3"/>
+    </g>
+
+    <!-- Bảng Điểm Số (Score Box) -->
+    <g id="Score_Box" transform="translate(152, 380)">
+      <rect width="400" height="120" rx="20" fill="#42210F" stroke="#E5B25D" stroke-width="3"/>
+      <text id="Txt_Score_Label" x="200" y="42" fill="#E5C7A9" font-family="'Inter', sans-serif" font-size="24" font-weight="bold" text-anchor="middle">SCORE:</text>
+      <text id="Txt_Score_Number" x="200" y="95" fill="#FFFFFF" font-family="'Impact', sans-serif" font-size="52" font-weight="bold" text-anchor="middle">85,420</text>
+    </g>
+
+    <!-- Rương Thưởng Sushi Báu Vật -->
+    <g id="Reward_Chest" transform="translate(202, 540)">
+      <rect x="0" y="50" width="300" height="160" rx="16" fill="#8D431B" stroke="#3D1D0D" stroke-width="4"/>
+      <path d="M 0 50 Q 150 -10 300 50 Z" fill="#A85223" stroke="#3D1D0D" stroke-width="4"/>
+      <circle cx="100" cy="100" r="24" fill="#FFA000" stroke="#FFE082" stroke-width="2"/>
+      <circle cx="150" cy="80" r="28" fill="#FFA000" stroke="#FFE082" stroke-width="2"/>
+      <circle cx="200" cy="100" r="24" fill="#FFA000" stroke="#FFE082" stroke-width="2"/>
+      <text id="Txt_Coins_Won" x="150" y="160" fill="#FFE082" font-family="'Impact', sans-serif" font-size="28" text-anchor="middle">+150 COINS</text>
+    </g>
+
+    <!-- Mascot Mèo Thần Tài Ăn Mừng -->
+    <g id="Mascot_Celebration" transform="translate(520, 500)">
+      <ellipse cx="60" cy="65" rx="55" ry="50" fill="#FFFFFF" stroke="#42210B" stroke-width="3"/>
+      <path d="M 35 60 Q 45 70 55 60" fill="none" stroke="#261003" stroke-width="4" stroke-linecap="round"/>
+      <path d="M 70 60 Q 80 70 90 60" fill="none" stroke="#261003" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- Nút Bấm: NEXT LEVEL (Editable Text & Frame) -->
+    <g id="Btn_Next_Level" transform="translate(230, 880)">
+      <rect id="Next_Btn_Bg" width="380" height="110" rx="30" fill="url(#green_btn_grad)" stroke="#FFFFFF" stroke-width="4"/>
+      <circle cx="25" cy="25" r="10" fill="#FFC1CC"/>
+      <circle cx="355" cy="25" r="10" fill="#FFC1CC"/>
+      <text id="Txt_Btn_Next" x="190" y="68" fill="#FFFFFF" font-family="'Impact', 'Arial Black', sans-serif" font-size="40" font-weight="bold" text-anchor="middle">NEXT LEVEL</text>
+    </g>
+
+    <!-- Nút Chơi Lại (Replay Button) -->
+    <g id="Btn_Replay" transform="translate(90, 880)">
+      <circle id="Replay_Circle" cx="55" cy="55" r="50" fill="#6B3919" stroke="#E5B25D" stroke-width="4"/>
+      <path d="M 40 55 A 16 16 0 1 1 56 71 L 56 60 M 56 71 L 68 71" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+      <text id="Txt_Btn_Replay" x="55" y="125" fill="#E5C7A9" font-family="'Inter', sans-serif" font-size="18" font-weight="bold" text-anchor="middle">REPLAY</text>
+    </g>
+  </g>
+</svg>

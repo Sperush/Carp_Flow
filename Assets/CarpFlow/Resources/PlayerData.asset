@@ -1,0 +1,165 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95babd025fa4de342a04f1750166720a, type: 3}
+  m_Name: PlayerData
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.Core.PlayerData
+  saveType: 0
+  version: 1
+  level: 21
+  levelCurve: default
+  gems: 80
+  walletInitialized: 1
+  boosters: 010000000000000001000000
+  boosterUnlocked: 000000
+  music: 1
+  sound: 1
+  haptic: 1
+  musicVolume: 1
+  sfxVolume: 1
+  audioVolumeInitialized: 1
+  colorblindGlyphs: 0
+  noAds: 0
+  rated: 0
+  languageCode: en
+  themeId: christmas
+  lastCatalogDefaultThemeId: christmas
+  soundPackId: cartoon_boing_comedy
+  unlockedSoundPackIds:
+  - samurai_taiko_epic
+  - neon_arcade_8bit
+  - velvet_jazz_lounge
+  - sakura_musicbox_dream
+  - tropical_kalimba_breeze
+  - moonlit_halloween
+  - crystal_aurora
+  - deep_heal_singing_bowl
+  - street_hiphop_koi
+  - cartoon_boing_comedy
+  - cheeky_pizzicato_prank
+  - funky_disco_groove
+  - lunar_festival
+  - lofi_rain_garden
+  dailyDate: 2026-12-09
+  dailyTaskIds: 000000000200000004000000080000000b000000
+  dailyTaskRewards:
+  - type: 1
+    amount: 1
+    weight: 4
+  - type: 0
+    amount: 10
+    weight: 45
+  - type: 0
+    amount: 10
+    weight: 45
+  - type: 0
+    amount: 15
+    weight: 35
+  - type: 0
+    amount: 10
+    weight: 45
+  dailyProgress: 0100000000000000000000000000000000000000
+  dailyClaimed: 0000000000
+  dailyBonusClaimed: 0
+  dailyMilestonesClaimed: 0000000000
+  winStreak: 0
+  bestWinStreak: 0
+  winStreakChestsClaimed: 0
+  streakMilestone1Claimed: 0
+  streakMilestone2Claimed: 0
+  spinDate: 2026-12-09
+  freeSpinsUsed: 0
+  adSpinsUsed: 0
+  gemSpinsUsed: 0
+  spinBonusProgress: 0
+  spinBonusClaimedToday: 0
+  rareRainbowFish: 0
+  rareFishExpiryUtcTicks: 
+  infiniteHeartsExpiryUtcTicks: 0
+  hearts: 5
+  lastHeartRegenUtcTicks: 0
+  giftDate: 
+  chestDate: 2026-12-09
+  chestAdClaims: 0
+  hudBoosterAdDate: 
+  hudBoosterAdClaims: 0
+  passActive: 0
+  passExpiresUtcTicks: 0
+  passDaysClaimed: 0
+  passFreeAdsLeft: 0
+  passClaimDate: 
+  starterPackPurchased: 0
+  freeAdSkipsLeft: 0
+  levelsWon: 0
+  levelsPlayedSinceInterstitial: 0
+  levelBestStars: 
+  lastSeenFeatureUnlockLevel: 21
+  challengeStage: 1
+  challengeBestStars: 0000000000000000000000000000000000000000
+  challengeChestClaimed: 0
+  challengeBonusScore: 0
+  challengeSeasonId: 49
+  totalChallengeStars: 0
+  lastKnownLeagueRank: 0
+  pendingLeagueRewardGems: 0
+  pendingLeagueRewardRank: 0
+  pendingLeagueRewardSeason: 0
+  globalSeasonId: 202612
+  monthlyChallengeStars: 0
+  lastKnownGlobalRank: 0
+  pendingGlobalRewardGems: 0
+  pendingGlobalRewardRank: 0
+  pendingGlobalRewardSeason: 0
+  lastSettledWeeklyRewardSeason: 0
+  lastSettledMonthlyRewardSeason: 0
+  tutorialsDone:
+  - mechanic_cloud
+  - mechanic_cave
+  - basic_flow
+  - booster_dragon_storm
+  - booster_vortex
+  - pond_swipe
+  - booster_rainbow_fish
+  fishClaimed: 0000000000000000000000000000000000000000000000000000000000
+  fishUnlockSeen: 0000000000000000000000000000000000000000000000000000000000
+  fishGrafted: 0000000000000000000000000000000000000000000000000000000000
+  fishBlessingSteps: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  fishSummoned: 0000000000000000000000000000000000000000000000000000000000
+  lastViewedFishIndex: 0
+  foodIds:
+  - pellets
+  - spirulina
+  - shrimp
+  - silkworm
+  foodCounts: 00000000000000000000000000000000
+  selectedFoodId: pellets
+  dailyFreeFoodDate: 2026-12-09
+  dailyFreeFoodClaims: 0
+  fishLevels: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  fishExp: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  unlockedThemeIds: []
+  equippedThemeOverrideId: 
+  chapterOfferTriggered: 
+  chapterOfferPurchased: 
+  activeOfferChapter: 0
+  activeOfferExpiryUtcTicks: 0
+  soundTrialDate: 2026-12-09
+  soundTrialAdsUsed: 0
+  activeTrialSoundPackId: 
+  preTrialSoundPackId: 
+  dailyTrialSoundPackId: 
+  lastDailyTrialSoundPackId: 
+  soundTrialHistoryPackIds: []
+  soundTrialHistoryCounts: 
+  _vipReceiptOverride: 0
+  _debugUnlimitedWallet: 0
+  _monotonicSaveSeq: 156
+  _lastTrustedUtcTicks: 639323482418654606

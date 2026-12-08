@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9095cdf2d77f0d851136bea6659bab5, type: 3}
+  m_Name: LevelGenConfig
+  m_EditorClassIdentifier: 
+  LevelConfigs:
+  - BoardSize: {x: 29, y: 29}
+    ShapeTexture: {fileID: 2800000, guid: 2e1c173a0e60cd14cabb3554faba6cae, type: 3}
+    LayerTexture: {fileID: 2800000, guid: e28789bf1b999a049b6f6267f1f148ad, type: 3}
+    PriorityTexture: {fileID: 2800000, guid: 57e90d6c16347e04bba717af2dda7713, type: 3}
+    ArrowConfigs:
+    - {fileID: 11400000, guid: c1bfb187854ebf74e966a0a31b119d49, type: 2}
+    - {fileID: 11400000, guid: bd9c23fb176b58c4a8fc71bc3d03dfc4, type: 2}
+    - {fileID: 11400000, guid: 9127fddac06c2f04c9495f957a500693, type: 2}
+    BoardSizeLocked: 0
+    ShapeTextureLocked: 0
+    LayerTextureLocked: 0
+    PriorityTextureLocked: 0
+    ArrowConfigsLocked: 0
+    ArrowsConstrainedToLayer: 1

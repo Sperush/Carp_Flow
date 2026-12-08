@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: b019f44b00efdd448af51fb501ad31fd
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 300626
+  packageName: Anti Cheat Pro | Keep hackers & cheaters away | v2026
+  packageVersion: 2026.4.1
+  assetPath: Assets/GUPS/AntiCheat/Editor/Source/Helper/TextureHelper.cs
+  uploadId: 1012334

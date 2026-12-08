@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 7a387c8352ba6d54089ce94559064006
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 300626
+  packageName: Anti Cheat Pro | Keep hackers & cheaters away | v2026
+  packageVersion: 2026.4.1
+  assetPath: Assets/GUPS/AntiCheat/Source/Protected/Collection/BlockChain/Sync/WebSynchronizer.cs
+  uploadId: 1012334

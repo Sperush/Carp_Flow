@@ -1,0 +1,2242 @@
+{
+  "baseline": {
+    "repeat": 565.8755760368664,
+    "boosterSupply": [
+      1.2649769585253456,
+      0.7262672811059907,
+      0.12903225806451613
+    ],
+    "days": [
+      {
+        "day": 1,
+        "first": 1,
+        "last": 8,
+        "wins": 135,
+        "repeat": 565.8755760368664,
+        "fish": 70.0,
+        "boosters": 0,
+        "balance": 830.8755760368664,
+        "inventory": [
+          0.9649769585253454,
+          0.7262672811059907,
+          0.12903225806451613
+        ],
+        "buys": [
+          0,
+          0,
+          0
+        ],
+        "hud": [
+          0,
+          0,
+          0
+        ],
+        "cumulativeTypeCounts": [
+          7,
+          0,
+          0,
+          1
+        ],
+        "cumulativeLevelRewards": 135,
+        "cumulativeFishCounts": [
+          5,
+          0
+        ],
+        "closedFormCumulativeBoosterCost": 0
+      },
+      {
+        "day": 2,
+        "first": 9,
+        "last": 16,
+        "wins": 205,
+        "repeat": 565.8755760368664,
+        "fish": 59.49999999999999,
+        "boosters": 77.00460829493088,
+        "balance": 1465.2465437788019,
+        "inventory": [
+          0,
+          2.2525345622119817,
+          1.8580645161290321
+        ],
+        "buys": [
+          0.7700460829493088,
+          0,
+          0
+        ],
+        "hud": [
+          0.3,
+          0,
+          0
+        ],
+        "cumulativeTypeCounts": [
+          10,
+          2,
+          1,
+          3
+        ],
+        "cumulativeLevelRewards": 340,
+        "cumulativeFishCounts": [
+          7,
+          1
+        ],
+        "closedFormCumulativeBoosterCost": 77.00460829493083
+      },
+      {
+        "day": 3,
+        "first": 17,
+        "last": 24,
+        "wins": 195,
+        "repeat": 565.8755760368664,
+        "fish": 31.499999999999996,
+        "boosters": 173.50230414746542,
+        "balance": 2021.1198156682028,
+        "inventory": [
+          0,
+          0.7788018433179724,
+          0.5870967741935482
+        ],
+        "buys": [
+          1.7350230414746541,
+          0,
+          0
+        ],
+        "hud": [
+          0.3,
+          0,
+          0
+        ],
+        "cumulativeTypeCounts": [
+          13,
+          6,
+          2,
+          3
+        ],
+        "cumulativeLevelRewards": 535,
+        "cumulativeFishCounts": [
+          7,
+          2
+        ],
+        "closedFormCumulativeBoosterCost": 250.50691244239624
+      },
+      {
+        "day": 4,
+        "first": 25,
+        "last": 32,
+        "wins": 190,
+        "repeat": 565.8755760368664,
+        "fish": 62.99999999999999,
+        "boosters": 264.92857142857144,
+        "balance": 2449.0668202764978,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          0.39493087557603707,
+          0.3838709677419356
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          17,
+          8,
+          3,
+          4
+        ],
+        "cumulativeLevelRewards": 725,
+        "cumulativeFishCounts": [
+          7,
+          4
+        ],
+        "closedFormCumulativeBoosterCost": 515.4354838709678
+      },
+      {
+        "day": 5,
+        "first": 33,
+        "last": 40,
+        "wins": 210,
+        "repeat": 565.8755760368664,
+        "fish": 31.499999999999996,
+        "boosters": 423.98387096774195,
+        "balance": 2769.458525345622,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          19,
+          12,
+          4,
+          5
+        ],
+        "cumulativeLevelRewards": 935,
+        "cumulativeFishCounts": [
+          7,
+          5
+        ],
+        "closedFormCumulativeBoosterCost": 939.4193548387098
+      },
+      {
+        "day": 6,
+        "first": 41,
+        "last": 48,
+        "wins": 165,
+        "repeat": 565.8755760368664,
+        "fish": 62.99999999999999,
+        "boosters": 423.98387096774195,
+        "balance": 3013.3502304147464,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          23,
+          15,
+          4,
+          6
+        ],
+        "cumulativeLevelRewards": 1100,
+        "cumulativeFishCounts": [
+          7,
+          7
+        ],
+        "closedFormCumulativeBoosterCost": 1363.4032258064517
+      },
+      {
+        "day": 7,
+        "first": 49,
+        "last": 56,
+        "wins": 200,
+        "repeat": 565.8755760368664,
+        "fish": 62.99999999999999,
+        "boosters": 423.98387096774195,
+        "balance": 3292.2419354838707,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          26,
+          18,
+          5,
+          7
+        ],
+        "cumulativeLevelRewards": 1300,
+        "cumulativeFishCounts": [
+          7,
+          9
+        ],
+        "closedFormCumulativeBoosterCost": 1787.3870967741939
+      },
+      {
+        "day": 8,
+        "first": 57,
+        "last": 64,
+        "wins": 195,
+        "repeat": 565.8755760368664,
+        "fish": 31.499999999999996,
+        "boosters": 423.98387096774195,
+        "balance": 3597.633640552995,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          29,
+          22,
+          6,
+          7
+        ],
+        "cumulativeLevelRewards": 1495,
+        "cumulativeFishCounts": [
+          7,
+          10
+        ],
+        "closedFormCumulativeBoosterCost": 2211.3709677419356
+      },
+      {
+        "day": 9,
+        "first": 65,
+        "last": 72,
+        "wins": 190,
+        "repeat": 565.8755760368664,
+        "fish": 62.99999999999999,
+        "boosters": 423.98387096774195,
+        "balance": 3866.5253456221194,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          33,
+          24,
+          7,
+          8
+        ],
+        "cumulativeLevelRewards": 1685,
+        "cumulativeFishCounts": [
+          7,
+          12
+        ],
+        "closedFormCumulativeBoosterCost": 2635.354838709677
+      },
+      {
+        "day": 10,
+        "first": 73,
+        "last": 80,
+        "wins": 210,
+        "repeat": 565.8755760368664,
+        "fish": 31.499999999999996,
+        "boosters": 423.98387096774195,
+        "balance": 4186.917050691244,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          35,
+          28,
+          8,
+          9
+        ],
+        "cumulativeLevelRewards": 1895,
+        "cumulativeFishCounts": [
+          7,
+          13
+        ],
+        "closedFormCumulativeBoosterCost": 3059.3387096774195
+      },
+      {
+        "day": 11,
+        "first": 81,
+        "last": 88,
+        "wins": 165,
+        "repeat": 565.8755760368664,
+        "fish": 62.99999999999999,
+        "boosters": 423.98387096774195,
+        "balance": 4430.8087557603685,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          39,
+          31,
+          8,
+          10
+        ],
+        "cumulativeLevelRewards": 2060,
+        "cumulativeFishCounts": [
+          7,
+          15
+        ],
+        "closedFormCumulativeBoosterCost": 3483.3225806451615
+      },
+      {
+        "day": 12,
+        "first": 89,
+        "last": 96,
+        "wins": 200,
+        "repeat": 565.8755760368664,
+        "fish": 62.99999999999999,
+        "boosters": 423.98387096774195,
+        "balance": 4709.700460829493,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          42,
+          34,
+          9,
+          11
+        ],
+        "cumulativeLevelRewards": 2260,
+        "cumulativeFishCounts": [
+          7,
+          17
+        ],
+        "closedFormCumulativeBoosterCost": 3907.306451612903
+      },
+      {
+        "day": 13,
+        "first": 97,
+        "last": 104,
+        "wins": 195,
+        "repeat": 565.8755760368664,
+        "fish": 31.499999999999996,
+        "boosters": 423.98387096774195,
+        "balance": 5015.092165898617,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          45,
+          38,
+          10,
+          11
+        ],
+        "cumulativeLevelRewards": 2455,
+        "cumulativeFishCounts": [
+          7,
+          18
+        ],
+        "closedFormCumulativeBoosterCost": 4331.290322580646
+      },
+      {
+        "day": 14,
+        "first": 105,
+        "last": 112,
+        "wins": 190,
+        "repeat": 565.8755760368664,
+        "fish": 62.99999999999999,
+        "boosters": 423.98387096774195,
+        "balance": 5283.9838709677415,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          49,
+          40,
+          11,
+          12
+        ],
+        "cumulativeLevelRewards": 2645,
+        "cumulativeFishCounts": [
+          7,
+          20
+        ],
+        "closedFormCumulativeBoosterCost": 4755.274193548386
+      },
+      {
+        "day": 15,
+        "first": 113,
+        "last": 120,
+        "wins": 210,
+        "repeat": 565.8755760368664,
+        "fish": 31.499999999999996,
+        "boosters": 423.98387096774195,
+        "balance": 5604.375576036866,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          51,
+          44,
+          12,
+          13
+        ],
+        "cumulativeLevelRewards": 2855,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 5179.258064516129
+      },
+      {
+        "day": 16,
+        "first": 121,
+        "last": 128,
+        "wins": 165,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 5911.26728110599,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          55,
+          47,
+          12,
+          14
+        ],
+        "cumulativeLevelRewards": 3020,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 5603.241935483871
+      },
+      {
+        "day": 17,
+        "first": 129,
+        "last": 136,
+        "wins": 200,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 6253.1589861751145,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          58,
+          50,
+          13,
+          15
+        ],
+        "cumulativeLevelRewards": 3220,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 6027.225806451613
+      },
+      {
+        "day": 18,
+        "first": 137,
+        "last": 144,
+        "wins": 195,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 6590.050691244239,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          61,
+          54,
+          14,
+          15
+        ],
+        "cumulativeLevelRewards": 3415,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 6451.209677419355
+      },
+      {
+        "day": 19,
+        "first": 145,
+        "last": 152,
+        "wins": 190,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 6921.942396313363,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          65,
+          56,
+          15,
+          16
+        ],
+        "cumulativeLevelRewards": 3605,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 6875.193548387097
+      },
+      {
+        "day": 20,
+        "first": 153,
+        "last": 160,
+        "wins": 210,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 7273.8341013824875,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          67,
+          60,
+          16,
+          17
+        ],
+        "cumulativeLevelRewards": 3815,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 7299.177419354839
+      },
+      {
+        "day": 21,
+        "first": 161,
+        "last": 168,
+        "wins": 165,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 7580.725806451612,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          71,
+          63,
+          16,
+          18
+        ],
+        "cumulativeLevelRewards": 3980,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 7723.16129032258
+      },
+      {
+        "day": 22,
+        "first": 169,
+        "last": 176,
+        "wins": 200,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 7922.617511520736,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          74,
+          66,
+          17,
+          19
+        ],
+        "cumulativeLevelRewards": 4180,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 8147.145161290322
+      },
+      {
+        "day": 23,
+        "first": 177,
+        "last": 184,
+        "wins": 195,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 8259.50921658986,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          77,
+          70,
+          18,
+          19
+        ],
+        "cumulativeLevelRewards": 4375,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 8571.129032258064
+      },
+      {
+        "day": 24,
+        "first": 185,
+        "last": 192,
+        "wins": 190,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 8591.400921658986,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          81,
+          72,
+          19,
+          20
+        ],
+        "cumulativeLevelRewards": 4565,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 8995.112903225805
+      },
+      {
+        "day": 25,
+        "first": 193,
+        "last": 200,
+        "wins": 210,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 8943.292626728111,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          83,
+          76,
+          20,
+          21
+        ],
+        "cumulativeLevelRewards": 4775,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 9419.096774193547
+      },
+      {
+        "day": 26,
+        "first": 201,
+        "last": 208,
+        "wins": 165,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 9250.184331797236,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          87,
+          79,
+          20,
+          22
+        ],
+        "cumulativeLevelRewards": 4940,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 9843.08064516129
+      },
+      {
+        "day": 27,
+        "first": 209,
+        "last": 216,
+        "wins": 200,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 9592.076036866361,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          90,
+          82,
+          21,
+          23
+        ],
+        "cumulativeLevelRewards": 5140,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 10267.064516129032
+      },
+      {
+        "day": 28,
+        "first": 217,
+        "last": 224,
+        "wins": 195,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 9928.967741935487,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          93,
+          86,
+          22,
+          23
+        ],
+        "cumulativeLevelRewards": 5335,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 10691.048387096775
+      },
+      {
+        "day": 29,
+        "first": 225,
+        "last": 232,
+        "wins": 190,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 10260.859447004612,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          97,
+          88,
+          23,
+          24
+        ],
+        "cumulativeLevelRewards": 5525,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 11115.032258064515
+      },
+      {
+        "day": 30,
+        "first": 233,
+        "last": 240,
+        "wins": 210,
+        "repeat": 565.8755760368664,
+        "fish": 0.0,
+        "boosters": 423.98387096774195,
+        "balance": 10612.751152073737,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.7350230414746541,
+          1.1737327188940094,
+          0.9709677419354839
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          99,
+          92,
+          24,
+          25
+        ],
+        "cumulativeLevelRewards": 5735,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 11539.016129032258
+      }
+    ]
+  },
+  "proposal": {
+    "repeat": 73.6,
+    "boosterSupply": [
+      1.5899999999999999,
+      1.11,
+      0.9800000000000001
+    ],
+    "days": [
+      {
+        "day": 1,
+        "first": 1,
+        "last": 8,
+        "wins": 159,
+        "repeat": 73.6,
+        "fish": 140.0,
+        "boosters": 0,
+        "balance": 292.6,
+        "inventory": [
+          1.29,
+          1.11,
+          0.9800000000000001
+        ],
+        "buys": [
+          0,
+          0,
+          0
+        ],
+        "hud": [
+          0,
+          0,
+          0
+        ],
+        "cumulativeTypeCounts": [
+          7,
+          0,
+          0,
+          1
+        ],
+        "cumulativeLevelRewards": 159,
+        "cumulativeFishCounts": [
+          5,
+          0
+        ],
+        "closedFormCumulativeBoosterCost": 0
+      },
+      {
+        "day": 2,
+        "first": 9,
+        "last": 16,
+        "wins": 231,
+        "repeat": 73.6,
+        "fish": 105.0,
+        "boosters": 11.999999999999995,
+        "balance": 480.20000000000005,
+        "inventory": [
+          0,
+          3.0200000000000005,
+          3.56
+        ],
+        "buys": [
+          0.11999999999999994,
+          0,
+          0
+        ],
+        "hud": [
+          0.3,
+          0,
+          0
+        ],
+        "cumulativeTypeCounts": [
+          10,
+          2,
+          1,
+          3
+        ],
+        "cumulativeLevelRewards": 390,
+        "cumulativeFishCounts": [
+          7,
+          1
+        ],
+        "closedFormCumulativeBoosterCost": 11.999999999999995
+      },
+      {
+        "day": 3,
+        "first": 17,
+        "last": 24,
+        "wins": 221,
+        "repeat": 73.6,
+        "fish": 49.0,
+        "boosters": 141.0,
+        "balance": 584.8000000000001,
+        "inventory": [
+          0,
+          1.9300000000000006,
+          3.14
+        ],
+        "buys": [
+          1.41,
+          0,
+          0
+        ],
+        "hud": [
+          0.3,
+          0,
+          0
+        ],
+        "cumulativeTypeCounts": [
+          13,
+          6,
+          2,
+          3
+        ],
+        "cumulativeLevelRewards": 611,
+        "cumulativeFishCounts": [
+          7,
+          2
+        ],
+        "closedFormCumulativeBoosterCost": 152.99999999999997
+      },
+      {
+        "day": 4,
+        "first": 25,
+        "last": 32,
+        "wins": 216,
+        "repeat": 73.6,
+        "fish": 98.0,
+        "boosters": 141.0,
+        "balance": 635.4000000000001,
+        "inventory": [
+          0,
+          0.8400000000000007,
+          2.72
+        ],
+        "buys": [
+          1.41,
+          0,
+          0
+        ],
+        "hud": [
+          0.3,
+          0,
+          0
+        ],
+        "cumulativeTypeCounts": [
+          17,
+          8,
+          3,
+          4
+        ],
+        "cumulativeLevelRewards": 827,
+        "cumulativeFishCounts": [
+          7,
+          4
+        ],
+        "closedFormCumulativeBoosterCost": 294.0
+      },
+      {
+        "day": 5,
+        "first": 33,
+        "last": 40,
+        "wins": 236,
+        "repeat": 73.6,
+        "fish": 49.0,
+        "boosters": 141.0,
+        "balance": 755.0000000000001,
+        "inventory": [
+          0,
+          0,
+          2.3000000000000003
+        ],
+        "buys": [
+          1.41,
+          0,
+          0
+        ],
+        "hud": [
+          0.3,
+          0.24999999999999933,
+          0
+        ],
+        "cumulativeTypeCounts": [
+          19,
+          12,
+          4,
+          5
+        ],
+        "cumulativeLevelRewards": 1063,
+        "cumulativeFishCounts": [
+          7,
+          5
+        ],
+        "closedFormCumulativeBoosterCost": 434.99999999999994
+      },
+      {
+        "day": 6,
+        "first": 41,
+        "last": 48,
+        "wins": 189,
+        "repeat": 73.6,
+        "fish": 98.0,
+        "boosters": 235.8,
+        "balance": 683.8000000000002,
+        "inventory": [
+          0,
+          0,
+          1.8800000000000003
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0
+        ],
+        "cumulativeTypeCounts": [
+          23,
+          15,
+          4,
+          6
+        ],
+        "cumulativeLevelRewards": 1252,
+        "cumulativeFishCounts": [
+          7,
+          7
+        ],
+        "closedFormCumulativeBoosterCost": 670.8
+      },
+      {
+        "day": 7,
+        "first": 49,
+        "last": 56,
+        "wins": 226,
+        "repeat": 73.6,
+        "fish": 98.0,
+        "boosters": 235.8,
+        "balance": 649.6000000000001,
+        "inventory": [
+          0,
+          0,
+          1.4600000000000004
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0
+        ],
+        "cumulativeTypeCounts": [
+          26,
+          18,
+          5,
+          7
+        ],
+        "cumulativeLevelRewards": 1478,
+        "cumulativeFishCounts": [
+          7,
+          9
+        ],
+        "closedFormCumulativeBoosterCost": 906.6
+      },
+      {
+        "day": 8,
+        "first": 57,
+        "last": 64,
+        "wins": 221,
+        "repeat": 73.6,
+        "fish": 49.0,
+        "boosters": 235.8,
+        "balance": 659.4000000000001,
+        "inventory": [
+          0,
+          0,
+          1.0400000000000005
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0
+        ],
+        "cumulativeTypeCounts": [
+          29,
+          22,
+          6,
+          7
+        ],
+        "cumulativeLevelRewards": 1699,
+        "cumulativeFishCounts": [
+          7,
+          10
+        ],
+        "closedFormCumulativeBoosterCost": 1142.3999999999999
+      },
+      {
+        "day": 9,
+        "first": 65,
+        "last": 72,
+        "wins": 216,
+        "repeat": 73.6,
+        "fish": 98.0,
+        "boosters": 235.8,
+        "balance": 615.2,
+        "inventory": [
+          0,
+          0,
+          0.6200000000000006
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0
+        ],
+        "cumulativeTypeCounts": [
+          33,
+          24,
+          7,
+          8
+        ],
+        "cumulativeLevelRewards": 1915,
+        "cumulativeFishCounts": [
+          7,
+          12
+        ],
+        "closedFormCumulativeBoosterCost": 1378.1999999999998
+      },
+      {
+        "day": 10,
+        "first": 73,
+        "last": 80,
+        "wins": 236,
+        "repeat": 73.6,
+        "fish": 49.0,
+        "boosters": 235.8,
+        "balance": 640.0,
+        "inventory": [
+          0,
+          0,
+          0.20000000000000062
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0
+        ],
+        "cumulativeTypeCounts": [
+          35,
+          28,
+          8,
+          9
+        ],
+        "cumulativeLevelRewards": 2151,
+        "cumulativeFishCounts": [
+          7,
+          13
+        ],
+        "closedFormCumulativeBoosterCost": 1613.9999999999998
+      },
+      {
+        "day": 11,
+        "first": 81,
+        "last": 88,
+        "wins": 189,
+        "repeat": 73.6,
+        "fish": 98.0,
+        "boosters": 235.8,
+        "balance": 568.8,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.2199999999999992
+        ],
+        "cumulativeTypeCounts": [
+          39,
+          31,
+          8,
+          10
+        ],
+        "cumulativeLevelRewards": 2340,
+        "cumulativeFishCounts": [
+          7,
+          15
+        ],
+        "closedFormCumulativeBoosterCost": 1849.7999999999997
+      },
+      {
+        "day": 12,
+        "first": 89,
+        "last": 96,
+        "wins": 226,
+        "repeat": 73.6,
+        "fish": 98.0,
+        "boosters": 253.79999999999998,
+        "balance": 516.6,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          42,
+          34,
+          9,
+          11
+        ],
+        "cumulativeLevelRewards": 2566,
+        "cumulativeFishCounts": [
+          7,
+          17
+        ],
+        "closedFormCumulativeBoosterCost": 2103.6
+      },
+      {
+        "day": 13,
+        "first": 97,
+        "last": 104,
+        "wins": 221,
+        "repeat": 73.6,
+        "fish": 49.0,
+        "boosters": 253.79999999999998,
+        "balance": 508.4000000000001,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          45,
+          38,
+          10,
+          11
+        ],
+        "cumulativeLevelRewards": 2787,
+        "cumulativeFishCounts": [
+          7,
+          18
+        ],
+        "closedFormCumulativeBoosterCost": 2357.4
+      },
+      {
+        "day": 14,
+        "first": 105,
+        "last": 112,
+        "wins": 216,
+        "repeat": 73.6,
+        "fish": 98.0,
+        "boosters": 253.79999999999998,
+        "balance": 446.20000000000016,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          49,
+          40,
+          11,
+          12
+        ],
+        "cumulativeLevelRewards": 3003,
+        "cumulativeFishCounts": [
+          7,
+          20
+        ],
+        "closedFormCumulativeBoosterCost": 2611.2
+      },
+      {
+        "day": 15,
+        "first": 113,
+        "last": 120,
+        "wins": 236,
+        "repeat": 73.6,
+        "fish": 49.0,
+        "boosters": 253.79999999999998,
+        "balance": 453.0000000000002,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          51,
+          44,
+          12,
+          13
+        ],
+        "cumulativeLevelRewards": 3239,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 2865.0
+      },
+      {
+        "day": 16,
+        "first": 121,
+        "last": 128,
+        "wins": 189,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 461.8000000000003,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          55,
+          47,
+          12,
+          14
+        ],
+        "cumulativeLevelRewards": 3428,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 3118.8
+      },
+      {
+        "day": 17,
+        "first": 129,
+        "last": 136,
+        "wins": 226,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 507.60000000000036,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          58,
+          50,
+          13,
+          15
+        ],
+        "cumulativeLevelRewards": 3654,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 3372.6000000000004
+      },
+      {
+        "day": 18,
+        "first": 137,
+        "last": 144,
+        "wins": 221,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 548.4000000000004,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          61,
+          54,
+          14,
+          15
+        ],
+        "cumulativeLevelRewards": 3875,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 3626.3999999999996
+      },
+      {
+        "day": 19,
+        "first": 145,
+        "last": 152,
+        "wins": 216,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 584.2000000000005,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          65,
+          56,
+          15,
+          16
+        ],
+        "cumulativeLevelRewards": 4091,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 3880.2
+      },
+      {
+        "day": 20,
+        "first": 153,
+        "last": 160,
+        "wins": 236,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 640.0000000000006,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          67,
+          60,
+          16,
+          17
+        ],
+        "cumulativeLevelRewards": 4327,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 4134.0
+      },
+      {
+        "day": 21,
+        "first": 161,
+        "last": 168,
+        "wins": 189,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 648.8000000000006,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          71,
+          63,
+          16,
+          18
+        ],
+        "cumulativeLevelRewards": 4516,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 4387.8
+      },
+      {
+        "day": 22,
+        "first": 169,
+        "last": 176,
+        "wins": 226,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 694.6000000000007,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          74,
+          66,
+          17,
+          19
+        ],
+        "cumulativeLevelRewards": 4742,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 4641.6
+      },
+      {
+        "day": 23,
+        "first": 177,
+        "last": 184,
+        "wins": 221,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 735.4000000000008,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          77,
+          70,
+          18,
+          19
+        ],
+        "cumulativeLevelRewards": 4963,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 4895.4
+      },
+      {
+        "day": 24,
+        "first": 185,
+        "last": 192,
+        "wins": 216,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 771.2000000000008,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          81,
+          72,
+          19,
+          20
+        ],
+        "cumulativeLevelRewards": 5179,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 5149.200000000001
+      },
+      {
+        "day": 25,
+        "first": 193,
+        "last": 200,
+        "wins": 236,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 827.0000000000009,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          83,
+          76,
+          20,
+          21
+        ],
+        "cumulativeLevelRewards": 5415,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 5403.0
+      },
+      {
+        "day": 26,
+        "first": 201,
+        "last": 208,
+        "wins": 189,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 835.800000000001,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          87,
+          79,
+          20,
+          22
+        ],
+        "cumulativeLevelRewards": 5604,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 5656.799999999999
+      },
+      {
+        "day": 27,
+        "first": 209,
+        "last": 216,
+        "wins": 226,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 881.600000000001,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          90,
+          82,
+          21,
+          23
+        ],
+        "cumulativeLevelRewards": 5830,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 5910.6
+      },
+      {
+        "day": 28,
+        "first": 217,
+        "last": 224,
+        "wins": 221,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 922.4000000000011,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          93,
+          86,
+          22,
+          23
+        ],
+        "cumulativeLevelRewards": 6051,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 6164.4
+      },
+      {
+        "day": 29,
+        "first": 225,
+        "last": 232,
+        "wins": 216,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 958.2000000000012,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          97,
+          88,
+          23,
+          24
+        ],
+        "cumulativeLevelRewards": 6267,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 6418.200000000001
+      },
+      {
+        "day": 30,
+        "first": 233,
+        "last": 240,
+        "wins": 236,
+        "repeat": 73.6,
+        "fish": 0.0,
+        "boosters": 253.79999999999998,
+        "balance": 1014.0000000000013,
+        "inventory": [
+          0,
+          0,
+          0
+        ],
+        "buys": [
+          1.41,
+          0.79,
+          0.11999999999999983
+        ],
+        "hud": [
+          0.3,
+          0.3,
+          0.3
+        ],
+        "cumulativeTypeCounts": [
+          99,
+          92,
+          24,
+          25
+        ],
+        "cumulativeLevelRewards": 6503,
+        "cumulativeFishCounts": [
+          7,
+          21
+        ],
+        "closedFormCumulativeBoosterCost": 6671.999999999999
+      }
+    ]
+  }
+}

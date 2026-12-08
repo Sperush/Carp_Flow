@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "163191003612",
+    "project_id": "carp-flow",
+    "storage_bucket": "carp-flow.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:163191003612:android:c16b73ed127702917f9719",
+        "android_client_info": {
+          "package_name": "com.ig.carpflow.loop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyATSj3iNwARsAVbKUbApliw7sn0tNGeLxw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

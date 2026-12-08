@@ -1,0 +1,310 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2277eef5449b1964090dd86eacb865b3, type: 3}
+  m_Name: SoundPack_StreetHipHop
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.SoundPackDefinition
+  packId: street_hiphop_koi
+  displayNameKey: ui.soundpack.street_hiphop_koi
+  fallbackDisplayName: Street Koi Hip-Hop
+  moodTag: "Tinh Ngh\u1ECBch"
+  moodDescription: "Ch\u1EA5t ch\u01A1i \u0111\u01B0\u1EDDng ph\u1ED1 ki\u1EC3u Hip-Hop:
+    Bass 808 n\u1EA3y nh\u1ECBp, ch\xE0 \u0111\u0129a Vinyl DJ, tr\u1ED1ng Boom-Bap
+    & k\xE8n Brass c\u1EF1c ng\u1EA7u."
+  musicalKey: G Minor Blues
+  bpmSummary: 86 / 96 BPM
+  previewIcon: {fileID: 21300000, guid: f192a5afdde0e1840995398ab3d9a78e, type: 3}
+  accentColor: {r: 0.98, g: 0.52, b: 0.16, a: 1}
+  unlockedByDefault: 0
+  availableInShop: 1
+  gemPrice: 650
+  iapProductId: 
+  linkedThemeId: 
+  isChapterExclusive: 0
+  exclusiveChapterNumber: 0
+  shopBadgeTag: 
+  shortCardName: Hip-Hop
+  shortSubtitle: 808 & Vinyl
+  collectionShortName: Hip-Hop
+  overrideScaleRatios: 1
+  pentatonicScaleRatios:
+  - 1
+  - 1.1892
+  - 1.3348
+  - 1.4983
+  - 1.7818
+  - 2
+  majorTriadRatios:
+  - 1
+  - 1.1892
+  - 1.4983
+  bgmMasterGain: 1
+  sfxMasterGain: 1
+  bgmTracks:
+  - state: 1
+    mainClip: {fileID: 8300000, guid: 103a3158cc558ba4d8086880a07f8955, type: 3}
+    climaxStemClip: {fileID: 0}
+    dangerStemClip: {fileID: 0}
+    volumeOverride: -1
+  - state: 2
+    mainClip: {fileID: 8300000, guid: 7c9640d876e20094eb7a91ee9aa0c262, type: 3}
+    climaxStemClip: {fileID: 0}
+    dangerStemClip: {fileID: 0}
+    volumeOverride: -1
+  - state: 3
+    mainClip: {fileID: 8300000, guid: 39a47cbc5afc5454292f628881a7e621, type: 3}
+    climaxStemClip: {fileID: 8300000, guid: 0799d665590754b4186ab100d6702d75, type: 3}
+    dangerStemClip: {fileID: 8300000, guid: f1946d6b1ed19f140bcbc14916500f6a, type: 3}
+    volumeOverride: -1
+  - state: 4
+    mainClip: {fileID: 8300000, guid: 39a47cbc5afc5454292f628881a7e621, type: 3}
+    climaxStemClip: {fileID: 8300000, guid: 0799d665590754b4186ab100d6702d75, type: 3}
+    dangerStemClip: {fileID: 8300000, guid: f1946d6b1ed19f140bcbc14916500f6a, type: 3}
+    volumeOverride: -1
+  - state: 5
+    mainClip: {fileID: 8300000, guid: 39a47cbc5afc5454292f628881a7e621, type: 3}
+    climaxStemClip: {fileID: 8300000, guid: 0799d665590754b4186ab100d6702d75, type: 3}
+    dangerStemClip: {fileID: 8300000, guid: f1946d6b1ed19f140bcbc14916500f6a, type: 3}
+    volumeOverride: -1
+  - state: 6
+    mainClip: {fileID: 8300000, guid: 39a47cbc5afc5454292f628881a7e621, type: 3}
+    climaxStemClip: {fileID: 8300000, guid: 0799d665590754b4186ab100d6702d75, type: 3}
+    dangerStemClip: {fileID: 8300000, guid: f1946d6b1ed19f140bcbc14916500f6a, type: 3}
+    volumeOverride: -1
+  - state: 7
+    mainClip: {fileID: 8300000, guid: 84719ea65260362418d688a6124d8000, type: 3}
+    climaxStemClip: {fileID: 0}
+    dangerStemClip: {fileID: 0}
+    volumeOverride: -1
+  - state: 8
+    mainClip: {fileID: 8300000, guid: eaddcb09867accd4e81067a7f9253d80, type: 3}
+    climaxStemClip: {fileID: 0}
+    dangerStemClip: {fileID: 0}
+    volumeOverride: -1
+  sfxCues:
+  - id: 100
+    clips:
+    - {fileID: 8300000, guid: 46565d53fd9e3f047b143f93f07e2d5d, type: 3}
+    volumeScale: 1
+  - id: 101
+    clips:
+    - {fileID: 8300000, guid: 6b0250b7f6ea7244996870638b5d58a8, type: 3}
+    volumeScale: 1
+  - id: 102
+    clips:
+    - {fileID: 8300000, guid: 530dba560588d0848bbb8a7304c5b5d9, type: 3}
+    volumeScale: 1
+  - id: 103
+    clips:
+    - {fileID: 8300000, guid: 7ca29a1156408864d8f7f6e015460d10, type: 3}
+    volumeScale: 1
+  - id: 104
+    clips:
+    - {fileID: 8300000, guid: f252e32660ff34c4d9ed3878180b1c79, type: 3}
+    volumeScale: 1
+  - id: 105
+    clips:
+    - {fileID: 8300000, guid: a68b7e1d160573d448a06ab0f32ff1d6, type: 3}
+    volumeScale: 1
+  - id: 106
+    clips:
+    - {fileID: 8300000, guid: d094fec1f0c466144812dead21dbbda3, type: 3}
+    volumeScale: 1
+  - id: 107
+    clips:
+    - {fileID: 8300000, guid: c95a425fb4cd87c4f91da527ee68a860, type: 3}
+    volumeScale: 1
+  - id: 108
+    clips:
+    - {fileID: 8300000, guid: b0ea7f03bd9eba74fb7e34b4c781579a, type: 3}
+    volumeScale: 1
+  - id: 109
+    clips:
+    - {fileID: 8300000, guid: 865f51af118108e4cbc12cdcbb8b9802, type: 3}
+    volumeScale: 1
+  - id: 200
+    clips:
+    - {fileID: 8300000, guid: c6904b24f33a05f469a5e472acd1448c, type: 3}
+    volumeScale: 1
+  - id: 201
+    clips:
+    - {fileID: 8300000, guid: 78e0bfd3e189df5478f80ae6c6a139c4, type: 3}
+    volumeScale: 1
+  - id: 202
+    clips:
+    - {fileID: 8300000, guid: b9da4292be31eef4a8294b9dedfb5883, type: 3}
+    volumeScale: 1
+  - id: 203
+    clips:
+    - {fileID: 8300000, guid: 2b455ebd36eaa09478bf822ef57e8362, type: 3}
+    volumeScale: 1
+  - id: 204
+    clips:
+    - {fileID: 8300000, guid: 75d5fba277505fe429c1bfb0cf347212, type: 3}
+    - {fileID: 8300000, guid: 3e8675c5521390e468a62f8c81ae0497, type: 3}
+    - {fileID: 8300000, guid: 5bb73497b63dae84aa21dacd28f0fc53, type: 3}
+    volumeScale: 1
+  - id: 205
+    clips:
+    - {fileID: 8300000, guid: 1a7ee34df9ee38649a8d1fdb07ec3598, type: 3}
+    volumeScale: 1
+  - id: 206
+    clips:
+    - {fileID: 8300000, guid: bb681bc8e55bc7940a6d0f04473c7fce, type: 3}
+    volumeScale: 1
+  - id: 207
+    clips:
+    - {fileID: 8300000, guid: 2fdb4c56952fc1a4e99d7fdb15e68bda, type: 3}
+    volumeScale: 1
+  - id: 208
+    clips:
+    - {fileID: 8300000, guid: d405d78236aabaf45b94daed1d20f2eb, type: 3}
+    volumeScale: 1
+  - id: 209
+    clips:
+    - {fileID: 8300000, guid: 299ec7415dcb9a241ad2738214bfce56, type: 3}
+    volumeScale: 1
+  - id: 210
+    clips:
+    - {fileID: 8300000, guid: b3b99664a67675e4b83bca8513b50a59, type: 3}
+    volumeScale: 1
+  - id: 300
+    clips:
+    - {fileID: 8300000, guid: 920d7038c8fbc67458e6561826737e60, type: 3}
+    volumeScale: 1
+  - id: 301
+    clips:
+    - {fileID: 8300000, guid: 6ca9e58dadcd79946b57e70fc14820bb, type: 3}
+    volumeScale: 1
+  - id: 302
+    clips:
+    - {fileID: 8300000, guid: 9e60fb8f20af1ca4081786a7aae78860, type: 3}
+    volumeScale: 1
+  - id: 303
+    clips:
+    - {fileID: 8300000, guid: f51f3ef821687a3449887e4b94a1ae8d, type: 3}
+    volumeScale: 1
+  - id: 304
+    clips:
+    - {fileID: 8300000, guid: 8c322e7b13c103141bb40eb4b25c8b92, type: 3}
+    volumeScale: 1
+  - id: 305
+    clips:
+    - {fileID: 8300000, guid: 0601fa5dae0484045b947e687bb29cf7, type: 3}
+    volumeScale: 1
+  - id: 306
+    clips:
+    - {fileID: 8300000, guid: b3667b69ceaf91b46830f2f9dffa7576, type: 3}
+    volumeScale: 1
+  - id: 307
+    clips:
+    - {fileID: 8300000, guid: ec71b79db72332e45b543853c5cdec2a, type: 3}
+    volumeScale: 1
+  - id: 308
+    clips:
+    - {fileID: 8300000, guid: dd9521ff4620b8e429335a99b8a2fff7, type: 3}
+    volumeScale: 1
+  - id: 309
+    clips:
+    - {fileID: 8300000, guid: 7ab02f9b0d09d7c4f8a91062260b5bc6, type: 3}
+    volumeScale: 1
+  - id: 310
+    clips:
+    - {fileID: 8300000, guid: 61b9740b641478e43aedd43f42c480f3, type: 3}
+    volumeScale: 1
+  - id: 311
+    clips:
+    - {fileID: 8300000, guid: b6cb5b1eba6655b4e8aac2a0423913dc, type: 3}
+    volumeScale: 1
+  - id: 312
+    clips:
+    - {fileID: 8300000, guid: 4952c0eb1890a8e458347b58d2f476a4, type: 3}
+    volumeScale: 1
+  - id: 400
+    clips:
+    - {fileID: 8300000, guid: bf436f59f314a3a48ba67b2912543f4e, type: 3}
+    volumeScale: 1
+  - id: 401
+    clips:
+    - {fileID: 8300000, guid: 551a10de201cf7c4d8a028f10b7311f4, type: 3}
+    volumeScale: 1
+  - id: 402
+    clips:
+    - {fileID: 8300000, guid: 84f158b37a2839841b5956033320dcc0, type: 3}
+    volumeScale: 1
+  - id: 403
+    clips:
+    - {fileID: 8300000, guid: 6d1bf873550166d42b3456e51046b2ec, type: 3}
+    volumeScale: 1
+  - id: 500
+    clips:
+    - {fileID: 8300000, guid: e190bef512169074eb0e4876030e48fb, type: 3}
+    volumeScale: 1
+  - id: 501
+    clips:
+    - {fileID: 8300000, guid: 40ad1855984c4884f8b2189f75242187, type: 3}
+    volumeScale: 1
+  - id: 502
+    clips:
+    - {fileID: 8300000, guid: 56d854c50e0d56d4fbf3385e73bd5889, type: 3}
+    volumeScale: 1
+  - id: 600
+    clips:
+    - {fileID: 8300000, guid: 0fc514fe4e24c2440a1ff48b951bbcef, type: 3}
+    volumeScale: 1
+  - id: 601
+    clips:
+    - {fileID: 8300000, guid: 855fc8dca6c78a547ad08a3e869a4b53, type: 3}
+    volumeScale: 1
+  - id: 602
+    clips:
+    - {fileID: 8300000, guid: 06401e5fa30505c4e9017956c717ed5b, type: 3}
+    volumeScale: 1
+  - id: 603
+    clips:
+    - {fileID: 8300000, guid: 1a9d83e51abe1cb438f8664b0d0b3cc9, type: 3}
+    volumeScale: 1
+  - id: 604
+    clips:
+    - {fileID: 8300000, guid: e2be4b16cac62ba4a846b3c5368bd5b8, type: 3}
+    volumeScale: 1
+  - id: 700
+    clips:
+    - {fileID: 8300000, guid: 74ab1c727688f9445a0d7491a249d0d2, type: 3}
+    volumeScale: 1
+  - id: 701
+    clips:
+    - {fileID: 8300000, guid: a3b10ca208902b04b932baa80347e410, type: 3}
+    volumeScale: 1
+  - id: 702
+    clips:
+    - {fileID: 8300000, guid: 0c94e818aff328e4d9898e2c4c74d598, type: 3}
+    volumeScale: 1
+  - id: 703
+    clips:
+    - {fileID: 8300000, guid: ba8108510715c21488c3aca5c9e5ac94, type: 3}
+    volumeScale: 1
+  - id: 704
+    clips:
+    - {fileID: 8300000, guid: 48b5d2bd47d59b548a8cfd0c7c465505, type: 3}
+    volumeScale: 1
+  - id: 705
+    clips:
+    - {fileID: 8300000, guid: 0ca2f070b228f1642aead7e14e19926a, type: 3}
+    volumeScale: 1
+  - id: 706
+    clips:
+    - {fileID: 8300000, guid: 11ac5cf53508af249974e2f6ccbbe828, type: 3}
+    volumeScale: 1
+  - id: 707
+    clips:
+    - {fileID: 8300000, guid: 9555a331fee2e1b43a539953b6a51ce7, type: 3}
+    volumeScale: 1

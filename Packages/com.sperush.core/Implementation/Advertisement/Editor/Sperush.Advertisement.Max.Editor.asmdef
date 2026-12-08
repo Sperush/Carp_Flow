@@ -1,0 +1,19 @@
+{
+    "name": "Sperush.Advertisement.Editor",
+    "rootNamespace": "Sperush.Advertisement.Editor",
+    "references": [
+        "Sperush.Advertisement",
+        "Sperush"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

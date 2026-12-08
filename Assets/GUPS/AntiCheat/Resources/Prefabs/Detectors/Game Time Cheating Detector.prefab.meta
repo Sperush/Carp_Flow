@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 101a336777bb9754f9cc692a6649c0a0
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 300626
+  packageName: Anti Cheat Pro | Keep hackers & cheaters away | v2026
+  packageVersion: 2026.4.1
+  assetPath: Assets/GUPS/AntiCheat/Resources/Prefabs/Detectors/Game Time Cheating
+    Detector.prefab
+  uploadId: 1012334

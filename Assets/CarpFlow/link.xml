@@ -1,0 +1,27 @@
+<linker>
+    <!-- Preserve CarpFlow runtime data models and security honeypots under IL2CPP Managed Stripping -->
+    <assembly fullname="CarpFlow.Runtime">
+        <namespace fullname="CarpFlow" preserve="all"/>
+        <namespace fullname="CarpFlow.Core" preserve="all"/>
+        <namespace fullname="CarpFlow.Data" preserve="all"/>
+        <namespace fullname="CarpFlow.Localization" preserve="all"/>
+        <namespace fullname="CarpFlow.Internal" preserve="all"/>
+        <namespace fullname="CarpFlow.Security" preserve="all"/>
+        <type fullname="CarpFlow.Security.AesAssetEncryption" preserve="all"/>
+        <type fullname="CarpFlow.Security.IapLicenseAuthority" preserve="all"/>
+    </assembly>
+    <assembly fullname="GUPS.AntiCheat">
+        <namespace fullname="GUPS.AntiCheat" preserve="all"/>
+        <namespace fullname="GUPS.AntiCheat.Detector" preserve="all"/>
+        <namespace fullname="GUPS.AntiCheat.Monitor" preserve="all"/>
+        <namespace fullname="GUPS.AntiCheat.Punisher" preserve="all"/>
+        <namespace fullname="GUPS.AntiCheat.Protected" preserve="all"/>
+    </assembly>
+    <assembly fullname="MaxSdk.Scripts" preserve="all" ignoreIfMissing="1"/>
+    <assembly fullname="Sperush" preserve="all" ignoreIfMissing="1"/>
+    <assembly fullname="Sperush.Advertisement" preserve="all" ignoreIfMissing="1"/>
+    <assembly fullname="Sperush.Advertisement.Admob" preserve="all" ignoreIfMissing="1"/>
+    <assembly fullname="Sperush.Advertisement.AdmobAoa" preserve="all" ignoreIfMissing="1"/>
+    <assembly fullname="Sperush.Firebase" preserve="all" ignoreIfMissing="1"/>
+    <assembly fullname="GoogleMobleAds.BannerRefresh" preserve="all" ignoreIfMissing="1"/>
+</linker>

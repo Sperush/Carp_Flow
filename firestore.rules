@@ -1,0 +1,275 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Carp Flow: Fish Sort (Project: carp-flow)
+// ===============================================================
+//
+// Collection: players
+// Document ID: {uid} (Firebase Auth UID; supports anonymous & signed-in users)
+// Access: Private owner-only get/create/update/delete; list disallowed
+// Fields:
+//   - displayName: string (required, length 1..64)
+//   - avatarId: string (required, length 0..64)
+//   - coins: int (required, 0..100000000)
+//   - gems: int (required, 0..100000000)
+//   - highestLevel: int (required, 1..100000)
+//   - totalStars: int (required, 0..300000)
+//   - createdAt: timestamp (required, immutable after create, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time on create and update)
+//
+// Collection: players/{uid}/levelProgress
+// Document ID: {levelId}
+// Access: Private owner-only get/list/create/update/delete
+// Fields:
+//   - levelNumber: int (required, 1..100000)
+//   - stars: int (required, 0..3)
+//   - bestScore: int (required, 0..100000000)
+//   - bestTimeSeconds: int | null (optional/nullable, 0..86400 when int)
+//   - attempts: int (required, 1..1000000)
+//   - updatedAt: timestamp (required, == request.time on create and update)
+//
+// Collection: players/{uid}/inbox
+// Document ID: {rewardId} (seasonId of settled season; created by Cloud Functions / Admin SDK)
+// Access: Private owner-only get; owner-only list bounded by limit <= 50;
+//         client create/delete disallowed; owner-only one-time claim update
+//         (claimed: false -> true, claimedAt == request.time, no other fields modified)
+// Fields (written by Admin SDK):
+//   - rewardId: string (immutable)
+//   - kind: string ('league_weekly' | 'global_monthly', immutable)
+//   - seasonId: string (immutable)
+//   - seasonNumber: int (immutable)
+//   - rank: int (immutable)
+//   - score: int (immutable)
+//   - gems: int (immutable)
+//   - claimed: bool (initialized false; client may transition false -> true once)
+//   - createdAt: timestamp (immutable, server timestamp)
+//   - claimedAt: timestamp | null (initialized null; client sets == request.time on claim)
+//
+// Collection: leaderboards/{seasonId}/entries
+// Document ID: {uid} (Firebase Auth UID)
+// Season ID formats accepted on client writes:
+//   - Weekly League: ^league_w[1-9][0-9]*$ (e.g. "league_w1") -> score int 1..15
+//   - Monthly Global: ^global_m20[2-9][0-9](0[1-9]|1[0-2])$ (e.g. "global_m202612") -> score int 1..75
+// Access: Public get; public list bounded by limit <= 100; owner-only create/update/delete
+// Fields:
+//   - uid: string (required, must equal {uid} path wildcard, immutable)
+//   - displayName: string (required, length 1..64)
+//   - avatarId: string (required, length 0..64)
+//   - highestLevel: int (required, 1..100000)
+//   - score: int (required, 1..15 for weekly league, 1..75 for monthly global)
+//   - updatedAt: timestamp (required, == request.time on create and update)
+//
+// Singleton Document: system/seasonClock
+// Document ID: seasonClock (written exclusively by Cloud Functions / Admin SDK)
+// Access: Public get; list/create/update/delete disallowed
+// Fields (written by Admin SDK):
+//   - serverTime: timestamp (server timestamp of last settlement tick)
+//   - lastSettledWeeklySeason: int (optional, last settled weekly season number)
+//   - lastSettledMonthlySeason: int (optional, last settled monthly season YYYYMM)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated (anonymous or signed-in Firebase Auth)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if authenticated user owns the document path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify uid field on create matches authenticated user
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed fields (strict schema)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate string type and inclusive byte/character length bounds
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate strict integer type and inclusive range bounds
+    function isValidInt(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    // Validate timestamp matches server request time
+    function isServerTimestamp(ts) {
+      return ts is timestamp && ts == request.time;
+    }
+
+    // Validate seasonId format and enforce season-specific score bounds
+    function isValidLeaderboardScore(seasonId, score) {
+      return (seasonId.matches('^league_w[1-9][0-9]*$') && isValidInt(score, 1, 15)) ||
+        (seasonId.matches('^global_m20[2-9][0-9](0[1-9]|1[0-2])$') && isValidInt(score, 1, 75));
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    // Validate players/{uid} document shape, types, ranges, and timestamps
+    function isValidPlayer(data) {
+      let allowed = [
+        'displayName',
+        'avatarId',
+        'coins',
+        'gems',
+        'highestLevel',
+        'totalStars',
+        'createdAt',
+        'updatedAt'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(allowed) &&
+        isValidString(data.displayName, 1, 64) &&
+        isValidString(data.avatarId, 0, 64) &&
+        isValidInt(data.coins, 0, 100000000) &&
+        isValidInt(data.gems, 0, 100000000) &&
+        isValidInt(data.highestLevel, 1, 100000) &&
+        isValidInt(data.totalStars, 0, 300000) &&
+        data.createdAt is timestamp &&
+        isServerTimestamp(data.updatedAt);
+    }
+
+    // Validate players/{uid}/levelProgress/{levelId} document
+    function isValidLevelProgress(data) {
+      let allowed = [
+        'levelNumber',
+        'stars',
+        'bestScore',
+        'bestTimeSeconds',
+        'attempts',
+        'updatedAt'
+      ];
+      let required = [
+        'levelNumber',
+        'stars',
+        'bestScore',
+        'attempts',
+        'updatedAt'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(required) &&
+        isValidInt(data.levelNumber, 1, 100000) &&
+        isValidInt(data.stars, 0, 3) &&
+        isValidInt(data.bestScore, 0, 100000000) &&
+        (!('bestTimeSeconds' in data) ||
+          data.bestTimeSeconds == null ||
+          isValidInt(data.bestTimeSeconds, 0, 86400)) &&
+        isValidInt(data.attempts, 1, 1000000) &&
+        isServerTimestamp(data.updatedAt);
+    }
+
+    // Validate one-time reward claim transition on players/{uid}/inbox/{rewardId}
+    function isValidInboxClaim() {
+      return resource.data.claimed == false &&
+        request.resource.data.claimed == true &&
+        isServerTimestamp(request.resource.data.claimedAt) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed', 'claimedAt']);
+    }
+
+    // Validate leaderboards/{seasonId}/entries/{uid} document and seasonId/score bounds
+    function isValidLeaderboardEntry(data, expectedUid, seasonId) {
+      let allowed = [
+        'uid',
+        'displayName',
+        'avatarId',
+        'highestLevel',
+        'score',
+        'updatedAt'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(allowed) &&
+        data.uid is string &&
+        data.uid == expectedUid &&
+        isValidString(data.displayName, 1, 64) &&
+        isValidString(data.avatarId, 0, 64) &&
+        isValidInt(data.highestLevel, 1, 100000) &&
+        isValidLeaderboardScore(seasonId, data.score) &&
+        isServerTimestamp(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Private per-player profile & progression save
+    match /players/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create: if isOwner(uid) &&
+        isValidPlayer(request.resource.data) &&
+        isServerTimestamp(request.resource.data.createdAt);
+      allow update: if isOwner(uid) &&
+        isValidPlayer(request.resource.data) &&
+        request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(uid);
+
+      // Private per-level progress records owned by {uid}
+      match /levelProgress/{levelId} {
+        allow get, list: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidLevelProgress(request.resource.data);
+        allow update: if isOwner(uid) && isValidLevelProgress(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      // Private per-player season reward inbox (created/deleted by Admin SDK only)
+      match /inbox/{rewardId} {
+        allow get: if isOwner(uid);
+        allow list: if isOwner(uid) && request.query.limit != null && request.query.limit <= 50;
+        allow create, delete: if false;
+        allow update: if isOwner(uid) && isValidInboxClaim();
+      }
+    }
+
+    // Seasonal public leaderboard rankings (no PII stored)
+    match /leaderboards/{seasonId}/entries/{uid} {
+      allow get: if true;
+      allow list: if request.query.limit != null && request.query.limit <= 100;
+      allow create: if isOwner(uid) &&
+        uidUnchanged() &&
+        isValidLeaderboardEntry(request.resource.data, uid, seasonId);
+      allow update: if isOwner(uid) &&
+        uidNotModified() &&
+        isValidLeaderboardEntry(request.resource.data, uid, seasonId);
+      allow delete: if isOwner(uid);
+    }
+
+    // Public read-only server season clock singleton (written by Admin SDK only)
+    match /system/seasonClock {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+
+    // Default deny-all fallback at database root
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

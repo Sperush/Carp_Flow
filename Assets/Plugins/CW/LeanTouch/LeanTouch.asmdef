@@ -1,0 +1,18 @@
+{
+    "name": "LeanTouch",
+    "rootNamespace": "",
+    "references": [
+        "LeanCommon",
+        "CW.Common",
+        "Flamework.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

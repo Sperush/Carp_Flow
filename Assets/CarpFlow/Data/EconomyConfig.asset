@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45c144a940cb0d440849c40e0ec7731e, type: 3}
+  m_Name: EconomyConfig
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.EconomyConfig
+  startGems: 80
+  maxHearts: 5
+  rewardNormal: 8
+  rewardHard: 14
+  rewardSuperHard: 25
+  rewardBonus: 15
+  normalThreeStarSeconds: 60
+  normalTwoStarSeconds: 120
+  bonusThreeStarSeconds: 75
+  bonusTwoStarSeconds: 150
+  hardThreeStarSeconds: 90
+  hardTwoStarSeconds: 180
+  superHardThreeStarSeconds: 120
+  superHardTwoStarSeconds: 240
+  firstGemReviveCost: 90
+  secondGemReviveCost: 160
+  playOnExtraCapacity: 3
+  maxPlayOnPerLevel: 2
+  interstitialEveryLevels: 2
+  interstitialFromLevel: 5
+  rateUsAfterLevel: 6
+  privacyUrl: https://example.com/privacy
+  supportEmail: support@example.com
+  storeUrl: market://details?id=com.carpflow.koi

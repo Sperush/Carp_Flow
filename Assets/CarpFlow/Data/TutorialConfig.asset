@@ -1,0 +1,320 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b971f6310a84814468b4e63ceb98825f, type: 3}
+  m_Name: TutorialConfig
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.Tutorial.TutorialConfig
+  enabled: 1
+  allowSkip: 1
+  minAdvanceDelay: 0.75
+  handSprite: {fileID: 21300000, guid: 0d8d302277178f645a34fb65660befc8, type: 3}
+  handSize: {x: 150, y: 150}
+  handOffset: {x: 45, y: -70}
+  handBob: {x: 0, y: 35}
+  handBobDuration: 0.45
+  handRotation: 0
+  dimColor: {r: 0, g: 0, b: 0, a: 0.9019608}
+  sortingLayer: Default
+  dimSortingOrder: 60
+  highlightSortingOrder: 100
+  dimPlaneDistance: 20
+  bubbleSprite: {fileID: 21300000, guid: 1a3d766705e8fce41bcaa2921051a083, type: 3}
+  bubbleColor: {r: 1, g: 1, b: 1, a: 1}
+  textColor: {r: 0.16, g: 0.2, b: 0.3, a: 1}
+  font: {fileID: 11400000, guid: 7723cdf3ae9841e48a41aeb427856f63, type: 2}
+  fontSize: 42
+  bubbleWidth: 860
+  tapToContinueText: "Ch\u1EA1m \u0111\u1EC3 ti\u1EBFp t\u1EE5c"
+  skipText: "B\u1ECF qua"
+  sequences:
+  - id: basic_flow
+    enabled: 1
+    trigger: 0
+    level: 1
+    mechanic: 0
+    booster: 0
+    grantBoosterIfEmpty: 1
+    steps:
+    - message: "\u0110\u01B0a c\xE1 Koi v\u1EC1 \u0111\xFAng \xF4 nhi\u1EC7m v\u1EE5
+        \u0111\u1EC3 gi\xFAp ch\xFAng ho\xE1 R\u1ED3ng!"
+      target: 3
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 0
+      delay: 2
+      timeout: 0
+      showHand: 1
+      dim: 1
+      pauseGame: 1
+    - message: "Ch\u1EA1m v\xE0o l\xE0n \u0111\u1EC3 th\u1EA3 con c\xE1 \u0111\u1EA7u
+        ti\xEAn xu\u1ED1ng h\u1ED3."
+      target: 1
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 1
+      delay: 2
+      timeout: 30
+      showHand: 1
+      dim: 1
+      pauseGame: 0
+    - message: "Th\u1EA3 th\xEAm m\u1ED9t con n\u1EEFa n\xE0o!"
+      target: 1
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 1
+      delay: 2
+      timeout: 30
+      showHand: 1
+      dim: 1
+      pauseGame: 0
+    - message: "C\xE1 c\xF9ng m\xE0u v\u1EDBi nhi\u1EC7m v\u1EE5 s\u1EBD t\u1EF1
+        b\u01A1i v\xE0o c\u1ED5ng R\u1ED3ng."
+      target: 4
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 0
+      delay: 2
+      timeout: 0
+      showHand: 0
+      dim: 1
+      pauseGame: 0
+    - message: "H\u1ED3 c\xF3 s\u1EE9c ch\u1EE9a gi\u1EDBi h\u1EA1n \u2013 \u0111\u1EEBng
+        \u0111\u1EC3 h\u1ED3 b\u1ECB \u0111\u1EA7y nh\xE9!"
+      target: 8
+      index: -1
+      anchorKey: capacity
+      padding: 16
+      advance: 0
+      delay: 2
+      timeout: 0
+      showHand: 1
+      dim: 1
+      pauseGame: 1
+  - id: pond_swipe
+    enabled: 1
+    trigger: 0
+    level: 1
+    mechanic: 0
+    booster: 0
+    grantBoosterIfEmpty: 1
+    steps:
+    - message: "Vu\u1ED1t m\u1EB7t n\u01B0\u1EDBc theo chi\u1EC1u b\u01A1i \u0111\u1EC3 gi\xFAp c\xE1 Koi b\u01A1i nhanh h\u01A1n!"
+      target: 4
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 7
+      delay: 2
+      timeout: 25
+      showHand: 1
+      dim: 0
+      pauseGame: 0
+    - message: "Vu\u1ED1t ng\u01B0\u1EE3c chi\u1EC1u b\u01A1i \u0111\u1EC3 \u0111\xE0n c\xE1 quay \u0111\u1EA7u \u0111\u1ED5i h\u01B0\u1EDBng!"
+      target: 4
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 8
+      delay: 2
+      timeout: 25
+      showHand: 1
+      dim: 0
+      pauseGame: 0
+  - id: mechanic_cloud
+    enabled: 1
+    trigger: 1
+    level: 1
+    mechanic: 0
+    booster: 0
+    grantBoosterIfEmpty: 1
+    steps:
+    - message: "C\xE1 trong m\xE2y s\u1EBD l\u1ED9 m\xE0u khi l\xEAn \u0111\u1EA7u
+        h\xE0ng."
+      target: 5
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 0
+      delay: 2
+      timeout: 0
+      showHand: 1
+      dim: 1
+      pauseGame: 1
+  - id: mechanic_cave
+    enabled: 1
+    trigger: 1
+    level: 1
+    mechanic: 1
+    booster: 0
+    grantBoosterIfEmpty: 1
+    steps:
+    - message: "Hang n\u01B0\u1EDBc ng\u1EA7m: m\u1ED7i khi con c\xE1 ph\xEDa tr\u01B0\u1EDBc
+        r\u1EDDi \u0111i, hang s\u1EBD \u0111\u1EA9y ra m\u1ED9t con m\u1EDBi cho
+        \u0111\u1EBFn khi h\u1EBFt."
+      target: 6
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 0
+      delay: 2
+      timeout: 0
+      showHand: 1
+      dim: 1
+      pauseGame: 1
+  - id: mechanic_bamboo
+    enabled: 1
+    trigger: 1
+    level: 1
+    mechanic: 2
+    booster: 0
+    grantBoosterIfEmpty: 1
+    steps:
+    - message: "C\u1ECDc tr\xFAc phong thu\u1EF7 ch\u1EB7n l\xE0n n\xE0y. Ho\xE0n
+        th\xE0nh \xF4 nhi\u1EC7m v\u1EE5 \u0111\u01B0\u1EE3c n\u1ED1i d\xE2y \u0111\u1EC3
+        m\u1EDF kho\xE1!"
+      target: 7
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 0
+      delay: 2
+      timeout: 0
+      showHand: 1
+      dim: 1
+      pauseGame: 1
+  - id: mechanic_magnetic_school
+    enabled: 1
+    trigger: 1
+    level: 1
+    mechanic: 3
+    booster: 0
+    grantBoosterIfEmpty: 1
+    steps:
+    - message: "\u0110\xE0n c\xE1 \u0111\u1ED3ng t\xE2m \u0111\u01B0\u1EE3c n\u1ED1i d\xE2y linh kh\xED s\u1EBD c\xF9ng nhau ph\xF3ng xu\u1ED1ng h\u1ED3! H\xE3y ch\u1EEBa \u0111\u1EE7 ch\u1ED7 tr\u1ED1ng trong h\u1ED3 cho c\u1EA3 \u0111\xE0n nh\xE9."
+      target: 9
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 0
+      delay: 2
+      timeout: 0
+      showHand: 1
+      dim: 1
+      pauseGame: 1
+  - id: booster_dragon_storm
+    enabled: 1
+    trigger: 2
+    level: 1
+    mechanic: 0
+    booster: 0
+    grantBoosterIfEmpty: 1
+    steps:
+    - message: "M\u1EDF kho\xE1 {boosterName}! Ch\u1EA1m \u0111\u1EC3 d\xF9ng th\u1EED
+        mi\u1EC5n ph\xED."
+      target: 8
+      index: -1
+      anchorKey: booster_{booster}
+      padding: 16
+      advance: 3
+      delay: 2
+      timeout: 20
+      showHand: 1
+      dim: 1
+      pauseGame: 0
+    - message: 
+      target: 0
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 4
+      delay: 2
+      timeout: 5
+      showHand: 0
+      dim: 0
+      pauseGame: 0
+    - message: "Ch\u1ECDn m\u1ED9t \xF4 nhi\u1EC7m v\u1EE5 \u2013 R\u1ED3ng s\u1EBD
+        ho\xE0n th\xE0nh n\xF3 ngay l\u1EADp t\u1EE9c!"
+      target: 3
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 5
+      delay: 2
+      timeout: 30
+      showHand: 1
+      dim: 0
+      pauseGame: 0
+  - id: booster_rainbow_fish
+    enabled: 1
+    trigger: 2
+    level: 1
+    mechanic: 0
+    booster: 1
+    grantBoosterIfEmpty: 1
+    steps:
+    - message: "M\u1EDF kho\xE1 {boosterName}! Ch\u1EA1m \u0111\u1EC3 d\xF9ng th\u1EED
+        mi\u1EC5n ph\xED."
+      target: 8
+      index: -1
+      anchorKey: booster_{booster}
+      padding: 16
+      advance: 3
+      delay: 2
+      timeout: 20
+      showHand: 1
+      dim: 1
+      pauseGame: 0
+    - message: 
+      target: 0
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 4
+      delay: 2
+      timeout: 5
+      showHand: 0
+      dim: 0
+      pauseGame: 0
+    - message: "Ch\u1EA1m l\u1EA7n l\u01B0\u1EE3t t\u1ED1i \u0111a 3 c\xE1 trong h\u1ED3 \u0111\u1EC3 bi\u1EBFn ch\xFAng th\xE0nh c\xE1 C\u1EA7u V\u1ED3ng \u2013 h\u1EE3p v\u1EDBi m\u1ECDi nhi\u1EC7m v\u1EE5!"
+      target: 10
+      index: -1
+      anchorKey: 
+      padding: 16
+      advance: 5
+      delay: 2
+      timeout: 30
+      showHand: 1
+      dim: 0
+      pauseGame: 0
+  - id: booster_vortex
+    enabled: 1
+    trigger: 2
+    level: 1
+    mechanic: 0
+    booster: 2
+    grantBoosterIfEmpty: 1
+    steps:
+    - message: "M\u1EDF kho\xE1 {boosterName}! Ch\u1EA1m \u0111\u1EC3 d\xF9ng th\u1EED
+        mi\u1EC5n ph\xED."
+      target: 8
+      index: -1
+      anchorKey: booster_{booster}
+      padding: 16
+      advance: 5
+      delay: 2
+      timeout: 20
+      showHand: 1
+      dim: 1
+      pauseGame: 0

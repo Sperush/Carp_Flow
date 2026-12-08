@@ -1,0 +1,42 @@
+{
+    "name": "Sperush",
+    "rootNamespace": "Sperush",
+    "references": [
+        "GUID:60bfecf5cb232594891bc622f40d6bed",
+        "GUID:7d8924c6e6beb44e18f19e8c0b5068cd"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Newtonsoft.Json.dll",
+        "Firebase.Analytics.dll",
+        "Firebase.RemoteConfig.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.google.firebase.analytics",
+            "expression": "",
+            "define": "SPERUSH_FIREBASE_ANALYTICS"
+        },
+        {
+            "name": "com.google.firebase.remote-config",
+            "expression": "",
+            "define": "SPERUSH_FIREBASE_REMOTECONFIG"
+        },
+        {
+            "name": "com.unity.purchasing",
+            "expression": "5.0.0",
+            "define": "SPERUSH_IAP_PURCHASING_5"
+        },
+        {
+            "name": "com.unity.purchasing",
+            "expression": "4.0.0",
+            "define": "SPERUSH_IAP_PURCHASING_4"
+        }
+    ],
+    "noEngineReferences": false
+}

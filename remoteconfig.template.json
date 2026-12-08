@@ -1,0 +1,204 @@
+{
+  "parameterGroups": {
+    "Weekly Challenge": {
+      "description": "Shared Weekly Challenge seeding and mechanic spotlight configuration.",
+      "parameters": {
+        "challenge_seed": {
+          "defaultValue": {
+            "value": "0"
+          },
+          "description": "Shared seed (>0) for Weekly Challenge across all clients. 0 = fallback to deterministic weekly seasonNumber seed.",
+          "valueType": "NUMBER"
+        },
+        "challenge_stage_seeds": {
+          "defaultValue": {
+            "value": ""
+          },
+          "description": "Optional comma-separated per-stage seeds for Challenge stages 1..5 (e.g. 101,202,303,404,505). 0 or empty falls back to challenge_seed/season.",
+          "valueType": "STRING"
+        },
+        "challenge_spotlight": {
+          "defaultValue": {
+            "value": "-1"
+          },
+          "description": "Challenge mechanic spotlight override (-1 = auto by seed/season, 0 = Mist & Cavern, 1 = Lock & Sluice, 2 = Spirit School).",
+          "valueType": "NUMBER"
+        }
+      }
+    },
+    "Ads & Monetization": {
+      "description": "Interstitial pacing, continue capacity, and rate-us prompt timing.",
+      "parameters": {
+        "inter_every_levels": {
+          "defaultValue": {
+            "value": "2"
+          },
+          "description": "Show interstitial every N won levels (0 = disabled).",
+          "valueType": "NUMBER"
+        },
+        "inter_from_level": {
+          "defaultValue": {
+            "value": "5"
+          },
+          "description": "Start showing interstitials from this level.",
+          "valueType": "NUMBER"
+        },
+        "inter_cooldown_sec": {
+          "defaultValue": {
+            "value": "45"
+          },
+          "description": "Minimum cooldown seconds between two interstitial ads.",
+          "valueType": "NUMBER"
+        },
+        "banner_enabled": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "description": "Enable/disable banner ads during gameplay.",
+          "valueType": "BOOLEAN"
+        },
+        "ad_platform_provider": {
+          "defaultValue": {
+            "value": "0"
+          },
+          "description": "Mediation provider (-1=auto/MAX, 0=AppLovin MAX, 1=AdMob, 2=MAX Inter/Reward + AdMob Banner).",
+          "valueType": "NUMBER"
+        },
+        "play_on_extra_capacity": {
+          "defaultValue": {
+            "value": "3"
+          },
+          "description": "Extra pond capacity slots granted on Play On revive.",
+          "valueType": "NUMBER"
+        },
+        "rate_us_after_level": {
+          "defaultValue": {
+            "value": "6"
+          },
+          "description": "Show rate-us popup after winning this level.",
+          "valueType": "NUMBER"
+        }
+      }
+    },
+    "Level Rewards": {
+      "description": "Base gem rewards by difficulty and global reward multiplier.",
+      "parameters": {
+        "reward_normal": {
+          "defaultValue": {
+            "value": "8"
+          },
+          "description": "Gem reward for Normal levels (when no per-level override is set).",
+          "valueType": "NUMBER"
+        },
+        "reward_hard": {
+          "defaultValue": {
+            "value": "14"
+          },
+          "description": "Gem reward for Hard levels.",
+          "valueType": "NUMBER"
+        },
+        "reward_super_hard": {
+          "defaultValue": {
+            "value": "25"
+          },
+          "description": "Gem reward for Super Hard levels.",
+          "valueType": "NUMBER"
+        },
+        "reward_bonus": {
+          "defaultValue": {
+            "value": "15"
+          },
+          "description": "Gem reward for Bonus levels.",
+          "valueType": "NUMBER"
+        },
+        "reward_multiplier": {
+          "defaultValue": {
+            "value": "1"
+          },
+          "description": "Global multiplier applied to all level gem rewards (1 = unchanged).",
+          "valueType": "NUMBER"
+        }
+      }
+    },
+    "Gameplay & A/B": {
+      "description": "Level curve A/B assignment, tutorials, and analytics flags.",
+      "parameters": {
+        "level_curve": {
+          "defaultValue": {
+            "value": "default"
+          },
+          "description": "Level curve ID ('default' or an ID configured in GameConfig > Level Curves).",
+          "valueType": "STRING"
+        },
+        "level_curve_sticky": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "description": "true = keep first assigned curve for player; false = always follow server value.",
+          "valueType": "BOOLEAN"
+        },
+        "tutorial_enabled": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "description": "Enable/disable all tutorials.",
+          "valueType": "BOOLEAN"
+        },
+        "action_log_enabled": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "description": "Send action_log analytics events for gameplay replay/analysis.",
+          "valueType": "BOOLEAN"
+        }
+      }
+    },
+    "Sperush SDK Ads": {
+      "description": "Core ad mediation and capping timers used by Sperush Ad SDK.",
+      "parameters": {
+        "sperush_sdk_ad_mediation": {
+          "defaultValue": {
+            "value": "max"
+          },
+          "description": "Active ad mediation SDK ('max' or 'admob').",
+          "valueType": "STRING"
+        },
+        "sperush_sdk_ad_interval": {
+          "defaultValue": {
+            "value": "30"
+          },
+          "description": "Minimum interval in seconds between interstitial ads.",
+          "valueType": "NUMBER"
+        },
+        "sperush_sdk_ad_interval_mintegral": {
+          "defaultValue": {
+            "value": "20"
+          },
+          "description": "Minimum interstitial interval in seconds for Mintegral campaign traffic.",
+          "valueType": "NUMBER"
+        },
+        "sperush_sdk_ad_first_session": {
+          "defaultValue": {
+            "value": "60"
+          },
+          "description": "Delay in seconds before showing first interstitial in a session.",
+          "valueType": "NUMBER"
+        },
+        "sperush_sdk_ad_first_session_mintegral": {
+          "defaultValue": {
+            "value": "20"
+          },
+          "description": "Delay in seconds before first interstitial for Mintegral campaign traffic.",
+          "valueType": "NUMBER"
+        },
+        "sperush_sdk_ad_inter_reward": {
+          "defaultValue": {
+            "value": "false"
+          },
+          "description": "Enable ShowRewardedCompare waterfall behavior when showing rewarded video.",
+          "valueType": "BOOLEAN"
+        }
+      }
+    }
+  }
+}

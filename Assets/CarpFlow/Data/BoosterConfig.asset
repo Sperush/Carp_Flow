@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d87dd2b57753c894a9e6b85e86f3ecd3, type: 3}
+  m_Name: BoosterConfig
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.BoosterConfig
+  boosters:
+  - id: 0
+    displayName: Dragon Storm
+    description: Pick a task slot to instantly summon matching Koi from the board!
+    icon: {fileID: 21300000, guid: 0480d8698added343afd67f61b1a03ec, type: 3}
+    banner: {fileID: 21300000, guid: 27d8db541635ce242b95e4de15674c80, type: 3}
+    unlockLevel: 5
+    gemPrice: 80
+    unlockGift: 2
+    targetKind: 1
+    targetCount: 1
+  - id: 1
+    displayName: Rainbow Fish
+    description: Tap up to 3 pond Koi one by one to bless them into Wild Rainbow Koi!
+    icon: {fileID: 21300000, guid: 8e657140d55cbac45a92cde04ab64022, type: 3}
+    banner: {fileID: 21300000, guid: 59822c27aa3e951469817d22d547660e, type: 3}
+    unlockLevel: 10
+    gemPrice: 100
+    unlockGift: 1
+    targetKind: 2
+    targetCount: 3
+  - id: 2
+    displayName: Vortex
+    description: Dispels all clouds and smartly reshuffles lane Koi to match tasks!
+    icon: {fileID: 21300000, guid: d86e55ec5f7d2024d8df36c228533feb, type: 3}
+    banner: {fileID: 21300000, guid: d8d0cc98b88fd4949a4ffd295fb85316, type: 3}
+    unlockLevel: 15
+    gemPrice: 120
+    unlockGift: 1
+    targetKind: 3
+    targetCount: 1
+  rainbowFishCount: 3

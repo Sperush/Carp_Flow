@@ -1,0 +1,592 @@
+{
+  "generator_version": "2.0-stereo-physmod",
+  "pack_id": "cartoon_boing_comedy",
+  "title": "Boing! Cartoon Comedy",
+  "key": "C Major (Ragtime)",
+  "meter": "4/4",
+  "menu_bpm": 106.0,
+  "game_bpm": 126.0,
+  "groove_style": "comedy",
+  "sfx_family": "comedy",
+  "description": "Slapstick cartoon ragtime: snappy xylophone, tuba oom-pah, slide whistle glides & rubber spring boings!",
+  "bgm_count": 7,
+  "sfx_count": 63,
+  "bgm_tracks": [
+    {
+      "track_id": "BGM_MENU_ZEN",
+      "file": "BGM_MENU_ZEN.wav",
+      "channels": 2,
+      "bpm": 106.0,
+      "num_samples": 798792,
+      "duration_sec": 18.1132,
+      "peak_dbfs": -1.31,
+      "rms_dbfs": -16.22
+    },
+    {
+      "track_id": "BGM_CODEX_SANCTUARY",
+      "file": "BGM_CODEX_SANCTUARY.wav",
+      "channels": 2,
+      "bpm": 106.0,
+      "num_samples": 798792,
+      "duration_sec": 18.1132,
+      "peak_dbfs": -6.96,
+      "rms_dbfs": -22.5
+    },
+    {
+      "track_id": "BGM_GAME_FLOW",
+      "file": "BGM_GAME_FLOW.wav",
+      "channels": 2,
+      "bpm": 126.0,
+      "num_samples": 672000,
+      "duration_sec": 15.2381,
+      "peak_dbfs": -3.09,
+      "rms_dbfs": -19.8
+    },
+    {
+      "track_id": "BGM_STEM_CLIMAX",
+      "file": "BGM_STEM_CLIMAX.wav",
+      "channels": 2,
+      "bpm": 126.0,
+      "num_samples": 672000,
+      "duration_sec": 15.2381,
+      "peak_dbfs": -4.69,
+      "rms_dbfs": -20.5
+    },
+    {
+      "track_id": "BGM_STEM_DANGER",
+      "file": "BGM_STEM_DANGER.wav",
+      "channels": 2,
+      "bpm": 126.0,
+      "num_samples": 672000,
+      "duration_sec": 15.2381,
+      "peak_dbfs": -5.17,
+      "rms_dbfs": -20.0
+    },
+    {
+      "track_id": "BGM_RESULT_WIN_LOOP",
+      "file": "BGM_RESULT_WIN_LOOP.wav",
+      "channels": 2,
+      "bpm": 126.0,
+      "num_samples": 336000,
+      "duration_sec": 7.619,
+      "peak_dbfs": -3.15,
+      "rms_dbfs": -19.2
+    },
+    {
+      "track_id": "BGM_RESULT_LOSE_AMBIENCE",
+      "file": "BGM_RESULT_LOSE_AMBIENCE.wav",
+      "channels": 2,
+      "bpm": 0.0,
+      "num_samples": 352800,
+      "duration_sec": 8.0,
+      "peak_dbfs": -3.64,
+      "rms_dbfs": -22.5
+    }
+  ],
+  "sfx_cues": [
+    {
+      "event_id": "UI_BTN_TAP",
+      "file": "UI_BTN_TAP.wav",
+      "channels": 1,
+      "num_samples": 3749,
+      "duration_ms": 85.01,
+      "peak_dbfs": -2.62
+    },
+    {
+      "event_id": "UI_BTN_PLAY_START",
+      "file": "UI_BTN_PLAY_START.wav",
+      "channels": 1,
+      "num_samples": 18169,
+      "duration_ms": 412.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "UI_TAB_SWITCH",
+      "file": "UI_TAB_SWITCH.wav",
+      "channels": 1,
+      "num_samples": 3749,
+      "duration_ms": 85.01,
+      "peak_dbfs": -3.31
+    },
+    {
+      "event_id": "UI_TAB_LOCKED",
+      "file": "UI_TAB_LOCKED.wav",
+      "channels": 1,
+      "num_samples": 6615,
+      "duration_ms": 150.0,
+      "peak_dbfs": -2.16
+    },
+    {
+      "event_id": "UI_POPUP_OPEN",
+      "file": "UI_POPUP_OPEN.wav",
+      "channels": 1,
+      "num_samples": 10408,
+      "duration_ms": 236.01,
+      "peak_dbfs": -2.85
+    },
+    {
+      "event_id": "UI_POPUP_CLOSE",
+      "file": "UI_POPUP_CLOSE.wav",
+      "channels": 1,
+      "num_samples": 8555,
+      "duration_ms": 193.99,
+      "peak_dbfs": -3.35
+    },
+    {
+      "event_id": "UI_TOGGLE_SWITCH",
+      "file": "UI_TOGGLE_SWITCH.wav",
+      "channels": 1,
+      "num_samples": 3969,
+      "duration_ms": 90.0,
+      "peak_dbfs": -2.95
+    },
+    {
+      "event_id": "UI_SPEED_TOGGLE",
+      "file": "UI_SPEED_TOGGLE.wav",
+      "channels": 1,
+      "num_samples": 8247,
+      "duration_ms": 187.01,
+      "peak_dbfs": -2.38
+    },
+    {
+      "event_id": "UI_TOAST_POP",
+      "file": "UI_TOAST_POP.wav",
+      "channels": 1,
+      "num_samples": 3969,
+      "duration_ms": 90.0,
+      "peak_dbfs": -3.61
+    },
+    {
+      "event_id": "UI_TUTORIAL_PROMPT",
+      "file": "UI_TUTORIAL_PROMPT.wav",
+      "channels": 1,
+      "num_samples": 12260,
+      "duration_ms": 278.0,
+      "peak_dbfs": -3.35
+    },
+    {
+      "event_id": "SFX_CORE_LEVEL_START",
+      "file": "SFX_CORE_LEVEL_START.wav",
+      "channels": 1,
+      "num_samples": 24872,
+      "duration_ms": 563.99,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_CORE_DIFFICULTY_ALERT",
+      "file": "SFX_CORE_DIFFICULTY_ALERT.wav",
+      "channels": 1,
+      "num_samples": 17111,
+      "duration_ms": 388.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_CORE_FISH_TAP",
+      "file": "SFX_CORE_FISH_TAP.wav",
+      "channels": 1,
+      "num_samples": 4851,
+      "duration_ms": 110.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_CORE_PRECLAIM_SPARK",
+      "file": "SFX_CORE_PRECLAIM_SPARK.wav",
+      "channels": 1,
+      "num_samples": 4630,
+      "duration_ms": 104.99,
+      "peak_dbfs": -3.55
+    },
+    {
+      "event_id": "SFX_CORE_POND_SPLASH_1",
+      "file": "SFX_CORE_POND_SPLASH_1.wav",
+      "channels": 1,
+      "num_samples": 6174,
+      "duration_ms": 140.0,
+      "peak_dbfs": -2.16
+    },
+    {
+      "event_id": "SFX_CORE_POND_SPLASH_2",
+      "file": "SFX_CORE_POND_SPLASH_2.wav",
+      "channels": 1,
+      "num_samples": 6615,
+      "duration_ms": 150.0,
+      "peak_dbfs": -2.16
+    },
+    {
+      "event_id": "SFX_CORE_POND_SPLASH_3",
+      "file": "SFX_CORE_POND_SPLASH_3.wav",
+      "channels": 1,
+      "num_samples": 7056,
+      "duration_ms": 160.0,
+      "peak_dbfs": -2.16
+    },
+    {
+      "event_id": "SFX_CORE_POND_SPLASH",
+      "file": "SFX_CORE_POND_SPLASH.wav",
+      "channels": 1,
+      "num_samples": 6174,
+      "duration_ms": 140.0,
+      "peak_dbfs": -2.16
+    },
+    {
+      "event_id": "SFX_CORE_POND_SWIPE_TICK",
+      "file": "SFX_CORE_POND_SWIPE_TICK.wav",
+      "channels": 1,
+      "num_samples": 2646,
+      "duration_ms": 60.0,
+      "peak_dbfs": -5.2
+    },
+    {
+      "event_id": "SFX_CORE_POND_REVERSE",
+      "file": "SFX_CORE_POND_REVERSE.wav",
+      "channels": 1,
+      "num_samples": 9702,
+      "duration_ms": 220.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_CORE_FISH_TO_GATE",
+      "file": "SFX_CORE_FISH_TO_GATE.wav",
+      "channels": 1,
+      "num_samples": 7056,
+      "duration_ms": 160.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_CORE_DRAGON_ASCEND",
+      "file": "SFX_CORE_DRAGON_ASCEND.wav",
+      "channels": 1,
+      "num_samples": 16670,
+      "duration_ms": 378.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_CORE_TASK_COMPLETE",
+      "file": "SFX_CORE_TASK_COMPLETE.wav",
+      "channels": 1,
+      "num_samples": 18169,
+      "duration_ms": 412.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_CORE_HINT_NUDGE",
+      "file": "SFX_CORE_HINT_NUDGE.wav",
+      "channels": 1,
+      "num_samples": 6174,
+      "duration_ms": 140.0,
+      "peak_dbfs": -4.26
+    },
+    {
+      "event_id": "SFX_MECH_LANE_LOCKED",
+      "file": "SFX_MECH_LANE_LOCKED.wav",
+      "channels": 1,
+      "num_samples": 7938,
+      "duration_ms": 180.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_MECH_BAMBOO_UNLOCK",
+      "file": "SFX_MECH_BAMBOO_UNLOCK.wav",
+      "channels": 1,
+      "num_samples": 13230,
+      "duration_ms": 300.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_MECH_CLOUD_REVEAL",
+      "file": "SFX_MECH_CLOUD_REVEAL.wav",
+      "channels": 1,
+      "num_samples": 9702,
+      "duration_ms": 220.0,
+      "peak_dbfs": -2.62
+    },
+    {
+      "event_id": "SFX_MECH_CAVE_EMIT",
+      "file": "SFX_MECH_CAVE_EMIT.wav",
+      "channels": 1,
+      "num_samples": 5733,
+      "duration_ms": 130.0,
+      "peak_dbfs": -2.16
+    },
+    {
+      "event_id": "SFX_MECH_CAVE_CLOSE",
+      "file": "SFX_MECH_CAVE_CLOSE.wav",
+      "channels": 1,
+      "num_samples": 11466,
+      "duration_ms": 260.0,
+      "peak_dbfs": -1.94
+    },
+    {
+      "event_id": "SFX_MECH_SCHOOL_CHAIN",
+      "file": "SFX_MECH_SCHOOL_CHAIN.wav",
+      "channels": 1,
+      "num_samples": 5733,
+      "duration_ms": 130.0,
+      "peak_dbfs": -2.42
+    },
+    {
+      "event_id": "SFX_MECH_JADE_SLUICE",
+      "file": "SFX_MECH_JADE_SLUICE.wav",
+      "channels": 1,
+      "num_samples": 7056,
+      "duration_ms": 160.0,
+      "peak_dbfs": -2.67
+    },
+    {
+      "event_id": "SFX_MECH_BUBBLE_POP",
+      "file": "SFX_MECH_BUBBLE_POP.wav",
+      "channels": 1,
+      "num_samples": 3969,
+      "duration_ms": 90.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_MECH_COLOR_FUSION",
+      "file": "SFX_MECH_COLOR_FUSION.wav",
+      "channels": 1,
+      "num_samples": 17640,
+      "duration_ms": 400.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_BOOST_TARGET_START",
+      "file": "SFX_BOOST_TARGET_START.wav",
+      "channels": 1,
+      "num_samples": 13054,
+      "duration_ms": 296.01,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_BOOST_DRAGON_STORM",
+      "file": "SFX_BOOST_DRAGON_STORM.wav",
+      "channels": 1,
+      "num_samples": 28048,
+      "duration_ms": 636.01,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_BOOST_RAINBOW_BLESS",
+      "file": "SFX_BOOST_RAINBOW_BLESS.wav",
+      "channels": 1,
+      "num_samples": 21609,
+      "duration_ms": 490.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_BOOST_VORTEX_SWIRL",
+      "file": "SFX_BOOST_VORTEX_SWIRL.wav",
+      "channels": 1,
+      "num_samples": 17464,
+      "duration_ms": 396.01,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_COMBO_ASCEND_CHAIN_X1",
+      "file": "SFX_COMBO_ASCEND_CHAIN_X1.wav",
+      "channels": 1,
+      "num_samples": 8820,
+      "duration_ms": 200.0,
+      "peak_dbfs": -1.82
+    },
+    {
+      "event_id": "SFX_COMBO_ASCEND_CHAIN_X2",
+      "file": "SFX_COMBO_ASCEND_CHAIN_X2.wav",
+      "channels": 1,
+      "num_samples": 8820,
+      "duration_ms": 200.0,
+      "peak_dbfs": -1.77
+    },
+    {
+      "event_id": "SFX_COMBO_ASCEND_CHAIN_X3",
+      "file": "SFX_COMBO_ASCEND_CHAIN_X3.wav",
+      "channels": 1,
+      "num_samples": 8820,
+      "duration_ms": 200.0,
+      "peak_dbfs": -1.95
+    },
+    {
+      "event_id": "SFX_COMBO_ASCEND_CHAIN_X4",
+      "file": "SFX_COMBO_ASCEND_CHAIN_X4.wav",
+      "channels": 1,
+      "num_samples": 8820,
+      "duration_ms": 200.0,
+      "peak_dbfs": -1.75
+    },
+    {
+      "event_id": "SFX_COMBO_ASCEND_CHAIN_X5",
+      "file": "SFX_COMBO_ASCEND_CHAIN_X5.wav",
+      "channels": 1,
+      "num_samples": 8820,
+      "duration_ms": 200.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_COMBO_ASCEND_CHAIN_X6",
+      "file": "SFX_COMBO_ASCEND_CHAIN_X6.wav",
+      "channels": 1,
+      "num_samples": 8820,
+      "duration_ms": 200.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_COMBO_ASCEND_CHAIN",
+      "file": "SFX_COMBO_ASCEND_CHAIN.wav",
+      "channels": 1,
+      "num_samples": 8820,
+      "duration_ms": 200.0,
+      "peak_dbfs": -1.78
+    },
+    {
+      "event_id": "SFX_COMBO_PEARL_CHARGE",
+      "file": "SFX_COMBO_PEARL_CHARGE.wav",
+      "channels": 1,
+      "num_samples": 5512,
+      "duration_ms": 124.99,
+      "peak_dbfs": -2.62
+    },
+    {
+      "event_id": "SFX_COMBO_FEVER_IGNITE",
+      "file": "SFX_COMBO_FEVER_IGNITE.wav",
+      "channels": 1,
+      "num_samples": 19139,
+      "duration_ms": 433.99,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_COMBO_FEVER_END",
+      "file": "SFX_COMBO_FEVER_END.wav",
+      "channels": 1,
+      "num_samples": 16405,
+      "duration_ms": 372.0,
+      "peak_dbfs": -2.85
+    },
+    {
+      "event_id": "SFX_DANGER_LAST_SLOT",
+      "file": "SFX_DANGER_LAST_SLOT.wav",
+      "channels": 1,
+      "num_samples": 11466,
+      "duration_ms": 260.0,
+      "peak_dbfs": -2.16
+    },
+    {
+      "event_id": "SFX_DANGER_POND_FULL_TAP",
+      "file": "SFX_DANGER_POND_FULL_TAP.wav",
+      "channels": 1,
+      "num_samples": 6174,
+      "duration_ms": 140.0,
+      "peak_dbfs": -1.94
+    },
+    {
+      "event_id": "SFX_DANGER_GRACE_TICK",
+      "file": "SFX_DANGER_GRACE_TICK.wav",
+      "channels": 1,
+      "num_samples": 11466,
+      "duration_ms": 260.0,
+      "peak_dbfs": -1.94
+    },
+    {
+      "event_id": "SFX_RESULT_WIN_FANFARE",
+      "file": "SFX_RESULT_WIN_FANFARE.wav",
+      "channels": 1,
+      "num_samples": 28753,
+      "duration_ms": 652.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_RESULT_CONFETTI_BURST",
+      "file": "SFX_RESULT_CONFETTI_BURST.wav",
+      "channels": 1,
+      "num_samples": 12348,
+      "duration_ms": 280.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_RESULT_STAR_HIT",
+      "file": "SFX_RESULT_STAR_HIT.wav",
+      "channels": 1,
+      "num_samples": 9702,
+      "duration_ms": 220.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_RESULT_LOSE_SIGH",
+      "file": "SFX_RESULT_LOSE_SIGH.wav",
+      "channels": 1,
+      "num_samples": 50715,
+      "duration_ms": 1150.0,
+      "peak_dbfs": -1.94
+    },
+    {
+      "event_id": "SFX_RESULT_REVIVE_BLESS",
+      "file": "SFX_RESULT_REVIVE_BLESS.wav",
+      "channels": 1,
+      "num_samples": 28753,
+      "duration_ms": 652.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_META_COIN_FLY_LAND",
+      "file": "SFX_META_COIN_FLY_LAND.wav",
+      "channels": 1,
+      "num_samples": 4410,
+      "duration_ms": 100.0,
+      "peak_dbfs": -2.22
+    },
+    {
+      "event_id": "SFX_META_REWARD_POPUP",
+      "file": "SFX_META_REWARD_POPUP.wav",
+      "channels": 1,
+      "num_samples": 17993,
+      "duration_ms": 408.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_META_SHOP_PURCHASE",
+      "file": "SFX_META_SHOP_PURCHASE.wav",
+      "channels": 1,
+      "num_samples": 18169,
+      "duration_ms": 412.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_META_SPIN_PEG_TICK",
+      "file": "SFX_META_SPIN_PEG_TICK.wav",
+      "channels": 1,
+      "num_samples": 6174,
+      "duration_ms": 140.0,
+      "peak_dbfs": -2.85
+    },
+    {
+      "event_id": "SFX_META_CHEST_OPEN_SEQ",
+      "file": "SFX_META_CHEST_OPEN_SEQ.wav",
+      "channels": 1,
+      "num_samples": 31752,
+      "duration_ms": 720.0,
+      "peak_dbfs": -1.72
+    },
+    {
+      "event_id": "SFX_META_CODEX_SLIDE",
+      "file": "SFX_META_CODEX_SLIDE.wav",
+      "channels": 1,
+      "num_samples": 9702,
+      "duration_ms": 220.0,
+      "peak_dbfs": -12.0
+    },
+    {
+      "event_id": "SFX_META_BLESSING_RITUAL",
+      "file": "SFX_META_BLESSING_RITUAL.wav",
+      "channels": 1,
+      "num_samples": 35456,
+      "duration_ms": 803.99,
+      "peak_dbfs": -3.2
+    },
+    {
+      "event_id": "SFX_META_ZEN_POND_TOUCH",
+      "file": "SFX_META_ZEN_POND_TOUCH.wav",
+      "channels": 1,
+      "num_samples": 9702,
+      "duration_ms": 220.0,
+      "peak_dbfs": -3.74
+    }
+  ]
+}

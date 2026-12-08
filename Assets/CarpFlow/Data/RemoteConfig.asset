@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4fc149ebe3d9c142afa80a037090c04, type: 3}
+  m_Name: RemoteConfig
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.RemoteConfig.RemoteConfigAsset
+  overridesInReleaseBuilds: 0
+  entries:
+  - key: inter_every_levels
+    useLocal: 0
+    localValue: 
+    useOverride: 0
+    overrideValue: 2
+  - key: tutorial_enabled
+    useLocal: 0
+    localValue: true
+    useOverride: 0
+    overrideValue: true
+  - key: rate_us_after_level
+    useLocal: 0
+    localValue: 6
+    useOverride: 0
+    overrideValue: 6
+  - key: level_curve
+    useLocal: 0
+    localValue: default
+    useOverride: 0
+    overrideValue: default

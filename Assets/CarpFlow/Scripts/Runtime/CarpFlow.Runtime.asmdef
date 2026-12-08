@@ -1,0 +1,25 @@
+{
+    "name": "CarpFlow.Runtime",
+    "rootNamespace": "CarpFlow",
+    "references": [
+        "DOTween.Modules",
+        "Unity.TextMeshPro",
+        "Sperush",
+        "MoreMountains.NiceVibrations",
+        "MoreMountains.NiceVibrations.Haptics",
+        "UnityEngine.Purchasing",
+        "UnityEngine.Purchasing.Stores",
+        "Purchasing.Common",
+        "Flamework.Runtime",
+        "GUPS.AntiCheat"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

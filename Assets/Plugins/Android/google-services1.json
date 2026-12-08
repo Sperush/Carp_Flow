@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "868626531010",
+    "project_id": "ig-arrow-away",
+    "storage_bucket": "ig-arrow-away.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:868626531010:android:2914d630b352bd30e7315b",
+        "android_client_info": {
+          "package_name": "com.ig.arrow.away"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA136jUGhsgYcFw1h751zNDj3BsfFDbBLg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

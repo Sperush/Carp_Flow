@@ -1,0 +1,984 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09db2396a6a82f943a97718f127c3abc, type: 3}
+  m_Name: Theme_V4_Default
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.ThemeDefinition
+  themeId: default
+  displayNameKey: ui.theme.default
+  fallbackDisplayName: Classic Zen
+  previewIcon: {fileID: 21300000, guid: 1626c556d989e954488f8c02874a8885, type: 3}
+  isDefaultTheme: 1
+  hudBottomBarTint: {r: 1, g: 1, b: 1, a: 1}
+  normalCapacityColor: {r: 0, g: 0.74509805, b: 0.9411765, a: 1}
+  warningCapacityColor: {r: 0.9607843, g: 0.27450982, b: 0.27450982, a: 1}
+  overrideWaterColors: 0
+  waterShallowColor: {r: 0.5568628, g: 0.85810244, b: 0.8784314, a: 1}
+  waterDeepColor: {r: 0.3019608, g: 0.6407578, b: 0.76862746, a: 1}
+  waterEdgeColor: {r: 0.24313724, g: 0.546561, b: 0.5764706, a: 0.8}
+  waterCausticColor: {r: 0.92, g: 1, b: 0.98, a: 0.85}
+  waterRippleCrestColor: {r: 0.92, g: 0.98, b: 1, a: 1}
+  enableFestivePetals: 0
+  petalPrimaryColor: {r: 1, g: 0.52, b: 0.64, a: 0.92}
+  petalSecondaryColor: {r: 1, g: 0.84, b: 0.18, a: 0.92}
+  popupSubtleTextColor: {r: 0, g: 0.3764706, b: 0.54901963, a: 1}
+  popupSecondaryTextColor: {r: 0.78039217, g: 0.8509804, b: 1, a: 1}
+  fishTitleAccentColor: {r: 1, g: 0.2901961, b: 0.42745098, a: 1}
+  dropdownTextColor: {r: 1, g: 0.972549, b: 0.89411765, a: 1}
+  dropdownBoxTint: {r: 0.05490196, g: 0.23529412, b: 0.30588236, a: 0.92156863}
+  dropdownHandleColor: {r: 0, g: 0.8627451, b: 1, a: 1}
+  dailyTaskListWellColor: {r: 0.34901962, g: 0.6509804, b: 0.8, a: 0.6}
+  dailyTaskItemCardColor: {r: 0.72156864, g: 0.8784314, b: 0.9490196, a: 1}
+  dailyTaskProgressBgColor: {r: 0, g: 0.4117647, b: 0.4627451, a: 1}
+  dailyStreakBannerColor: {r: 0.10980392, g: 0.27058825, b: 0.3882353, a: 0.98039216}
+  isV4Theme: 1
+  homePlayButtonSprite: {fileID: 21300000, guid: c965c87dd3f1a164bbb6dcfaf5201fbf, type: 3}
+  homePlayButtonTextColor: {r: 1, g: 1, b: 1, a: 1}
+  homePlayButtonTextOutline: 1
+  homeWinStreakFillSprite: {fileID: 21300000, guid: f8f99df32df452d42b80dfe82a849d5b, type: 3}
+  spinBonusFillSprite: {fileID: 21300000, guid: d39f804f2c642284ead1d504374cd7d6, type: 3}
+  tabSelectedTextColor: {r: 1, g: 1, b: 1, a: 1}
+  tabUnselectedTextColor: {r: 0.77254903, g: 0.8627451, b: 1, a: 1}
+  zenWaterMaterial: {fileID: 2100000, guid: b1d385adeb326ad4f8aa6dabdb8f2e12, type: 2}
+  overrideZenWaterColors: 0
+  zenWaterShallowColor: {r: 0.592, g: 0.89, b: 0.89, a: 1}
+  zenWaterDeepColor: {r: 0.114, g: 0.561, b: 0.643, a: 1}
+  zenWaterRippleCrestColor: {r: 0.92, g: 0.98, b: 1, a: 1}
+  zenWaterCausticsIntensity: 0.172
+  ambientParticleStyle: 0
+  ambientMainSheet: {fileID: 0}
+  ambientBatSheet: {fileID: 0}
+  ambientWispSheet: {fileID: 0}
+  v4AccentTextColor: {r: 1, g: 0.8352941, b: 0.30980393, a: 1}
+  v4DimmerColor: {r: 0.03137255, g: 0.0627451, b: 0.14117648, a: 0.74}
+  v4SectionHeaderColor: {r: 0.41960785, g: 0.83137256, b: 1, a: 1}
+  v4SecondaryTextColor: {r: 0.74509805, g: 0.88235295, b: 1, a: 1}
+  v4MutedTextColor: {r: 0.68235296, g: 0.84313726, b: 0.9647059, a: 1}
+  v4DisabledTextColor: {r: 0.49803922, g: 0.63529414, b: 0.78039217, a: 1}
+  v4EmptySlotIconColor: {r: 0.29411766, g: 0.49803922, b: 0.65882355, a: 1}
+  v4AvatarLockedInnerColor: {r: 0.05882353, g: 0.16862746, b: 0.3372549, a: 1}
+  tabDividerColor: {r: 1, g: 1, b: 1, a: 0.14}
+  splashScrimColor: {r: 0.007843138, g: 0.07058824, b: 0.13333334, a: 1}
+  splashStatusBgColor: {r: 0.011764706, g: 0.11372549, b: 0.21176471, a: 0.58}
+  splashStatusBorderColor: {r: 0.41960785, g: 0.8901961, b: 1, a: 0.34}
+  splashStatusTextColor: {r: 1, g: 1, b: 1, a: 1}
+  splashTrackBgColor: {r: 0.015686275, g: 0.101960786, b: 0.19607843, a: 0.9}
+  splashTrackRimColor: {r: 0.37254903, g: 0.89411765, b: 1, a: 0.92}
+  splashWaveBackColor: {r: 0.011764706, g: 0.4117647, b: 0.6313726, a: 0.56}
+  splashWaveColor0: {r: 0.007843138, g: 0.5176471, b: 0.78039217, a: 1}
+  splashWaveColor1: {r: 0.023529412, g: 0.8392157, b: 0.9098039, a: 1}
+  splashWaveColor2: {r: 0.4862745, g: 0.96862745, b: 1, a: 1}
+  splashWaveFoamColor: {r: 0.9019608, g: 0.99607843, b: 1, a: 0.9}
+  splashAccentColor: {r: 0.43529412, g: 0.95686275, b: 1, a: 1}
+  splashDropWhiteColor: {r: 1, g: 1, b: 1, a: 1}
+  splashPercentOutlineColor: {r: 0.011764706, g: 0.09411765, b: 0.17254902, a: 1}
+  splashVersionTextColor: {r: 0.8627451, g: 0.9411765, b: 1, a: 0.96}
+  spriteOverrides:
+  - spriteName: bg_game
+    defaultSprite: {fileID: 21300000, guid: 5f760301a846c4f40855d659d9e7981b, type: 3}
+    themedSprite: {fileID: 21300000, guid: 5f760301a846c4f40855d659d9e7981b, type: 3}
+  - spriteName: gate
+    defaultSprite: {fileID: 21300000, guid: 5dd5afadd168ae0478a237fa12a5e87d, type: 3}
+    themedSprite: {fileID: 21300000, guid: 5dd5afadd168ae0478a237fa12a5e87d, type: 3}
+  - spriteName: stream
+    defaultSprite: {fileID: 21300000, guid: ee0e4db73f681884d8e6f58271e8edba, type: 3}
+    themedSprite: {fileID: 21300000, guid: ee0e4db73f681884d8e6f58271e8edba, type: 3}
+  - spriteName: v4_avatar_locked_frame_gem
+    defaultSprite: {fileID: 21300000, guid: e580b0c7df71339468e7a9fffd822bbb, type: 3}
+    themedSprite: {fileID: 21300000, guid: e580b0c7df71339468e7a9fffd822bbb, type: 3}
+  - spriteName: v4_avatar_locked_inner_gem
+    defaultSprite: {fileID: 21300000, guid: 536094343e06f624680cdbe58d69d65a, type: 3}
+    themedSprite: {fileID: 21300000, guid: 536094343e06f624680cdbe58d69d65a, type: 3}
+  - spriteName: v4_avatar_locked_pill_gem
+    defaultSprite: {fileID: 21300000, guid: 6e459e26e45af4c44ae7a5085582a489, type: 3}
+    themedSprite: {fileID: 21300000, guid: 6e459e26e45af4c44ae7a5085582a489, type: 3}
+  - spriteName: v4_avatar_locked_veil_gem
+    defaultSprite: {fileID: 21300000, guid: e4d66ecf9a2b8ee4d94337bdfd60107c, type: 3}
+    themedSprite: {fileID: 21300000, guid: e4d66ecf9a2b8ee4d94337bdfd60107c, type: 3}
+  - spriteName: v4_avatar_lock_silver
+    defaultSprite: {fileID: 21300000, guid: 4d8a6fd2ddc988046ba52bdd3eb0d672, type: 3}
+    themedSprite: {fileID: 21300000, guid: 4d8a6fd2ddc988046ba52bdd3eb0d672, type: 3}
+  - spriteName: v4_bg_home
+    defaultSprite: {fileID: 21300000, guid: 8d2c52c0f90e67c40a4cfc557e9bbb03, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8d2c52c0f90e67c40a4cfc557e9bbb03, type: 3}
+  - spriteName: v4_bg_league_arena
+    defaultSprite: {fileID: 21300000, guid: 089e07ed89df21c4f83e7dc83183b80f, type: 3}
+    themedSprite: {fileID: 21300000, guid: 089e07ed89df21c4f83e7dc83183b80f, type: 3}
+  - spriteName: v4_bg_loading
+    defaultSprite: {fileID: 21300000, guid: 6036bb648357aa44889ad1c9938a3074, type: 3}
+    themedSprite: {fileID: 21300000, guid: 6036bb648357aa44889ad1c9938a3074, type: 3}
+  - spriteName: v4_bg_map
+    defaultSprite: {fileID: 21300000, guid: 67cc2770118fa8c44a040dbb798507e8, type: 3}
+    themedSprite: {fileID: 21300000, guid: 67cc2770118fa8c44a040dbb798507e8, type: 3}
+  - spriteName: v4_bg_sanctuary
+    defaultSprite: {fileID: 21300000, guid: 8cfbe8ede406b6147a32268a64c27fae, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8cfbe8ede406b6147a32268a64c27fae, type: 3}
+  - spriteName: v4_bg_shop_grad
+    defaultSprite: {fileID: 21300000, guid: a19f3732d6e2c7c43aab3f1464b65ca0, type: 3}
+    themedSprite: {fileID: 21300000, guid: a19f3732d6e2c7c43aab3f1464b65ca0, type: 3}
+  - spriteName: v4_bg_spin_radial
+    defaultSprite: {fileID: 21300000, guid: 56b848ec605efc24f963cb6e528a0c48, type: 3}
+    themedSprite: {fileID: 21300000, guid: 56b848ec605efc24f963cb6e528a0c48, type: 3}
+  - spriteName: v4_bg_spin_starburst
+    defaultSprite: {fileID: 21300000, guid: e1ff4ebfe2b99764da93379f7fc2ee0e, type: 3}
+    themedSprite: {fileID: 21300000, guid: e1ff4ebfe2b99764da93379f7fc2ee0e, type: 3}
+  - spriteName: v4_booster_locked_face
+    defaultSprite: {fileID: 21300000, guid: cd18fb1b56f87454bb79f0b3491336f3, type: 3}
+    themedSprite: {fileID: 21300000, guid: cd18fb1b56f87454bb79f0b3491336f3, type: 3}
+  - spriteName: v4_booster_locked_face_blue
+    defaultSprite: {fileID: 21300000, guid: a76697c0caf483843bc4767109003fd3, type: 3}
+    themedSprite: {fileID: 21300000, guid: a76697c0caf483843bc4767109003fd3, type: 3}
+  - spriteName: v4_booster_locked_face_green
+    defaultSprite: {fileID: 21300000, guid: 690f1087b20978d448b8dde3e354feea, type: 3}
+    themedSprite: {fileID: 21300000, guid: 690f1087b20978d448b8dde3e354feea, type: 3}
+  - spriteName: v4_booster_locked_face_purple
+    defaultSprite: {fileID: 21300000, guid: 5513f0698f355fa4daf2f33763c315b1, type: 3}
+    themedSprite: {fileID: 21300000, guid: 5513f0698f355fa4daf2f33763c315b1, type: 3}
+  - spriteName: v4_booster_locked_pill
+    defaultSprite: {fileID: 21300000, guid: 5fb3553b6c899ae47bb0ca866338e1e9, type: 3}
+    themedSprite: {fileID: 21300000, guid: 5fb3553b6c899ae47bb0ca866338e1e9, type: 3}
+  - spriteName: v4_booster_locked_shell
+    defaultSprite: {fileID: 21300000, guid: 15ce919afbe093f40be13d961d7d8848, type: 3}
+    themedSprite: {fileID: 21300000, guid: 15ce919afbe093f40be13d961d7d8848, type: 3}
+  - spriteName: v4_booster_toast_bg
+    defaultSprite: {fileID: 21300000, guid: 790b79a20b12ad648bb362fd52fda9c5, type: 3}
+    themedSprite: {fileID: 21300000, guid: 790b79a20b12ad648bb362fd52fda9c5, type: 3}
+  - spriteName: v4_booster_toast_lock
+    defaultSprite: {fileID: 21300000, guid: 52304bb39919df9488857150852260fb, type: 3}
+    themedSprite: {fileID: 21300000, guid: 52304bb39919df9488857150852260fb, type: 3}
+  - spriteName: v4_booster_toast_pointer
+    defaultSprite: {fileID: 21300000, guid: 3e7e9676762605c41b85dc2e70236b81, type: 3}
+    themedSprite: {fileID: 21300000, guid: 3e7e9676762605c41b85dc2e70236b81, type: 3}
+  - spriteName: v4_booster_unlock_card_blue
+    defaultSprite: {fileID: 21300000, guid: f91c21da679a7a249bff0c8063f1d4b9, type: 3}
+    themedSprite: {fileID: 21300000, guid: f91c21da679a7a249bff0c8063f1d4b9, type: 3}
+  - spriteName: v4_btn_blue
+    defaultSprite: {fileID: 21300000, guid: 24363846d222a9743bcbb6516e069f65, type: 3}
+    themedSprite: {fileID: 21300000, guid: 24363846d222a9743bcbb6516e069f65, type: 3}
+  - spriteName: v4_btn_cancel_grey
+    defaultSprite: {fileID: 21300000, guid: 0cfa3dbde49dd844c8ab5398be913dfb, type: 3}
+    themedSprite: {fileID: 21300000, guid: 0cfa3dbde49dd844c8ab5398be913dfb, type: 3}
+  - spriteName: v4_btn_challenge_pill
+    defaultSprite: {fileID: 21300000, guid: b7977ac9fab198a42b4d48194fd8f66f, type: 3}
+    themedSprite: {fileID: 21300000, guid: b7977ac9fab198a42b4d48194fd8f66f, type: 3}
+  - spriteName: v4_btn_gold
+    defaultSprite: {fileID: 21300000, guid: c965c87dd3f1a164bbb6dcfaf5201fbf, type: 3}
+    themedSprite: {fileID: 21300000, guid: c965c87dd3f1a164bbb6dcfaf5201fbf, type: 3}
+  - spriteName: v4_btn_green
+    defaultSprite: {fileID: 21300000, guid: 2e725fc8b0d495940aa16106ef3206d3, type: 3}
+    themedSprite: {fileID: 21300000, guid: 2e725fc8b0d495940aa16106ef3206d3, type: 3}
+  - spriteName: v4_btn_purple
+    defaultSprite: {fileID: 21300000, guid: 50e384c0a2143684396a64b1c68f012e, type: 3}
+    themedSprite: {fileID: 21300000, guid: 50e384c0a2143684396a64b1c68f012e, type: 3}
+  - spriteName: v4_btn_red
+    defaultSprite: {fileID: 21300000, guid: ff31dc25fe57ffc48a6e8c5d1fdace3d, type: 3}
+    themedSprite: {fileID: 21300000, guid: ff31dc25fe57ffc48a6e8c5d1fdace3d, type: 3}
+  - spriteName: v4_btn_settings_square
+    defaultSprite: {fileID: 21300000, guid: be51832e35b03b64d87906de100277d7, type: 3}
+    themedSprite: {fileID: 21300000, guid: be51832e35b03b64d87906de100277d7, type: 3}
+  - spriteName: v4_btn_speed_hud
+    defaultSprite: {fileID: 21300000, guid: 548404a42301b2d478d6ddacb109cd0b, type: 3}
+    themedSprite: {fileID: 21300000, guid: 548404a42301b2d478d6ddacb109cd0b, type: 3}
+  - spriteName: v4_confirm_price_pill
+    defaultSprite: {fileID: 21300000, guid: 46f6f0f81fb76f544b52b9d0eb91834b, type: 3}
+    themedSprite: {fileID: 21300000, guid: 46f6f0f81fb76f544b52b9d0eb91834b, type: 3}
+  - spriteName: v4_daily_milestone_track
+    defaultSprite: {fileID: 21300000, guid: 8bb532deac51d704e9f5bc384d3a33b3, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8bb532deac51d704e9f5bc384d3a33b3, type: 3}
+  - spriteName: v4_daily_prog_track
+    defaultSprite: {fileID: 21300000, guid: 34111769ced6255449ba2562dbe23d78, type: 3}
+    themedSprite: {fileID: 21300000, guid: 34111769ced6255449ba2562dbe23d78, type: 3}
+  - spriteName: v4_daily_tab_inactive
+    defaultSprite: {fileID: 21300000, guid: 44fd2701adb09fa4ba3ce40b13d2bd5e, type: 3}
+    themedSprite: {fileID: 21300000, guid: 44fd2701adb09fa4ba3ce40b13d2bd5e, type: 3}
+  - spriteName: v4_daily_top_bar_bg
+    defaultSprite: {fileID: 21300000, guid: 9c47bdfc83113544985b6b948d4da9d0, type: 3}
+    themedSprite: {fileID: 21300000, guid: 9c47bdfc83113544985b6b948d4da9d0, type: 3}
+  - spriteName: v4_edit_avatar_frame_idle
+    defaultSprite: {fileID: 21300000, guid: 9b4fc750ac8db3443bdee66eaf1a2361, type: 3}
+    themedSprite: {fileID: 21300000, guid: 9b4fc750ac8db3443bdee66eaf1a2361, type: 3}
+  - spriteName: v4_edit_btn_cancel
+    defaultSprite: {fileID: 21300000, guid: b07857fdf6c95a0498844edc14fd8533, type: 3}
+    themedSprite: {fileID: 21300000, guid: b07857fdf6c95a0498844edc14fd8533, type: 3}
+  - spriteName: v4_edit_btn_save
+    defaultSprite: {fileID: 21300000, guid: 879c774e5d4870846b7fb010b6acef2d, type: 3}
+    themedSprite: {fileID: 21300000, guid: 879c774e5d4870846b7fb010b6acef2d, type: 3}
+  - spriteName: v4_edit_input_field
+    defaultSprite: {fileID: 21300000, guid: 2eb44acfd490ace40a170a73fcaa884a, type: 3}
+    themedSprite: {fileID: 21300000, guid: 2eb44acfd490ace40a170a73fcaa884a, type: 3}
+  - spriteName: v4_edit_league_pill
+    defaultSprite: {fileID: 21300000, guid: bb79bb18b42157241a13f76b80f54808, type: 3}
+    themedSprite: {fileID: 21300000, guid: bb79bb18b42157241a13f76b80f54808, type: 3}
+  - spriteName: v4_edit_preview_card
+    defaultSprite: {fileID: 21300000, guid: 6cbc0f1b40a0ffe48a3cdc1333926be7, type: 3}
+    themedSprite: {fileID: 21300000, guid: 6cbc0f1b40a0ffe48a3cdc1333926be7, type: 3}
+  - spriteName: v4_edit_profile_ribbon
+    defaultSprite: {fileID: 21300000, guid: 6167febf4e45d6644bc7cd5e5cc17408, type: 3}
+    themedSprite: {fileID: 21300000, guid: 6167febf4e45d6644bc7cd5e5cc17408, type: 3}
+  - spriteName: v4_home_avatar_lv_pill
+    defaultSprite: {fileID: 21300000, guid: 10b896607ac73304598aff828fd4857c, type: 3}
+    themedSprite: {fileID: 21300000, guid: 10b896607ac73304598aff828fd4857c, type: 3}
+  - spriteName: v4_hud_bottom_dock
+    defaultSprite: {fileID: 21300000, guid: e73aaeb9d254bb543818af5764fdff45, type: 3}
+    themedSprite: {fileID: 21300000, guid: e73aaeb9d254bb543818af5764fdff45, type: 3}
+  - spriteName: v4_hud_fish_pill
+    defaultSprite: {fileID: 21300000, guid: 543fbf66ee8e81143b0d6c19e7a4c4d2, type: 3}
+    themedSprite: {fileID: 21300000, guid: 543fbf66ee8e81143b0d6c19e7a4c4d2, type: 3}
+  - spriteName: v4_hud_timestar_normal
+    defaultSprite: {fileID: 21300000, guid: 4e587ab148dff4d4488b099f72c75aa8, type: 3}
+    themedSprite: {fileID: 21300000, guid: 4e587ab148dff4d4488b099f72c75aa8, type: 3}
+  - spriteName: v4_hud_top_bar
+    defaultSprite: {fileID: 21300000, guid: 2b2168895d5c62e4883a8ec1725c3acd, type: 3}
+    themedSprite: {fileID: 21300000, guid: 2b2168895d5c62e4883a8ec1725c3acd, type: 3}
+  - spriteName: v4_icon_edit_pencil
+    defaultSprite: {fileID: 21300000, guid: dff767d0b85d0f74ba3744668f57de1f, type: 3}
+    themedSprite: {fileID: 21300000, guid: dff767d0b85d0f74ba3744668f57de1f, type: 3}
+  - spriteName: v4_icon_globe
+    defaultSprite: {fileID: 21300000, guid: 91d57de71fc419543b010c39d7519314, type: 3}
+    themedSprite: {fileID: 21300000, guid: 91d57de71fc419543b010c39d7519314, type: 3}
+  - spriteName: v4_icon_sfx
+    defaultSprite: {fileID: 21300000, guid: 44d610b78efe6d845be4199dc70b77e2, type: 3}
+    themedSprite: {fileID: 21300000, guid: 44d610b78efe6d845be4199dc70b77e2, type: 3}
+  - spriteName: v4_input_field
+    defaultSprite: {fileID: 21300000, guid: 01dab7fb9fdff104c9d488499f8865b6, type: 3}
+    themedSprite: {fileID: 21300000, guid: 01dab7fb9fdff104c9d488499f8865b6, type: 3}
+  - spriteName: v4_league_avatar_rival
+    defaultSprite: {fileID: 21300000, guid: 619602930701d42498c58f04adc88c46, type: 3}
+    themedSprite: {fileID: 21300000, guid: 619602930701d42498c58f04adc88c46, type: 3}
+  - spriteName: v4_league_banner
+    defaultSprite: {fileID: 21300000, guid: a98fad36b71e10147b9cf2af4bb51ad3, type: 3}
+    themedSprite: {fileID: 21300000, guid: a98fad36b71e10147b9cf2af4bb51ad3, type: 3}
+  - spriteName: v4_league_crest_circle
+    defaultSprite: {fileID: 21300000, guid: 64be2f4b55ff4654a876a8280983b5a6, type: 3}
+    themedSprite: {fileID: 21300000, guid: 64be2f4b55ff4654a876a8280983b5a6, type: 3}
+  - spriteName: v4_league_dock_divider
+    defaultSprite: {fileID: 21300000, guid: e77f845948d28b94da5d1b8c71197bdc, type: 3}
+    themedSprite: {fileID: 21300000, guid: e77f845948d28b94da5d1b8c71197bdc, type: 3}
+  - spriteName: v4_league_info_btn
+    defaultSprite: {fileID: 21300000, guid: 0090880c363465649ab8ce1e1c8e84bd, type: 3}
+    themedSprite: {fileID: 21300000, guid: 0090880c363465649ab8ce1e1c8e84bd, type: 3}
+  - spriteName: v4_league_medallion_2
+    defaultSprite: {fileID: 21300000, guid: c88863b951d95504c976961dbf20a771, type: 3}
+    themedSprite: {fileID: 21300000, guid: c88863b951d95504c976961dbf20a771, type: 3}
+  - spriteName: v4_league_medal_2
+    defaultSprite: {fileID: 21300000, guid: ea56f0f301237d948a92ad2825a043a6, type: 3}
+    themedSprite: {fileID: 21300000, guid: ea56f0f301237d948a92ad2825a043a6, type: 3}
+  - spriteName: v4_league_podium_1
+    defaultSprite: {fileID: 21300000, guid: 9f1288ec18f47ca45a5b0500c98d6236, type: 3}
+    themedSprite: {fileID: 21300000, guid: 9f1288ec18f47ca45a5b0500c98d6236, type: 3}
+  - spriteName: v4_league_podium_2
+    defaultSprite: {fileID: 21300000, guid: ff51c43fff4bb7f4a9ea2d0a1758ef4a, type: 3}
+    themedSprite: {fileID: 21300000, guid: ff51c43fff4bb7f4a9ea2d0a1758ef4a, type: 3}
+  - spriteName: v4_league_podium_3
+    defaultSprite: {fileID: 21300000, guid: 67015af5508a8ac4b9f9d96a4b51fcd8, type: 3}
+    themedSprite: {fileID: 21300000, guid: 67015af5508a8ac4b9f9d96a4b51fcd8, type: 3}
+  - spriteName: v4_league_prize_tray_1
+    defaultSprite: {fileID: 21300000, guid: 0f3e6f6ac65bd7143b98e423ee837b56, type: 3}
+    themedSprite: {fileID: 21300000, guid: 0f3e6f6ac65bd7143b98e423ee837b56, type: 3}
+  - spriteName: v4_league_prize_tray_2
+    defaultSprite: {fileID: 21300000, guid: 31e2b9bf18b352c43a08ad47452c7d1c, type: 3}
+    themedSprite: {fileID: 21300000, guid: 31e2b9bf18b352c43a08ad47452c7d1c, type: 3}
+  - spriteName: v4_league_prize_tray_3
+    defaultSprite: {fileID: 21300000, guid: cd4649612befce4418acbcdf083cffae, type: 3}
+    themedSprite: {fileID: 21300000, guid: cd4649612befce4418acbcdf083cffae, type: 3}
+  - spriteName: v4_league_row
+    defaultSprite: {fileID: 21300000, guid: b269eef8ab85a28408c5f520f3e77730, type: 3}
+    themedSprite: {fileID: 21300000, guid: b269eef8ab85a28408c5f520f3e77730, type: 3}
+  - spriteName: v4_league_row_dim
+    defaultSprite: {fileID: 21300000, guid: 35c1dedcc0ce34b43a0c61d5e856447a, type: 3}
+    themedSprite: {fileID: 21300000, guid: 35c1dedcc0ce34b43a0c61d5e856447a, type: 3}
+  - spriteName: v4_league_score_pill
+    defaultSprite: {fileID: 21300000, guid: 88b273acaba4147418302fb5240b5d57, type: 3}
+    themedSprite: {fileID: 21300000, guid: 88b273acaba4147418302fb5240b5d57, type: 3}
+  - spriteName: v4_league_scroll_fade
+    defaultSprite: {fileID: 21300000, guid: 73773d201eb6431468957493b69387ed, type: 3}
+    themedSprite: {fileID: 21300000, guid: 73773d201eb6431468957493b69387ed, type: 3}
+  - spriteName: v4_league_spot_silver
+    defaultSprite: {fileID: 21300000, guid: d03a92caa3365e14cb7202809cde1995, type: 3}
+    themedSprite: {fileID: 21300000, guid: d03a92caa3365e14cb7202809cde1995, type: 3}
+  - spriteName: v4_league_tier_track
+    defaultSprite: {fileID: 21300000, guid: 20adbd43bf15a604b845028600acdbd5, type: 3}
+    themedSprite: {fileID: 21300000, guid: 20adbd43bf15a604b845028600acdbd5, type: 3}
+  - spriteName: v4_league_timer_pill
+    defaultSprite: {fileID: 21300000, guid: 60207cc82114b784faaa8ff734fa9a7a, type: 3}
+    themedSprite: {fileID: 21300000, guid: 60207cc82114b784faaa8ff734fa9a7a, type: 3}
+  - spriteName: v4_level_header_normal
+    defaultSprite: {fileID: 21300000, guid: b02c4c78f893c00478de74b4af9c5bb6, type: 3}
+    themedSprite: {fileID: 21300000, guid: b02c4c78f893c00478de74b4af9c5bb6, type: 3}
+  - spriteName: v4_map_challenge_dock
+    defaultSprite: {fileID: 21300000, guid: ab3065d48d327a84599a6345ad2a7f13, type: 3}
+    themedSprite: {fileID: 21300000, guid: ab3065d48d327a84599a6345ad2a7f13, type: 3}
+  - spriteName: v4_map_challenge_node_upcoming
+    defaultSprite: {fileID: 21300000, guid: e48c783e4662a4d4d85615bf99baf647, type: 3}
+    themedSprite: {fileID: 21300000, guid: e48c783e4662a4d4d85615bf99baf647, type: 3}
+  - spriteName: v4_map_challenge_prog_track
+    defaultSprite: {fileID: 21300000, guid: da1946f5eb7e9d44187372e89cbc5a6d, type: 3}
+    themedSprite: {fileID: 21300000, guid: da1946f5eb7e9d44187372e89cbc5a6d, type: 3}
+  - spriteName: v4_map_challenge_tint
+    defaultSprite: {fileID: 21300000, guid: f5d12405732c86848b1d05d99eba0780, type: 3}
+    themedSprite: {fileID: 21300000, guid: f5d12405732c86848b1d05d99eba0780, type: 3}
+  - spriteName: v4_map_chapter_banner
+    defaultSprite: {fileID: 21300000, guid: 384cd94d8ea4b1545acc56c89477fb36, type: 3}
+    themedSprite: {fileID: 21300000, guid: 384cd94d8ea4b1545acc56c89477fb36, type: 3}
+  - spriteName: v4_map_league_chip
+    defaultSprite: {fileID: 21300000, guid: 8d07720fa79e61540b0facd80331b71b, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8d07720fa79e61540b0facd80331b71b, type: 3}
+  - spriteName: v4_map_mode_track
+    defaultSprite: {fileID: 21300000, guid: 77353c000d4e77b4daa2c7582db91144, type: 3}
+    themedSprite: {fileID: 21300000, guid: 77353c000d4e77b4daa2c7582db91144, type: 3}
+  - spriteName: v4_map_node_current
+    defaultSprite: {fileID: 21300000, guid: 04c22841f0a974341a5bd03021402323, type: 3}
+    themedSprite: {fileID: 21300000, guid: 04c22841f0a974341a5bd03021402323, type: 3}
+  - spriteName: v4_map_node_current_normal
+    defaultSprite: {fileID: 21300000, guid: b3b0ca493bbe31348856b39a3d3c380a, type: 3}
+    themedSprite: {fileID: 21300000, guid: b3b0ca493bbe31348856b39a3d3c380a, type: 3}
+  - spriteName: v4_map_node_upcoming
+    defaultSprite: {fileID: 21300000, guid: 76af008274b2050409171ed72508e160, type: 3}
+    themedSprite: {fileID: 21300000, guid: 76af008274b2050409171ed72508e160, type: 3}
+  - spriteName: v4_map_scrim_bottom
+    defaultSprite: {fileID: 21300000, guid: 4972f547e015d0d4fa5016a840d1dc25, type: 3}
+    themedSprite: {fileID: 21300000, guid: 4972f547e015d0d4fa5016a840d1dc25, type: 3}
+  - spriteName: v4_map_scrim_top
+    defaultSprite: {fileID: 21300000, guid: 755a2675de68d454ab107c284ade5749, type: 3}
+    themedSprite: {fileID: 21300000, guid: 755a2675de68d454ab107c284ade5749, type: 3}
+  - spriteName: v4_navy_card
+    defaultSprite: {fileID: 21300000, guid: e461ffb176bd61b418be16cfc4487f0e, type: 3}
+    themedSprite: {fileID: 21300000, guid: e461ffb176bd61b418be16cfc4487f0e, type: 3}
+  - spriteName: v4_navy_pill
+    defaultSprite: {fileID: 21300000, guid: 7e3dee41c5b664c4dafefe68e637b27f, type: 3}
+    themedSprite: {fileID: 21300000, guid: 7e3dee41c5b664c4dafefe68e637b27f, type: 3}
+  - spriteName: v4_pass_benefit_card_blue
+    defaultSprite: {fileID: 21300000, guid: 14d0e51513476384dbe0f928be3bbbb3, type: 3}
+    themedSprite: {fileID: 21300000, guid: 14d0e51513476384dbe0f928be3bbbb3, type: 3}
+  - spriteName: v4_pass_hero_glow
+    defaultSprite: {fileID: 21300000, guid: c17e28fdca27a454c8e056f1efd93b11, type: 3}
+    themedSprite: {fileID: 21300000, guid: c17e28fdca27a454c8e056f1efd93b11, type: 3}
+  - spriteName: v4_pass_hero_medallion
+    defaultSprite: {fileID: 21300000, guid: d0cf39d2cb2646647978978c1407c1da, type: 3}
+    themedSprite: {fileID: 21300000, guid: d0cf39d2cb2646647978978c1407c1da, type: 3}
+  - spriteName: v4_pass_icon_slot
+    defaultSprite: {fileID: 21300000, guid: d3ae17b8ef59aee43a921ce187027ed6, type: 3}
+    themedSprite: {fileID: 21300000, guid: d3ae17b8ef59aee43a921ce187027ed6, type: 3}
+  - spriteName: v4_pass_instant_card
+    defaultSprite: {fileID: 21300000, guid: ab5a521f60797e34c98fba77d44fba62, type: 3}
+    themedSprite: {fileID: 21300000, guid: ab5a521f60797e34c98fba77d44fba62, type: 3}
+  - spriteName: v4_pass_modal_frame
+    defaultSprite: {fileID: 21300000, guid: 69a7ce2aca4433d49995e194af0cae07, type: 3}
+    themedSprite: {fileID: 21300000, guid: 69a7ce2aca4433d49995e194af0cae07, type: 3}
+  - spriteName: v4_pass_perk_card_pass
+    defaultSprite: {fileID: 21300000, guid: 8c2ef5b9e13b31c4a89c90325171dffc, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8c2ef5b9e13b31c4a89c90325171dffc, type: 3}
+  - spriteName: v4_pass_pill_gold
+    defaultSprite: {fileID: 21300000, guid: 62afdff88e399974790ce12a18baa563, type: 3}
+    themedSprite: {fileID: 21300000, guid: 62afdff88e399974790ce12a18baa563, type: 3}
+  - spriteName: v4_pill_blue
+    defaultSprite: {fileID: 21300000, guid: 58328740ffd6b164195337fba4da9003, type: 3}
+    themedSprite: {fileID: 21300000, guid: 58328740ffd6b164195337fba4da9003, type: 3}
+  - spriteName: v4_progress_track
+    defaultSprite: {fileID: 21300000, guid: e22004f9441e8d943af9b4148ef2aaeb, type: 3}
+    themedSprite: {fileID: 21300000, guid: e22004f9441e8d943af9b4148ef2aaeb, type: 3}
+  - spriteName: v4_ribbon_blue
+    defaultSprite: {fileID: 21300000, guid: 3054db24ce489e0448ffdd2896f34c53, type: 3}
+    themedSprite: {fileID: 21300000, guid: 3054db24ce489e0448ffdd2896f34c53, type: 3}
+  - spriteName: v4_sanctuary_bonus_pill
+    defaultSprite: {fileID: 21300000, guid: 3eedb9def589634419ce0baefbe68cdc, type: 3}
+    themedSprite: {fileID: 21300000, guid: 3eedb9def589634419ce0baefbe68cdc, type: 3}
+  - spriteName: v4_sanctuary_btn_disabled
+    defaultSprite: {fileID: 21300000, guid: ea3ec559658423146b1dac3730d72d5c, type: 3}
+    themedSprite: {fileID: 21300000, guid: ea3ec559658423146b1dac3730d72d5c, type: 3}
+  - spriteName: v4_sanctuary_btn_locked
+    defaultSprite: {fileID: 21300000, guid: ad14d7b33ba96f24c80af33defadc7e6, type: 3}
+    themedSprite: {fileID: 21300000, guid: ad14d7b33ba96f24c80af33defadc7e6, type: 3}
+  - spriteName: v4_sanctuary_card_locked
+    defaultSprite: {fileID: 21300000, guid: be584494aedd2594d98d714ac36685c2, type: 3}
+    themedSprite: {fileID: 21300000, guid: be584494aedd2594d98d714ac36685c2, type: 3}
+  - spriteName: v4_sanctuary_card_selected
+    defaultSprite: {fileID: 21300000, guid: 31d275868897061439c0e6e1e7e5d6bb, type: 3}
+    themedSprite: {fileID: 21300000, guid: 31d275868897061439c0e6e1e7e5d6bb, type: 3}
+  - spriteName: v4_sanctuary_card_shard
+    defaultSprite: {fileID: 21300000, guid: 60499341fa8b8e3498f3b1a07010c064, type: 3}
+    themedSprite: {fileID: 21300000, guid: 60499341fa8b8e3498f3b1a07010c064, type: 3}
+  - spriteName: v4_sanctuary_card_summoned
+    defaultSprite: {fileID: 21300000, guid: c5670a887faa2b04bbb1c9c24fd2a8d8, type: 3}
+    themedSprite: {fileID: 21300000, guid: c5670a887faa2b04bbb1c9c24fd2a8d8, type: 3}
+  - spriteName: v4_sanctuary_card_unlocked
+    defaultSprite: {fileID: 21300000, guid: be1050ef6aeee1f48bc75ec845d088bb, type: 3}
+    themedSprite: {fileID: 21300000, guid: be1050ef6aeee1f48bc75ec845d088bb, type: 3}
+  - spriteName: v4_sanctuary_cost_pill
+    defaultSprite: {fileID: 21300000, guid: 6e3858b235e7be748a5df3d289229d94, type: 3}
+    themedSprite: {fileID: 21300000, guid: 6e3858b235e7be748a5df3d289229d94, type: 3}
+  - spriteName: v4_sanctuary_counter_pill
+    defaultSprite: {fileID: 21300000, guid: 01aa552294df5394bab7cd0a66aeda4d, type: 3}
+    themedSprite: {fileID: 21300000, guid: 01aa552294df5394bab7cd0a66aeda4d, type: 3}
+  - spriteName: v4_sanctuary_gem_chip
+    defaultSprite: {fileID: 21300000, guid: a33d2ca7da076ea42b8b8e30b6029e34, type: 3}
+    themedSprite: {fileID: 21300000, guid: a33d2ca7da076ea42b8b8e30b6029e34, type: 3}
+  - spriteName: v4_sanctuary_info_panel
+    defaultSprite: {fileID: 21300000, guid: 22a80cac69c82664cbe30d875cf41862, type: 3}
+    themedSprite: {fileID: 21300000, guid: 22a80cac69c82664cbe30d875cf41862, type: 3}
+  - spriteName: v4_sanctuary_locked_koi
+    defaultSprite: {fileID: 21300000, guid: 033e0c12d0c2de64eb44a3dad054aa4b, type: 3}
+    themedSprite: {fileID: 21300000, guid: 033e0c12d0c2de64eb44a3dad054aa4b, type: 3}
+  - spriteName: v4_sanctuary_pedestal_box
+    defaultSprite: {fileID: 21300000, guid: 7f5c5cddca840964580d2469b022c129, type: 3}
+    themedSprite: {fileID: 21300000, guid: 7f5c5cddca840964580d2469b022c129, type: 3}
+  - spriteName: v4_sanctuary_pedestal_disc
+    defaultSprite: {fileID: 21300000, guid: 8988a7077aac42846b1016f10b829291, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8988a7077aac42846b1016f10b829291, type: 3}
+  - spriteName: v4_sanctuary_prog_cyan
+    defaultSprite: {fileID: 21300000, guid: a9ece908cff16c146bb036549cd83a00, type: 3}
+    themedSprite: {fileID: 21300000, guid: a9ece908cff16c146bb036549cd83a00, type: 3}
+  - spriteName: v4_sanctuary_prog_track
+    defaultSprite: {fileID: 21300000, guid: ba4b632f9513a734f90ac1891536672d, type: 3}
+    themedSprite: {fileID: 21300000, guid: ba4b632f9513a734f90ac1891536672d, type: 3}
+  - spriteName: v4_sanctuary_reward_box
+    defaultSprite: {fileID: 21300000, guid: c72f54434c8005b4ba82a4113bb1ab7d, type: 3}
+    themedSprite: {fileID: 21300000, guid: c72f54434c8005b4ba82a4113bb1ab7d, type: 3}
+  - spriteName: v4_sanctuary_slot_empty
+    defaultSprite: {fileID: 21300000, guid: c9e831cca52b7a94e892b9bf60046049, type: 3}
+    themedSprite: {fileID: 21300000, guid: c9e831cca52b7a94e892b9bf60046049, type: 3}
+  - spriteName: v4_sanctuary_slot_filled
+    defaultSprite: {fileID: 21300000, guid: 7a79a2ee2ecc113409b280d688482363, type: 3}
+    themedSprite: {fileID: 21300000, guid: 7a79a2ee2ecc113409b280d688482363, type: 3}
+  - spriteName: v4_sanctuary_tab_track
+    defaultSprite: {fileID: 21300000, guid: 5af05917fc1e0824683aa933008a740d, type: 3}
+    themedSprite: {fileID: 21300000, guid: 5af05917fc1e0824683aa933008a740d, type: 3}
+  - spriteName: v4_sanctuary_tray
+    defaultSprite: {fileID: 21300000, guid: 248d0d450f36606439343921bdc34e3f, type: 3}
+    themedSprite: {fileID: 21300000, guid: 248d0d450f36606439343921bdc34e3f, type: 3}
+  - spriteName: v4_shop_badge_bronze
+    defaultSprite: {fileID: 21300000, guid: a4ad3590626990f4fa8308e6588acf71, type: 3}
+    themedSprite: {fileID: 21300000, guid: a4ad3590626990f4fa8308e6588acf71, type: 3}
+  - spriteName: v4_shop_badge_silver
+    defaultSprite: {fileID: 21300000, guid: d5d0868d5bc8e3e40933b9937b8ce08c, type: 3}
+    themedSprite: {fileID: 21300000, guid: d5d0868d5bc8e3e40933b9937b8ce08c, type: 3}
+  - spriteName: v4_shop_blue_card
+    defaultSprite: {fileID: 21300000, guid: 8d91649ec3a68b04baffbe4f714dbcf1, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8d91649ec3a68b04baffbe4f714dbcf1, type: 3}
+  - spriteName: v4_shop_booster_card
+    defaultSprite: {fileID: 21300000, guid: fbcd3b8e325ee6042a0983cb1d54a621, type: 3}
+    themedSprite: {fileID: 21300000, guid: fbcd3b8e325ee6042a0983cb1d54a621, type: 3}
+  - spriteName: v4_shop_bronze_card
+    defaultSprite: {fileID: 21300000, guid: c7cb0741f0391c1458f38f75b2c65281, type: 3}
+    themedSprite: {fileID: 21300000, guid: c7cb0741f0391c1458f38f75b2c65281, type: 3}
+  - spriteName: v4_shop_gem_card_blue
+    defaultSprite: {fileID: 21300000, guid: 259dfd1875ee92241a23917fc15f9db7, type: 3}
+    themedSprite: {fileID: 21300000, guid: 259dfd1875ee92241a23917fc15f9db7, type: 3}
+  - spriteName: v4_shop_gem_card_gold
+    defaultSprite: {fileID: 21300000, guid: 789dc12ccdb53204ca2de10ba8a01977, type: 3}
+    themedSprite: {fileID: 21300000, guid: 789dc12ccdb53204ca2de10ba8a01977, type: 3}
+  - spriteName: v4_shop_item_card
+    defaultSprite: {fileID: 21300000, guid: de46384a5bdd66a4bb8927a478a8fbca, type: 3}
+    themedSprite: {fileID: 21300000, guid: de46384a5bdd66a4bb8927a478a8fbca, type: 3}
+  - spriteName: v4_shop_silver_card
+    defaultSprite: {fileID: 21300000, guid: 8631287efc6c49244a5cd9b510c9217e, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8631287efc6c49244a5cd9b510c9217e, type: 3}
+  - spriteName: v4_shop_silver_glow
+    defaultSprite: {fileID: 21300000, guid: 6f4193cea08782746a0958e083943daa, type: 3}
+    themedSprite: {fileID: 21300000, guid: 6f4193cea08782746a0958e083943daa, type: 3}
+  - spriteName: v4_side_badge_orb
+    defaultSprite: {fileID: 21300000, guid: bfb6b5e12b95a37438042d7ae4af4fd7, type: 3}
+    themedSprite: {fileID: 21300000, guid: bfb6b5e12b95a37438042d7ae4af4fd7, type: 3}
+  - spriteName: v4_side_badge_pill
+    defaultSprite: {fileID: 21300000, guid: 8e296a2a8c4a4784995e5ffd7ec6f69f, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8e296a2a8c4a4784995e5ffd7ec6f69f, type: 3}
+  - spriteName: v4_spin_bonus_card
+    defaultSprite: {fileID: 21300000, guid: 527b73e12f567994d856a4afa4688829, type: 3}
+    themedSprite: {fileID: 21300000, guid: 527b73e12f567994d856a4afa4688829, type: 3}
+  - spriteName: v4_spin_booster_frame
+    defaultSprite: {fileID: 21300000, guid: 26a1aa8920530e84ebc052c4cdd755c4, type: 3}
+    themedSprite: {fileID: 21300000, guid: 26a1aa8920530e84ebc052c4cdd755c4, type: 3}
+  - spriteName: v4_spin_outer_glow
+    defaultSprite: {fileID: 21300000, guid: 01c808e12b6b2ec4ab9c72d1ba9d87fd, type: 3}
+    themedSprite: {fileID: 21300000, guid: 01c808e12b6b2ec4ab9c72d1ba9d87fd, type: 3}
+  - spriteName: v4_starter_timer_pill
+    defaultSprite: {fileID: 21300000, guid: 5cf7b3696844a8546a812962dba3d075, type: 3}
+    themedSprite: {fileID: 21300000, guid: 5cf7b3696844a8546a812962dba3d075, type: 3}
+  - spriteName: v4_tab_active_arch
+    defaultSprite: {fileID: 21300000, guid: f3a73554af6150e4ca0bbdd9b831907e, type: 3}
+    themedSprite: {fileID: 21300000, guid: f3a73554af6150e4ca0bbdd9b831907e, type: 3}
+  - spriteName: v4_tab_dock_bg
+    defaultSprite: {fileID: 21300000, guid: 36cfc3066d3917944b35cc6837f9012d, type: 3}
+    themedSprite: {fileID: 21300000, guid: 36cfc3066d3917944b35cc6837f9012d, type: 3}
+  - spriteName: water
+    defaultSprite: {fileID: 21300000, guid: 8d00f78f7cf35204bb748a434b99e49f, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8d00f78f7cf35204bb748a434b99e49f, type: 3}
+  - spriteName: v4_meta_badge_24h
+    defaultSprite: {fileID: 21300000, guid: 42402717356c64c45b33a64cf92e816e, type: 3}
+    themedSprite: {fileID: 21300000, guid: 42402717356c64c45b33a64cf92e816e, type: 3}
+  - spriteName: v4_meta_btn_play_circle
+    defaultSprite: {fileID: 21300000, guid: 6f59d39721e8d0741aa75f0c066f222f, type: 3}
+    themedSprite: {fileID: 21300000, guid: 6f59d39721e8d0741aa75f0c066f222f, type: 3}
+  - spriteName: v4_meta_card_active_ch
+    defaultSprite: {fileID: 21300000, guid: 91efd1aa222431e4b8add2ba16622e25, type: 3}
+    themedSprite: {fileID: 21300000, guid: 91efd1aa222431e4b8add2ba16622e25, type: 3}
+  - spriteName: v4_meta_card_default
+    defaultSprite: {fileID: 21300000, guid: 6ee3e4c577ca62c4c9da81dd56f4dc75, type: 3}
+    themedSprite: {fileID: 21300000, guid: 6ee3e4c577ca62c4c9da81dd56f4dc75, type: 3}
+  - spriteName: v4_meta_card_equipped
+    defaultSprite: {fileID: 21300000, guid: 6a6782106154a914cbe37ddf6b70dc19, type: 3}
+    themedSprite: {fileID: 21300000, guid: 6a6782106154a914cbe37ddf6b70dc19, type: 3}
+  - spriteName: v4_meta_card_selected
+    defaultSprite: {fileID: 21300000, guid: c419d63c45d7cef4db701cacd45c5ebb, type: 3}
+    themedSprite: {fileID: 21300000, guid: c419d63c45d7cef4db701cacd45c5ebb, type: 3}
+  - spriteName: v4_meta_chip_mode
+    defaultSprite: {fileID: 21300000, guid: c1b860c679961374a98a9c780a9a8645, type: 3}
+    themedSprite: {fileID: 21300000, guid: c1b860c679961374a98a9c780a9a8645, type: 3}
+  - spriteName: v4_meta_ch_pill_1
+    defaultSprite: {fileID: 21300000, guid: 9498e01200ab9be41ab0531c94c8a949, type: 3}
+    themedSprite: {fileID: 21300000, guid: 9498e01200ab9be41ab0531c94c8a949, type: 3}
+  - spriteName: v4_meta_ch_pill_2
+    defaultSprite: {fileID: 21300000, guid: d8872f59d93ddd64b9aac210fd119dfd, type: 3}
+    themedSprite: {fileID: 21300000, guid: d8872f59d93ddd64b9aac210fd119dfd, type: 3}
+  - spriteName: v4_meta_ch_pill_3
+    defaultSprite: {fileID: 21300000, guid: 9648a99323971b547a272f611162318e, type: 3}
+    themedSprite: {fileID: 21300000, guid: 9648a99323971b547a272f611162318e, type: 3}
+  - spriteName: v4_meta_ch_pill_4
+    defaultSprite: {fileID: 21300000, guid: 4497e889c5dfc8c4aa37a08fd621ce46, type: 3}
+    themedSprite: {fileID: 21300000, guid: 4497e889c5dfc8c4aa37a08fd621ce46, type: 3}
+  - spriteName: v4_meta_counter_pill
+    defaultSprite: {fileID: 21300000, guid: 30c3f8a1565026940a0cfb7244f76fa3, type: 3}
+    themedSprite: {fileID: 21300000, guid: 30c3f8a1565026940a0cfb7244f76fa3, type: 3}
+  - spriteName: v4_meta_dot_green
+    defaultSprite: {fileID: 21300000, guid: 69403a823bc2ac44ab3cd0dcfd98af70, type: 3}
+    themedSprite: {fileID: 21300000, guid: 69403a823bc2ac44ab3cd0dcfd98af70, type: 3}
+  - spriteName: v4_meta_feed_banner
+    defaultSprite: {fileID: 21300000, guid: d09e3b7a381970e42842fc6fcb7b66c1, type: 3}
+    themedSprite: {fileID: 21300000, guid: d09e3b7a381970e42842fc6fcb7b66c1, type: 3}
+  - spriteName: v4_meta_feed_selected_pill
+    defaultSprite: {fileID: 21300000, guid: 6db61371918e9f94da00e20e8daad177, type: 3}
+    themedSprite: {fileID: 21300000, guid: 6db61371918e9f94da00e20e8daad177, type: 3}
+  - spriteName: v4_meta_feed_slot_pellets
+    defaultSprite: {fileID: 21300000, guid: cf79dbb8088d1a346b405bd8a4caf76b, type: 3}
+    themedSprite: {fileID: 21300000, guid: cf79dbb8088d1a346b405bd8a4caf76b, type: 3}
+  - spriteName: v4_meta_feed_slot_shrimp
+    defaultSprite: {fileID: 21300000, guid: 16dd92e1e5366134b86a4c6491594ad0, type: 3}
+    themedSprite: {fileID: 21300000, guid: 16dd92e1e5366134b86a4c6491594ad0, type: 3}
+  - spriteName: v4_meta_feed_slot_silkworm
+    defaultSprite: {fileID: 21300000, guid: dbabf0eb259fa3a4cb6a182dcbf6402f, type: 3}
+    themedSprite: {fileID: 21300000, guid: dbabf0eb259fa3a4cb6a182dcbf6402f, type: 3}
+  - spriteName: v4_meta_feed_slot_spirulina
+    defaultSprite: {fileID: 21300000, guid: 09eddbba64f04994eade62793695623f, type: 3}
+    themedSprite: {fileID: 21300000, guid: 09eddbba64f04994eade62793695623f, type: 3}
+  - spriteName: v4_meta_feed_tray
+    defaultSprite: {fileID: 21300000, guid: ae3d914aab6e8d14aa6d1379ac526b39, type: 3}
+    themedSprite: {fileID: 21300000, guid: ae3d914aab6e8d14aa6d1379ac526b39, type: 3}
+  - spriteName: v4_meta_food_bag_strip
+    defaultSprite: {fileID: 21300000, guid: ec34b60b41d1a51488de43402eea6376, type: 3}
+    themedSprite: {fileID: 21300000, guid: ec34b60b41d1a51488de43402eea6376, type: 3}
+  - spriteName: v4_meta_food_card_best
+    defaultSprite: {fileID: 21300000, guid: 8af2b5e869ce0bf478bcee19a0e7d7c2, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8af2b5e869ce0bf478bcee19a0e7d7c2, type: 3}
+  - spriteName: v4_meta_food_card_common
+    defaultSprite: {fileID: 21300000, guid: f34a532628fe9464a9c6c1dcc8621c00, type: 3}
+    themedSprite: {fileID: 21300000, guid: f34a532628fe9464a9c6c1dcc8621c00, type: 3}
+  - spriteName: v4_meta_food_card_popular
+    defaultSprite: {fileID: 21300000, guid: 4692005f84920af4fa666f1c79b7e7ae, type: 3}
+    themedSprite: {fileID: 21300000, guid: 4692005f84920af4fa666f1c79b7e7ae, type: 3}
+  - spriteName: v4_meta_food_card_rare
+    defaultSprite: {fileID: 21300000, guid: 7d267ad434f01fa4c8d37669470550dd, type: 3}
+    themedSprite: {fileID: 21300000, guid: 7d267ad434f01fa4c8d37669470550dd, type: 3}
+  - spriteName: v4_meta_food_daily_card
+    defaultSprite: {fileID: 21300000, guid: 1c437b6385f0d7f4b90223a9a4ddddf2, type: 3}
+    themedSprite: {fileID: 21300000, guid: 1c437b6385f0d7f4b90223a9a4ddddf2, type: 3}
+  - spriteName: v4_meta_icon_check_sm
+    defaultSprite: {fileID: 21300000, guid: e36b3c5ed078d0749af1604ae3d06934, type: 3}
+    themedSprite: {fileID: 21300000, guid: e36b3c5ed078d0749af1604ae3d06934, type: 3}
+  - spriteName: v4_meta_icon_play_sm
+    defaultSprite: {fileID: 21300000, guid: 1cd59cda6526b584dbefa82a60379915, type: 3}
+    themedSprite: {fileID: 21300000, guid: 1cd59cda6526b584dbefa82a60379915, type: 3}
+  - spriteName: v4_meta_icon_sparkle
+    defaultSprite: {fileID: 21300000, guid: e3bde5ba43722f344b77570681979a2a, type: 3}
+    themedSprite: {fileID: 21300000, guid: e3bde5ba43722f344b77570681979a2a, type: 3}
+  - spriteName: v4_meta_koi_exp_bar_fill_gold
+    defaultSprite: {fileID: 21300000, guid: d07c8e21dd887e647b1d13f43ec0fcd5, type: 3}
+    themedSprite: {fileID: 21300000, guid: d07c8e21dd887e647b1d13f43ec0fcd5, type: 3}
+  - spriteName: v4_meta_koi_exp_bar_fill_teal
+    defaultSprite: {fileID: 21300000, guid: 71e613a0ff923d1449bbffef9f4b220f, type: 3}
+    themedSprite: {fileID: 21300000, guid: 71e613a0ff923d1449bbffef9f4b220f, type: 3}
+  - spriteName: v4_meta_koi_exp_bar_track
+    defaultSprite: {fileID: 21300000, guid: 5b5294a3c83c5c84cb06d5a7766c726d, type: 3}
+    themedSprite: {fileID: 21300000, guid: 5b5294a3c83c5c84cb06d5a7766c726d, type: 3}
+  - spriteName: v4_meta_koi_exp_label_pill
+    defaultSprite: {fileID: 21300000, guid: b28f28be8679e814d8a6811628d690cc, type: 3}
+    themedSprite: {fileID: 21300000, guid: b28f28be8679e814d8a6811628d690cc, type: 3}
+  - spriteName: v4_meta_koi_lv_pill
+    defaultSprite: {fileID: 21300000, guid: 2039867dc5881e840b86a8b37eb43b98, type: 3}
+    themedSprite: {fileID: 21300000, guid: 2039867dc5881e840b86a8b37eb43b98, type: 3}
+  - spriteName: v4_meta_koi_lv_pill_gold
+    defaultSprite: {fileID: 21300000, guid: b03f06aaa2b209f4a8ba58da4d925955, type: 3}
+    themedSprite: {fileID: 21300000, guid: b03f06aaa2b209f4a8ba58da4d925955, type: 3}
+  - spriteName: v4_meta_koi_pedestal_disc
+    defaultSprite: {fileID: 21300000, guid: 2559b6edf2cd0eb4e82f2d636515b601, type: 3}
+    themedSprite: {fileID: 21300000, guid: 2559b6edf2cd0eb4e82f2d636515b601, type: 3}
+  - spriteName: v4_meta_pillbtn_blue
+    defaultSprite: {fileID: 21300000, guid: a3a1d37b61119fe44872eedafd253ba4, type: 3}
+    themedSprite: {fileID: 21300000, guid: a3a1d37b61119fe44872eedafd253ba4, type: 3}
+  - spriteName: v4_meta_pillbtn_gold
+    defaultSprite: {fileID: 21300000, guid: 8b0a719d0757dd949a49331ea95bac5c, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8b0a719d0757dd949a49331ea95bac5c, type: 3}
+  - spriteName: v4_meta_pillbtn_green
+    defaultSprite: {fileID: 21300000, guid: 5a6aaa7376e49d14f84a18b749bc5049, type: 3}
+    themedSprite: {fileID: 21300000, guid: 5a6aaa7376e49d14f84a18b749bc5049, type: 3}
+  - spriteName: v4_meta_pillbtn_locked
+    defaultSprite: {fileID: 21300000, guid: 4e5296c7f8d09f846823672d66471370, type: 3}
+    themedSprite: {fileID: 21300000, guid: 4e5296c7f8d09f846823672d66471370, type: 3}
+  - spriteName: v4_meta_pill_chapter
+    defaultSprite: {fileID: 21300000, guid: 3196062445e1da74e88b985e8744a1b2, type: 3}
+    themedSprite: {fileID: 21300000, guid: 3196062445e1da74e88b985e8744a1b2, type: 3}
+  - spriteName: v4_meta_pill_missed
+    defaultSprite: {fileID: 21300000, guid: 76932781f8e5cfc4ea918c9e262e10ba, type: 3}
+    themedSprite: {fileID: 21300000, guid: 76932781f8e5cfc4ea918c9e262e10ba, type: 3}
+  - spriteName: v4_meta_plus_gold
+    defaultSprite: {fileID: 21300000, guid: 89312dd1e5ffd7a40b67b7364c289545, type: 3}
+    themedSprite: {fileID: 21300000, guid: 89312dd1e5ffd7a40b67b7364c289545, type: 3}
+  - spriteName: v4_meta_popup_basic_card
+    defaultSprite: {fileID: 21300000, guid: 85f0382fad9d7d74b9ac1381eb17ebec, type: 3}
+    themedSprite: {fileID: 21300000, guid: 85f0382fad9d7d74b9ac1381eb17ebec, type: 3}
+  - spriteName: v4_meta_popup_best_tag
+    defaultSprite: {fileID: 21300000, guid: 9a8e53eb28a42e147a6cc3e070dfe7a6, type: 3}
+    themedSprite: {fileID: 21300000, guid: 9a8e53eb28a42e147a6cc3e070dfe7a6, type: 3}
+  - spriteName: v4_meta_popup_bundle_card
+    defaultSprite: {fileID: 21300000, guid: 34e6e0b3c00b95d4b89f3dd45fcb0d72, type: 3}
+    themedSprite: {fileID: 21300000, guid: 34e6e0b3c00b95d4b89f3dd45fcb0d72, type: 3}
+  - spriteName: v4_meta_popup_frame_ch2
+    defaultSprite: {fileID: 21300000, guid: 710ae2b6bade0384d804a19117559780, type: 3}
+    themedSprite: {fileID: 21300000, guid: 710ae2b6bade0384d804a19117559780, type: 3}
+  - spriteName: v4_meta_popup_frame_ch3
+    defaultSprite: {fileID: 21300000, guid: e26bf88bad18b2f49afbd54fce2639a8, type: 3}
+    themedSprite: {fileID: 21300000, guid: e26bf88bad18b2f49afbd54fce2639a8, type: 3}
+  - spriteName: v4_meta_popup_frame_ch4
+    defaultSprite: {fileID: 21300000, guid: 5b6ea7bd19079c74382c306b3960b1f2, type: 3}
+    themedSprite: {fileID: 21300000, guid: 5b6ea7bd19079c74382c306b3960b1f2, type: 3}
+  - spriteName: v4_meta_popup_item_booster
+    defaultSprite: {fileID: 21300000, guid: bac1dff13347d7f49a5f667a36ad0985, type: 3}
+    themedSprite: {fileID: 21300000, guid: bac1dff13347d7f49a5f667a36ad0985, type: 3}
+  - spriteName: v4_meta_popup_item_sfx
+    defaultSprite: {fileID: 21300000, guid: c18580b1ed8f5f846a7a5855f344f24c, type: 3}
+    themedSprite: {fileID: 21300000, guid: c18580b1ed8f5f846a7a5855f344f24c, type: 3}
+  - spriteName: v4_meta_popup_sfx_play_btn
+    defaultSprite: {fileID: 21300000, guid: 5ef45216b59d0a14fa55b707fdbb340e, type: 3}
+    themedSprite: {fileID: 21300000, guid: 5ef45216b59d0a14fa55b707fdbb340e, type: 3}
+  - spriteName: v4_meta_popup_sfx_strip
+    defaultSprite: {fileID: 21300000, guid: ed91b60de21648e4ca97d33660ee52fc, type: 3}
+    themedSprite: {fileID: 21300000, guid: ed91b60de21648e4ca97d33660ee52fc, type: 3}
+  - spriteName: v4_meta_popup_tier_basic
+    defaultSprite: {fileID: 21300000, guid: 7e202d3a850b8614fbda800d5954c3dd, type: 3}
+    themedSprite: {fileID: 21300000, guid: 7e202d3a850b8614fbda800d5954c3dd, type: 3}
+  - spriteName: v4_meta_popup_tier_bundle
+    defaultSprite: {fileID: 21300000, guid: 8c2c50c66cf556b4ba02d6ad54e26f6c, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8c2c50c66cf556b4ba02d6ad54e26f6c, type: 3}
+  - spriteName: v4_meta_popup_timer_pill
+    defaultSprite: {fileID: 21300000, guid: e80c775caf8242b4ba93ed39d537c8ee, type: 3}
+    themedSprite: {fileID: 21300000, guid: e80c775caf8242b4ba93ed39d537c8ee, type: 3}
+  - spriteName: v4_meta_sfx_equip_pill
+    defaultSprite: {fileID: 21300000, guid: b667d8f92f1d354489257b917e40c3cc, type: 3}
+    themedSprite: {fileID: 21300000, guid: b667d8f92f1d354489257b917e40c3cc, type: 3}
+  - spriteName: v4_meta_sfx_excl_ch2
+    defaultSprite: {fileID: 21300000, guid: b68421d3372928948ae4cb2e21678b39, type: 3}
+    themedSprite: {fileID: 21300000, guid: b68421d3372928948ae4cb2e21678b39, type: 3}
+  - spriteName: v4_meta_sfx_excl_ch3
+    defaultSprite: {fileID: 21300000, guid: 353eae23405bfde41bbed37267fef397, type: 3}
+    themedSprite: {fileID: 21300000, guid: 353eae23405bfde41bbed37267fef397, type: 3}
+  - spriteName: v4_meta_sfx_excl_ch4
+    defaultSprite: {fileID: 21300000, guid: e576d795c18e3a8458984d4891e7e790, type: 3}
+    themedSprite: {fileID: 21300000, guid: e576d795c18e3a8458984d4891e7e790, type: 3}
+  - spriteName: v4_meta_sfx_excl_icon_ch3
+    defaultSprite: {fileID: 21300000, guid: 6a71eed0196ccba4b9dbf1545bb42358, type: 3}
+    themedSprite: {fileID: 21300000, guid: 6a71eed0196ccba4b9dbf1545bb42358, type: 3}
+  - spriteName: v4_meta_sfx_excl_icon_ch4
+    defaultSprite: {fileID: 21300000, guid: fd8d5d6518cd4264dad67c3e5b6d8205, type: 3}
+    themedSprite: {fileID: 21300000, guid: fd8d5d6518cd4264dad67c3e5b6d8205, type: 3}
+  - spriteName: v4_meta_sfx_icon_box
+    defaultSprite: {fileID: 21300000, guid: f568b5d74995c8342889414d0f74578e, type: 3}
+    themedSprite: {fileID: 21300000, guid: f568b5d74995c8342889414d0f74578e, type: 3}
+  - spriteName: v4_meta_sfx_price_pill
+    defaultSprite: {fileID: 21300000, guid: b6fe9c6a81a4cf848be15f6d9ffde3d8, type: 3}
+    themedSprite: {fileID: 21300000, guid: b6fe9c6a81a4cf848be15f6d9ffde3d8, type: 3}
+  - spriteName: v4_meta_sfx_tag_green
+    defaultSprite: {fileID: 21300000, guid: 213ab357671b72c46ac07e8dfea47156, type: 3}
+    themedSprite: {fileID: 21300000, guid: 213ab357671b72c46ac07e8dfea47156, type: 3}
+  - spriteName: v4_meta_sfx_tag_purple
+    defaultSprite: {fileID: 21300000, guid: 280cb6afa669dfd45886f4a9937fa7bd, type: 3}
+    themedSprite: {fileID: 21300000, guid: 280cb6afa669dfd45886f4a9937fa7bd, type: 3}
+  - spriteName: v4_meta_sfx_tag_red
+    defaultSprite: {fileID: 21300000, guid: af973d62c5107384a983421a6ebcbb58, type: 3}
+    themedSprite: {fileID: 21300000, guid: af973d62c5107384a983421a6ebcbb58, type: 3}
+  - spriteName: v4_meta_sfx_tile_locked
+    defaultSprite: {fileID: 21300000, guid: 86fdba77eb99cf3449f6ce78a2d3d256, type: 3}
+    themedSprite: {fileID: 21300000, guid: 86fdba77eb99cf3449f6ce78a2d3d256, type: 3}
+  - spriteName: v4_meta_sfx_tile_owned
+    defaultSprite: {fileID: 21300000, guid: f7aa2b505a8490949948453a5d53c155, type: 3}
+    themedSprite: {fileID: 21300000, guid: f7aa2b505a8490949948453a5d53c155, type: 3}
+  - spriteName: v4_meta_sfx_tile_used
+    defaultSprite: {fileID: 21300000, guid: 48a44acf7a7974946b8ff7c109dda63d, type: 3}
+    themedSprite: {fileID: 21300000, guid: 48a44acf7a7974946b8ff7c109dda63d, type: 3}
+  - spriteName: v4_meta_sfx_trial_card
+    defaultSprite: {fileID: 21300000, guid: adb96fbb8b3d90342852e98bebfd28ca, type: 3}
+    themedSprite: {fileID: 21300000, guid: adb96fbb8b3d90342852e98bebfd28ca, type: 3}
+  - spriteName: v4_meta_sfx_used_pill
+    defaultSprite: {fileID: 21300000, guid: 59683e14324f595429f6c2c5d0547f63, type: 3}
+    themedSprite: {fileID: 21300000, guid: 59683e14324f595429f6c2c5d0547f63, type: 3}
+  - spriteName: v4_meta_status_activech
+    defaultSprite: {fileID: 21300000, guid: a9c9feedde9d70945906de2f7eff6934, type: 3}
+    themedSprite: {fileID: 21300000, guid: a9c9feedde9d70945906de2f7eff6934, type: 3}
+  - spriteName: v4_meta_status_equipped
+    defaultSprite: {fileID: 21300000, guid: 40ed4a48c43862d49b9bcd3142b42104, type: 3}
+    themedSprite: {fileID: 21300000, guid: 40ed4a48c43862d49b9bcd3142b42104, type: 3}
+  - spriteName: v4_meta_status_inshop
+    defaultSprite: {fileID: 21300000, guid: a691f8ad2377c8240a45f42f889ad0f4, type: 3}
+    themedSprite: {fileID: 21300000, guid: a691f8ad2377c8240a45f42f889ad0f4, type: 3}
+  - spriteName: v4_meta_status_locked
+    defaultSprite: {fileID: 21300000, guid: e15077af7d1b7e04e8001a5b1a8f4176, type: 3}
+    themedSprite: {fileID: 21300000, guid: e15077af7d1b7e04e8001a5b1a8f4176, type: 3}
+  - spriteName: v4_meta_tab_active
+    defaultSprite: {fileID: 21300000, guid: 675f97c78698bc044af80a1a0b21f047, type: 3}
+    themedSprite: {fileID: 21300000, guid: 675f97c78698bc044af80a1a0b21f047, type: 3}
+  - spriteName: v4_meta_tab_track
+    defaultSprite: {fileID: 21300000, guid: d90952762bc5c9b4ea50c159565107ee, type: 3}
+    themedSprite: {fileID: 21300000, guid: d90952762bc5c9b4ea50c159565107ee, type: 3}
+  - spriteName: v4_meta_tag_best
+    defaultSprite: {fileID: 21300000, guid: b4fc019918f5910468ea545a71939028, type: 3}
+    themedSprite: {fileID: 21300000, guid: b4fc019918f5910468ea545a71939028, type: 3}
+  - spriteName: v4_meta_tag_common
+    defaultSprite: {fileID: 21300000, guid: dd9a299029186644ea018b290dcde093, type: 3}
+    themedSprite: {fileID: 21300000, guid: dd9a299029186644ea018b290dcde093, type: 3}
+  - spriteName: v4_meta_tag_popular
+    defaultSprite: {fileID: 21300000, guid: 16c5c1fbae8f9214c9f7f213e3dc6fe5, type: 3}
+    themedSprite: {fileID: 21300000, guid: 16c5c1fbae8f9214c9f7f213e3dc6fe5, type: 3}
+  - spriteName: v4_meta_tag_rare
+    defaultSprite: {fileID: 21300000, guid: 5104e817878135141bf98cfa9ecae4e3, type: 3}
+    themedSprite: {fileID: 21300000, guid: 5104e817878135141bf98cfa9ecae4e3, type: 3}
+  - spriteName: v4_meta_preview_mask
+    defaultSprite: {fileID: 21300000, guid: 2de56ac06568df84ea3a2db8c388ceae, type: 3}
+    themedSprite: {fileID: 21300000, guid: 2de56ac06568df84ea3a2db8c388ceae, type: 3}
+  - spriteName: v4_meta_sfx_excl_icon_ch2
+    defaultSprite: {fileID: 21300000, guid: dfe6c3a579b64224aba187f546445cc1, type: 3}
+    themedSprite: {fileID: 21300000, guid: dfe6c3a579b64224aba187f546445cc1, type: 3}
+  - spriteName: v4_meta_icon_clock_gold
+    defaultSprite: {fileID: 21300000, guid: 6f0872864b748d24291ef022ce6f336a, type: 3}
+    themedSprite: {fileID: 21300000, guid: 6f0872864b748d24291ef022ce6f336a, type: 3}
+  - spriteName: v4_meta_icon_scope_gameplay
+    defaultSprite: {fileID: 21300000, guid: d5ee6ca2f5b67504eb4a1c1a128938b4, type: 3}
+    themedSprite: {fileID: 21300000, guid: d5ee6ca2f5b67504eb4a1c1a128938b4, type: 3}
+  - spriteName: v4_meta_icon_scope_home
+    defaultSprite: {fileID: 21300000, guid: 09521a08256739343a8a55ee83090e59, type: 3}
+    themedSprite: {fileID: 21300000, guid: 09521a08256739343a8a55ee83090e59, type: 3}
+  - spriteName: v4_meta_icon_scope_map
+    defaultSprite: {fileID: 21300000, guid: 7cdcb96ceb0229049a71b2d264763ab1, type: 3}
+    themedSprite: {fileID: 21300000, guid: 7cdcb96ceb0229049a71b2d264763ab1, type: 3}
+  - spriteName: v4_meta_icon_star_white
+    defaultSprite: {fileID: 21300000, guid: 76e97b5ae77299f419d7bbe9fa5e09da, type: 3}
+    themedSprite: {fileID: 21300000, guid: 76e97b5ae77299f419d7bbe9fa5e09da, type: 3}
+  - spriteName: v4_meta_popup_banner_border
+    defaultSprite: {fileID: 21300000, guid: 06f6a09e994338f479f8ec1189c9975e, type: 3}
+    themedSprite: {fileID: 21300000, guid: 06f6a09e994338f479f8ec1189c9975e, type: 3}
+  - spriteName: v4_meta_popup_banner_scrim
+    defaultSprite: {fileID: 21300000, guid: 42a2d730989658542a5acaabc5888c5b, type: 3}
+    themedSprite: {fileID: 21300000, guid: 42a2d730989658542a5acaabc5888c5b, type: 3}
+  - spriteName: v4_meta_popup_btn_basic
+    defaultSprite: {fileID: 21300000, guid: 3073483f6006f4a4998cb48bb461da51, type: 3}
+    themedSprite: {fileID: 21300000, guid: 3073483f6006f4a4998cb48bb461da51, type: 3}
+  - spriteName: v4_meta_popup_btn_bundle
+    defaultSprite: {fileID: 21300000, guid: 2472ab2aebaf5864b879d7b7c28851ba, type: 3}
+    themedSprite: {fileID: 21300000, guid: 2472ab2aebaf5864b879d7b7c28851ba, type: 3}
+  - spriteName: v4_meta_popup_thumb_border
+    defaultSprite: {fileID: 21300000, guid: a3705eafe47062348a9480c7ed561c73, type: 3}
+    themedSprite: {fileID: 21300000, guid: a3705eafe47062348a9480c7ed561c73, type: 3}
+  - spriteName: v4_meta_roadmap_btn_back
+    defaultSprite: {fileID: 21300000, guid: e739b49b7a8f56c49b67768da434b5ec, type: 3}
+    themedSprite: {fileID: 21300000, guid: e739b49b7a8f56c49b67768da434b5ec, type: 3}
+  - spriteName: v4_meta_roadmap_btn_locked
+    defaultSprite: {fileID: 21300000, guid: 444c07569d2493b41b3eeda3a085b690, type: 3}
+    themedSprite: {fileID: 21300000, guid: 444c07569d2493b41b3eeda3a085b690, type: 3}
+  - spriteName: v4_meta_roadmap_btn_play
+    defaultSprite: {fileID: 21300000, guid: 788243c44f6ca8842bdc82963fa71985, type: 3}
+    themedSprite: {fileID: 21300000, guid: 788243c44f6ca8842bdc82963fa71985, type: 3}
+  - spriteName: v4_meta_roadmap_btn_view
+    defaultSprite: {fileID: 21300000, guid: aebc31e124c83ce46bc93fc36a2c5519, type: 3}
+    themedSprite: {fileID: 21300000, guid: aebc31e124c83ce46bc93fc36a2c5519, type: 3}
+  - spriteName: v4_meta_roadmap_card_cleared
+    defaultSprite: {fileID: 21300000, guid: daabda28219b88848b8034bd26e39f90, type: 3}
+    themedSprite: {fileID: 21300000, guid: daabda28219b88848b8034bd26e39f90, type: 3}
+  - spriteName: v4_meta_roadmap_card_current
+    defaultSprite: {fileID: 21300000, guid: 7394cbd62ca9c2e43aa7e4466705edd8, type: 3}
+    themedSprite: {fileID: 21300000, guid: 7394cbd62ca9c2e43aa7e4466705edd8, type: 3}
+  - spriteName: v4_meta_roadmap_card_locked
+    defaultSprite: {fileID: 21300000, guid: 40abc9f247bb89a4fa285e8cfc215728, type: 3}
+    themedSprite: {fileID: 21300000, guid: 40abc9f247bb89a4fa285e8cfc215728, type: 3}
+  - spriteName: v4_meta_roadmap_card_teaser
+    defaultSprite: {fileID: 21300000, guid: c78c362c76a2c4847b66fc6a90c517b3, type: 3}
+    themedSprite: {fileID: 21300000, guid: c78c362c76a2c4847b66fc6a90c517b3, type: 3}
+  - spriteName: v4_meta_roadmap_chevron_badge
+    defaultSprite: {fileID: 21300000, guid: 9f776dd7445b3cc44ae69feffa653e82, type: 3}
+    themedSprite: {fileID: 21300000, guid: 9f776dd7445b3cc44ae69feffa653e82, type: 3}
+  - spriteName: v4_meta_roadmap_grid_header
+    defaultSprite: {fileID: 21300000, guid: 94410072c96f0ea418e77865f36aab06, type: 3}
+    themedSprite: {fileID: 21300000, guid: 94410072c96f0ea418e77865f36aab06, type: 3}
+  - spriteName: v4_meta_roadmap_icon_back
+    defaultSprite: {fileID: 21300000, guid: 1c6630b4a31ce6544b18853434b5068d, type: 3}
+    themedSprite: {fileID: 21300000, guid: 1c6630b4a31ce6544b18853434b5068d, type: 3}
+  - spriteName: v4_meta_roadmap_icon_check
+    defaultSprite: {fileID: 21300000, guid: b189d72735bf38c41a1977d758b22c61, type: 3}
+    themedSprite: {fileID: 21300000, guid: b189d72735bf38c41a1977d758b22c61, type: 3}
+  - spriteName: v4_meta_roadmap_icon_lock_dot
+    defaultSprite: {fileID: 21300000, guid: e7d72d23fa1fb8645919b95245a7e9de, type: 3}
+    themedSprite: {fileID: 21300000, guid: e7d72d23fa1fb8645919b95245a7e9de, type: 3}
+  - spriteName: v4_meta_roadmap_icon_lock_thumb
+    defaultSprite: {fileID: 21300000, guid: 93e64190f3b1cf143a515903c239101f, type: 3}
+    themedSprite: {fileID: 21300000, guid: 93e64190f3b1cf143a515903c239101f, type: 3}
+  - spriteName: v4_meta_roadmap_icon_mappin
+    defaultSprite: {fileID: 21300000, guid: 72176d4aae8be03459021a07c91217ee, type: 3}
+    themedSprite: {fileID: 21300000, guid: 72176d4aae8be03459021a07c91217ee, type: 3}
+  - spriteName: v4_meta_roadmap_icon_sparkle
+    defaultSprite: {fileID: 21300000, guid: 31b472bd1959f234faae78ffb82c2eb9, type: 3}
+    themedSprite: {fileID: 21300000, guid: 31b472bd1959f234faae78ffb82c2eb9, type: 3}
+  - spriteName: v4_meta_roadmap_modal
+    defaultSprite: {fileID: 21300000, guid: fcff219033e7e694089a4155fdde481c, type: 3}
+    themedSprite: {fileID: 21300000, guid: fcff219033e7e694089a4155fdde481c, type: 3}
+  - spriteName: v4_meta_roadmap_node_cleared
+    defaultSprite: {fileID: 21300000, guid: c5d8f56c7d9fd1b4a9a2f219035ff9e5, type: 3}
+    themedSprite: {fileID: 21300000, guid: c5d8f56c7d9fd1b4a9a2f219035ff9e5, type: 3}
+  - spriteName: v4_meta_roadmap_node_current
+    defaultSprite: {fileID: 21300000, guid: ad5f774dcfe842f47876f83667f10139, type: 3}
+    themedSprite: {fileID: 21300000, guid: ad5f774dcfe842f47876f83667f10139, type: 3}
+  - spriteName: v4_meta_roadmap_node_locked
+    defaultSprite: {fileID: 21300000, guid: 1ddfee3f900c89c4eb6a70b8f83d4e63, type: 3}
+    themedSprite: {fileID: 21300000, guid: 1ddfee3f900c89c4eb6a70b8f83d4e63, type: 3}
+  - spriteName: v4_meta_roadmap_pill_lv
+    defaultSprite: {fileID: 21300000, guid: bb6f3c923f8e2da40a60e809a9f46ef6, type: 3}
+    themedSprite: {fileID: 21300000, guid: bb6f3c923f8e2da40a60e809a9f46ef6, type: 3}
+  - spriteName: v4_meta_roadmap_pill_now
+    defaultSprite: {fileID: 21300000, guid: b92fd928ccf502a4d90e6798450f8346, type: 3}
+    themedSprite: {fileID: 21300000, guid: b92fd928ccf502a4d90e6798450f8346, type: 3}
+  - spriteName: v4_meta_roadmap_prog_fill
+    defaultSprite: {fileID: 21300000, guid: 7ca6e4789a9e4df49817a6a8f3e456e7, type: 3}
+    themedSprite: {fileID: 21300000, guid: 7ca6e4789a9e4df49817a6a8f3e456e7, type: 3}
+  - spriteName: v4_meta_roadmap_prog_track
+    defaultSprite: {fileID: 21300000, guid: 9c7739799814d6644a3c5a616acb1665, type: 3}
+    themedSprite: {fileID: 21300000, guid: 9c7739799814d6644a3c5a616acb1665, type: 3}
+  - spriteName: v4_meta_roadmap_scroll_fade
+    defaultSprite: {fileID: 21300000, guid: 20adac12d9e80614c9bda7a84a5cb718, type: 3}
+    themedSprite: {fileID: 21300000, guid: 20adac12d9e80614c9bda7a84a5cb718, type: 3}
+  - spriteName: v4_meta_roadmap_star
+    defaultSprite: {fileID: 21300000, guid: 0abf464d9f20df14e8df1fdc1675e6c6, type: 3}
+    themedSprite: {fileID: 21300000, guid: 0abf464d9f20df14e8df1fdc1675e6c6, type: 3}
+  - spriteName: v4_meta_roadmap_star_pill
+    defaultSprite: {fileID: 21300000, guid: 1e391f1ec9b2dbe4eb593249f3b041b6, type: 3}
+    themedSprite: {fileID: 21300000, guid: 1e391f1ec9b2dbe4eb593249f3b041b6, type: 3}
+  - spriteName: v4_meta_roadmap_summary_bar
+    defaultSprite: {fileID: 21300000, guid: 58145bc7ddbad86459bda83b7196efb5, type: 3}
+    themedSprite: {fileID: 21300000, guid: 58145bc7ddbad86459bda83b7196efb5, type: 3}
+  - spriteName: v4_meta_roadmap_swatch_hard
+    defaultSprite: {fileID: 21300000, guid: d535def2d6e9cc04784ffd6b50c5f095, type: 3}
+    themedSprite: {fileID: 21300000, guid: d535def2d6e9cc04784ffd6b50c5f095, type: 3}
+  - spriteName: v4_meta_roadmap_swatch_normal
+    defaultSprite: {fileID: 21300000, guid: 14c6b99a1136fa142bc7302b11bf6aff, type: 3}
+    themedSprite: {fileID: 21300000, guid: 14c6b99a1136fa142bc7302b11bf6aff, type: 3}
+  - spriteName: v4_meta_roadmap_swatch_super
+    defaultSprite: {fileID: 21300000, guid: 30a1ebb1247fbf246aee78463549c5ab, type: 3}
+    themedSprite: {fileID: 21300000, guid: 30a1ebb1247fbf246aee78463549c5ab, type: 3}
+  - spriteName: v4_meta_roadmap_thumb_border_current
+    defaultSprite: {fileID: 21300000, guid: c325a42e9db94fb4aa13e251a76e637f, type: 3}
+    themedSprite: {fileID: 21300000, guid: c325a42e9db94fb4aa13e251a76e637f, type: 3}
+  - spriteName: v4_meta_roadmap_thumb_border_normal
+    defaultSprite: {fileID: 21300000, guid: 4850a5a68c845d741a6a8e7379bbf443, type: 3}
+    themedSprite: {fileID: 21300000, guid: 4850a5a68c845d741a6a8e7379bbf443, type: 3}
+  - spriteName: v4_meta_roadmap_thumb_ch1
+    defaultSprite: {fileID: 21300000, guid: 83685d6999af33347bce3698ab41938e, type: 3}
+    themedSprite: {fileID: 21300000, guid: 83685d6999af33347bce3698ab41938e, type: 3}
+  - spriteName: v4_meta_roadmap_thumb_ch2
+    defaultSprite: {fileID: 21300000, guid: aedad9d2da29c684f8e14cab161186be, type: 3}
+    themedSprite: {fileID: 21300000, guid: aedad9d2da29c684f8e14cab161186be, type: 3}
+  - spriteName: v4_meta_roadmap_thumb_ch3
+    defaultSprite: {fileID: 21300000, guid: 0b40e4099f2a05b4791dcaf4fc3822eb, type: 3}
+    themedSprite: {fileID: 21300000, guid: 0b40e4099f2a05b4791dcaf4fc3822eb, type: 3}
+  - spriteName: v4_meta_roadmap_thumb_ch4
+    defaultSprite: {fileID: 21300000, guid: 65436fc3dc2d56f47b574fba5e6fb301, type: 3}
+    themedSprite: {fileID: 21300000, guid: 65436fc3dc2d56f47b574fba5e6fb301, type: 3}
+  - spriteName: v4_meta_roadmap_thumb_mask
+    defaultSprite: {fileID: 21300000, guid: cd75738ddd7f9c14ab140842352e2f8e, type: 3}
+    themedSprite: {fileID: 21300000, guid: cd75738ddd7f9c14ab140842352e2f8e, type: 3}
+  - spriteName: v4_meta_roadmap_tile_hard
+    defaultSprite: {fileID: 21300000, guid: 473503f6307f9d944a675346d7a22fd4, type: 3}
+    themedSprite: {fileID: 21300000, guid: 473503f6307f9d944a675346d7a22fd4, type: 3}
+  - spriteName: v4_meta_roadmap_tile_hard_glow
+    defaultSprite: {fileID: 21300000, guid: 5a1313bea178c9345802ddbcf6bbcb58, type: 3}
+    themedSprite: {fileID: 21300000, guid: 5a1313bea178c9345802ddbcf6bbcb58, type: 3}
+  - spriteName: v4_meta_roadmap_tile_normal
+    defaultSprite: {fileID: 21300000, guid: c9dc0111e8c1de0499abdf1fb4ee2131, type: 3}
+    themedSprite: {fileID: 21300000, guid: c9dc0111e8c1de0499abdf1fb4ee2131, type: 3}
+  - spriteName: v4_meta_roadmap_tile_normal_glow
+    defaultSprite: {fileID: 21300000, guid: 8811cc09c91c8054ebe07bbb6f48f43f, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8811cc09c91c8054ebe07bbb6f48f43f, type: 3}
+  - spriteName: v4_meta_roadmap_tile_super
+    defaultSprite: {fileID: 21300000, guid: 9ae8cc8d1c468334aa77de3f83833038, type: 3}
+    themedSprite: {fileID: 21300000, guid: 9ae8cc8d1c468334aa77de3f83833038, type: 3}
+  - spriteName: v4_meta_roadmap_tile_super_glow
+    defaultSprite: {fileID: 21300000, guid: 8a06520021d9d6b48a92b5fc3644b967, type: 3}
+    themedSprite: {fileID: 21300000, guid: 8a06520021d9d6b48a92b5fc3644b967, type: 3}
+  - spriteName: v4_meta_theme_unlock_btn_green
+    defaultSprite: {fileID: 21300000, guid: 32e84cafdb6944d4e995a472cac0f770, type: 3}
+    themedSprite: {fileID: 21300000, guid: 32e84cafdb6944d4e995a472cac0f770, type: 3}
+  - spriteName: v4_meta_theme_unlock_chip
+    defaultSprite: {fileID: 21300000, guid: a08b50081b266bf45988cdd33318a2dd, type: 3}
+    themedSprite: {fileID: 21300000, guid: a08b50081b266bf45988cdd33318a2dd, type: 3}
+  - spriteName: v4_meta_theme_unlock_glow
+    defaultSprite: {fileID: 21300000, guid: b1d920525a156384bb63cb4ae3af7361, type: 3}
+    themedSprite: {fileID: 21300000, guid: b1d920525a156384bb63cb4ae3af7361, type: 3}
+  - spriteName: v4_meta_theme_unlock_modal
+    defaultSprite: {fileID: 21300000, guid: 568a6cfe9ef761542862f5f9061b3f29, type: 3}
+    themedSprite: {fileID: 21300000, guid: 568a6cfe9ef761542862f5f9061b3f29, type: 3}
+  - spriteName: v4_meta_theme_unlock_perm_pill
+    defaultSprite: {fileID: 21300000, guid: 62e03982dfd24634fb4d939fa8b3ae20, type: 3}
+    themedSprite: {fileID: 21300000, guid: 62e03982dfd24634fb4d939fa8b3ae20, type: 3}
+  - spriteName: v4_meta_theme_unlock_sparkle_bl
+    defaultSprite: {fileID: 21300000, guid: 267a204016dd8544ca35fbf804dc7303, type: 3}
+    themedSprite: {fileID: 21300000, guid: 267a204016dd8544ca35fbf804dc7303, type: 3}
+  - spriteName: v4_meta_theme_unlock_sparkle_tr
+    defaultSprite: {fileID: 21300000, guid: f05f4a2db212c4541888ba4cf3c6e48d, type: 3}
+    themedSprite: {fileID: 21300000, guid: f05f4a2db212c4541888ba4cf3c6e48d, type: 3}
+  - spriteName: v4_meta_theme_unlock_sunburst
+    defaultSprite: {fileID: 21300000, guid: fceae27bd9855934aa11a9bc0eb69eb6, type: 3}
+    themedSprite: {fileID: 21300000, guid: fceae27bd9855934aa11a9bc0eb69eb6, type: 3}
+  - spriteName: v4_col_theme_btn_gold
+    defaultSprite: {fileID: 21300000, guid: 6ef7b2ee1735c8e408db045e985f11e6, type: 3}
+    themedSprite: {fileID: 21300000, guid: 6ef7b2ee1735c8e408db045e985f11e6, type: 3}
+  - spriteName: v4_col_theme_card_active_ch
+    defaultSprite: {fileID: 21300000, guid: f246036aee2c4e54e86db88a1b0af7e2, type: 3}
+    themedSprite: {fileID: 21300000, guid: f246036aee2c4e54e86db88a1b0af7e2, type: 3}
+  - spriteName: v4_col_theme_card_default
+    defaultSprite: {fileID: 21300000, guid: 2bdd015ac58fd4f4b856858746b31afd, type: 3}
+    themedSprite: {fileID: 21300000, guid: 2bdd015ac58fd4f4b856858746b31afd, type: 3}
+  - spriteName: v4_col_theme_card_equipped
+    defaultSprite: {fileID: 21300000, guid: d447e32c5ad20094e9504938f15f13b5, type: 3}
+    themedSprite: {fileID: 21300000, guid: d447e32c5ad20094e9504938f15f13b5, type: 3}
+  - spriteName: v4_col_theme_card_selected
+    defaultSprite: {fileID: 21300000, guid: c60252cb903ef62428550b320c3bbc4b, type: 3}
+    themedSprite: {fileID: 21300000, guid: c60252cb903ef62428550b320c3bbc4b, type: 3}
+  - spriteName: v4_col_theme_counter_pill
+    defaultSprite: {fileID: 21300000, guid: ca6aad6f0b7c6cc458f9f9ea6f22ae36, type: 3}
+    themedSprite: {fileID: 21300000, guid: ca6aad6f0b7c6cc458f9f9ea6f22ae36, type: 3}
+  - spriteName: v4_col_theme_hero_bg
+    defaultSprite: {fileID: 21300000, guid: 49f4cf5559118454990fe3676d4dd94a, type: 3}
+    themedSprite: {fileID: 21300000, guid: 49f4cf5559118454990fe3676d4dd94a, type: 3}
+  - spriteName: v4_meta_shop_preview_border
+    defaultSprite: {fileID: 21300000, guid: eb968ce0649c7d9408b16a4d9027ad6b, type: 3}
+    themedSprite: {fileID: 21300000, guid: eb968ce0649c7d9408b16a4d9027ad6b, type: 3}
+  - spriteName: v4_meta_shop_preview_mask
+    defaultSprite: {fileID: 21300000, guid: 0c6517c114d49f64697d6feaf97e054c, type: 3}
+    themedSprite: {fileID: 21300000, guid: 0c6517c114d49f64697d6feaf97e054c, type: 3}
+  - spriteName: v4_edit_tab_active
+    defaultSprite: {fileID: 21300000, guid: 81792ce2a89129f4b8009244699cf159, type: 3}
+    themedSprite: {fileID: 21300000, guid: 81792ce2a89129f4b8009244699cf159, type: 3}
+  - spriteName: v4_pass_pill_purple
+    defaultSprite: {fileID: 21300000, guid: 24a1cc1cdc066824d886e24455fb0041, type: 3}
+    themedSprite: {fileID: 21300000, guid: 24a1cc1cdc066824d886e24455fb0041, type: 3}

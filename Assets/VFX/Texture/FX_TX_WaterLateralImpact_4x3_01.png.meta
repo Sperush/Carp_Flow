@@ -1,0 +1,1736 @@
+fileFormatVersion: 2
+guid: 08fb3c7f48fa6eb44a5f9110ef60d775
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 100
+    crunchedCompression: 1
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 1
+    compressionQuality: 100
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Server
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 100
+    crunchedCompression: 1
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_0
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 1186
+        width: 132
+        height: 68
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdd9fa0e7ff64914c9dc537900d25d12
+      internalID: -1493319513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_1
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 1238
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0aff848e507c2cb4faa4ff639242d2dd
+      internalID: -1030138273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_2
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 1138
+        width: 308
+        height: 232
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e4bfbd33e761e7488f1855cfac7ebb4
+      internalID: -1010694196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_3
+      rect:
+        serializedVersion: 2
+        x: 1050
+        y: 1122
+        width: 340
+        height: 288
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8fad26a0f825ca84c83cfb7a3d381edc
+      internalID: -576233560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_4
+      rect:
+        serializedVersion: 2
+        x: 1562
+        y: 1122
+        width: 360
+        height: 304
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a13d7c9f7cb09547a163a0340c3f707
+      internalID: 194389100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_5
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 1198
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76c3ffdf0bd898f45bef8d1aaf425fe2
+      internalID: -1329034872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_6
+      rect:
+        serializedVersion: 2
+        x: 1030
+        y: 1198
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a5d8601ddcbdd346892ce073d3cee31
+      internalID: -715805075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_8
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 574
+        width: 396
+        height: 380
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b5f6f685181adf45886aa451dee676d
+      internalID: 1257913526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_9
+      rect:
+        serializedVersion: 2
+        x: 1198
+        y: 839
+        width: 148
+        height: 127
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 222864fde85e8514b94be2dd02d776d0
+      internalID: -1547383405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_10
+      rect:
+        serializedVersion: 2
+        x: 1750
+        y: 862
+        width: 120
+        height: 116
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15dabbde417622b48997222a2de63850
+      internalID: -1756862117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_11
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 606
+        width: 360
+        height: 324
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1593e7267eabd33448830c240dc1ea56
+      internalID: -513056786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_12
+      rect:
+        serializedVersion: 2
+        x: 1082
+        y: 798
+        width: 71
+        height: 96
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f1d2c74eae839c4f8d3fe794000c885
+      internalID: 2080441713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_13
+      rect:
+        serializedVersion: 2
+        x: 1614
+        y: 854
+        width: 44
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a023857759a51244bfc64529924b717
+      internalID: -2104113788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_14
+      rect:
+        serializedVersion: 2
+        x: 1718
+        y: 890
+        width: 28
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 283493282ba26bb46b7d1e30f319883d
+      internalID: -1523560295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_15
+      rect:
+        serializedVersion: 2
+        x: 1098
+        y: 710
+        width: 388
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ede2fa754f3fa1948895058f53f9f11b
+      internalID: 184177327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_16
+      rect:
+        serializedVersion: 2
+        x: 1598
+        y: 834
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c06b5232cf80e849a083bcdbd015f0e
+      internalID: -1177211898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_17
+      rect:
+        serializedVersion: 2
+        x: 1823
+        y: 730
+        width: 191
+        height: 136
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fad29db18d4a6f44bcb3c2fcfa0181d
+      internalID: -1579744100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_18
+      rect:
+        serializedVersion: 2
+        x: 1622
+        y: 730
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52f3383b851e6d646b6eaa4586fc38c9
+      internalID: 936562015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_19
+      rect:
+        serializedVersion: 2
+        x: 1678
+        y: 714
+        width: 136
+        height: 96
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43dd58c4eb55de74a88b8a06b99d77e6
+      internalID: -891022493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_20
+      rect:
+        serializedVersion: 2
+        x: 1814
+        y: 722
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4db4a23b8c5de934182612c0548fb855
+      internalID: 2144082620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_21
+      rect:
+        serializedVersion: 2
+        x: 1175
+        y: 578
+        width: 219
+        height: 132
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 089bae8c59e746c40b5ee57b0a2cb555
+      internalID: -2033355379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_22
+      rect:
+        serializedVersion: 2
+        x: 1766
+        y: 682
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae0ca082cffca34408d86c7b1680505d
+      internalID: -976098513
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_23
+      rect:
+        serializedVersion: 2
+        x: 1786
+        y: 582
+        width: 124
+        height: 108
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cabd7c5839b1dd74ea05cbbf4da14a4d
+      internalID: -266761283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_24
+      rect:
+        serializedVersion: 2
+        x: 1166
+        y: 662
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5503484e261d04841bec7e88074983c1
+      internalID: -684371042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_25
+      rect:
+        serializedVersion: 2
+        x: 1750
+        y: 646
+        width: 32
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b08d9562549fef543aba947d64b3159b
+      internalID: -735006677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_26
+      rect:
+        serializedVersion: 2
+        x: 1098
+        y: 642
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5d6bd9bb72d0244ebf7c4c93c84f83a
+      internalID: 714154493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_27
+      rect:
+        serializedVersion: 2
+        x: 1150
+        y: 646
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cdd4bb1d9064f6448f5d518a19a356e
+      internalID: -1527408430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_28
+      rect:
+        serializedVersion: 2
+        x: 1078
+        y: 622
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 060399c76778f5545add5923422134e0
+      internalID: -1315236005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_29
+      rect:
+        serializedVersion: 2
+        x: 1726
+        y: 574
+        width: 60
+        height: 50
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad9795d08e4a2fd41902b71d48adcfcb
+      internalID: 1314804419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_30
+      rect:
+        serializedVersion: 2
+        x: 1174
+        y: 599
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 345284f774f40bb48894f4b4543ba976
+      internalID: -833362483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_31
+      rect:
+        serializedVersion: 2
+        x: 1198
+        y: 574
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48cde5cc8fba77041ae7ebe15113c455
+      internalID: 959109836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_32
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 382
+        width: 108
+        height: 88
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7665432bedd294345bce1b3eab7e353c
+      internalID: 1874868414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_33
+      rect:
+        serializedVersion: 2
+        x: 806
+        y: 430
+        width: 48
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc3976012998cb840b6c74d4bba074a1
+      internalID: 1958524085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_34
+      rect:
+        serializedVersion: 2
+        x: 1326
+        y: 438
+        width: 44
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 945fb46847b1cb9448948c9f6e85358b
+      internalID: 7727571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_35
+      rect:
+        serializedVersion: 2
+        x: 1866
+        y: 454
+        width: 31
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8381381395e332f4791c316d1f499d37
+      internalID: -252836061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_36
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 430
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3288f545fe911474b89b9f380e28a1f2
+      internalID: -263475129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_37
+      rect:
+        serializedVersion: 2
+        x: 1274
+        y: 430
+        width: 20
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bdb2cbb5513dd8744ad6adc5c962b243
+      internalID: -1915084302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_38
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 362
+        width: 20
+        height: 43
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddbb6df225a8c6c4788735a0acefbd1d
+      internalID: -262046718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_39
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 390
+        width: 12
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3985b67e99b41d44879e290d599451e
+      internalID: -674073804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_40
+      rect:
+        serializedVersion: 2
+        x: 1126
+        y: 378
+        width: 20
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8631286f3bfc08242a798d0f6746070b
+      internalID: 1878444559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_41
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 278
+        width: 152
+        height: 72
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12dcceeba27ee3b439dee497b2c85d03
+      internalID: -1797501053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_42
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 314
+        width: 48
+        height: 36
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f138d75fa028ae4eb9f01d695305499
+      internalID: -196092770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_43
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 298
+        width: 100
+        height: 38
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef08682703eee734ab2113586c62fd44
+      internalID: 1521695186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_44
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 330
+        width: 20
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cebabba8ee0736448d6ba414fab3280
+      internalID: 1953275075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_45
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 222
+        width: 120
+        height: 91
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a2eba7db730c2a49b32943c0428eda2
+      internalID: 828165807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_46
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 286
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba08067d313997d4bbb78276ee7a30b1
+      internalID: -1059817435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_47
+      rect:
+        serializedVersion: 2
+        x: 1306
+        y: 302
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd4fd882bb464d944a60be005741b953
+      internalID: 2131630473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_48
+      rect:
+        serializedVersion: 2
+        x: 1494
+        y: 302
+        width: 36
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2197e967670dbf746a3245ba39ad0d22
+      internalID: -949930415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_49
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 226
+        width: 84
+        height: 72
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff29e788a75afd949a550c233556b572
+      internalID: 232346623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_50
+      rect:
+        serializedVersion: 2
+        x: 1019
+        y: 287
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3674d0e9c0c6be42a7c82ea634a4d3c
+      internalID: 881528282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_51
+      rect:
+        serializedVersion: 2
+        x: 1266
+        y: 234
+        width: 60
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d81547105a173a74ca08040dc50a431d
+      internalID: -380827092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_52
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 215
+        width: 75
+        height: 59
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b74f8a218b9f6194baf76d72db3422ee
+      internalID: -1779120115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_53
+      rect:
+        serializedVersion: 2
+        x: 1802
+        y: 246
+        width: 40
+        height: 36
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 907c9e09f3dcaec48858a9939780ee0c
+      internalID: -1798011845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_54
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 190
+        width: 43
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 488ce677a98f0b0499016567ba4a9dff
+      internalID: -902054744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_55
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 78
+        width: 72
+        height: 116
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 75c6708540e0cb24fbcd9afe754b1d20
+      internalID: 2047500603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_56
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 178
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4171759e505073c4283818ab61f71a69
+      internalID: 585960789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_57
+      rect:
+        serializedVersion: 2
+        x: 834
+        y: 142
+        width: 40
+        height: 36
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad5624dc7c71dab498363f96e543dcd9
+      internalID: -1127459930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_58
+      rect:
+        serializedVersion: 2
+        x: 1354
+        y: 142
+        width: 40
+        height: 36
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d893068002f96945b99e25ec0ca8e49
+      internalID: -1540867877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_59
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 62
+        width: 40
+        height: 28
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee92a68dfe8a6c04db146a631799b506
+      internalID: -182572599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_60
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 66
+        width: 64
+        height: 44
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c215f28b86f131429f2617799153d99
+      internalID: -236399755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_61
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 58
+        width: 20
+        height: 27
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8acaf9fd6ee831479fb51db51b5692e
+      internalID: 1247459325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_62
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 46
+        width: 52
+        height: 52
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12da212256fbe5a48abeb7f0bf6cf86a
+      internalID: -2100797445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_63
+      rect:
+        serializedVersion: 2
+        x: 862
+        y: 74
+        width: 36
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ffc6bcf474643e45979188537ca04cb
+      internalID: -1846502567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_64
+      rect:
+        serializedVersion: 2
+        x: 1318
+        y: 58
+        width: 40
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 886487bc5fbe31f4bb8b0a118427911c
+      internalID: 961511186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_65
+      rect:
+        serializedVersion: 2
+        x: 1382
+        y: 78
+        width: 28
+        height: 40
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1adb482caadd0f14cbeba50d0e361bce
+      internalID: 365581659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_66
+      rect:
+        serializedVersion: 2
+        x: 1910
+        y: 74
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ce046a6c9feb7d40a8a838151db936f
+      internalID: -1446160479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_67
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 46
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c241bc630751e2458fa1c89b74b469d
+      internalID: 1292116737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FX_TX_WaterLateralImpact_4x3_01_68
+      rect:
+        serializedVersion: 2
+        x: 1274
+        y: 58
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88489379cc0cb904a84f384c22059a28
+      internalID: -1412440348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":0,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      FX_TX_WaterLateralImpact_4x3_01_0: -1493319513
+      FX_TX_WaterLateralImpact_4x3_01_1: -1030138273
+      FX_TX_WaterLateralImpact_4x3_01_10: -1756862117
+      FX_TX_WaterLateralImpact_4x3_01_11: -513056786
+      FX_TX_WaterLateralImpact_4x3_01_12: 2080441713
+      FX_TX_WaterLateralImpact_4x3_01_13: -2104113788
+      FX_TX_WaterLateralImpact_4x3_01_14: -1523560295
+      FX_TX_WaterLateralImpact_4x3_01_15: 184177327
+      FX_TX_WaterLateralImpact_4x3_01_16: -1177211898
+      FX_TX_WaterLateralImpact_4x3_01_17: -1579744100
+      FX_TX_WaterLateralImpact_4x3_01_18: 936562015
+      FX_TX_WaterLateralImpact_4x3_01_19: -891022493
+      FX_TX_WaterLateralImpact_4x3_01_2: -1010694196
+      FX_TX_WaterLateralImpact_4x3_01_20: 2144082620
+      FX_TX_WaterLateralImpact_4x3_01_21: -2033355379
+      FX_TX_WaterLateralImpact_4x3_01_22: -976098513
+      FX_TX_WaterLateralImpact_4x3_01_23: -266761283
+      FX_TX_WaterLateralImpact_4x3_01_24: -684371042
+      FX_TX_WaterLateralImpact_4x3_01_25: -735006677
+      FX_TX_WaterLateralImpact_4x3_01_26: 714154493
+      FX_TX_WaterLateralImpact_4x3_01_27: -1527408430
+      FX_TX_WaterLateralImpact_4x3_01_28: -1315236005
+      FX_TX_WaterLateralImpact_4x3_01_29: 1314804419
+      FX_TX_WaterLateralImpact_4x3_01_3: -576233560
+      FX_TX_WaterLateralImpact_4x3_01_30: -833362483
+      FX_TX_WaterLateralImpact_4x3_01_31: 959109836
+      FX_TX_WaterLateralImpact_4x3_01_32: 1874868414
+      FX_TX_WaterLateralImpact_4x3_01_33: 1958524085
+      FX_TX_WaterLateralImpact_4x3_01_34: 7727571
+      FX_TX_WaterLateralImpact_4x3_01_35: -252836061
+      FX_TX_WaterLateralImpact_4x3_01_36: -263475129
+      FX_TX_WaterLateralImpact_4x3_01_37: -1915084302
+      FX_TX_WaterLateralImpact_4x3_01_38: -262046718
+      FX_TX_WaterLateralImpact_4x3_01_39: -674073804
+      FX_TX_WaterLateralImpact_4x3_01_4: 194389100
+      FX_TX_WaterLateralImpact_4x3_01_40: 1878444559
+      FX_TX_WaterLateralImpact_4x3_01_41: -1797501053
+      FX_TX_WaterLateralImpact_4x3_01_42: -196092770
+      FX_TX_WaterLateralImpact_4x3_01_43: 1521695186
+      FX_TX_WaterLateralImpact_4x3_01_44: 1953275075
+      FX_TX_WaterLateralImpact_4x3_01_45: 828165807
+      FX_TX_WaterLateralImpact_4x3_01_46: -1059817435
+      FX_TX_WaterLateralImpact_4x3_01_47: 2131630473
+      FX_TX_WaterLateralImpact_4x3_01_48: -949930415
+      FX_TX_WaterLateralImpact_4x3_01_49: 232346623
+      FX_TX_WaterLateralImpact_4x3_01_5: -1329034872
+      FX_TX_WaterLateralImpact_4x3_01_50: 881528282
+      FX_TX_WaterLateralImpact_4x3_01_51: -380827092
+      FX_TX_WaterLateralImpact_4x3_01_52: -1779120115
+      FX_TX_WaterLateralImpact_4x3_01_53: -1798011845
+      FX_TX_WaterLateralImpact_4x3_01_54: -902054744
+      FX_TX_WaterLateralImpact_4x3_01_55: 2047500603
+      FX_TX_WaterLateralImpact_4x3_01_56: 585960789
+      FX_TX_WaterLateralImpact_4x3_01_57: -1127459930
+      FX_TX_WaterLateralImpact_4x3_01_58: -1540867877
+      FX_TX_WaterLateralImpact_4x3_01_59: -182572599
+      FX_TX_WaterLateralImpact_4x3_01_6: -715805075
+      FX_TX_WaterLateralImpact_4x3_01_60: -236399755
+      FX_TX_WaterLateralImpact_4x3_01_61: 1247459325
+      FX_TX_WaterLateralImpact_4x3_01_62: -2100797445
+      FX_TX_WaterLateralImpact_4x3_01_63: -1846502567
+      FX_TX_WaterLateralImpact_4x3_01_64: 961511186
+      FX_TX_WaterLateralImpact_4x3_01_65: 365581659
+      FX_TX_WaterLateralImpact_4x3_01_66: -1446160479
+      FX_TX_WaterLateralImpact_4x3_01_67: 1292116737
+      FX_TX_WaterLateralImpact_4x3_01_68: -1412440348
+      FX_TX_WaterLateralImpact_4x3_01_7: -2027384737
+      FX_TX_WaterLateralImpact_4x3_01_8: 1257913526
+      FX_TX_WaterLateralImpact_4x3_01_9: -1547383405
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

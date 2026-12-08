@@ -1,0 +1,715 @@
+<svg width="855" height="1846" viewBox="0 0 855 1846" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Gradients Background -->
+    <linearGradient id="bg_wall" x1="427" y1="0" x2="427" y2="1846" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EED6B3"/>
+      <stop offset="40%" stop-color="#E4C198"/>
+      <stop offset="70%" stop-color="#D1A775"/>
+      <stop offset="100%" stop-color="#B88A58"/>
+    </linearGradient>
+    <linearGradient id="top_wood_beam" x1="427" y1="0" x2="427" y2="105" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6E381A"/>
+      <stop offset="50%" stop-color="#552B14"/>
+      <stop offset="100%" stop-color="#3B1D0D"/>
+    </linearGradient>
+    <linearGradient id="tatami_grad" x1="427" y1="1380" x2="427" y2="1846" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E7D3A4"/>
+      <stop offset="100%" stop-color="#CBB179"/>
+    </linearGradient>
+
+    <!-- Gradients HUD Top -->
+    <linearGradient id="hud_pill_bg" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#462412"/>
+      <stop offset="100%" stop-color="#2D1509"/>
+    </linearGradient>
+    <linearGradient id="gold_text" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#FFEFA8"/>
+      <stop offset="50%" stop-color="#F7B733"/>
+      <stop offset="100%" stop-color="#D98200"/>
+    </linearGradient>
+
+    <!-- Gradients Cuộn thư Scroll -->
+    <linearGradient id="scroll_paper" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="10%" stop-color="#FDF4E3"/>
+      <stop offset="90%" stop-color="#F5E3C5"/>
+      <stop offset="100%" stop-color="#E5CCA5"/>
+    </linearGradient>
+    <linearGradient id="scroll_roller" x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#5A2E17"/>
+      <stop offset="35%" stop-color="#C68953"/>
+      <stop offset="70%" stop-color="#E5B585"/>
+      <stop offset="100%" stop-color="#5A2E17"/>
+    </linearGradient>
+    <linearGradient id="red_lacquer" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#FF5236"/>
+      <stop offset="50%" stop-color="#D9220D"/>
+      <stop offset="100%" stop-color="#931204"/>
+    </linearGradient>
+
+    <!-- Gradients Khung Bento -->
+    <linearGradient id="bento_outer" x1="427" y1="460" x2="427" y2="1370" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8E522C"/>
+      <stop offset="30%" stop-color="#6B3919"/>
+      <stop offset="70%" stop-color="#542B12"/>
+      <stop offset="100%" stop-color="#361A09"/>
+    </linearGradient>
+    <linearGradient id="bento_inner_dark" x1="427" y1="480" x2="427" y2="1350" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#220E05"/>
+      <stop offset="100%" stop-color="#140702"/>
+    </linearGradient>
+
+    <!-- Gradients Nút Booster -->
+    <linearGradient id="booster_outer" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="40%" stop-color="#CDE8F6"/>
+      <stop offset="100%" stop-color="#83B6D8"/>
+    </linearGradient>
+    <linearGradient id="booster_inner_blue" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#50B6FF"/>
+      <stop offset="50%" stop-color="#1C7DCC"/>
+      <stop offset="100%" stop-color="#0E5088"/>
+    </linearGradient>
+    <linearGradient id="green_badge" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#A5F037"/>
+      <stop offset="70%" stop-color="#4DBA06"/>
+      <stop offset="100%" stop-color="#287002"/>
+    </linearGradient>
+
+    <!-- Gradients Món ăn Sushi -->
+    <linearGradient id="salmon_grad" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#FF9376"/>
+      <stop offset="60%" stop-color="#F25B3D"/>
+      <stop offset="100%" stop-color="#C7381D"/>
+    </linearGradient>
+    <linearGradient id="tuna_grad" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#FF6B8B"/>
+      <stop offset="60%" stop-color="#DE2354"/>
+      <stop offset="100%" stop-color="#9C0A31"/>
+    </linearGradient>
+    <linearGradient id="tamago_grad" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#FFF176"/>
+      <stop offset="60%" stop-color="#FFCA28"/>
+      <stop offset="100%" stop-color="#F57F17"/>
+    </linearGradient>
+    <linearGradient id="matcha_grad" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#C8E667"/>
+      <stop offset="60%" stop-color="#8BC34A"/>
+      <stop offset="100%" stop-color="#558B2F"/>
+    </linearGradient>
+    <linearGradient id="tako_grad" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#FF7A6E"/>
+      <stop offset="60%" stop-color="#E53935"/>
+      <stop offset="100%" stop-color="#B71C1C"/>
+    </linearGradient>
+    <linearGradient id="rice_grad" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#F6F3EB"/>
+      <stop offset="100%" stop-color="#DFD8C8"/>
+    </linearGradient>
+
+    <!-- Filters -->
+    <filter id="drop_shadow" x="-10%" y="-10%" width="120%" height="125%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <filter id="glow_combo" x="-20%" y="-20%" width="140%" height="140%" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- ========================================== -->
+  <!-- 1. BACKGROUND LAYER (PHÒNG TRÀ NHẬT BẢN) -->
+  <!-- ========================================== -->
+  <g id="Background_Room">
+    <!-- Tường phòng -->
+    <rect width="855" height="1846" fill="url(#bg_wall)"/>
+
+    <!-- Khung cửa sổ Shoji (Cửa trượt giấy mờ) -->
+    <rect x="180" y="240" width="495" height="180" rx="10" fill="#E8F4F8" fill-opacity="0.85" stroke="#6D3D1F" stroke-width="8"/>
+    <!-- Nan cửa Shoji -->
+    <line x1="303" y1="240" x2="303" y2="420" stroke="#8D5531" stroke-width="4"/>
+    <line x1="427" y1="240" x2="427" y2="420" stroke="#8D5531" stroke-width="4"/>
+    <line x1="551" y1="240" x2="551" y2="420" stroke="#8D5531" stroke-width="4"/>
+    <line x1="180" y1="330" x2="675" y2="330" stroke="#8D5531" stroke-width="4"/>
+
+    <!-- Cành hoa anh đào (Sakura) bên ngoài cửa sổ -->
+    <g id="Sakura_Branches" opacity="0.95">
+      <!-- Cành cây nâu uốn lượn -->
+      <path d="M 0 280 Q 120 270 210 320 Q 250 340 280 330" stroke="#532B13" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M 140 275 Q 180 230 230 220" stroke="#532B13" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M 855 260 Q 750 250 670 290 Q 620 310 590 300" stroke="#532B13" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <!-- Bông hoa đào cánh hồng -->
+      <circle cx="160" cy="270" r="14" fill="#FFB7C5"/>
+      <circle cx="160" cy="270" r="4" fill="#FF4081"/>
+      <circle cx="210" cy="320" r="16" fill="#FFB7C5"/>
+      <circle cx="210" cy="320" r="5" fill="#FF4081"/>
+      <circle cx="240" cy="220" r="14" fill="#FFC1CC"/>
+      <circle cx="240" cy="220" r="4" fill="#FF4081"/>
+      <circle cx="690" cy="280" r="16" fill="#FFB7C5"/>
+      <circle cx="690" cy="280" r="5" fill="#FF4081"/>
+      <circle cx="620" cy="300" r="14" fill="#FFC1CC"/>
+      <circle cx="620" cy="300" r="4" fill="#FF4081"/>
+    </g>
+
+    <!-- Vách ngăn gỗ Shoji 2 bên -->
+    <rect x="0" y="220" width="80" height="1220" fill="#E6D3B3" stroke="#5E3317" stroke-width="6"/>
+    <line x1="40" y1="220" x2="40" y2="1440" stroke="#7A4421" stroke-width="4"/>
+    <line x1="0" y1="360" x2="80" y2="360" stroke="#7A4421" stroke-width="4"/>
+    <line x1="0" y1="520" x2="80" y2="520" stroke="#7A4421" stroke-width="4"/>
+    <line x1="0" y1="680" x2="80" y2="680" stroke="#7A4421" stroke-width="4"/>
+    <line x1="0" y1="840" x2="80" y2="840" stroke="#7A4421" stroke-width="4"/>
+    <line x1="0" y1="1000" x2="80" y2="1000" stroke="#7A4421" stroke-width="4"/>
+
+    <rect x="775" y="220" width="80" height="1220" fill="#E6D3B3" stroke="#5E3317" stroke-width="6"/>
+    <line x1="815" y1="220" x2="815" y2="1440" stroke="#7A4421" stroke-width="4"/>
+    <line x1="775" y1="360" x2="855" y2="360" stroke="#7A4421" stroke-width="4"/>
+    <line x1="775" y1="520" x2="855" y2="520" stroke="#7A4421" stroke-width="4"/>
+    <line x1="775" y1="680" x2="855" y2="680" stroke="#7A4421" stroke-width="4"/>
+    <line x1="775" y1="840" x2="855" y2="840" stroke="#7A4421" stroke-width="4"/>
+
+    <!-- Sàn Chiếu Tatami -->
+    <rect x="0" y="1380" width="855" height="466" fill="url(#tatami_grad)"/>
+    <!-- Viền vải mép chiếu Heriberi hoa văn xanh đen -->
+    <line x1="285" y1="1380" x2="285" y2="1846" stroke="#223328" stroke-width="12"/>
+    <line x1="570" y1="1380" x2="570" y2="1846" stroke="#223328" stroke-width="12"/>
+    <line x1="0" y1="1540" x2="855" y2="1540" stroke="#1D2E24" stroke-width="14"/>
+
+    <!-- Đèn lồng giấy (Chouchin) 2 góc trên -->
+    <g id="Lantern_Left" filter="url(#drop_shadow)">
+      <line x1="10" y1="105" x2="10" y2="145" stroke="#3D1D0D" stroke-width="4"/>
+      <ellipse cx="10" cy="225" rx="38" ry="75" fill="#FFE5A3" stroke="#D99B26" stroke-width="4"/>
+      <line x1="0" y1="180" x2="48" y2="180" stroke="#D99B26" stroke-width="2"/>
+      <line x1="0" y1="225" x2="48" y2="225" stroke="#D99B26" stroke-width="2"/>
+      <line x1="0" y1="270" x2="48" y2="270" stroke="#D99B26" stroke-width="2"/>
+    </g>
+
+    <g id="Lantern_Right" filter="url(#drop_shadow)">
+      <line x1="845" y1="105" x2="845" y2="145" stroke="#3D1D0D" stroke-width="4"/>
+      <ellipse cx="845" cy="225" rx="38" ry="75" fill="#FFE5A3" stroke="#D99B26" stroke-width="4"/>
+      <line x1="807" y1="180" x2="855" y2="180" stroke="#D99B26" stroke-width="2"/>
+      <line x1="807" y1="225" x2="855" y2="225" stroke="#D99B26" stroke-width="2"/>
+      <line x1="807" y1="270" x2="855" y2="270" stroke="#D99B26" stroke-width="2"/>
+    </g>
+  </g>
+
+  <!-- ========================================== -->
+  <!-- 2. TOP STATUS BAR (THANH TIỀN, MÁU, CẤP ĐỘ) -->
+  <!-- ========================================== -->
+  <g id="Header_HUD">
+    <!-- Dầm xà gỗ mái nhà trên cùng -->
+    <rect width="855" height="108" fill="url(#top_wood_beam)"/>
+    <rect y="98" width="855" height="10" fill="#241006"/>
+
+    <!-- 1. Thanh Sấm Sét / Năng Lượng (Energy) -->
+    <g transform="translate(30, 22)">
+      <rect width="185" height="62" rx="31" fill="url(#hud_pill_bg)" stroke="#8D5531" stroke-width="4"/>
+      <!-- Icon sấm sét xanh lá viền vàng -->
+      <circle cx="31" cy="31" r="26" fill="#43A047" stroke="#FFD54F" stroke-width="3"/>
+      <path d="M 33 16 L 22 32 L 31 32 L 27 46 L 40 28 L 32 28 Z" fill="#FFF176" stroke="#F57F17" stroke-width="1.5"/>
+      <text x="75" y="43" fill="#FFFFFF" font-family="'Fredoka One', 'Impact', sans-serif" font-size="25" font-weight="bold">23,450</text>
+    </g>
+
+    <!-- 2. Cấp Độ Trung Tâm (LEVEL 12) -->
+    <g transform="translate(355, 62)">
+      <!-- Bóng chữ -->
+      <text x="0" y="3" fill="#200B02" font-family="'Fredoka One', 'Arial Black', sans-serif" font-size="34" font-weight="900" text-anchor="middle">LEVEL 12</text>
+      <text x="0" y="0" fill="url(#gold_text)" font-family="'Fredoka One', 'Arial Black', sans-serif" font-size="34" font-weight="900" text-anchor="middle" stroke="#5D2800" stroke-width="2">LEVEL 12</text>
+    </g>
+
+    <!-- 3. Máu / Tim (Lives) -->
+    <g transform="translate(545, 22)">
+      <rect width="105" height="62" rx="31" fill="url(#hud_pill_bg)" stroke="#8D5531" stroke-width="4"/>
+      <!-- Icon Trái Tim đỏ -->
+      <circle cx="31" cy="31" r="26" fill="#D32F2F" stroke="#FF8A80" stroke-width="3"/>
+      <path d="M 31 23 C 27 17 19 19 19 26 C 19 33 31 41 31 41 C 31 41 43 33 43 26 C 43 19 35 17 31 23 Z" fill="#FF1744"/>
+      <text x="70" y="43" fill="#FFFFFF" font-family="'Fredoka One', sans-serif" font-size="28" font-weight="bold">5</text>
+    </g>
+
+    <!-- 4. Tiền Vàng (Gold Coins) -->
+    <g transform="translate(665, 22)">
+      <rect width="160" height="62" rx="31" fill="url(#hud_pill_bg)" stroke="#8D5531" stroke-width="4"/>
+      <!-- Icon Đồng Xu Vàng Koban -->
+      <circle cx="31" cy="31" r="26" fill="#FFA000" stroke="#FFE082" stroke-width="3"/>
+      <circle cx="31" cy="31" r="18" fill="#FFD54F"/>
+      <rect x="27" y="24" width="8" height="14" rx="2" fill="#FFA000"/>
+      <text x="68" y="43" fill="#FFFFFF" font-family="'Fredoka One', sans-serif" font-size="25" font-weight="bold">1,280</text>
+    </g>
+  </g>
+
+  <!-- ========================================== -->
+  <!-- 3. GOAL & MOVES BANNER (CUỘN THƯ MAKIMONO) -->
+  <!-- ========================================== -->
+  <g id="Goal_Move_Banner" filter="url(#drop_shadow)">
+    <!-- Trục cuộn thư Trái -->
+    <g transform="translate(48, 142)">
+      <rect x="0" y="10" width="30" height="260" rx="15" fill="url(#scroll_roller)" stroke="#3B1C0B" stroke-width="4"/>
+      <rect x="-4" y="0" width="38" height="24" rx="6" fill="url(#red_lacquer)" stroke="#260C02" stroke-width="3"/>
+      <rect x="-4" y="256" width="38" height="24" rx="6" fill="url(#red_lacquer)" stroke="#260C02" stroke-width="3"/>
+    </g>
+
+    <!-- Trục cuộn thư Phải -->
+    <g transform="translate(565, 142)">
+      <rect x="0" y="10" width="30" height="260" rx="15" fill="url(#scroll_roller)" stroke="#3B1C0B" stroke-width="4"/>
+      <rect x="-4" y="0" width="38" height="24" rx="6" fill="url(#red_lacquer)" stroke="#260C02" stroke-width="3"/>
+      <rect x="-4" y="256" width="38" height="24" rx="6" fill="url(#red_lacquer)" stroke="#260C02" stroke-width="3"/>
+    </g>
+
+    <!-- Thân cuộn giấy Washi ngà -->
+    <rect x="68" y="160" width="505" height="225" rx="14" fill="url(#scroll_paper)" stroke="#BD9F77" stroke-width="5"/>
+    <!-- Nẹp viền đỏ son Shu-iro -->
+    <rect x="78" y="170" width="485" height="12" fill="#D32F2F"/>
+    <rect x="78" y="363" width="485" height="12" fill="#D32F2F"/>
+
+    <!-- Mascot Mèo Thần Tài (Maneki-neko) -->
+    <g id="Mascot_Cat" transform="translate(90, 185)">
+      <!-- Đầu mèo trắng -->
+      <ellipse cx="75" cy="80" rx="65" ry="60" fill="#FFFFFF" stroke="#42210B" stroke-width="4"/>
+      <!-- 2 tai mèo -->
+      <polygon points="20,40 38,5 60,32" fill="#E65100" stroke="#42210B" stroke-width="4"/>
+      <polygon points="25,35 40,15 52,32" fill="#FF8A80"/>
+      <polygon points="90,32 112,5 130,40" fill="#FFFFFF" stroke="#42210B" stroke-width="4"/>
+      <polygon points="98,32 110,15 125,35" fill="#FF8A80"/>
+      <!-- Vệt khoang tam thể trên đầu -->
+      <path d="M 45 35 Q 75 25 105 35 Q 85 55 45 35 Z" fill="#E65100"/>
+      <!-- Mắt nhắm tít cười may mắn -->
+      <path d="M 40 75 Q 52 88 64 75" fill="none" stroke="#261003" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 86 75 Q 98 88 110 75" fill="none" stroke="#261003" stroke-width="5" stroke-linecap="round"/>
+      <!-- Má hồng tròn -->
+      <circle cx="36" cy="88" r="10" fill="#FF8A80" fill-opacity="0.6"/>
+      <circle cx="114" cy="88" r="10" fill="#FF8A80" fill-opacity="0.6"/>
+      <!-- Mũi & Miệng cười -->
+      <polygon points="72,83 78,83 75,87" fill="#E91E63"/>
+      <path d="M 75 87 L 75 95 M 75 95 Q 67 103 60 97 M 75 95 Q 83 103 90 97" fill="none" stroke="#261003" stroke-width="4" stroke-linecap="round"/>
+      <!-- Vòng cổ đỏ & Chuông vàng -->
+      <rect x="42" y="130" width="66" height="12" rx="6" fill="#D32F2F" stroke="#42210B" stroke-width="2"/>
+      <circle cx="75" cy="142" r="10" fill="#FFD54F" stroke="#42210B" stroke-width="2"/>
+      <circle cx="75" cy="144" r="3" fill="#F57F17"/>
+      <!-- Quạt may mắn Sensu xòe cầm tay -->
+      <path d="M 12 120 Q 30 75 70 85 L 35 140 Z" fill="#FFA000" stroke="#42210B" stroke-width="3"/>
+      <line x1="35" y1="140" x2="30" y2="85" stroke="#D32F2F" stroke-width="2"/>
+      <line x1="35" y1="140" x2="50" y2="82" stroke="#D32F2F" stroke-width="2"/>
+      <!-- Bộ đếm tiến độ mèo: 4/15 -->
+      <rect x="40" y="156" width="70" height="26" rx="13" fill="#4E2711"/>
+      <text x="75" y="174" fill="#FFFFFF" font-family="'Fredoka One', sans-serif" font-size="18" font-weight="bold" text-anchor="middle">4/15</text>
+    </g>
+
+    <!-- Tiêu đề GOALS: -->
+    <text x="375" y="208" fill="#4E2711" font-family="'Fredoka One', 'Arial Black', sans-serif" font-size="28" font-weight="900" text-anchor="middle">GOALS:</text>
+
+    <!-- 3 Món Mục Tiêu (Salmon, Tamago, Onigiri) -->
+    <g id="Goal_Items" transform="translate(255, 225)">
+      <!-- Item 1: Sushi Cá Hồi -->
+      <g transform="translate(0, 0)">
+        <rect x="0" y="15" width="68" height="35" rx="14" fill="url(#rice_grad)" stroke="#BCAAA4" stroke-width="2"/>
+        <rect x="-4" y="0" width="76" height="28" rx="12" fill="url(#salmon_grad)" stroke="#A3240E" stroke-width="3"/>
+        <path d="M 12 6 L 24 22 M 32 6 L 44 22 M 52 6 L 64 22" stroke="#FFF" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+        <text x="34" y="72" fill="#5D2800" font-family="'Fredoka One', sans-serif" font-size="20" font-weight="bold" text-anchor="middle">鮭 (6)</text>
+      </g>
+
+      <!-- Item 2: Sushi Trứng Cuộn Tamago -->
+      <g transform="translate(95, 0)">
+        <rect x="0" y="15" width="68" height="35" rx="14" fill="url(#rice_grad)" stroke="#BCAAA4" stroke-width="2"/>
+        <rect x="-4" y="0" width="76" height="28" rx="10" fill="url(#tamago_grad)" stroke="#C67D00" stroke-width="3"/>
+        <!-- Dải rong biển đen quấn quanh -->
+        <rect x="25" y="0" width="18" height="48" rx="3" fill="#1C241E" stroke="#000" stroke-width="1.5"/>
+        <text x="34" y="72" fill="#5D2800" font-family="'Fredoka One', sans-serif" font-size="20" font-weight="bold" text-anchor="middle">玉子(8)</text>
+      </g>
+
+      <!-- Item 3: Cơm Nắm Rong Biển Onigiri -->
+      <g transform="translate(190, 0)">
+        <path d="M 34 2 C 55 2 68 28 66 42 C 64 50 10 50 4 42 C 0 28 15 2 34 2 Z" fill="url(#rice_grad)" stroke="#BCAAA4" stroke-width="2.5"/>
+        <rect x="20" y="24" width="28" height="26" rx="4" fill="#1C241E"/>
+        <text x="34" y="72" fill="#5D2800" font-family="'Fredoka One', sans-serif" font-size="20" font-weight="bold" text-anchor="middle">飯 (5)</text>
+      </g>
+    </g>
+
+    <!-- Khối MOVES bên phải cuộn thư (Bảng gỗ sơn mài) -->
+    <g id="Moves_Box" transform="translate(605, 172)">
+      <!-- Hộp gỗ nâu sẫm viền vàng kim -->
+      <rect width="180" height="200" rx="24" fill="#42210F" stroke="#E5B25D" stroke-width="6"/>
+      <rect x="10" y="10" width="160" height="180" rx="16" fill="#2C1408" stroke="#1D0B03" stroke-width="3"/>
+      <!-- Nhãn MOVES: -->
+      <text x="90" y="55" fill="#E5C7A9" font-family="'Fredoka One', 'Arial Black', sans-serif" font-size="26" font-weight="900" text-anchor="middle">MOVES:</text>
+      <!-- Số lượt đi: 30 -->
+      <text x="90" y="145" fill="#FFFFFF" font-family="'Fredoka One', 'Impact', sans-serif" font-size="82" font-weight="900" text-anchor="middle">30</text>
+    </g>
+
+    <!-- Nút Cài Đặt (Settings Button) ở góc trên bên phải -->
+    <g id="Btn_Settings" transform="translate(720, 92)" filter="url(#drop_shadow)">
+      <circle cx="50" cy="50" r="48" fill="url(#red_lacquer)" stroke="#FFE082" stroke-width="5"/>
+      <circle cx="50" cy="50" r="38" fill="#B71C1C"/>
+      <!-- Icon Bánh răng cưa sơn mài Wabi-Sabi -->
+      <path d="M 50 28 L 54 34 L 62 32 L 63 39 L 71 40 L 68 47 L 74 52 L 68 57 L 71 64 L 63 65 L 62 72 L 54 70 L 50 76 L 46 70 L 38 72 L 37 65 L 29 64 L 32 57 L 26 52 L 32 47 L 29 40 L 37 39 L 38 32 L 46 34 Z" fill="#FFF8E1" stroke="#5D1509" stroke-width="2"/>
+      <circle cx="50" cy="50" r="10" fill="#B71C1C" stroke="#FFE082" stroke-width="2"/>
+    </g>
+  </g>
+
+  <!-- ========================================== -->
+  <!-- 4. GAME BOARD (HỘP BENTO SƠN MÀI LƯỚI 9x9)  -->
+  <!-- ========================================== -->
+  <g id="Game_Board_Bento" transform="translate(68, 480)" filter="url(#drop_shadow)">
+    <!-- 4.1. Khung hộp gỗ Bento lớn ngoài cùng (719 x 870) -->
+    <rect width="719" height="870" rx="36" fill="url(#bento_outer)" stroke="#2A1206" stroke-width="8"/>
+
+    <!-- 4.2. Viền hoa văn sóng nước Seigaiha ánh kim vàng viền quanh -->
+    <rect x="15" y="15" width="689" height="840" rx="26" fill="none" stroke="#E5B25D" stroke-width="5" stroke-dasharray="24 12"/>
+
+    <!-- 4.3. Lòng khay gỗ sơn mài đen tuyền -->
+    <rect x="25" y="25" width="669" height="820" rx="20" fill="url(#bento_inner_dark)" stroke="#190903" stroke-width="4"/>
+
+    <!-- 4.4. Rãnh chia ô khay gỗ mờ -->
+    <g opacity="0.15" stroke="#E5B25D" stroke-width="2">
+      <!-- 8 vạch dọc chia 9 cột (mỗi cột ~74px) -->
+      <line x1="99" y1="25" x2="99" y2="845"/>
+      <line x1="173" y1="25" x2="173" y2="845"/>
+      <line x1="247" y1="25" x2="247" y2="845"/>
+      <line x1="321" y1="25" x2="321" y2="845"/>
+      <line x1="395" y1="25" x2="395" y2="845"/>
+      <line x1="469" y1="25" x2="469" y2="845"/>
+      <line x1="543" y1="25" x2="543" y2="845"/>
+      <line x1="617" y1="25" x2="617" y2="845"/>
+      <!-- 8 vạch ngang chia 9 hàng (mỗi hàng ~90px) -->
+      <line x1="25" y1="116" x2="694" y2="116"/>
+      <line x1="25" y1="207" x2="694" y2="207"/>
+      <line x1="25" y1="298" x2="694" y2="298"/>
+      <line x1="25" y1="389" x2="694" y2="389"/>
+      <line x1="25" y1="480" x2="694" y2="480"/>
+      <line x1="25" y1="571" x2="694" y2="571"/>
+      <line x1="25" y1="662" x2="694" y2="662"/>
+      <line x1="25" y1="753" x2="694" y2="753"/>
+    </g>
+
+    <!-- 4.5. KHỐI SUSHI MẪU TRÊN LƯỚI BENTO (Render đại diện đẹp mắt 9 cột x 9 hàng) -->
+    <g id="Grid_Sushi_Items" transform="translate(30, 32)">
+      <!-- HÀNG 1 -->
+      <!-- (C1: Cá hồi) -->
+      <g transform="translate(0, 0)">
+        <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+        <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#salmon_grad)" stroke="#B71C1C" stroke-width="3"/>
+        <path d="M 12 14 L 24 32 M 30 14 L 42 32 M 48 14 L 58 30" stroke="#FFF" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+      </g>
+      <!-- (C2: Cá ngừ Tuna) -->
+      <g transform="translate(74, 0)">
+        <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+        <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#tuna_grad)" stroke="#880E4F" stroke-width="3"/>
+        <ellipse cx="22" cy="18" rx="8" ry="4" fill="#FFF" opacity="0.6"/>
+      </g>
+      <!-- (C3: Trứng Tamago) -->
+      <g transform="translate(148, 0)">
+        <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+        <rect x="0" y="8" width="66" height="34" rx="12" fill="url(#tamago_grad)" stroke="#E65100" stroke-width="3"/>
+        <rect x="24" y="8" width="18" height="58" rx="3" fill="#1C241E"/>
+      </g>
+      <!-- (C4: Cơm nắm Onigiri) -->
+      <g transform="translate(222, 0)">
+        <path d="M 33 8 C 54 8 64 36 62 56 C 60 68 8 68 4 56 C 0 36 12 8 33 8 Z" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2.5"/>
+        <rect x="18" y="40" width="30" height="26" rx="4" fill="#1C241E"/>
+        <circle cx="24" cy="30" r="3" fill="#000"/>
+        <circle cx="42" cy="30" r="3" fill="#000"/>
+      </g>
+      <!-- (C5: Trứng Tamago) -->
+      <g transform="translate(296, 0)">
+        <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+        <rect x="0" y="8" width="66" height="34" rx="12" fill="url(#tamago_grad)" stroke="#E65100" stroke-width="3"/>
+        <rect x="24" y="8" width="18" height="58" rx="3" fill="#1C241E"/>
+      </g>
+      <!-- (C6: Cá hồi) -->
+      <g transform="translate(370, 0)">
+        <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+        <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#salmon_grad)" stroke="#B71C1C" stroke-width="3"/>
+      </g>
+      <!-- (C7: Cá hồi) -->
+      <g transform="translate(444, 0)">
+        <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+        <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#salmon_grad)" stroke="#B71C1C" stroke-width="3"/>
+      </g>
+      <!-- (C8: Cá ngừ) -->
+      <g transform="translate(518, 0)">
+        <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+        <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#tuna_grad)" stroke="#880E4F" stroke-width="3"/>
+      </g>
+      <!-- (C9: Cá ngừ) -->
+      <g transform="translate(592, 0)">
+        <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+        <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#tuna_grad)" stroke="#880E4F" stroke-width="3"/>
+      </g>
+
+      <!-- HÀNG 2 (y = 91) -->
+      <g transform="translate(0, 91)">
+        <!-- Mochi Matcha -->
+        <g transform="translate(0, 0)">
+          <circle cx="33" cy="38" r="30" fill="url(#matcha_grad)" stroke="#33691E" stroke-width="3"/>
+          <ellipse cx="26" cy="22" rx="10" ry="5" fill="#FFF" opacity="0.6"/>
+        </g>
+        <!-- Cá ngừ -->
+        <g transform="translate(74, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#tuna_grad)" stroke="#880E4F" stroke-width="3"/>
+        </g>
+        <!-- Trứng Tamago -->
+        <g transform="translate(148, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="12" fill="url(#tamago_grad)" stroke="#E65100" stroke-width="3"/>
+          <rect x="24" y="8" width="18" height="58" rx="3" fill="#1C241E"/>
+        </g>
+        <!-- Cơm nắm -->
+        <g transform="translate(222, 0)">
+          <path d="M 33 8 C 54 8 64 36 62 56 C 60 68 8 68 4 56 C 0 36 12 8 33 8 Z" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2.5"/>
+          <rect x="18" y="40" width="30" height="26" rx="4" fill="#1C241E"/>
+        </g>
+        <!-- Cơm nắm -->
+        <g transform="translate(296, 0)">
+          <path d="M 33 8 C 54 8 64 36 62 56 C 60 68 8 68 4 56 C 0 36 12 8 33 8 Z" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2.5"/>
+          <rect x="18" y="40" width="30" height="26" rx="4" fill="#1C241E"/>
+        </g>
+        <!-- Cá hồi -->
+        <g transform="translate(370, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#salmon_grad)" stroke="#B71C1C" stroke-width="3"/>
+        </g>
+        <!-- Cá hồi -->
+        <g transform="translate(444, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#salmon_grad)" stroke="#B71C1C" stroke-width="3"/>
+        </g>
+        <!-- Xúc xích bạch tuộc Tako -->
+        <g transform="translate(518, 0)">
+          <path d="M 12 40 C 12 18 54 18 54 40 L 58 60 L 48 55 L 42 64 L 33 55 L 24 64 L 18 55 L 8 60 Z" fill="url(#tako_grad)" stroke="#880E4F" stroke-width="2.5"/>
+          <circle cx="25" cy="35" r="3" fill="#000"/>
+          <circle cx="41" cy="35" r="3" fill="#000"/>
+        </g>
+        <!-- Xúc xích bạch tuộc Tako -->
+        <g transform="translate(592, 0)">
+          <path d="M 12 40 C 12 18 54 18 54 40 L 58 60 L 48 55 L 42 64 L 33 55 L 24 64 L 18 55 L 8 60 Z" fill="url(#tako_grad)" stroke="#880E4F" stroke-width="2.5"/>
+          <circle cx="25" cy="35" r="3" fill="#000"/>
+          <circle cx="41" cy="35" r="3" fill="#000"/>
+        </g>
+      </g>
+
+      <!-- HÀNG 3 - HÀNG 7 (y = 182 -> 546): HIỆU ỨNG COMBO 3x3 MATCHA MOCHI BÙNG NỔ Ở CHÍNH GIỮA -->
+      <!-- Cụm Combo Khối Giữa Lưới (C4-C6, H4-H6): Cực kỳ sinh động theo đúng game casual Cube Blast! -->
+      <g id="Combo_Center_Explosion" transform="translate(216, 268)">
+        <!-- Viền Vàng Hào Quang Phát Sáng -->
+        <rect x="-8" y="-8" width="236" height="236" rx="28" fill="none" stroke="#FFD54F" stroke-width="6" filter="url(#glow_combo)"/>
+        <rect x="-4" y="-4" width="228" height="228" rx="24" fill="#FFEE58" fill-opacity="0.12" stroke="#FFF59D" stroke-width="3" stroke-dasharray="12 6"/>
+        
+        <!-- 9 viên Matcha Mochi bên trong cụm combo -->
+        <g transform="translate(6, 6)">
+          <!-- Row 1 -->
+          <circle cx="33" cy="33" r="28" fill="url(#matcha_grad)" stroke="#33691E" stroke-width="3"/>
+          <circle cx="107" cy="33" r="28" fill="url(#matcha_grad)" stroke="#33691E" stroke-width="3"/>
+          <circle cx="181" cy="33" r="28" fill="url(#matcha_grad)" stroke="#33691E" stroke-width="3"/>
+          <!-- Row 2 -->
+          <circle cx="33" cy="107" r="28" fill="url(#matcha_grad)" stroke="#33691E" stroke-width="3"/>
+          <circle cx="107" cy="107" r="28" fill="url(#matcha_grad)" stroke="#33691E" stroke-width="3"/>
+          <circle cx="181" cy="107" r="28" fill="url(#matcha_grad)" stroke="#33691E" stroke-width="3"/>
+          <!-- Row 3 -->
+          <circle cx="33" cy="181" r="28" fill="url(#matcha_grad)" stroke="#33691E" stroke-width="3"/>
+          <circle cx="107" cy="181" r="28" fill="url(#matcha_grad)" stroke="#33691E" stroke-width="3"/>
+          <circle cx="181" cy="181" r="28" fill="url(#matcha_grad)" stroke="#33691E" stroke-width="3"/>
+        </g>
+
+        <!-- Điểm số nổ Popup "+500" ở trung tâm -->
+        <g transform="translate(110, 118)">
+          <rect x="-65" y="-24" width="130" height="48" rx="24" fill="#3E2723" stroke="#FFE082" stroke-width="3"/>
+          <text x="0" y="10" fill="#FFF59D" font-family="'Fredoka One', 'Impact', sans-serif" font-size="34" font-weight="900" text-anchor="middle">+500</text>
+        </g>
+      </g>
+
+      <!-- HÀNG 8 (y = 637) -->
+      <g transform="translate(0, 637)">
+        <!-- C1: Cơm nắm -->
+        <g transform="translate(0, 0)">
+          <path d="M 33 8 C 54 8 64 36 62 56 C 60 68 8 68 4 56 C 0 36 12 8 33 8 Z" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2.5"/>
+          <rect x="18" y="40" width="30" height="26" rx="4" fill="#1C241E"/>
+        </g>
+        <!-- C2: Trứng Tamago -->
+        <g transform="translate(74, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="12" fill="url(#tamago_grad)" stroke="#E65100" stroke-width="3"/>
+          <rect x="24" y="8" width="18" height="58" rx="3" fill="#1C241E"/>
+        </g>
+        <!-- C3: Trứng Tamago -->
+        <g transform="translate(148, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="12" fill="url(#tamago_grad)" stroke="#E65100" stroke-width="3"/>
+          <rect x="24" y="8" width="18" height="58" rx="3" fill="#1C241E"/>
+        </g>
+        <!-- C4: Mochi Matcha -->
+        <g transform="translate(222, 0)">
+          <circle cx="33" cy="38" r="30" fill="url(#matcha_grad)" stroke="#33691E" stroke-width="3"/>
+        </g>
+        <!-- C5: Bạch tuộc Tako -->
+        <g transform="translate(296, 0)">
+          <path d="M 12 40 C 12 18 54 18 54 40 L 58 60 L 48 55 L 42 64 L 33 55 L 24 64 L 18 55 L 8 60 Z" fill="url(#tako_grad)" stroke="#880E4F" stroke-width="2.5"/>
+        </g>
+        <!-- C6: Bạch tuộc Tako -->
+        <g transform="translate(370, 0)">
+          <path d="M 12 40 C 12 18 54 18 54 40 L 58 60 L 48 55 L 42 64 L 33 55 L 24 64 L 18 55 L 8 60 Z" fill="url(#tako_grad)" stroke="#880E4F" stroke-width="2.5"/>
+        </g>
+        <!-- C7: Cơm nắm -->
+        <g transform="translate(444, 0)">
+          <path d="M 33 8 C 54 8 64 36 62 56 C 60 68 8 68 4 56 C 0 36 12 8 33 8 Z" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2.5"/>
+          <rect x="18" y="40" width="30" height="26" rx="4" fill="#1C241E"/>
+        </g>
+        <!-- C8: Cá hồi -->
+        <g transform="translate(518, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#salmon_grad)" stroke="#B71C1C" stroke-width="3"/>
+        </g>
+        <!-- C9: Cá hồi -->
+        <g transform="translate(592, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#salmon_grad)" stroke="#B71C1C" stroke-width="3"/>
+        </g>
+      </g>
+
+      <!-- HÀNG 9 (y = 728 - Hàng đáy) -->
+      <g transform="translate(0, 728)">
+        <!-- C1: Cá hồi -->
+        <g transform="translate(0, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#salmon_grad)" stroke="#B71C1C" stroke-width="3"/>
+        </g>
+        <!-- C2: Cá ngừ -->
+        <g transform="translate(74, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#tuna_grad)" stroke="#880E4F" stroke-width="3"/>
+        </g>
+        <!-- C3: Trứng Tamago -->
+        <g transform="translate(148, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="12" fill="url(#tamago_grad)" stroke="#E65100" stroke-width="3"/>
+          <rect x="24" y="8" width="18" height="58" rx="3" fill="#1C241E"/>
+        </g>
+        <!-- C4: Cá hồi -->
+        <g transform="translate(222, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#salmon_grad)" stroke="#B71C1C" stroke-width="3"/>
+        </g>
+        <!-- C5: Cá hồi -->
+        <g transform="translate(296, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#salmon_grad)" stroke="#B71C1C" stroke-width="3"/>
+        </g>
+        <!-- C6: Trứng Tamago -->
+        <g transform="translate(370, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="12" fill="url(#tamago_grad)" stroke="#E65100" stroke-width="3"/>
+          <rect x="24" y="8" width="18" height="58" rx="3" fill="#1C241E"/>
+        </g>
+        <!-- C7: Cá ngừ -->
+        <g transform="translate(444, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#tuna_grad)" stroke="#880E4F" stroke-width="3"/>
+        </g>
+        <!-- C8: Cá ngừ -->
+        <g transform="translate(518, 0)">
+          <rect x="4" y="25" width="58" height="42" rx="14" fill="url(#rice_grad)" stroke="#A1887F" stroke-width="2"/>
+          <rect x="0" y="8" width="66" height="34" rx="14" fill="url(#tuna_grad)" stroke="#880E4F" stroke-width="3"/>
+        </g>
+        <!-- C9: Mochi Matcha -->
+        <g transform="translate(592, 0)">
+          <circle cx="33" cy="38" r="30" fill="url(#matcha_grad)" stroke="#33691E" stroke-width="3"/>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- ========================================== -->
+  <!-- 5. BOTTOM BOOSTER SHELF (KHAY GỖ ĐỰNG ĐỒ) -->
+  <!-- ========================================== -->
+  <g id="Booster_Shelf" transform="translate(20, 1480)" filter="url(#drop_shadow)">
+    <!-- 5.1. Khay gỗ Geta (Bàn chân gỗ kiểu Nhật) -->
+    <!-- Mặt bàn gỗ dài -->
+    <rect x="0" y="60" width="815" height="185" rx="24" fill="#6B3919" stroke="#3D1D0D" stroke-width="6"/>
+    <rect x="12" y="72" width="791" height="161" rx="18" fill="#4E2711" stroke="#2D1509" stroke-width="3"/>
+    <!-- 2 Chân kệ gỗ -->
+    <rect x="75" y="245" width="45" height="40" rx="6" fill="#3D1D0D"/>
+    <rect x="695" y="245" width="45" height="40" rx="6" fill="#3D1D0D"/>
+
+    <!-- 5.2. 4 NÚT BOOSTER VẬT PHẨM LỄ HỘI MATSURI -->
+
+    <!-- BOOSTER 1: BOM WASABI (Wasabi Bomb - Thay cho Bom đen) -->
+    <g id="Booster_Wasabi_Bomb" transform="translate(70, 0)">
+      <!-- Đĩa sứ viền tròn -->
+      <circle cx="75" cy="115" r="68" fill="url(#booster_outer)" stroke="#DDA853" stroke-width="5"/>
+      <circle cx="75" cy="115" r="56" fill="url(#booster_inner_blue)" stroke="#0E426D" stroke-width="3"/>
+      <!-- Quả cầu Wasabi xanh lá có ngòi nổ -->
+      <circle cx="75" cy="120" r="38" fill="#8BC34A" stroke="#33691E" stroke-width="3"/>
+      <circle cx="68" cy="114" r="4" fill="#000"/>
+      <circle cx="82" cy="114" r="4" fill="#000"/>
+      <path d="M 72 124 Q 75 128 78 124" stroke="#000" stroke-width="2" fill="none"/>
+      <!-- Dây cháy & tia lửa pháo -->
+      <path d="M 75 82 Q 85 70 95 65" stroke="#795548" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <polygon points="98,58 106,62 101,69 108,74 99,75 96,83 91,76 83,78 88,71 82,65 91,66" fill="#FF5722"/>
+      <polygon points="98,62 103,64 100,69 104,72 99,73 97,78 94,74 88,75 92,70 87,66 93,67" fill="#FFEB3B"/>
+      <!-- Huy hiệu số lượng đếm: +1 -->
+      <circle cx="120" cy="155" r="22" fill="url(#green_badge)" stroke="#FFFFFF" stroke-width="3"/>
+      <text x="120" y="163" fill="#FFFFFF" font-family="'Fredoka One', sans-serif" font-size="22" font-weight="bold" text-anchor="middle">+1</text>
+    </g>
+
+    <!-- BOOSTER 2: PHÁO HOA TÊN LỬA (Hanabi Rocket - Thay cho Tên lửa) -->
+    <g id="Booster_Rocket" transform="translate(240, 0)">
+      <circle cx="75" cy="115" r="68" fill="url(#booster_outer)" stroke="#DDA853" stroke-width="5"/>
+      <circle cx="75" cy="115" r="56" fill="url(#booster_inner_blue)" stroke="#0E426D" stroke-width="3"/>
+      <!-- Thân pháo hoa sọc đỏ trắng truyền thống -->
+      <g transform="translate(50, 70) rotate(15)">
+        <!-- Que gỗ cắm pháo -->
+        <rect x="22" y="65" width="6" height="35" fill="#8D6E63"/>
+        <!-- Chóp nón tên lửa đỏ -->
+        <polygon points="25,5 5,30 45,30" fill="#D32F2F" stroke="#3E2723" stroke-width="2.5"/>
+        <!-- Ống pháo sọc đỏ trắng -->
+        <rect x="10" y="30" width="30" height="42" rx="4" fill="#FFFFFF" stroke="#3E2723" stroke-width="2.5"/>
+        <path d="M 10 40 L 40 50 M 10 52 L 40 62" stroke="#D32F2F" stroke-width="5"/>
+      </g>
+      <!-- Huy hiệu số lượng đếm: +3 -->
+      <circle cx="120" cy="155" r="22" fill="url(#green_badge)" stroke="#FFFFFF" stroke-width="3"/>
+      <text x="120" y="163" fill="#FFFFFF" font-family="'Fredoka One', sans-serif" font-size="22" font-weight="bold" text-anchor="middle">+3</text>
+    </g>
+
+    <!-- BOOSTER 3: BÚA DARUMA (Daruma Hammer - Thay cho Búa đập gạch) -->
+    <g id="Booster_Hammer" transform="translate(410, 0)">
+      <circle cx="75" cy="115" r="68" fill="url(#booster_outer)" stroke="#DDA853" stroke-width="5"/>
+      <circle cx="75" cy="115" r="56" fill="url(#booster_inner_blue)" stroke="#0E426D" stroke-width="3"/>
+      <!-- Cán búa gỗ uốn lượn -->
+      <path d="M 68 135 L 52 170 Q 50 176 56 178 L 64 176 L 76 142 Z" fill="#C58548" stroke="#3E2723" stroke-width="2"/>
+      <!-- Đầu búa sơn mài mặt búp bê Daruma cầu may -->
+      <rect x="42" y="78" width="66" height="64" rx="20" fill="#D32F2F" stroke="#3E2723" stroke-width="3"/>
+      <ellipse cx="75" cy="108" rx="22" ry="20" fill="#FFF3E0"/>
+      <!-- Lông mày rậm & râu Daruma -->
+      <circle cx="66" cy="104" r="5" fill="#000"/>
+      <circle cx="84" cy="104" r="5" fill="#000"/>
+      <path d="M 60 96 Q 66 92 72 98 M 78 98 Q 84 92 90 96" stroke="#000" stroke-width="3" fill="none"/>
+      <!-- Viền đai vàng đầu búa -->
+      <rect x="38" y="90" width="8" height="40" rx="3" fill="#FFD54F" stroke="#3E2723" stroke-width="1.5"/>
+      <rect x="104" y="90" width="8" height="40" rx="3" fill="#FFD54F" stroke="#3E2723" stroke-width="1.5"/>
+      <!-- Huy hiệu số lượng đếm: +1 -->
+      <circle cx="120" cy="155" r="22" fill="url(#green_badge)" stroke="#FFFFFF" stroke-width="3"/>
+      <text x="120" y="163" fill="#FFFFFF" font-family="'Fredoka One', sans-serif" font-size="22" font-weight="bold" text-anchor="middle">+1</text>
+    </g>
+
+    <!-- BOOSTER 4: QUẠT GIẤY SENSU (Matsuri Folding Fan - Thay cho Quả cầu Disco) -->
+    <g id="Booster_Fan" transform="translate(580, 0)">
+      <circle cx="75" cy="115" r="68" fill="url(#booster_outer)" stroke="#DDA853" stroke-width="5"/>
+      <circle cx="75" cy="115" r="56" fill="url(#booster_inner_blue)" stroke="#0E426D" stroke-width="3"/>
+      <!-- Nan & cánh quạt xòe màu đỏ hồng & trắng mặt trời mọc -->
+      <g transform="translate(30, 80) rotate(-10)">
+        <path d="M 45 68 L 15 28 C 30 10 70 8 85 24 Z" fill="#E91E63" stroke="#880E4F" stroke-width="2.5"/>
+        <path d="M 45 68 L 26 24 C 36 14 62 12 74 22 Z" fill="#FF4081"/>
+        <!-- Vòng tròn đỏ mặt trời ở giữa quạt -->
+        <circle cx="50" cy="30" r="14" fill="#FFFFFF"/>
+        <circle cx="50" cy="30" r="9" fill="#D32F2F"/>
+        <!-- Cán nan tre gỗ quạt -->
+        <line x1="45" y1="68" x2="15" y2="28" stroke="#D7CCC8" stroke-width="2"/>
+        <line x1="45" y1="68" x2="85" y2="24" stroke="#D7CCC8" stroke-width="2"/>
+        <line x1="45" y1="68" x2="50" y2="20" stroke="#D7CCC8" stroke-width="2"/>
+        <circle cx="45" cy="68" r="4" fill="#FFD54F" stroke="#3E2723" stroke-width="1.5"/>
+      </g>
+      <!-- Huy hiệu số lượng đếm: +2 -->
+      <circle cx="120" cy="155" r="22" fill="url(#green_badge)" stroke="#FFFFFF" stroke-width="3"/>
+      <text x="120" y="163" fill="#FFFFFF" font-family="'Fredoka One', sans-serif" font-size="22" font-weight="bold" text-anchor="middle">+2</text>
+    </g>
+  </g>
+</svg>

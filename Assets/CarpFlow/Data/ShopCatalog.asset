@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f56298faf262c340933c9d8f65e56f2, type: 3}
+  m_Name: ShopCatalog
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.ShopCatalog
+  gemPacks:
+  - title: Tier 1
+    productId: com.carpflow.gems_1
+    gems: 180
+    priceLabel: $0.99
+  - title: Tier 2
+    productId: com.carpflow.gems_2
+    gems: 1000
+    priceLabel: $4.99
+  - title: Tier 3
+    productId: com.carpflow.gems_3
+    gems: 3400
+    priceLabel: $14.99
+  - title: Tier 4
+    productId: com.carpflow.gems_4
+    gems: 2150
+    priceLabel: $9.99
+  - title: Tier 5
+    productId: com.carpflow.gems_5
+    gems: 4800
+    priceLabel: $19.99
+  boosterOffers:
+  - booster: 0
+    amount: 3
+    gemCost: 200
+  - booster: 1
+    amount: 3
+    gemCost: 250
+  - booster: 2
+    amount: 3
+    gemCost: 290
+  chests:
+  - title: BRONZE CHEST
+    gemCost: 0
+    adClaimsPerDay: 2
+    rewards:
+    - type: 0
+      amount: 10
+      weight: 58
+    - type: 0
+      amount: 20
+      weight: 24
+    - type: 1
+      amount: 1
+      weight: 9
+    - type: 2
+      amount: 1
+      weight: 5
+    - type: 3
+      amount: 1
+      weight: 4
+  - title: SILVER CHEST
+    gemCost: 130
+    adClaimsPerDay: 0
+    rewards:
+    - type: 1
+      amount: 1
+      weight: 22
+    - type: 2
+      amount: 1
+      weight: 24
+    - type: 3
+      amount: 1
+      weight: 22
+    - type: 3
+      amount: 2
+      weight: 12
+    - type: 0
+      amount: 85
+      weight: 20
+  noAdsProductId: com.carpflow.noads
+  noAdsPriceLabel: $2.99
+  dragonPassProductId: com.carpflow.dragonpass
+  dragonPassPriceLabel: $4.99
+  dragonPassDaily:
+    type: 0
+    amount: 60
+    weight: 1
+  dragonPassDays: 30
+  dragonPassFreeAds: 30
+  dragonPassInstantGems: 450
+  dragonPassMaxHeartsBonus: 2
+  hudBoosterAdsPerDay: 2
+  dailyGiftRewards:
+  - type: 0
+    amount: 8
+    weight: 58
+  - type: 0
+    amount: 15
+    weight: 28
+  - type: 1
+    amount: 1
+    weight: 6
+  - type: 2
+    amount: 1
+    weight: 5
+  - type: 3
+    amount: 1
+    weight: 3
+  dailyFreeGift:
+    type: 0
+    amount: 8
+    weight: 1
+  starterPackProductId: com.carpflow.starterpack
+  starterPackPriceLabel: $1.99
+  starterPackOldPriceLabel: $7.99
+  starterPackDiscountPercent: 75
+  starterPackFreeAds: 20
+  starterPackGems: 900
+  starterPackBoosterEach: 3
+  starterPackIncludesNoAds: 0

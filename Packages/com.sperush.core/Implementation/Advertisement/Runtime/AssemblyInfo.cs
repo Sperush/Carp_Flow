@@ -1,0 +1,5 @@
+﻿using System.Runtime.CompilerServices;
+
+[assembly: InternalsVisibleTo("Sperush.Advertisement.Admob")]
+[assembly: InternalsVisibleTo("Sperush.Advertisement.AdmobMaxFighter")]
+[assembly: InternalsVisibleTo("Sperush.Advertisement.Editor")]

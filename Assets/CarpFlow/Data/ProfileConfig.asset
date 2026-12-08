@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70912539e48a1bd46a278a87f03451bc, type: 3}
+  m_Name: ProfileConfig
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.ProfileConfig
+  supportId: '#CF-402'
+  maxNameLength: 16
+  defaultPlayerName: Sperush_VN
+  avatars:
+  - index: 0
+    displayName: Koi Girl
+    lockKind: 0
+    gemCost: 0
+  - index: 1
+    displayName: Dragon Prince
+    lockKind: 1
+    gemCost: 100
+  - index: 2
+    displayName: Aqua Spirit
+    lockKind: 1
+    gemCost: 150
+  - index: 3
+    displayName: Jade Monk
+    lockKind: 1
+    gemCost: 200
+  - index: 4
+    displayName: Lavender Maiden
+    lockKind: 1
+    gemCost: 300
+  - index: 5
+    displayName: Koi Samurai
+    lockKind: 1
+    gemCost: 400
+  - index: 6
+    displayName: Ocean Mage
+    lockKind: 1
+    gemCost: 500
+  - index: 7
+    displayName: Sakura Fairy
+    lockKind: 2
+    gemCost: 0
+  frames:
+  - index: 0
+    displayName: Classic Gold
+    shortLabel: Classic Gold
+    lockKind: 0
+    unlockParam: 0
+  - index: 1
+    displayName: Jade Lotus
+    shortLabel: Jade Lotus
+    lockKind: 1
+    unlockParam: 10
+  - index: 2
+    displayName: Sakura Breeze
+    shortLabel: Sakura
+    lockKind: 2
+    unlockParam: 150
+  - index: 3
+    displayName: Azure Wave
+    shortLabel: Azure Wave
+    lockKind: 2
+    unlockParam: 250
+  - index: 4
+    displayName: Spooky Harvest
+    shortLabel: Halloween
+    lockKind: 3
+    unlockParam: 2
+  - index: 5
+    displayName: Winter Frost
+    shortLabel: Winter Frost
+    lockKind: 3
+    unlockParam: 3
+  - index: 6
+    displayName: Lunar Fortune
+    shortLabel: "T\u1EBFt Fortune"
+    lockKind: 3
+    unlockParam: 4
+  - index: 7
+    displayName: Dragon Sovereign
+    shortLabel: Dragon
+    lockKind: 4
+    unlockParam: 0

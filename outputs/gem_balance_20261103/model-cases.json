@@ -1,0 +1,152 @@
+{
+  "results": [
+    {
+      "mode": 1,
+      "profile": 1,
+      "end": 6560.631336405531,
+      "minimum": 405.4377880184332,
+      "fish": 14
+    },
+    {
+      "mode": 1,
+      "profile": 2,
+      "end": 10612.751152073732,
+      "minimum": 830.8755760368664,
+      "fish": 19.599999999999994
+    },
+    {
+      "mode": 1,
+      "profile": 3,
+      "end": 20030.299539170504,
+      "minimum": 966.036866359447,
+      "fish": 28
+    },
+    {
+      "mode": 2,
+      "profile": 1,
+      "end": 3548.0000000000023,
+      "minimum": 239.8,
+      "fish": 14
+    },
+    {
+      "mode": 2,
+      "profile": 2,
+      "end": 1014.0000000000005,
+      "minimum": 292.6,
+      "fish": 19.599999999999994
+    },
+    {
+      "mode": 2,
+      "profile": 3,
+      "end": -7969.333333333331,
+      "minimum": -7969.333333333331,
+      "fish": 28
+    }
+  ],
+  "cells": {
+    "start_gems": 6,
+    "reward_normal": 7,
+    "reward_hard": 8,
+    "reward_super": 9,
+    "reward_bonus": 10,
+    "reward_multiplier": 11,
+    "price_0": 12,
+    "unlock_0": 13,
+    "gift_0": 14,
+    "price_1": 15,
+    "unlock_1": 16,
+    "gift_1": 17,
+    "price_2": 18,
+    "unlock_2": 19,
+    "gift_2": 20,
+    "hud_price": 21,
+    "spin_paid_enabled": 22,
+    "spin_paid_price": 23,
+    "spin_paid_cap": 24,
+    "spin_free_cap": 25,
+    "spin_ad_cap": 26,
+    "bronze_ad_cap": 27,
+    "silver_price": 28,
+    "task_count": 29,
+    "task_bonus": 30,
+    "revive_enabled": 31,
+    "revive_first": 32,
+    "revive_second": 33,
+    "pass_gems": 34,
+    "pass_days": 35,
+    "mono_rate": 36,
+    "mono_cost": 37,
+    "mono_reward": 38,
+    "bi_rate": 39,
+    "bi_cost": 40,
+    "bi_reward": 41,
+    "hud_ad_cap": 42,
+    "pack_1_gems": 43,
+    "pack_2_gems": 44,
+    "pack_3_gems": 45,
+    "pack_4_gems": 46,
+    "pack_5_gems": 47
+  },
+  "br": {
+    "wins": 6,
+    "spin_free": 7,
+    "spin_ad": 8,
+    "spin_paid": 9,
+    "tasks": 10,
+    "bonus": 11,
+    "gift": 12,
+    "bronze": 13,
+    "silver": 14,
+    "pass": 15,
+    "revive1": 16,
+    "revive2": 17,
+    "hud_ad_0": 18,
+    "hud_ad_1": 19,
+    "hud_ad_2": 20,
+    "use_0": 21,
+    "use_1": 22,
+    "use_2": 23,
+    "hud_share": 24,
+    "fish_share": 25,
+    "pack_1": 26,
+    "pack_2": 27,
+    "pack_3": 28,
+    "pack_4": 29,
+    "pack_5": 30,
+    "custom_1": 31,
+    "custom_2": 32,
+    "custom_3": 33,
+    "custom_4": 34,
+    "custom_5": 35,
+    "custom_6": 36,
+    "custom_7": 37,
+    "custom_8": 38,
+    "custom_9": 39,
+    "custom_10": 40,
+    "custom_11": 41,
+    "custom_12": 42
+  },
+  "bounds": {
+    "Spin": [
+      6,
+      13
+    ],
+    "Task": [
+      14,
+      20
+    ],
+    "Gift": [
+      21,
+      24
+    ],
+    "Bronze": [
+      25,
+      26
+    ],
+    "Silver": [
+      27,
+      30
+    ]
+  },
+  "flowEnd": 36
+}

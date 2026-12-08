@@ -1,0 +1,24 @@
+{
+    "name": "Sperush.Advertisement",
+    "rootNamespace": "Sperush.Advertisement",
+    "references": [
+        "Sperush",
+        "MaxSdk.Scripts",
+        "AdjustSdk.Scripts",
+        "Amazon.Scripts"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "versionDefines": [
+        {
+            "name": "com.zego.amazon.aps",
+            "expression": "",
+            "define": "SPERUSH_AMAZON_APS"
+        }
+    ],
+    "noEngineReferences": false
+}

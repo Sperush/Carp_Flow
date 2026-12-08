@@ -1,0 +1,2258 @@
+{
+  "mixer": {
+    "sfxPoolSize": 20,
+    "minComboCooldownSec": 0.04,
+    "minPitchClamp": 0.55,
+    "maxPitchClamp": 2.2,
+    "headroomWindowSec": 0.22,
+    "headroomScalePerVoice": 0.32,
+    "progressiveAttenuationStartVoice": 2,
+    "progressiveVoiceScaleFactor": 0.78,
+    "ascendComboWindowSec": 2.8,
+    "pentatonicScaleRatios": [
+      1.0,
+      1.122,
+      1.26,
+      1.498,
+      1.682,
+      2.0
+    ],
+    "majorTriadRatios": [
+      1.0,
+      1.26,
+      1.498
+    ],
+    "schoolChainPitchRatios": [
+      1.0,
+      1.122,
+      1.26,
+      1.498,
+      1.682,
+      2.0
+    ],
+    "linearPitchStep": 0.05,
+    "linearPitchMaxOffset": 0.5,
+    "inverseLinearMinPitch": 0.95,
+    "inverseLinearMaxPitch": 1.12,
+    "toggleOnPitch": 1.06,
+    "toggleOffPitch": 0.88,
+    "fastSpeedTogglePitch": 1.08,
+    "normalSpeedTogglePitch": 0.94,
+    "directionPositivePitch": 1.04,
+    "directionNegativePitch": 0.96,
+    "rainbowPitchMultiplier": 1.0,
+    "superHardAlertPitchMultiplier": 0.92,
+    "pearlChargeMinStack": 4,
+    "pearlChargePitchStep": 0.08,
+    "dangerGraceDurationSec": 1.2,
+    "dangerGraceTickIntervalSec": 0.42,
+    "dangerGracePitchStep": 0.06,
+    "confettiDelayAfterWinSec": 0.08,
+    "reviveBgmResumeDelaySec": 0.45,
+    "climaxComboThreshold": 5,
+    "climaxExitHoldSec": 1.0,
+    "fastSpeedBgmPitch": 1.0,
+    "normalSpeedBgmPitch": 1.0,
+    "focusVolumeMultiplier": 0.6,
+    "focusLowPassCutoffHz": 900.0,
+    "normalLowPassCutoffHz": 22000.0,
+    "focusTransitionSec": 0.22,
+    "dangerLevel1StemMultiplier": 0.45,
+    "dangerLevel2StemMultiplier": 1.0,
+    "dangerLevel2BedMultiplier": 0.63,
+    "codexSanctuaryBedMultiplier": 0.72,
+    "codexRitualDuckMultiplier": 0.35,
+    "maxTotalActiveSfx": 6,
+    "tonalBusMinGapSec": 0.048,
+    "voiceChokeFadeSec": 0.016,
+    "sfxBurstBgmDuckMultiplier": 0.85,
+    "sfxBurstBgmDuckHoldSec": 0.16
+  },
+  "haptics": {
+    "coalesceWindowSec": 0.045,
+    "preemptScoreMargin": 0.12,
+    "rollingWindowSec": 0.5,
+    "maxPulsesPerRollingWindow": 8,
+    "maxConcurrentPatterns": 2,
+    "lowEndMinIntensityThreshold": 0.35,
+    "lowEndMaxDurationMs": 35,
+    "comboMidTierThreshold": 3,
+    "comboDoubleTapThreshold": 5,
+    "comboMidIntensity": 0.5,
+    "comboMidSharpness": 0.75,
+    "comboMidDurationMs": 18,
+    "comboHighPattern": [
+      {
+        "modeKey": "Transient",
+        "delayMs": 0,
+        "intensity": 0.45,
+        "endIntensity": 0.45,
+        "sharpness": 0.8,
+        "durationMs": 16
+      },
+      {
+        "modeKey": "Transient",
+        "delayMs": 45,
+        "intensity": 0.72,
+        "endIntensity": 0.72,
+        "sharpness": 0.95,
+        "durationMs": 20
+      }
+    ],
+    "starHitIntensities": [
+      0.4,
+      0.6,
+      0.88
+    ],
+    "starHitSharpnesses": [
+      0.7,
+      0.8,
+      0.95
+    ],
+    "starHitDurationsMs": [
+      20,
+      25,
+      40
+    ],
+    "toggleOnIntensity": 0.4,
+    "toggleOnSharpness": 0.85,
+    "toggleOnDurationMs": 18,
+    "toggleOffIntensity": 0.25,
+    "toggleOffSharpness": 0.4,
+    "toggleOffDurationMs": 15
+  },
+  "duckingTiers": [
+    {
+      "tierKey": "None",
+      "volumeMultiplier": 1.0,
+      "attackSec": 0.05,
+      "holdSec": 0.0,
+      "releaseSec": 0.15
+    },
+    {
+      "tierKey": "TierC_Transparent",
+      "volumeMultiplier": 1.0,
+      "attackSec": 0.05,
+      "holdSec": 0.0,
+      "releaseSec": 0.15
+    },
+    {
+      "tierKey": "TierB_MusicalAccent",
+      "volumeMultiplier": 0.63,
+      "attackSec": 0.07,
+      "holdSec": 0.3,
+      "releaseSec": 0.45
+    },
+    {
+      "tierKey": "TierA_DeepHero",
+      "volumeMultiplier": 0.42,
+      "attackSec": 0.045,
+      "holdSec": 0.5,
+      "releaseSec": 0.65
+    },
+    {
+      "tierKey": "TierS_FullStageCut",
+      "volumeMultiplier": 0.0,
+      "attackSec": 0.12,
+      "holdSec": 1.35,
+      "releaseSec": 0.65
+    }
+  ],
+  "staggerRules": [
+    {
+      "incomingKey": "SFX_CORE_TASK_COMPLETE",
+      "recentTriggerKey": "SFX_CORE_DRAGON_ASCEND",
+      "withinWindowSec": 0.08,
+      "delaySec": 0.09
+    },
+    {
+      "incomingKey": "SFX_MECH_BAMBOO_UNLOCK",
+      "recentTriggerKey": "SFX_CORE_TASK_COMPLETE",
+      "withinWindowSec": 0.12,
+      "delaySec": 0.11
+    },
+    {
+      "incomingKey": "SFX_META_REWARD_POPUP",
+      "recentTriggerKey": "SFX_CORE_DRAGON_ASCEND",
+      "withinWindowSec": 0.12,
+      "delaySec": 0.16
+    },
+    {
+      "incomingKey": "SFX_CORE_DRAGON_ASCEND",
+      "recentTriggerKey": "SFX_COMBO_ASCEND_CHAIN",
+      "withinWindowSec": 0.08,
+      "delaySec": 0.06
+    },
+    {
+      "incomingKey": "SFX_COMBO_PEARL_CHARGE",
+      "recentTriggerKey": "SFX_COMBO_ASCEND_CHAIN",
+      "withinWindowSec": 0.08,
+      "delaySec": 0.055
+    },
+    {
+      "incomingKey": "SFX_CORE_FISH_TO_GATE",
+      "recentTriggerKey": "SFX_COMBO_ASCEND_CHAIN",
+      "withinWindowSec": 0.07,
+      "delaySec": 0.05
+    },
+    {
+      "incomingKey": "SFX_MECH_COLOR_FUSION",
+      "recentTriggerKey": "SFX_CORE_DRAGON_ASCEND",
+      "withinWindowSec": 0.09,
+      "delaySec": 0.065
+    }
+  ],
+  "legacySfxMappings": [
+    {
+      "sfxKey": "UiClick",
+      "feedbackKey": "UI_BTN_TAP"
+    },
+    {
+      "sfxKey": "FishTap",
+      "feedbackKey": "SFX_CORE_FISH_TAP"
+    },
+    {
+      "sfxKey": "Splash",
+      "feedbackKey": "SFX_CORE_POND_SPLASH"
+    },
+    {
+      "sfxKey": "Blocked",
+      "feedbackKey": "SFX_MECH_LANE_LOCKED"
+    },
+    {
+      "sfxKey": "FishToGate",
+      "feedbackKey": "SFX_CORE_FISH_TO_GATE"
+    },
+    {
+      "sfxKey": "DragonAscend",
+      "feedbackKey": "SFX_CORE_DRAGON_ASCEND"
+    },
+    {
+      "sfxKey": "TaskComplete",
+      "feedbackKey": "SFX_CORE_TASK_COMPLETE"
+    },
+    {
+      "sfxKey": "Warning",
+      "feedbackKey": "SFX_DANGER_POND_FULL_TAP"
+    },
+    {
+      "sfxKey": "Booster",
+      "feedbackKey": "SFX_BOOST_TARGET_START"
+    },
+    {
+      "sfxKey": "Win",
+      "feedbackKey": "SFX_RESULT_WIN_FANFARE"
+    },
+    {
+      "sfxKey": "Lose",
+      "feedbackKey": "SFX_RESULT_LOSE_SIGH"
+    },
+    {
+      "sfxKey": "Confetti",
+      "feedbackKey": "SFX_RESULT_CONFETTI_BURST"
+    },
+    {
+      "sfxKey": "LevelStart",
+      "feedbackKey": "SFX_CORE_LEVEL_START"
+    },
+    {
+      "sfxKey": "Reward",
+      "feedbackKey": "SFX_META_REWARD_POPUP"
+    }
+  ],
+  "legacyMusicMappings": [
+    {
+      "musicKey": "Menu",
+      "bgmStateKey": "BGM_MENU_ZEN"
+    },
+    {
+      "musicKey": "Game",
+      "bgmStateKey": "BGM_GAME_FLOW"
+    },
+    {
+      "musicKey": "None",
+      "bgmStateKey": "None"
+    }
+  ],
+  "legacyHapticPresets": [
+    {
+      "kindKey": "Selection",
+      "intensity": 0.25,
+      "sharpness": 0.75,
+      "durationMs": 12,
+      "pattern": []
+    },
+    {
+      "kindKey": "Light",
+      "intensity": 0.4,
+      "sharpness": 0.7,
+      "durationMs": 16,
+      "pattern": []
+    },
+    {
+      "kindKey": "Medium",
+      "intensity": 0.6,
+      "sharpness": 0.65,
+      "durationMs": 24,
+      "pattern": []
+    },
+    {
+      "kindKey": "Heavy",
+      "intensity": 0.85,
+      "sharpness": 0.55,
+      "durationMs": 38,
+      "pattern": []
+    },
+    {
+      "kindKey": "Warning",
+      "intensity": 0.75,
+      "sharpness": 0.85,
+      "durationMs": 80,
+      "pattern": [
+        {
+          "modeKey": "Transient",
+          "delayMs": 0,
+          "intensity": 0.75,
+          "endIntensity": 0.75,
+          "sharpness": 0.85,
+          "durationMs": 20
+        },
+        {
+          "modeKey": "Transient",
+          "delayMs": 55,
+          "intensity": 0.6,
+          "endIntensity": 0.6,
+          "sharpness": 0.8,
+          "durationMs": 20
+        }
+      ]
+    },
+    {
+      "kindKey": "Success",
+      "intensity": 0.75,
+      "sharpness": 0.85,
+      "durationMs": 95,
+      "pattern": [
+        {
+          "modeKey": "Transient",
+          "delayMs": 0,
+          "intensity": 0.5,
+          "endIntensity": 0.5,
+          "sharpness": 0.75,
+          "durationMs": 18
+        },
+        {
+          "modeKey": "Transient",
+          "delayMs": 60,
+          "intensity": 0.82,
+          "endIntensity": 0.82,
+          "sharpness": 0.9,
+          "durationMs": 25
+        }
+      ]
+    },
+    {
+      "kindKey": "Failure",
+      "intensity": 0.7,
+      "sharpness": 0.45,
+      "durationMs": 120,
+      "pattern": [
+        {
+          "modeKey": "Transient",
+          "delayMs": 0,
+          "intensity": 0.7,
+          "endIntensity": 0.7,
+          "sharpness": 0.5,
+          "durationMs": 24
+        },
+        {
+          "modeKey": "Transient",
+          "delayMs": 80,
+          "intensity": 0.48,
+          "endIntensity": 0.48,
+          "sharpness": 0.3,
+          "durationMs": 30
+        }
+      ]
+    }
+  ],
+  "bgmStates": [
+    {
+      "stateKey": "BGM_MENU_ZEN",
+      "hasFallbackMusic": true,
+      "fallbackMusicKey": "Menu",
+      "volume": 0.42,
+      "climaxStemVolume": 0.0,
+      "dangerStemVolume": 0.0,
+      "crossfadeOutSec": 0.45,
+      "crossfadeInSec": 0.9,
+      "fadeInDelaySec": 0.0,
+      "applyLowPass": false,
+      "lowPassCutoffHz": 22000.0
+    },
+    {
+      "stateKey": "BGM_CODEX_SANCTUARY",
+      "hasFallbackMusic": true,
+      "fallbackMusicKey": "Menu",
+      "volume": 0.24,
+      "climaxStemVolume": 0.0,
+      "dangerStemVolume": 0.0,
+      "crossfadeOutSec": 0.65,
+      "crossfadeInSec": 0.65,
+      "fadeInDelaySec": 0.0,
+      "applyLowPass": true,
+      "lowPassCutoffHz": 2400.0
+    },
+    {
+      "stateKey": "BGM_GAME_FLOW",
+      "hasFallbackMusic": true,
+      "fallbackMusicKey": "Game",
+      "volume": 0.38,
+      "climaxStemVolume": 0.0,
+      "dangerStemVolume": 0.0,
+      "crossfadeOutSec": 0.35,
+      "crossfadeInSec": 0.65,
+      "fadeInDelaySec": 0.25,
+      "applyLowPass": false,
+      "lowPassCutoffHz": 22000.0
+    },
+    {
+      "stateKey": "BGM_GAME_CLIMAX",
+      "hasFallbackMusic": true,
+      "fallbackMusicKey": "Game",
+      "volume": 0.4,
+      "climaxStemVolume": 0.72,
+      "dangerStemVolume": 0.0,
+      "crossfadeOutSec": 1.2,
+      "crossfadeInSec": 0.3,
+      "fadeInDelaySec": 0.0,
+      "applyLowPass": false,
+      "lowPassCutoffHz": 22000.0
+    },
+    {
+      "stateKey": "BGM_GAME_DANGER",
+      "hasFallbackMusic": true,
+      "fallbackMusicKey": "Game",
+      "volume": 0.32,
+      "climaxStemVolume": 0.0,
+      "dangerStemVolume": 0.45,
+      "crossfadeOutSec": 0.35,
+      "crossfadeInSec": 0.4,
+      "fadeInDelaySec": 0.0,
+      "applyLowPass": true,
+      "lowPassCutoffHz": 2600.0
+    },
+    {
+      "stateKey": "BGM_GAME_FOCUS",
+      "hasFallbackMusic": true,
+      "fallbackMusicKey": "Game",
+      "volume": 0.24,
+      "climaxStemVolume": 0.0,
+      "dangerStemVolume": 0.0,
+      "crossfadeOutSec": 0.25,
+      "crossfadeInSec": 0.2,
+      "fadeInDelaySec": 0.0,
+      "applyLowPass": true,
+      "lowPassCutoffHz": 900.0
+    },
+    {
+      "stateKey": "BGM_RESULT_WIN",
+      "hasFallbackMusic": true,
+      "fallbackMusicKey": "Menu",
+      "volume": 0.26,
+      "climaxStemVolume": 0.0,
+      "dangerStemVolume": 0.0,
+      "crossfadeOutSec": 0.12,
+      "crossfadeInSec": 0.85,
+      "fadeInDelaySec": 1.6,
+      "applyLowPass": false,
+      "lowPassCutoffHz": 22000.0
+    },
+    {
+      "stateKey": "BGM_RESULT_LOSE",
+      "hasFallbackMusic": true,
+      "fallbackMusicKey": "Menu",
+      "volume": 0.18,
+      "climaxStemVolume": 0.0,
+      "dangerStemVolume": 0.0,
+      "crossfadeOutSec": 0.15,
+      "crossfadeInSec": 0.9,
+      "fadeInDelaySec": 1.2,
+      "applyLowPass": true,
+      "lowPassCutoffHz": 1100.0
+    }
+  ],
+  "events": [
+    {
+      "eventKey": "UI_BTN_TAP",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "UiClick",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.65,
+      "volumeJitter": 0.05,
+      "basePitch": 1.0,
+      "pitchJitter": 0.015,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.04,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.25,
+        "sharpness": 0.75,
+        "durationMs": 12,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "UI_BTN_PLAY_START",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "LevelStart",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierB_MusicalAccent",
+      "volume": 0.82,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.3,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Medium",
+        "intensity": 0.7,
+        "sharpness": 0.8,
+        "durationMs": 95,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.45,
+            "endIntensity": 0.45,
+            "sharpness": 0.6,
+            "durationMs": 18
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 55,
+            "intensity": 0.7,
+            "endIntensity": 0.7,
+            "sharpness": 0.8,
+            "durationMs": 25
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "UI_TAB_SWITCH",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "UiClick",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.58,
+      "volumeJitter": 0.04,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "LinearStep",
+      "pitchStepAmount": 0.06,
+      "cooldownSec": 0.05,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.3,
+        "sharpness": 0.8,
+        "durationMs": 15,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "UI_TAB_LOCKED",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Blocked",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.65,
+      "volumeJitter": 0.02,
+      "basePitch": 1.0,
+      "pitchJitter": 0.01,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.12,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Warning",
+        "intensity": 0.45,
+        "sharpness": 0.35,
+        "durationMs": 80,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.45,
+            "endIntensity": 0.45,
+            "sharpness": 0.35,
+            "durationMs": 18
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 55,
+            "intensity": 0.3,
+            "endIntensity": 0.3,
+            "sharpness": 0.25,
+            "durationMs": 18
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "UI_POPUP_OPEN",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "UiClick",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.45,
+      "volumeJitter": 0.03,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.1,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Light",
+        "intensity": 0.28,
+        "sharpness": 0.3,
+        "durationMs": 60,
+        "pattern": [
+          {
+            "modeKey": "Continuous",
+            "delayMs": 0,
+            "intensity": 0.15,
+            "endIntensity": 0.32,
+            "sharpness": 0.3,
+            "durationMs": 60
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "UI_POPUP_CLOSE",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "UiClick",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.42,
+      "volumeJitter": 0.03,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.08,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.2,
+        "sharpness": 0.45,
+        "durationMs": 12,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "UI_TOGGLE_SWITCH",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "UiClick",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.65,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "StateTogglePair",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.05,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.4,
+        "sharpness": 0.85,
+        "durationMs": 18,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "UI_SPEED_TOGGLE",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "FishTap",
+      "priorityKey": "P3_Medium",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.68,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "StateTogglePair",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.08,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Light",
+        "intensity": 0.5,
+        "sharpness": 0.85,
+        "durationMs": 60,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.3,
+            "endIntensity": 0.3,
+            "sharpness": 0.7,
+            "durationMs": 15
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 45,
+            "intensity": 0.55,
+            "endIntensity": 0.55,
+            "sharpness": 0.9,
+            "durationMs": 18
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "UI_TOAST_POP",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Splash",
+      "priorityKey": "P5_Ambient",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.32,
+      "volumeJitter": 0.04,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.25,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": false,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.0,
+        "sharpness": 0.0,
+        "durationMs": 0,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "UI_TUTORIAL_PROMPT",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "FishToGate",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.48,
+      "volumeJitter": 0.02,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.2,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Light",
+        "intensity": 0.28,
+        "sharpness": 0.5,
+        "durationMs": 25,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_CORE_LEVEL_START",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "LevelStart",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierB_MusicalAccent",
+      "volume": 0.78,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.5,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Light",
+        "intensity": 0.45,
+        "sharpness": 0.45,
+        "durationMs": 390,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 150,
+            "intensity": 0.25,
+            "endIntensity": 0.25,
+            "sharpness": 0.3,
+            "durationMs": 16
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 260,
+            "intensity": 0.35,
+            "endIntensity": 0.35,
+            "sharpness": 0.4,
+            "durationMs": 18
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 380,
+            "intensity": 0.45,
+            "endIntensity": 0.45,
+            "sharpness": 0.5,
+            "durationMs": 22
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_CORE_DIFFICULTY_ALERT",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Warning",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierB_MusicalAccent",
+      "volume": 0.84,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.5,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Heavy",
+        "intensity": 0.9,
+        "sharpness": 0.6,
+        "durationMs": 230,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.85,
+            "endIntensity": 0.85,
+            "sharpness": 0.65,
+            "durationMs": 30
+          },
+          {
+            "modeKey": "Continuous",
+            "delayMs": 90,
+            "intensity": 0.95,
+            "endIntensity": 0.35,
+            "sharpness": 0.45,
+            "durationMs": 140
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_CORE_FISH_TAP",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "FishTap",
+      "priorityKey": "P3_Medium",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.78,
+      "volumeJitter": 0.08,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.045,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Light",
+        "intensity": 0.42,
+        "sharpness": 0.78,
+        "durationMs": 18,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_CORE_PRECLAIM_SPARK",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "FishToGate",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.34,
+      "volumeJitter": 0.04,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.055,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": false,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.0,
+        "sharpness": 0.0,
+        "durationMs": 0,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_CORE_POND_SPLASH",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Splash",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.56,
+      "volumeJitter": 0.12,
+      "basePitch": 1.0,
+      "pitchJitter": 0.04,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.075,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.22,
+        "sharpness": 0.2,
+        "durationMs": 22,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_CORE_POND_SWIPE_TICK",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Splash",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.38,
+      "volumeJitter": 0.05,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "LinearStep",
+      "pitchStepAmount": 0.03,
+      "cooldownSec": 0.07,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.2,
+        "sharpness": 0.3,
+        "durationMs": 10,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_CORE_POND_REVERSE",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Splash",
+      "priorityKey": "P3_Medium",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.68,
+      "volumeJitter": 0.04,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "DirectionPair",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.18,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Medium",
+        "intensity": 0.65,
+        "sharpness": 0.4,
+        "durationMs": 70,
+        "pattern": [
+          {
+            "modeKey": "Continuous",
+            "delayMs": 0,
+            "intensity": 0.35,
+            "endIntensity": 0.65,
+            "sharpness": 0.4,
+            "durationMs": 70
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_CORE_FISH_TO_GATE",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "FishToGate",
+      "priorityKey": "P3_Medium",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.74,
+      "volumeJitter": 0.05,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "PentatonicCombo",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.045,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Light",
+        "intensity": 0.38,
+        "sharpness": 0.65,
+        "durationMs": 16,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_CORE_DRAGON_ASCEND",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "DragonAscend",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.8,
+      "volumeJitter": 0.07,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.08,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Light",
+        "intensity": 0.45,
+        "sharpness": 0.65,
+        "durationMs": 110,
+        "pattern": [
+          {
+            "modeKey": "Continuous",
+            "delayMs": 0,
+            "intensity": 0.45,
+            "endIntensity": 0.15,
+            "sharpness": 0.7,
+            "durationMs": 110
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_CORE_TASK_COMPLETE",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "TaskComplete",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierB_MusicalAccent",
+      "volume": 0.85,
+      "volumeJitter": 0.03,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.1,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Success",
+        "intensity": 0.8,
+        "sharpness": 0.85,
+        "durationMs": 110,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.55,
+            "endIntensity": 0.55,
+            "sharpness": 0.7,
+            "durationMs": 18
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 60,
+            "intensity": 0.8,
+            "endIntensity": 0.8,
+            "sharpness": 0.85,
+            "durationMs": 25
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_CORE_HINT_NUDGE",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "FishTap",
+      "priorityKey": "P5_Ambient",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.25,
+      "volumeJitter": 0.04,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 3.5,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": false,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.0,
+        "sharpness": 0.0,
+        "durationMs": 0,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_MECH_LANE_LOCKED",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Blocked",
+      "priorityKey": "P3_Medium",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.68,
+      "volumeJitter": 0.04,
+      "basePitch": 1.0,
+      "pitchJitter": 0.015,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.08,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Warning",
+        "intensity": 0.65,
+        "sharpness": 0.9,
+        "durationMs": 75,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.65,
+            "endIntensity": 0.65,
+            "sharpness": 0.9,
+            "durationMs": 18
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 50,
+            "intensity": 0.45,
+            "endIntensity": 0.45,
+            "sharpness": 0.85,
+            "durationMs": 16
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_MECH_BAMBOO_UNLOCK",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "TaskComplete",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.8,
+      "volumeJitter": 0.03,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.08,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Medium",
+        "intensity": 0.75,
+        "sharpness": 0.95,
+        "durationMs": 95,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.75,
+            "endIntensity": 0.75,
+            "sharpness": 0.95,
+            "durationMs": 20
+          },
+          {
+            "modeKey": "Continuous",
+            "delayMs": 22,
+            "intensity": 0.28,
+            "endIntensity": 0.05,
+            "sharpness": 0.5,
+            "durationMs": 70
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_MECH_CLOUD_REVEAL",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "FishTap",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.48,
+      "volumeJitter": 0.05,
+      "basePitch": 1.0,
+      "pitchJitter": 0.02,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.06,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.22,
+        "sharpness": 0.4,
+        "durationMs": 18,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_MECH_CAVE_EMIT",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Splash",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.55,
+      "volumeJitter": 0.05,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "PentatonicCombo",
+      "pitchStepAmount": 0.04,
+      "cooldownSec": 0.065,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Light",
+        "intensity": 0.35,
+        "sharpness": 0.25,
+        "durationMs": 25,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_MECH_CAVE_CLOSE",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Blocked",
+      "priorityKey": "P3_Medium",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.58,
+      "volumeJitter": 0.03,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.1,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Medium",
+        "intensity": 0.45,
+        "sharpness": 0.35,
+        "durationMs": 35,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_MECH_SCHOOL_CHAIN",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "FishTap",
+      "priorityKey": "P3_Medium",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.72,
+      "volumeJitter": 0.04,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "PentatonicCombo",
+      "pitchStepAmount": 0.1,
+      "cooldownSec": 0.05,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Light",
+        "intensity": 0.35,
+        "sharpness": 0.75,
+        "durationMs": 14,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_MECH_JADE_SLUICE",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "UiClick",
+      "priorityKey": "P3_Medium",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.56,
+      "volumeJitter": 0.03,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "StateTogglePair",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.06,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Medium",
+        "intensity": 0.48,
+        "sharpness": 0.82,
+        "durationMs": 20,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_MECH_BUBBLE_POP",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Splash",
+      "priorityKey": "P3_Medium",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.7,
+      "volumeJitter": 0.04,
+      "basePitch": 1.0,
+      "pitchJitter": 0.02,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.055,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Medium",
+        "intensity": 0.5,
+        "sharpness": 0.9,
+        "durationMs": 16,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_MECH_COLOR_FUSION",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "FishToGate",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.8,
+      "volumeJitter": 0.03,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.08,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Medium",
+        "intensity": 0.65,
+        "sharpness": 0.8,
+        "durationMs": 85,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.35,
+            "endIntensity": 0.35,
+            "sharpness": 0.5,
+            "durationMs": 15
+          },
+          {
+            "modeKey": "Continuous",
+            "delayMs": 20,
+            "intensity": 0.4,
+            "endIntensity": 0.68,
+            "sharpness": 0.8,
+            "durationMs": 65
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_BOOST_TARGET_START",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Booster",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.82,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.12,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Medium",
+        "intensity": 0.45,
+        "sharpness": 0.65,
+        "durationMs": 35,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_BOOST_DRAGON_STORM",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "DragonAscend",
+      "priorityKey": "P1_Critical",
+      "duckingKey": "TierA_DeepHero",
+      "volume": 0.95,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.25,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Heavy",
+        "intensity": 0.95,
+        "sharpness": 0.8,
+        "durationMs": 300,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.95,
+            "endIntensity": 0.95,
+            "sharpness": 0.8,
+            "durationMs": 28
+          },
+          {
+            "modeKey": "Continuous",
+            "delayMs": 30,
+            "intensity": 0.72,
+            "endIntensity": 0.32,
+            "sharpness": 0.5,
+            "durationMs": 270
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_BOOST_RAINBOW_BLESS",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Booster",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierB_MusicalAccent",
+      "volume": 0.86,
+      "volumeJitter": 0.02,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.15,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Success",
+        "intensity": 0.7,
+        "sharpness": 0.95,
+        "durationMs": 140,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.35,
+            "endIntensity": 0.35,
+            "sharpness": 0.6,
+            "durationMs": 16
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 55,
+            "intensity": 0.5,
+            "endIntensity": 0.5,
+            "sharpness": 0.8,
+            "durationMs": 18
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 115,
+            "intensity": 0.7,
+            "endIntensity": 0.7,
+            "sharpness": 0.95,
+            "durationMs": 24
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_BOOST_VORTEX_SWIRL",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Booster",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierB_MusicalAccent",
+      "volume": 0.88,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.2,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Heavy",
+        "intensity": 0.8,
+        "sharpness": 0.65,
+        "durationMs": 320,
+        "pattern": [
+          {
+            "modeKey": "Continuous",
+            "delayMs": 0,
+            "intensity": 0.3,
+            "endIntensity": 0.82,
+            "sharpness": 0.55,
+            "durationMs": 160
+          },
+          {
+            "modeKey": "Continuous",
+            "delayMs": 160,
+            "intensity": 0.82,
+            "endIntensity": 0.25,
+            "sharpness": 0.75,
+            "durationMs": 160
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_COMBO_ASCEND_CHAIN",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "FishToGate",
+      "priorityKey": "P3_Medium",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.82,
+      "volumeJitter": 0.04,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "PentatonicCombo",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.048,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Light",
+        "intensity": 0.35,
+        "sharpness": 0.6,
+        "durationMs": 15,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_COMBO_PEARL_CHARGE",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "FishToGate",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.48,
+      "volumeJitter": 0.02,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "PentatonicCombo",
+      "pitchStepAmount": 0.08,
+      "cooldownSec": 0.06,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": false,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.0,
+        "sharpness": 0.0,
+        "durationMs": 0,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_COMBO_FEVER_IGNITE",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Booster",
+      "priorityKey": "P1_Critical",
+      "duckingKey": "TierA_DeepHero",
+      "volume": 0.96,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.5,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Heavy",
+        "intensity": 0.88,
+        "sharpness": 0.9,
+        "durationMs": 280,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.85,
+            "endIntensity": 0.85,
+            "sharpness": 0.9,
+            "durationMs": 24
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 55,
+            "intensity": 0.6,
+            "endIntensity": 0.6,
+            "sharpness": 0.7,
+            "durationMs": 18
+          },
+          {
+            "modeKey": "Continuous",
+            "delayMs": 80,
+            "intensity": 0.75,
+            "endIntensity": 0.2,
+            "sharpness": 0.65,
+            "durationMs": 200
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_COMBO_FEVER_END",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "FishToGate",
+      "priorityKey": "P3_Medium",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.52,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.4,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Light",
+        "intensity": 0.3,
+        "sharpness": 0.3,
+        "durationMs": 80,
+        "pattern": [
+          {
+            "modeKey": "Continuous",
+            "delayMs": 0,
+            "intensity": 0.3,
+            "endIntensity": 0.05,
+            "sharpness": 0.3,
+            "durationMs": 80
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_DANGER_LAST_SLOT",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Blocked",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.52,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 2.5,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Warning",
+        "intensity": 0.45,
+        "sharpness": 0.4,
+        "durationMs": 140,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.45,
+            "endIntensity": 0.45,
+            "sharpness": 0.4,
+            "durationMs": 22
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 110,
+            "intensity": 0.3,
+            "endIntensity": 0.3,
+            "sharpness": 0.3,
+            "durationMs": 20
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_DANGER_POND_FULL_TAP",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Warning",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.68,
+      "volumeJitter": 0.03,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.1,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Warning",
+        "intensity": 0.8,
+        "sharpness": 0.85,
+        "durationMs": 110,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.8,
+            "endIntensity": 0.8,
+            "sharpness": 0.85,
+            "durationMs": 22
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 70,
+            "intensity": 0.65,
+            "endIntensity": 0.65,
+            "sharpness": 0.75,
+            "durationMs": 22
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_DANGER_GRACE_TICK",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Warning",
+      "priorityKey": "P1_Critical",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.72,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "LinearStep",
+      "pitchStepAmount": 0.06,
+      "cooldownSec": 0.32,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Heavy",
+        "intensity": 0.9,
+        "sharpness": 0.55,
+        "durationMs": 135,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.65,
+            "endIntensity": 0.65,
+            "sharpness": 0.35,
+            "durationMs": 25
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 95,
+            "intensity": 0.9,
+            "endIntensity": 0.9,
+            "sharpness": 0.55,
+            "durationMs": 32
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_RESULT_WIN_FANFARE",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Win",
+      "priorityKey": "P1_Critical",
+      "duckingKey": "TierS_FullStageCut",
+      "volume": 0.92,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.5,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Success",
+        "intensity": 0.9,
+        "sharpness": 0.85,
+        "durationMs": 450,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.9,
+            "endIntensity": 0.9,
+            "sharpness": 0.75,
+            "durationMs": 28
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 110,
+            "intensity": 0.55,
+            "endIntensity": 0.55,
+            "sharpness": 0.8,
+            "durationMs": 18
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 200,
+            "intensity": 0.7,
+            "endIntensity": 0.7,
+            "sharpness": 0.85,
+            "durationMs": 22
+          },
+          {
+            "modeKey": "Continuous",
+            "delayMs": 225,
+            "intensity": 0.5,
+            "endIntensity": 0.05,
+            "sharpness": 0.55,
+            "durationMs": 225
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_RESULT_CONFETTI_BURST",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Confetti",
+      "priorityKey": "P3_Medium",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.75,
+      "volumeJitter": 0.04,
+      "basePitch": 1.0,
+      "pitchJitter": 0.02,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.15,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": false,
+        "fallbackKindKey": "Light",
+        "intensity": 0.0,
+        "sharpness": 0.0,
+        "durationMs": 0,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_RESULT_STAR_HIT",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "FishToGate",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.85,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "MajorTriadStep",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.08,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 3,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Medium",
+        "intensity": 0.6,
+        "sharpness": 0.8,
+        "durationMs": 25,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_RESULT_LOSE_SIGH",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Lose",
+      "priorityKey": "P1_Critical",
+      "duckingKey": "TierS_FullStageCut",
+      "volume": 0.8,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.5,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Failure",
+        "intensity": 0.7,
+        "sharpness": 0.5,
+        "durationMs": 320,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.7,
+            "endIntensity": 0.7,
+            "sharpness": 0.5,
+            "durationMs": 25
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 90,
+            "intensity": 0.5,
+            "endIntensity": 0.5,
+            "sharpness": 0.35,
+            "durationMs": 22
+          },
+          {
+            "modeKey": "Continuous",
+            "delayMs": 115,
+            "intensity": 0.4,
+            "endIntensity": 0.05,
+            "sharpness": 0.15,
+            "durationMs": 205
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_RESULT_REVIVE_BLESS",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Reward",
+      "priorityKey": "P1_Critical",
+      "duckingKey": "TierA_DeepHero",
+      "volume": 0.9,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.4,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Success",
+        "intensity": 0.9,
+        "sharpness": 0.9,
+        "durationMs": 235,
+        "pattern": [
+          {
+            "modeKey": "Continuous",
+            "delayMs": 0,
+            "intensity": 0.25,
+            "endIntensity": 0.85,
+            "sharpness": 0.7,
+            "durationMs": 200
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 205,
+            "intensity": 0.9,
+            "endIntensity": 0.9,
+            "sharpness": 0.9,
+            "durationMs": 25
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_META_COIN_FLY_LAND",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "UiClick",
+      "priorityKey": "P3_Medium",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.64,
+      "volumeJitter": 0.04,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "PentatonicCombo",
+      "pitchStepAmount": 0.05,
+      "cooldownSec": 0.05,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Light",
+        "intensity": 0.32,
+        "sharpness": 0.92,
+        "durationMs": 12,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_META_REWARD_POPUP",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Reward",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierB_MusicalAccent",
+      "volume": 0.85,
+      "volumeJitter": 0.02,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.15,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Success",
+        "intensity": 0.8,
+        "sharpness": 0.9,
+        "durationMs": 105,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.5,
+            "endIntensity": 0.5,
+            "sharpness": 0.75,
+            "durationMs": 18
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 65,
+            "intensity": 0.8,
+            "endIntensity": 0.8,
+            "sharpness": 0.9,
+            "durationMs": 25
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_META_SHOP_PURCHASE",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Reward",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierB_MusicalAccent",
+      "volume": 0.86,
+      "volumeJitter": 0.02,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.12,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Success",
+        "intensity": 0.85,
+        "sharpness": 0.95,
+        "durationMs": 95,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 0.6,
+            "endIntensity": 0.6,
+            "sharpness": 0.85,
+            "durationMs": 18
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 60,
+            "intensity": 0.85,
+            "endIntensity": 0.85,
+            "sharpness": 0.95,
+            "durationMs": 24
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_META_SPIN_PEG_TICK",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "UiClick",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.58,
+      "volumeJitter": 0.03,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "InverseLinearStep",
+      "pitchStepAmount": 0.17,
+      "cooldownSec": 0.045,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.28,
+        "sharpness": 0.95,
+        "durationMs": 8,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_META_CHEST_OPEN_SEQ",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Booster",
+      "priorityKey": "P2_High",
+      "duckingKey": "TierB_MusicalAccent",
+      "volume": 0.84,
+      "volumeJitter": 0.02,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.25,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 1,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Heavy",
+        "intensity": 0.92,
+        "sharpness": 0.9,
+        "durationMs": 490,
+        "pattern": [
+          {
+            "modeKey": "Continuous",
+            "delayMs": 0,
+            "intensity": 0.2,
+            "endIntensity": 0.65,
+            "sharpness": 0.6,
+            "durationMs": 450
+          },
+          {
+            "modeKey": "Transient",
+            "delayMs": 455,
+            "intensity": 0.92,
+            "endIntensity": 0.92,
+            "sharpness": 0.9,
+            "durationMs": 35
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_META_CODEX_SLIDE",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Splash",
+      "priorityKey": "P4_Low",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.38,
+      "volumeJitter": 0.04,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "DirectionPair",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.06,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.22,
+        "sharpness": 0.45,
+        "durationMs": 14,
+        "pattern": []
+      }
+    },
+    {
+      "eventKey": "SFX_META_BLESSING_RITUAL",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "DragonAscend",
+      "priorityKey": "P1_Critical",
+      "duckingKey": "TierA_DeepHero",
+      "volume": 0.92,
+      "volumeJitter": 0.0,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "None",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.2,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Success",
+        "intensity": 1.0,
+        "sharpness": 0.95,
+        "durationMs": 300,
+        "pattern": [
+          {
+            "modeKey": "Transient",
+            "delayMs": 0,
+            "intensity": 1.0,
+            "endIntensity": 1.0,
+            "sharpness": 0.95,
+            "durationMs": 40
+          },
+          {
+            "modeKey": "Continuous",
+            "delayMs": 45,
+            "intensity": 0.55,
+            "endIntensity": 0.08,
+            "sharpness": 0.6,
+            "durationMs": 250
+          }
+        ]
+      }
+    },
+    {
+      "eventKey": "SFX_META_ZEN_POND_TOUCH",
+      "hasFallbackSfx": true,
+      "fallbackSfxKey": "Splash",
+      "priorityKey": "P5_Ambient",
+      "duckingKey": "TierC_Transparent",
+      "volume": 0.36,
+      "volumeJitter": 0.05,
+      "basePitch": 1.0,
+      "pitchJitter": 0.0,
+      "pitchScaleModeKey": "PentatonicCombo",
+      "pitchStepAmount": 0.0,
+      "cooldownSec": 0.22,
+      "enforceAntiSpamFloor": true,
+      "maxConcurrentVoices": 2,
+      "haptic": {
+        "enabled": true,
+        "fallbackKindKey": "Selection",
+        "intensity": 0.15,
+        "sharpness": 0.25,
+        "durationMs": 10,
+        "pattern": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,646 @@
+{
+  "ABIRoot": {
+    "kind": "Root",
+    "name": "AmazonAdapter",
+    "printedName": "AmazonAdapter",
+    "children": [
+      {
+        "kind": "Import",
+        "name": "DTBiOSSDK",
+        "printedName": "DTBiOSSDK",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "GoogleMobileAds",
+        "printedName": "GoogleMobileAds",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "DTBiOSSDK",
+        "printedName": "DTBiOSSDK",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "GoogleMobileAds",
+        "printedName": "GoogleMobileAds",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "GoogleMobileAds",
+        "printedName": "GoogleMobileAds",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "GoogleMobileAds",
+        "printedName": "GoogleMobileAds",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "DTBiOSSDK",
+        "printedName": "DTBiOSSDK",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "GoogleMobileAds",
+        "printedName": "GoogleMobileAds",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "DTBiOSSDK",
+        "printedName": "DTBiOSSDK",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "Foundation",
+        "printedName": "Foundation",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "Import",
+        "name": "GoogleMobileAds",
+        "printedName": "GoogleMobileAds",
+        "declKind": "Import",
+        "moduleName": "AmazonAdapter"
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "AmazonBidLoadingAdapterExtras",
+        "printedName": "AmazonBidLoadingAdapterExtras",
+        "children": [
+          {
+            "kind": "Var",
+            "name": "apsInitConfig",
+            "printedName": "apsInitConfig",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "DTBiOSSDK.APSInitConfig?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "APSInitConfig",
+                    "printedName": "DTBiOSSDK.APSInitConfig",
+                    "usr": "c:objc(cs)APSInitConfig"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Var",
+            "usr": "c:@M@AmazonAdapter@objc(cs)GADMediationAdapterAmazonBidLoadingExtras(cpy)apsInitConfig",
+            "mangledName": "$s13AmazonAdapter0a10BidLoadingB6ExtrasC13apsInitConfigSo07APSInitH0CSgvpZ",
+            "moduleName": "AmazonAdapter",
+            "static": true,
+            "declAttributes": [
+              "HasInitialValue",
+              "Final",
+              "HasStorage",
+              "AccessControl",
+              "Nonisolated",
+              "ObjC",
+              "RawDocComment"
+            ],
+            "hasStorage": true,
+            "accessors": [
+              {
+                "kind": "Accessor",
+                "name": "Get",
+                "printedName": "Get()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "DTBiOSSDK.APSInitConfig?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "APSInitConfig",
+                        "printedName": "DTBiOSSDK.APSInitConfig",
+                        "usr": "c:objc(cs)APSInitConfig"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AmazonAdapter@objc(cs)GADMediationAdapterAmazonBidLoadingExtras(cm)apsInitConfig",
+                "mangledName": "$s13AmazonAdapter0a10BidLoadingB6ExtrasC13apsInitConfigSo07APSInitH0CSgvgZ",
+                "moduleName": "AmazonAdapter",
+                "static": true,
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "get"
+              },
+              {
+                "kind": "Accessor",
+                "name": "Set",
+                "printedName": "Set()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Optional",
+                    "printedName": "DTBiOSSDK.APSInitConfig?",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "APSInitConfig",
+                        "printedName": "DTBiOSSDK.APSInitConfig",
+                        "usr": "c:objc(cs)APSInitConfig"
+                      }
+                    ],
+                    "usr": "s:Sq"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "c:@M@AmazonAdapter@objc(cs)GADMediationAdapterAmazonBidLoadingExtras(cm)setApsInitConfig:",
+                "mangledName": "$s13AmazonAdapter0a10BidLoadingB6ExtrasC13apsInitConfigSo07APSInitH0CSgvsZ",
+                "moduleName": "AmazonAdapter",
+                "static": true,
+                "implicit": true,
+                "declAttributes": [
+                  "Final",
+                  "ObjC"
+                ],
+                "accessorKind": "set"
+              },
+              {
+                "kind": "Accessor",
+                "name": "Modify",
+                "printedName": "Modify()",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Void",
+                    "printedName": "()"
+                  }
+                ],
+                "declKind": "Accessor",
+                "usr": "s:13AmazonAdapter0a10BidLoadingB6ExtrasC13apsInitConfigSo07APSInitH0CSgvMZ",
+                "mangledName": "$s13AmazonAdapter0a10BidLoadingB6ExtrasC13apsInitConfigSo07APSInitH0CSgvMZ",
+                "moduleName": "AmazonAdapter",
+                "static": true,
+                "implicit": true,
+                "declAttributes": [
+                  "Final"
+                ],
+                "accessorKind": "_modify"
+              }
+            ]
+          },
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "AmazonBidLoadingAdapterExtras",
+                "printedName": "AmazonAdapter.AmazonBidLoadingAdapterExtras",
+                "usr": "c:@M@AmazonAdapter@objc(cs)GADMediationAdapterAmazonBidLoadingExtras"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "c:@M@AmazonAdapter@objc(cs)GADMediationAdapterAmazonBidLoadingExtras(im)init",
+            "mangledName": "$s13AmazonAdapter0a10BidLoadingB6ExtrasCACycfc",
+            "moduleName": "AmazonAdapter",
+            "overriding": true,
+            "implicit": true,
+            "objc_name": "init",
+            "declAttributes": [
+              "Dynamic",
+              "ObjC",
+              "Override"
+            ],
+            "init_kind": "Designated"
+          }
+        ],
+        "declKind": "Class",
+        "usr": "c:@M@AmazonAdapter@objc(cs)GADMediationAdapterAmazonBidLoadingExtras",
+        "mangledName": "$s13AmazonAdapter0a10BidLoadingB6ExtrasC",
+        "moduleName": "AmazonAdapter",
+        "objc_name": "GADMediationAdapterAmazonBidLoadingExtras",
+        "declAttributes": [
+          "Final",
+          "AccessControl",
+          "ObjC"
+        ],
+        "superclassUsr": "c:objc(cs)NSObject",
+        "inheritsConvenienceInitializers": true,
+        "superclassNames": [
+          "ObjectiveC.NSObject"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Equatable",
+            "printedName": "Equatable",
+            "usr": "s:SQ",
+            "mangledName": "$sSQ"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Hashable",
+            "printedName": "Hashable",
+            "usr": "s:SH",
+            "mangledName": "$sSH"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CVarArg",
+            "printedName": "CVarArg",
+            "usr": "s:s7CVarArgP",
+            "mangledName": "$ss7CVarArgP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "_KeyValueCodingAndObservingPublishing",
+            "printedName": "_KeyValueCodingAndObservingPublishing",
+            "usr": "s:10Foundation37_KeyValueCodingAndObservingPublishingP",
+            "mangledName": "$s10Foundation37_KeyValueCodingAndObservingPublishingP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "_KeyValueCodingAndObserving",
+            "printedName": "_KeyValueCodingAndObserving",
+            "usr": "s:10Foundation27_KeyValueCodingAndObservingP",
+            "mangledName": "$s10Foundation27_KeyValueCodingAndObservingP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomStringConvertible",
+            "printedName": "CustomStringConvertible",
+            "usr": "s:s23CustomStringConvertibleP",
+            "mangledName": "$ss23CustomStringConvertibleP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CustomDebugStringConvertible",
+            "printedName": "CustomDebugStringConvertible",
+            "usr": "s:s28CustomDebugStringConvertibleP",
+            "mangledName": "$ss28CustomDebugStringConvertibleP"
+          }
+        ]
+      }
+    ],
+    "json_format_version": 8
+  },
+  "ConstValues": [
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterUtil.swift",
+      "kind": "StringLiteral",
+      "offset": 198,
+      "length": 8,
+      "value": "\"app_id\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterUtil.swift",
+      "kind": "StringLiteral",
+      "offset": 225,
+      "length": 9,
+      "value": "\"slot_id\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterUtil.swift",
+      "kind": "StringLiteral",
+      "offset": 256,
+      "length": 12,
+      "value": "\"slot_width\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterUtil.swift",
+      "kind": "StringLiteral",
+      "offset": 291,
+      "length": 13,
+      "value": "\"slot_height\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/APSClient.swift",
+      "kind": "Dictionary",
+      "offset": 8640,
+      "length": 3,
+      "value": "[]"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/APSClient.swift",
+      "kind": "StringLiteral",
+      "offset": 8746,
+      "length": 28,
+      "value": "\"com.google.dictionaryQueue\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/APSClient.swift",
+      "kind": "StringLiteral",
+      "offset": 8863,
+      "length": 23,
+      "value": "\"com.google.timerQueue\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/APSClient.swift",
+      "kind": "IntegerLiteral",
+      "offset": 9048,
+      "length": 1,
+      "value": "1"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/APSClient.swift",
+      "kind": "IntegerLiteral",
+      "offset": 9052,
+      "length": 2,
+      "value": "60"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/APSClient.swift",
+      "kind": "IntegerLiteral",
+      "offset": 9229,
+      "length": 1,
+      "value": "5"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/APSClient.swift",
+      "kind": "IntegerLiteral",
+      "offset": 9233,
+      "length": 2,
+      "value": "60"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterResponseData.swift",
+      "kind": "StringLiteral",
+      "offset": 289,
+      "length": 8,
+      "value": "\"winner\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterRequestData.swift",
+      "kind": "StringLiteral",
+      "offset": 302,
+      "length": 27,
+      "value": "\"winning_bid_price_encoded\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterRequestData.swift",
+      "kind": "StringLiteral",
+      "offset": 346,
+      "length": 7,
+      "value": "\"ad_id\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterRequestData.swift",
+      "kind": "StringLiteral",
+      "offset": 371,
+      "length": 7,
+      "value": "\"width\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterRequestData.swift",
+      "kind": "StringLiteral",
+      "offset": 397,
+      "length": 8,
+      "value": "\"height\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterRequestData.swift",
+      "kind": "StringLiteral",
+      "offset": 430,
+      "length": 15,
+      "value": "\"adapter_error\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterRequestData.swift",
+      "kind": "StringLiteral",
+      "offset": 476,
+      "length": 23,
+      "value": "\"third_party_sdk_error\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 359,
+      "length": 3,
+      "value": "101"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 457,
+      "length": 3,
+      "value": "102"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 562,
+      "length": 3,
+      "value": "103"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 676,
+      "length": 3,
+      "value": "104"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 767,
+      "length": 3,
+      "value": "105"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 870,
+      "length": 3,
+      "value": "106"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1005,
+      "length": 3,
+      "value": "107"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1122,
+      "length": 3,
+      "value": "108"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1251,
+      "length": 3,
+      "value": "109"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1372,
+      "length": 3,
+      "value": "110"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1463,
+      "length": 3,
+      "value": "111"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1567,
+      "length": 3,
+      "value": "112"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1661,
+      "length": 3,
+      "value": "113"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1793,
+      "length": 3,
+      "value": "114"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 1974,
+      "length": 3,
+      "value": "115"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "IntegerLiteral",
+      "offset": 2038,
+      "length": 4,
+      "value": "9999"
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterError.swift",
+      "kind": "StringLiteral",
+      "offset": 2143,
+      "length": 39,
+      "value": "\"com.google.mediation.amazonbidloading\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterConstants.swift",
+      "kind": "StringLiteral",
+      "offset": 136,
+      "length": 9,
+      "value": "\"5.1.0.1\""
+    },
+    {
+      "filePath": "\/Volumes\/BuildData\/tmpfs\/src\/piper\/google3\/third_party\/objective_c\/gma_sdk_mediation\/adapters\/prerelease\/AmazonAdapter\/AmazonAdapter\/AmazonBidLoadingAdapterConstants.swift",
+      "kind": "StringLiteral",
+      "offset": 243,
+      "length": 26,
+      "value": "\"com.google.mediation.aps\""
+    }
+  ]
+}

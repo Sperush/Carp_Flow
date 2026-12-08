@@ -1,0 +1,19 @@
+fileFormatVersion: 2
+guid: 45043e70550ee4c5ca7d46954b494f29
+timeCreated: 1448939254
+licenseType: Store
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 300626
+  packageName: Anti Cheat Pro | Keep hackers & cheaters away | v2026
+  packageVersion: 2026.4.1
+  assetPath: Assets/GUPS/AntiCheat/Demos/Demo_Android/Source/LevelPieces/BlockController.cs
+  uploadId: 1012334

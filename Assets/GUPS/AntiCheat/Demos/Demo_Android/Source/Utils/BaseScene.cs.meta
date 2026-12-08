@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 543d7458026c348a6b16309fb90edf67
+MonoImporter:
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 300626
+  packageName: Anti Cheat Pro | Keep hackers & cheaters away | v2026
+  packageVersion: 2026.4.1
+  assetPath: Assets/GUPS/AntiCheat/Demos/Demo_Android/Source/Utils/BaseScene.cs
+  uploadId: 1012334
