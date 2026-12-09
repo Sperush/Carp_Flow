@@ -184,7 +184,18 @@ namespace GoogleMobileAds.BannerRefresh
         /// <returns>The height in pixels.</returns>
         public float GetHeightInPixels()
         {
-            return _currentBanner?.GetHeightInPixels() ?? 0f;
+            if (IsDestroyed || _currentBanner == null)
+            {
+                return 0f;
+            }
+            try
+            {
+                return _currentBanner.GetHeightInPixels();
+            }
+            catch (MissingReferenceException)
+            {
+                return 0f;
+            }
         }
 
         /// <summary>
@@ -193,7 +204,18 @@ namespace GoogleMobileAds.BannerRefresh
         /// <returns>The width in pixels.</returns>
         public float GetWidthInPixels()
         {
-            return _currentBanner?.GetWidthInPixels() ?? 0f;
+            if (IsDestroyed || _currentBanner == null)
+            {
+                return 0f;
+            }
+            try
+            {
+                return _currentBanner.GetWidthInPixels();
+            }
+            catch (MissingReferenceException)
+            {
+                return 0f;
+            }
         }
 
         /// <summary>

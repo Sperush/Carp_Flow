@@ -67,6 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "bento.slnx",
+    "dotnet.defaultSolution": "Carp_Flow.slnx",
     "dotnet.preferCSharpExtension": true
 }

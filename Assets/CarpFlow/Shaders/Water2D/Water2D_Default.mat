@@ -57,13 +57,14 @@ Material:
     m_Floats:
     - _CausticIntensity: 0.44
     - _CausticScale: 11
-    - _CausticSpeed: 0.2
+    - _CausticSpeed: 0.71
     - _CausticThickness: 0.025
     - _DistortionScale: 9.3
     - _DistortionSpeed: 0.49
     - _DistortionStrength: 0.102
     - _EdgeSharpness: 1
     - _EdgeWidth: 0.0149
+    - _EnableEdge: 0
     - _GradientOffset: 0
     - _GradientSoftness: 1.42
     - _LineVariation: 0.7

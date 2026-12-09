@@ -63,7 +63,6 @@ namespace CarpFlow.Gameplay
         private int _lastScreenH;
         private Rect _lastSafeArea;
         private GameObject[] _boardVisualRoots;
-        private SpriteRenderer _pondSpriteRenderer;
         private bool _boardVisualsActive = true;
         private static readonly List<RaycastResult> _uiRaycastResults = new(8);
         private static PointerEventData _pointerEventData;
@@ -189,8 +188,6 @@ namespace CarpFlow.Gameplay
                 AddChild("CapacitySlider");
                 AddChild("TaskBoard");
                 _boardVisualRoots = roots.ToArray();
-
-                if (pond != null) _pondSpriteRenderer = pond.GetComponent<SpriteRenderer>();
             }
 
             if (_boardVisualsActive == active) return;
@@ -204,7 +201,6 @@ namespace CarpFlow.Gameplay
                 }
             }
 
-            if (_pondSpriteRenderer != null) _pondSpriteRenderer.enabled = active;
             if (pond != null) pond.VisualsActive = active;
         }
 

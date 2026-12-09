@@ -5,15 +5,6 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 0
-    path: Packages/com.sperush.core/Scene/PreloadScene.unity
-    guid: fc48e9b753c4f254da5acd53fb5fb220
-  - enabled: 0
-    path: Assets/CarpFlow/Scenes/CarpFlow_Loading.unity
-    guid: c6e98ed4f2dda644fad29bba9bfa8414
-  - enabled: 0
-    path: Assets/CarpFlow/Scenes/CarpFlow_Main.unity
-    guid: ff8dc6e82abd3a940b01d5c8c7a5f261
   - enabled: 1
     path: Assets/CarpFlow/Scenes/CarpFlow_Loading_V4.unity
     guid: e0edbad33322bde4e822856f57bd553e

@@ -853,13 +853,19 @@ namespace Sperush.Advertisement.Admob
         {
             get
             {
-                if (_bannerView != null)
+                if (_bannerView != null && !_bannerView.IsDestroyed)
                 {
-                    float h = _bannerView.GetHeightInPixels();
-                    if (h > 0f)
+                    try
                     {
-                        _bannerSize.y = h;
-                        return h;
+                        float h = _bannerView.GetHeightInPixels();
+                        if (h > 0f)
+                        {
+                            _bannerSize.y = h;
+                            return h;
+                        }
+                    }
+                    catch (MissingReferenceException)
+                    {
                     }
                 }
                 return _bannerSize.y;

@@ -1,8 +1,8 @@
-// Zen Water Pond Shader:
-// - 2 counter-scrolling procedural caustics layers
-// - Tap Ripples (_TapRipples[4]): radial concentric rings when tapping or when fish land
-// - Continuous Swipe Wake Trail (_SwipeTrail[16]): seamless ribbon wake when dragging/swiping
-// - Full customizable parameters in Material & Pond Inspector
+// Zen Water Pond Shader (Mobile-Optimized):
+// - 2 counter-scrolling LUT caustics layers with vertex-precomputed UVs & thresholds
+// - Split global keywords (_WATER_TAP_ON, _WATER_TRAIL_ON, _WATER_DANGER_ON)
+// - CPU-precomputed 7-segment swipe wake & fast polynomial bell envelopes (zero exp2/sqrt in loops)
+// - Full customizable parameters in Material & Pond Inspector + UI Stencil/ClipRect support
 Shader "CarpFlow/S_Pond_ZenWater"
 {
     Properties
@@ -88,7 +88,9 @@ Shader "CarpFlow/S_Pond_ZenWater"
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
-            #pragma multi_compile _ _WATER_RIPPLES_ON
+            #pragma multi_compile _ _WATER_TAP_ON
+            #pragma multi_compile _ _WATER_TRAIL_ON
+            #pragma multi_compile _ _WATER_DANGER_ON
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
 
@@ -99,17 +101,22 @@ Shader "CarpFlow/S_Pond_ZenWater"
             {
                 float4 vertex : POSITION;
                 float2 uv     : TEXCOORD0;
-                float4 color  : COLOR;
+                half4 color   : COLOR;
             };
 
             struct v2f
             {
-                float4 pos      : SV_POSITION;
-                float2 uv       : TEXCOORD0;
-                float4 color    : COLOR;
-                float3 worldPos : TEXCOORD1;
-                float2 localPos : TEXCOORD2;
-                float4 causticUV : TEXCOORD3;
+                float4 pos          : SV_POSITION;
+                float2 uv           : TEXCOORD0;
+                half4 color         : COLOR;
+                float4 causticUV    : TEXCOORD1;
+                half4 causticParams : TEXCOORD2;
+                #ifdef UNITY_UI_CLIP_RECT
+                float2 localPos     : TEXCOORD3;
+                #endif
+                #if defined(_WATER_TAP_ON) || defined(_WATER_TRAIL_ON)
+                float2 worldPos     : TEXCOORD4;
+                #endif
             };
 
             sampler2D _MainTex;
@@ -148,13 +155,19 @@ Shader "CarpFlow/S_Pond_ZenWater"
             float _DangerPulse;
             fixed4 _DangerColor;
 
-            #ifdef _WATER_RIPPLES_ON
+            #ifdef _WATER_TAP_ON
             // Radial tap / fish-landing ripples: (worldX, worldY, age 0..1, strength 0..1)
             float4 _TapRipples[4];
-            // Continuous swipe polyline trail: (worldX, worldY, age 0..1, strength 0..1)
-            int _SwipeTrailCount;
-            float4 _SwipeTrail[16];
             float4 _TapBounds;
+            #endif
+
+            #ifdef _WATER_TRAIL_ON
+            // CPU-precomputed swipe segments:
+            // _SwipeSegA[k]  = (a.x, a.y, midAge 0..1, midStrength 0..1)
+            // _SwipeSegAB[k] = (ab.x, ab.y, invAbLenSq, 0)
+            int _SwipeSegCount;
+            float4 _SwipeSegA[7];
+            float4 _SwipeSegAB[7];
             float4 _TrailBounds;
             #endif
 
@@ -164,8 +177,15 @@ Shader "CarpFlow/S_Pond_ZenWater"
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.uv = v.uv;
                 o.color = v.color;
-                o.worldPos = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1.0)).xyz;
+
+                #ifdef UNITY_UI_CLIP_RECT
                 o.localPos = v.vertex.xy;
+                #endif
+
+                #if defined(_WATER_TAP_ON) || defined(_WATER_TRAIL_ON)
+                o.worldPos = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1.0)).xy;
+                #endif
+
                 float tSpeed = _Time.y * _CausticsSpeed * 0.25;
                 float2 aspectUV = v.uv * max(float2(0.1, 0.1), _CausticsAspect.xy);
                 float scale1 = _CausticsScale * 0.25;
@@ -173,6 +193,11 @@ Shader "CarpFlow/S_Pond_ZenWater"
                 o.causticUV = float4(
                     aspectUV * scale1 + _CausticsFlowDir.xy * tSpeed,
                     aspectUV * scale2 + _CausticsFlowDir.zw * tSpeed);
+
+                half edgeLo = (half)_CausticsSoftness;
+                half invRange = (half)(1.0 / max(0.02, _CausticsThickness - _CausticsSoftness));
+                half cScale = (half)(_CausticsContrast * _CausticsIntensity * _CausticsColor.a);
+                o.causticParams = half4(edgeLo, invRange, cScale, (half)_CausticsLayer2Blend);
                 return o;
             }
 
@@ -191,20 +216,18 @@ Shader "CarpFlow/S_Pond_ZenWater"
                 if (tex.a <= 0.001h) return half4(0.0h, 0.0h, 0.0h, 0.0h);
 
                 half3 baseRgb = tex.rgb;
+                float4 cUv = i.causticUV;
+
+                #if defined(_WATER_TAP_ON) || defined(_WATER_TRAIL_ON)
                 half totalCrest = 0.0h;
                 half totalTrough = 0.0h;
                 float2 totalRefract = float2(0.0, 0.0);
+                float2 wPos = i.worldPos;
+                #endif
 
-                #ifdef _WATER_RIPPLES_ON
-                float2 wPos = i.worldPos.xy;
-
-                // 1. Radial Tap / Fish Land Ripples (gated by world AABB & per-ripple distance culling)
-                bool hasTap = (_TapRipples[0].w + _TapRipples[1].w + _TapRipples[2].w + _TapRipples[3].w) > 0.001;
-                float tapPad = max(0.0, _TapRippleRadius - 1.5) + 0.5;
-                bool inTapBounds = hasTap
-                    && wPos.x >= (_TapBounds.x - tapPad) && wPos.x <= (_TapBounds.z + tapPad)
-                    && wPos.y >= (_TapBounds.y - tapPad) && wPos.y <= (_TapBounds.w + tapPad);
-
+                #ifdef _WATER_TAP_ON
+                bool inTapBounds = wPos.x >= _TapBounds.x && wPos.x <= _TapBounds.z
+                                && wPos.y >= _TapBounds.y && wPos.y <= _TapBounds.w;
                 if (inTapBounds)
                 {
                     float tapRad = max(0.2, _TapRippleRadius);
@@ -221,185 +244,149 @@ Shader "CarpFlow/S_Pond_ZenWater"
                         {
                             float2 delta = wPos - rp.xy;
                             float radius = rp.z * tapRad;
-                            float maxR = radius + 1.15;
+                            float maxR = radius + 0.60;
                             float distSq = dot(delta, delta);
                             if (distSq < maxR * maxR)
                             {
-                                float dist = sqrt(distSq);
-                                half age = (half)rp.z;
-                                half strength = (half)rp.w;
+                                float invDist = rsqrt(distSq + 1e-5);
+                                float dist = distSq * invDist;
                                 half band = (half)(dist - radius);
+                                if (abs(band) < 0.60h)
+                                {
+                                    half age = (half)rp.z;
+                                    half strength = (half)rp.w;
+                                    half e = saturate(1.0h - band * band * tapWidth * 0.45h);
+                                    half env = e * e * strength * saturate((half)dist * 8.0h);
+                                    half phase = band * tapFreq - age * 10.0h;
+                                    half waveSin, waveCos;
+                                    sincos(phase, waveSin, waveCos);
+                                    waveCos *= env;
+                                    waveSin *= env;
 
-                                half env = exp2(-1.442695h * band * band * tapWidth) * strength * smoothstep(0.02h, 0.14h, (half)dist);
-                                half phase = band * tapFreq - age * 10.0h;
-                                half waveSin, waveCos;
-                                sincos(phase, waveSin, waveCos);
-                                waveCos *= env;
-                                waveSin *= env;
-
-                                float2 dir = delta / (dist + 1e-4);
-                                totalRefract += dir * (float)(waveSin * tapRefract);
-                                totalCrest = max(totalCrest, smoothstep(0.10h, 0.52h, waveCos) * strength * tapCrestMul);
-                                totalTrough = max(totalTrough, smoothstep(0.10h, 0.55h, -waveCos) * strength * 0.45h);
+                                    float2 dir = delta * invDist;
+                                    totalRefract += dir * (float)(waveSin * tapRefract);
+                                    totalCrest = max(totalCrest, saturate((waveCos - 0.10h) * 2.38h) * strength * tapCrestMul);
+                                    totalTrough = max(totalTrough, saturate((-waveCos - 0.10h) * 2.22h) * strength * 0.45h);
+                                }
                             }
                         }
                     }
-                }
-
-                // 2. Continuous Kelvin V-Wake Swipe Trail (gated by world AABB & per-segment distance culling)
-                int count = clamp(_SwipeTrailCount, 0, 16);
-                float trailPad = 0.5;
-                bool inTrailBounds = (count >= 2)
-                    && wPos.x >= (_TrailBounds.x - trailPad) && wPos.x <= (_TrailBounds.z + trailPad)
-                    && wPos.y >= (_TrailBounds.y - trailPad) && wPos.y <= (_TrailBounds.w + trailPad);
-
-                if (inTrailBounds)
-                {
-                    float maxSegRad = max(0.05, _TrailWidth * (0.24 + max(0.4, _TrailSpread))) * 1.45;
-                    float maxSegRadSq = maxSegRad * maxSegRad;
-                    half trRefract = (half)_TrailRefraction;
-                    half trCrestMul = (half)_TrailCrestIntensity;
-                    half trTroughMul = (half)_TrailTroughIntensity;
-
-                    float bestU = 999.0;
-                    half bestAge = 1.0h;
-                    half bestStrength = 0.0h;
-                    float2 bestPerp = float2(0.0, 0.0);
-
-                    for (int k = 0; k < 15; k++)
-                    {
-                        if (k >= count - 1) break;
-                        float4 a = _SwipeTrail[k];
-                        float4 b = _SwipeTrail[k + 1];
-                        if (b.w <= 0.0001)
-                        {
-                            if (bestU < 1.35 && bestStrength > 0.001h)
-                            {
-                                half u = (half)bestU;
-                                half p1 = (u - 0.56h) * 5.8h;
-                                half p2 = (u - 0.86h) * 7.8h;
-                                half p3 = (u - 0.68h) * 3.2h;
-                                half primaryCrest = exp2(-1.442695h * p1 * p1);
-                                half secondaryCrest = exp2(-1.442695h * p2 * p2) * 0.42h * (1.0h - bestAge * 0.35h);
-                                half wakeOsc = max(0.0h, cos((u - 0.56h) * 16.0h - bestAge * 6.5h)) * exp2(-1.442695h * p3 * p3) * 0.25h;
-                                half centerFurrow = exp2(-1.442695h * u * u * 7.5h) * (1.0h - bestAge * 0.40h);
-
-                                half pushProfile = sin(saturate(u * 0.95238h) * 3.14159h) * (1.0h - smoothstep(0.85h, 1.30h, u));
-                                totalRefract += bestPerp * (float)(pushProfile * bestStrength * trRefract);
-                                totalCrest = max(totalCrest, saturate(primaryCrest + secondaryCrest + wakeOsc) * bestStrength * trCrestMul);
-                                totalTrough = max(totalTrough, centerFurrow * bestStrength * trTroughMul);
-                            }
-                            bestU = 999.0;
-                            bestAge = 1.0h;
-                            bestStrength = 0.0h;
-                            bestPerp = float2(0.0, 0.0);
-                            continue;
-                        }
-
-                        float strengthA = (a.w < 0.0) ? 0.0 : a.w;
-                        float strengthB = b.w;
-
-                        float2 ab = b.xy - a.xy;
-                        float abLen = length(ab);
-                        float2 abDir = abLen > 1e-4 ? (ab / abLen) : float2(1.0, 0.0);
-                        float proj = dot(wPos - a.xy, abDir);
-                        float segT = abLen > 1e-4 ? saturate(proj / abLen) : 0.0;
-                        float2 closest = a.xy + ab * segT;
-                        float2 diff = wPos - closest;
-                        float dSq = dot(diff, diff);
-                        if (dSq > maxSegRadSq) continue;
-                        float d = sqrt(dSq);
-
-                        float segAge = saturate(lerp(a.z, b.z, segT));
-                        float tStr = (a.w < 0.0) ? smoothstep(0.0, 1.0, segT) : segT;
-                        float segStrength = saturate(lerp(strengthA, strengthB, tStr));
-                        float segRadius = max(0.05, _TrailWidth * (0.24 + segAge * max(0.4, _TrailSpread)));
-
-                        int nextIdx = min(k + 2, 15);
-                        bool isStrokeTip = (k >= count - 2) || (_SwipeTrail[nextIdx].w <= 0.0001);
-                        if (isStrokeTip && proj > abLen)
-                        {
-                            float ahead = proj - abLen;
-                            segStrength *= 1.0 - 0.35 * smoothstep(0.0, segRadius * 0.85, ahead);
-                        }
-
-                        float u = d / segRadius;
-                        if (u < bestU)
-                        {
-                            bestU = u;
-                            bestAge = (half)segAge;
-                            bestStrength = (half)segStrength;
-                            bestPerp = diff / (d + 1e-4);
-                        }
-                    }
-
-                    if (bestU < 1.35 && bestStrength > 0.001h)
-                    {
-                        half u = (half)bestU;
-                        half p1 = (u - 0.56h) * 5.8h;
-                        half p2 = (u - 0.86h) * 7.8h;
-                        half p3 = (u - 0.68h) * 3.2h;
-                        half primaryCrest = exp2(-1.442695h * p1 * p1);
-                        half secondaryCrest = exp2(-1.442695h * p2 * p2) * 0.42h * (1.0h - bestAge * 0.35h);
-                        half wakeOsc = max(0.0h, cos((u - 0.56h) * 16.0h - bestAge * 6.5h)) * exp2(-1.442695h * p3 * p3) * 0.25h;
-                        half centerFurrow = exp2(-1.442695h * u * u * 7.5h) * (1.0h - bestAge * 0.40h);
-
-                        half pushProfile = sin(saturate(u * 0.95238h) * 3.14159h) * (1.0h - smoothstep(0.85h, 1.30h, u));
-                        totalRefract += bestPerp * (float)(pushProfile * bestStrength * trRefract);
-                        totalCrest = max(totalCrest, saturate(primaryCrest + secondaryCrest + wakeOsc) * bestStrength * trCrestMul);
-                        totalTrough = max(totalTrough, centerFurrow * bestStrength * trTroughMul);
-                    }
-                }
-
-                if (dot(totalRefract, totalRefract) > 1e-7)
-                {
-                    float2 refrUV = saturate(i.uv + totalRefract * 0.35);
-                    baseRgb = (half3)(tex2D(_MainTex, refrUV) + _TextureSampleAdd).rgb;
                 }
                 #endif
 
-                // 3. Two counter-scrolling smooth F1 Worley caustics layers (no dependent warp read)
-                half caustics = 0.0h;
-                if (_CausticsIntensity > 0.001)
+                #ifdef _WATER_TRAIL_ON
+                int segCount = clamp(_SwipeSegCount, 0, 7);
+                bool inTrailBounds = (segCount > 0)
+                    && wPos.x >= _TrailBounds.x && wPos.x <= _TrailBounds.z
+                    && wPos.y >= _TrailBounds.y && wPos.y <= _TrailBounds.w;
+
+                if (inTrailBounds)
                 {
-                    float2 cUv1 = i.causticUV.xy;
-                    float2 cUv2 = i.causticUV.zw;
-                    #ifdef _WATER_RIPPLES_ON
+                    half trRefract = (half)_TrailRefraction;
+                    half trCrestMul = (half)_TrailCrestIntensity;
+                    half trTroughMul = (half)_TrailTroughIntensity;
+                    float trWidth = max(0.02, _TrailWidth);
+                    float trSpread = max(0.4, _TrailSpread);
+
+                    float bestUSq = 1.69; // 1.3^2
+                    half bestAge = 1.0h;
+                    half bestStrength = 0.0h;
+                    float2 bestDiff = float2(0.0, 0.0);
+
+                    for (int k = 0; k < 7; k++)
+                    {
+                        if (k >= segCount) break;
+                        float4 sA = _SwipeSegA[k];
+                        if (sA.w <= 0.001) continue;
+
+                        float4 sAB = _SwipeSegAB[k];
+                        float2 rel = wPos - sA.xy;
+                        float segT = saturate(dot(rel, sAB.xy) * sAB.z);
+                        float2 diff = rel - sAB.xy * segT;
+                        float dSq = dot(diff, diff);
+
+                        float segRad = clamp(trWidth * (0.24 + sA.z * trSpread), 0.08, 1.45);
+                        float segRadSq = segRad * segRad;
+                        if (dSq < bestUSq * segRadSq)
+                        {
+                            bestUSq = dSq / segRadSq;
+                            bestAge = (half)sA.z;
+                            bestStrength = (half)sA.w;
+                            bestDiff = diff;
+                        }
+                    }
+
+                    if (bestUSq < 1.69 && bestStrength > 0.001h)
+                    {
+                        half u = (half)sqrt(bestUSq);
+                        half p1 = (u - 0.56h) * 3.8h;
+                        half c1 = saturate(1.0h - p1 * p1);
+                        half primaryCrest = c1 * c1;
+
+                        half p2 = (u - 0.86h) * 5.0h;
+                        half c2 = saturate(1.0h - p2 * p2);
+                        half secondaryCrest = c2 * c2 * 0.42h * (1.0h - bestAge * 0.35h);
+
+                        half cf = saturate(1.0h - u * u * 3.4h);
+                        half centerFurrow = cf * cf * (1.0h - bestAge * 0.40h);
+
+                        half pushT = saturate(u * 1.15h);
+                        half pushProfile = pushT * (1.0h - pushT) * 4.0h * saturate((1.28h - u) * 2.5h);
+                        float2 perp = bestDiff * rsqrt(dot(bestDiff, bestDiff) + 1e-5);
+
+                        totalRefract += perp * (float)(pushProfile * bestStrength * trRefract);
+                        totalCrest = max(totalCrest, saturate(primaryCrest + secondaryCrest) * bestStrength * trCrestMul);
+                        totalTrough = max(totalTrough, centerFurrow * bestStrength * trTroughMul);
+                    }
+                }
+                #endif
+
+                #if defined(_WATER_TAP_ON) || defined(_WATER_TRAIL_ON)
+                if (dot(totalRefract, totalRefract) > 1e-6)
+                {
+                    float2 refrUV = saturate(i.uv + totalRefract * 0.35);
+                    baseRgb = (half3)(tex2D(_MainTex, refrUV) + _TextureSampleAdd).rgb;
                     float2 refrBase = totalRefract * (_CausticsRefractScale * _CausticsScale * 0.25);
-                    cUv1 += refrBase;
-                    cUv2 += refrBase * _CausticsLayer2Scale;
-                    #endif
-                    half d1 = (half)tex2D(_CausticsTex, cUv1).r;
-                    half d2 = (half)tex2D(_CausticsTex, cUv2).g;
-                    half edgeLo = (half)_CausticsSoftness;
-                    half edgeHi = max(edgeLo + 0.02h, (half)_CausticsThickness);
-                    half c1 = smoothstep(edgeLo, edgeHi, d1);
-                    half c2 = smoothstep(edgeLo, edgeHi, d2);
+                    cUv.xy += refrBase;
+                    cUv.zw += refrBase * _CausticsLayer2Scale;
+                }
+                #endif
+
+                // 3. Two independent counter-scrolling LUT caustics layers
+                half caustics = 0.0h;
+                if (i.causticParams.z > 0.001h)
+                {
+                    half d1 = (half)tex2D(_CausticsTex, cUv.xy).r;
+                    half d2 = (half)tex2D(_CausticsTex, cUv.zw).g;
+                    half edgeLo = i.causticParams.x;
+                    half invRange = i.causticParams.y;
+                    half c1 = saturate((d1 - edgeLo) * invRange);
+                    half c2 = saturate((d2 - edgeLo) * invRange);
                     half webMix = max(c1, c2 * 0.75h);
                     half sparkleMix = c1 * c2;
-                    half combined = lerp(webMix, sparkleMix, (half)_CausticsLayer2Blend);
-                    caustics = saturate(combined * (half)_CausticsContrast) * (half)_CausticsIntensity;
+                    caustics = saturate(lerp(webMix, sparkleMix, i.causticParams.w) * i.causticParams.z);
                 }
 
-                half radial = saturate((half)length(i.uv - 0.5) * 1.85h);
+                half2 uvCentered = (half2)i.uv - 0.5h;
+                half radialSq = dot(uvCentered, uvCentered);
+                half radial = saturate(radialSq * 2.8h);
                 half3 waterTint = lerp((half3)_ShallowColor.rgb, (half3)_DeepColor.rgb, radial * 0.45h);
                 half3 col = baseRgb * lerp(half3(1.0h, 1.0h, 1.0h), waterTint, 0.28h)
-                          + (half3)_CausticsColor.rgb * (caustics * (half)_CausticsColor.a);
+                          + (half3)_CausticsColor.rgb * caustics;
 
-                #ifdef _WATER_RIPPLES_ON
+                #if defined(_WATER_TAP_ON) || defined(_WATER_TRAIL_ON)
                 col = lerp(col, col * (half3)_DeepColor.rgb * 0.78h, saturate(totalTrough * 0.85h));
                 half crestAlpha = saturate(totalCrest) * 0.72h;
                 half3 crestHighlight = lerp(saturate(col + half3(0.28h, 0.34h, 0.36h)), (half3)_RippleCrestColor.rgb, 0.65h);
                 col = lerp(col, crestHighlight, crestAlpha);
                 #endif
 
-                if (_DangerPulse > 0.001)
-                {
-                    half rimMask = smoothstep(0.32h, 0.50h, (half)length(i.uv - 0.5));
-                    col = lerp(col, (half3)_DangerColor.rgb, rimMask * (half)_DangerPulse * 0.65h);
-                }
+                #ifdef _WATER_DANGER_ON
+                half rimMask = saturate((radialSq - 0.10h) * 6.67h);
+                col = lerp(col, (half3)_DangerColor.rgb, rimMask * (half)_DangerPulse * 0.65h);
+                #endif
 
-                return half4(saturate(col), tex.a) * (half4)i.color;
+                return half4(saturate(col), tex.a) * i.color;
             }
             ENDCG
         }

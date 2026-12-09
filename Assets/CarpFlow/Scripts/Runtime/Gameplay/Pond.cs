@@ -15,8 +15,9 @@ namespace CarpFlow.Gameplay
     public class Pond : MonoBehaviour
     {
         private static readonly int TapRipplesId = Shader.PropertyToID("_TapRipples");
-        private static readonly int SwipeTrailCountId = Shader.PropertyToID("_SwipeTrailCount");
-        private static readonly int SwipeTrailId = Shader.PropertyToID("_SwipeTrail");
+        private static readonly int SwipeSegCountId = Shader.PropertyToID("_SwipeSegCount");
+        private static readonly int SwipeSegAId = Shader.PropertyToID("_SwipeSegA");
+        private static readonly int SwipeSegABId = Shader.PropertyToID("_SwipeSegAB");
         private static readonly int TapBoundsId = Shader.PropertyToID("_TapBounds");
         private static readonly int TrailBoundsId = Shader.PropertyToID("_TrailBounds");
         private static readonly int WaterLutTexId = Shader.PropertyToID("_Water2DLutTex");
@@ -101,13 +102,18 @@ namespace CarpFlow.Gameplay
             public bool isStrokeStart; // true nếu là điểm đầu tiên của một nét kéo mới (không nối đoạn với điểm trước đó)
         }
 
+        private const int MaxTrailPoints = 8;
+        private const int MaxTrailSegments = 7;
+
         private readonly List<Fish> _fish = new();
         private readonly List<Fish> _crossed = new();
         private readonly List<float> _incomingAngles = new();
         private readonly List<IPondModifier> _modifiers = new();
         private readonly Vector4[] _tapRipples = new Vector4[4];
-        private readonly Vector4[] _swipeTrailShaderArray = new Vector4[16];
-        private readonly List<TrailPoint> _trailList = new(16);
+        private readonly Vector4[] _swipePointScratch = new Vector4[MaxTrailPoints];
+        private readonly Vector4[] _swipeSegA = new Vector4[MaxTrailSegments];
+        private readonly Vector4[] _swipeSegAB = new Vector4[MaxTrailSegments];
+        private readonly List<TrailPoint> _trailList = new(MaxTrailPoints);
         private int _nextTapRippleIndex;
         private bool _isDraggingTrail;
         private bool _hasPendingStrokeStart;
@@ -123,23 +129,48 @@ namespace CarpFlow.Gameplay
         private float[] _frontGapBuffer = new float[32];
         private bool _hasActiveTapRipples;
         private bool _waterShaderDirty = true;
+        private float _lastSentDangerPulse = -1f;
 
-        private const string WaterRipplesKeyword = "_WATER_RIPPLES_ON";
-        private static bool _waterRipplesKeywordActive;
+        private const string WaterTapKeyword = "_WATER_TAP_ON";
+        private const string WaterTrailKeyword = "_WATER_TRAIL_ON";
+        private const string WaterDangerKeyword = "_WATER_DANGER_ON";
+        private static bool _waterTapKeywordActive;
+        private static bool _waterTrailKeywordActive;
+        private static bool _waterDangerKeywordActive;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetWaterRipplesKeyword()
         {
-            _waterRipplesKeywordActive = false;
-            Shader.DisableKeyword(WaterRipplesKeyword);
+            _waterTapKeywordActive = false;
+            _waterTrailKeywordActive = false;
+            _waterDangerKeywordActive = false;
+            Shader.DisableKeyword(WaterTapKeyword);
+            Shader.DisableKeyword(WaterTrailKeyword);
+            Shader.DisableKeyword(WaterDangerKeyword);
         }
 
-        private static void SetWaterRipplesKeyword(bool active)
+        private static void SetWaterTapKeyword(bool active)
         {
-            if (_waterRipplesKeywordActive == active) return;
-            _waterRipplesKeywordActive = active;
-            if (active) Shader.EnableKeyword(WaterRipplesKeyword);
-            else Shader.DisableKeyword(WaterRipplesKeyword);
+            if (_waterTapKeywordActive == active) return;
+            _waterTapKeywordActive = active;
+            if (active) Shader.EnableKeyword(WaterTapKeyword);
+            else Shader.DisableKeyword(WaterTapKeyword);
+        }
+
+        private static void SetWaterTrailKeyword(bool active)
+        {
+            if (_waterTrailKeywordActive == active) return;
+            _waterTrailKeywordActive = active;
+            if (active) Shader.EnableKeyword(WaterTrailKeyword);
+            else Shader.DisableKeyword(WaterTrailKeyword);
+        }
+
+        private static void SetWaterDangerKeyword(bool active)
+        {
+            if (_waterDangerKeywordActive == active) return;
+            _waterDangerKeywordActive = active;
+            if (active) Shader.EnableKeyword(WaterDangerKeyword);
+            else Shader.DisableKeyword(WaterDangerKeyword);
         }
 
         public bool VisualsActive { get; set; } = true;
@@ -278,8 +309,13 @@ namespace CarpFlow.Gameplay
         {
             for (int i = 0; i < _tapRipples.Length; i++)
                 _tapRipples[i] = new Vector4(0f, 0f, 10f, 0f);
-            for (int i = 0; i < _swipeTrailShaderArray.Length; i++)
-                _swipeTrailShaderArray[i] = new Vector4(0f, 0f, 10f, 0f);
+            for (int i = 0; i < MaxTrailPoints; i++)
+                _swipePointScratch[i] = new Vector4(0f, 0f, 10f, 0f);
+            for (int i = 0; i < MaxTrailSegments; i++)
+            {
+                _swipeSegA[i] = Vector4.zero;
+                _swipeSegAB[i] = Vector4.zero;
+            }
             _trailList.Clear();
             _isDraggingTrail = false;
             _hasPendingStrokeStart = false;
@@ -366,7 +402,7 @@ namespace CarpFlow.Gameplay
                 if ((worldPos - _lastFingerWorldPos).sqrMagnitude < 0.00002f)
                     return;
 
-                while (_trailList.Count >= 16)
+                while (_trailList.Count >= MaxTrailPoints)
                     _trailList.RemoveAt(0);
 
                 _trailList.Add(new TrailPoint
@@ -406,10 +442,10 @@ namespace CarpFlow.Gameplay
                 isStrokeStart = false
             };
 
-            float minSpacing = Mathf.Max(0.06f, _trailNodeSpacing);
+            float minSpacing = Mathf.Max(0.18f, _trailNodeSpacing * 2f);
             if ((worldPos - prevNode.pos).sqrMagnitude >= minSpacing * minSpacing)
             {
-                if (_trailList.Count >= 16)
+                if (_trailList.Count >= MaxTrailPoints)
                     _trailList.RemoveAt(0);
 
                 _trailList.Add(new TrailPoint
@@ -582,7 +618,9 @@ namespace CarpFlow.Gameplay
 
         private void OnDisable()
         {
-            SetWaterRipplesKeyword(false);
+            SetWaterTapKeyword(false);
+            SetWaterTrailKeyword(false);
+            SetWaterDangerKeyword(false);
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.update -= OnEditorUpdate;
 #endif
@@ -712,8 +750,9 @@ namespace CarpFlow.Gameplay
             }
             _hasActiveTapRipples = anyTapRemaining;
 
+            bool tapPreviewActive = !anyRealTap && _previewTapTimer > 0f;
             // Khi kéo thanh trượt Tap Ripple trên Material Inspector -> Hiển thị sóng chạm mẫu trực tiếp trên hồ để căn chỉnh
-            if (!anyRealTap && _previewTapTimer > 0f)
+            if (tapPreviewActive)
             {
                 Vector2 center = _layout != null ? _layout.pondCenter : (Vector2)transform.position;
                 Vector2 samplePos = center + new Vector2(0f, -1.65f);
@@ -723,17 +762,21 @@ namespace CarpFlow.Gameplay
                 _tapRipples[0] = new Vector4(samplePos.x, samplePos.y, previewAge, rem * rem * fade);
             }
 
+            bool tapActive = anyTapRemaining || tapPreviewActive;
             float tapMinX = 1e9f, tapMinY = 1e9f, tapMaxX = -1e9f, tapMaxY = -1e9f;
-            float tapRad = Mathf.Max(0.1f, _tapRippleRadius);
-            for (int i = 0; i < _tapRipples.Length; i++)
+            if (tapActive)
             {
-                Vector4 rp = _tapRipples[i];
-                if (rp.w <= 0.001f) continue;
-                float rBound = 0.12f + rp.z * tapRad + 1.15f;
-                if (rp.x - rBound < tapMinX) tapMinX = rp.x - rBound;
-                if (rp.y - rBound < tapMinY) tapMinY = rp.y - rBound;
-                if (rp.x + rBound > tapMaxX) tapMaxX = rp.x + rBound;
-                if (rp.y + rBound > tapMaxY) tapMaxY = rp.y + rBound;
+                float effectiveTapRad = VisualsActive ? Mathf.Max(0.1f, _tapRippleRadius) : Mathf.Max(2.7f, _tapRippleRadius);
+                for (int i = 0; i < _tapRipples.Length; i++)
+                {
+                    Vector4 rp = _tapRipples[i];
+                    if (rp.w <= 0.001f) continue;
+                    float rBound = 0.12f + rp.z * effectiveTapRad + 0.65f;
+                    if (rp.x - rBound < tapMinX) tapMinX = rp.x - rBound;
+                    if (rp.y - rBound < tapMinY) tapMinY = rp.y - rBound;
+                    if (rp.x + rBound > tapMaxX) tapMaxX = rp.x + rBound;
+                    if (rp.y + rBound > tapMaxY) tapMaxY = rp.y + rBound;
+                }
             }
 
             float invTrailLife = 1f / Mathf.Max(0.1f, _trailLifetime);
@@ -751,7 +794,10 @@ namespace CarpFlow.Gameplay
                 }
             }
 
-            int activeTrailCount = Mathf.Min(_trailList.Count, 16);
+            int activeTrailCount = Mathf.Min(_trailList.Count, MaxTrailPoints);
+            int activeSegCount = 0;
+            float trMinX = 1e9f, trMinY = 1e9f, trMaxX = -1e9f, trMaxY = -1e9f;
+
             if (activeTrailCount >= 2)
             {
                 int i = 0;
@@ -773,77 +819,118 @@ namespace CarpFlow.Gameplay
                         float rem = Mathf.Clamp01(1f - pt.age);
                         float strength = rem * rem * tailFade;
                         float signedStrength = (j == strokeStart) ? -0.001f : Mathf.Max(0.002f, strength);
-                        _swipeTrailShaderArray[j] = new Vector4(pt.pos.x, pt.pos.y, pt.age, signedStrength);
+                        _swipePointScratch[j] = new Vector4(pt.pos.x, pt.pos.y, pt.age, signedStrength);
                     }
 
                     i = strokeEnd + 1;
-                }
-                for (int k = activeTrailCount; k < 16; k++)
-                {
-                    _swipeTrailShaderArray[k] = new Vector4(0f, 0f, 10f, 0f);
                 }
             }
             else if (_previewTrailTimer > 0f)
             {
                 // Khi kéo thanh trượt Trail trên Material Inspector -> Hiển thị vệt sóng mẫu trực tiếp trên hồ để căn chỉnh
-                activeTrailCount = 14;
+                activeTrailCount = MaxTrailPoints;
                 Vector2 center = _layout != null ? _layout.pondCenter : (Vector2)transform.position;
                 Vector2 radius = _layout != null ? _layout.ringRadius : new Vector2(2.35f, 2.35f);
                 float baseAngle = (float)(Time.realtimeSinceStartup * 110.0) % 360f;
                 float fade = Mathf.Clamp01(_previewTrailTimer * 2.5f);
-                for (int i = 0; i < 16; i++)
+                for (int i = 0; i < MaxTrailPoints; i++)
                 {
-                    if (i < activeTrailCount)
-                    {
-                        float norm = i / (float)(activeTrailCount - 1); // 0 = đuôi, 1 = đầu ngón tay
-                        float age = (1f - norm) * 0.92f;
-                        float angRad = (baseAngle - (1f - norm) * 68f) * Mathf.Deg2Rad;
-                        Vector2 p = center + new Vector2(Mathf.Cos(angRad) * radius.x, Mathf.Sin(angRad) * radius.y);
-                        float rem = 1f - age;
-                        float tailFade = Mathf.SmoothStep(0f, 0.38f, norm);
-                        float strength = rem * rem * fade * tailFade;
-                        _swipeTrailShaderArray[i] = new Vector4(p.x, p.y, age, i == 0 ? -0.001f : Mathf.Max(0.002f, strength));
-                    }
-                    else
-                    {
-                        _swipeTrailShaderArray[i] = new Vector4(0f, 0f, 10f, 0f);
-                    }
+                    float norm = i / (float)(activeTrailCount - 1); // 0 = đuôi, 1 = đầu ngón tay
+                    float age = (1f - norm) * 0.92f;
+                    float angRad = (baseAngle - (1f - norm) * 68f) * Mathf.Deg2Rad;
+                    Vector2 p = center + new Vector2(Mathf.Cos(angRad) * radius.x, Mathf.Sin(angRad) * radius.y);
+                    float rem = 1f - age;
+                    float tailFade = Mathf.SmoothStep(0f, 0.38f, norm);
+                    float strength = rem * rem * fade * tailFade;
+                    _swipePointScratch[i] = new Vector4(p.x, p.y, age, i == 0 ? -0.001f : Mathf.Max(0.002f, strength));
                 }
             }
             else
             {
                 activeTrailCount = 0;
-                for (int i = 0; i < 16; i++)
-                    _swipeTrailShaderArray[i] = new Vector4(0f, 0f, 10f, 0f);
             }
 
-            float trMinX = 1e9f, trMinY = 1e9f, trMaxX = -1e9f, trMaxY = -1e9f;
             if (activeTrailCount >= 2)
             {
-                for (int i = 0; i < activeTrailCount; i++)
+                float activeW = VisualsActive ? Mathf.Max(0.02f, _trailWidth) : 2.0f;
+                float activeS = VisualsActive ? Mathf.Max(0.05f, _trailSpread) : 2.0f;
+                int segLimit = Mathf.Min(activeTrailCount - 1, MaxTrailSegments);
+                bool hasLivePointList = _trailList.Count >= 2;
+                for (int k = 0; k < segLimit; k++)
                 {
-                    Vector4 pt = _swipeTrailShaderArray[i];
-                    if (pt.x < trMinX) trMinX = pt.x;
-                    if (pt.y < trMinY) trMinY = pt.y;
-                    if (pt.x > trMaxX) trMaxX = pt.x;
-                    if (pt.y > trMaxY) trMaxY = pt.y;
+                    Vector4 a = _swipePointScratch[k];
+                    Vector4 b = _swipePointScratch[k + 1];
+                    bool isStrokeBreak = (hasLivePointList && _trailList[k + 1].isStrokeStart) || b.w <= 0.001f;
+                    if (isStrokeBreak)
+                    {
+                        _swipeSegA[k] = Vector4.zero;
+                        _swipeSegAB[k] = Vector4.zero;
+                        continue;
+                    }
+
+                    Vector2 aPos = new Vector2(a.x, a.y);
+                    Vector2 bPos = new Vector2(b.x, b.y);
+                    Vector2 ab = bPos - aPos;
+                    float abLenSq = ab.sqrMagnitude;
+                    float invAbLenSq = abLenSq > 1e-6f ? (1f / abLenSq) : 0f;
+                    float midAge = Mathf.Clamp01(0.5f * (a.z + b.z));
+                    float midStr = Mathf.Clamp01(0.5f * (Mathf.Max(0f, a.w) + b.w));
+                    if (midStr <= 0.001f)
+                    {
+                        _swipeSegA[k] = Vector4.zero;
+                        _swipeSegAB[k] = Vector4.zero;
+                        continue;
+                    }
+
+                    _swipeSegA[k] = new Vector4(aPos.x, aPos.y, midAge, midStr);
+                    _swipeSegAB[k] = new Vector4(ab.x, ab.y, invAbLenSq, 0f);
+                    activeSegCount = k + 1;
+
+                    float segPad = Mathf.Clamp(activeW * (0.24f + midAge * activeS), 0.08f, 1.45f) * 1.32f;
+                    float minX = Mathf.Min(aPos.x, bPos.x) - segPad;
+                    float minY = Mathf.Min(aPos.y, bPos.y) - segPad;
+                    float maxX = Mathf.Max(aPos.x, bPos.x) + segPad;
+                    float maxY = Mathf.Max(aPos.y, bPos.y) + segPad;
+                    if (minX < trMinX) trMinX = minX;
+                    if (minY < trMinY) trMinY = minY;
+                    if (maxX > trMaxX) trMaxX = maxX;
+                    if (maxY > trMaxY) trMaxY = maxY;
                 }
-                float maxTrailHalfWidth = Mathf.Max(0.4f, Mathf.Max(0.02f, _trailWidth) * (0.24f + Mathf.Max(0.05f, _trailSpread)) * 1.55f);
-                trMinX -= maxTrailHalfWidth;
-                trMinY -= maxTrailHalfWidth;
-                trMaxX += maxTrailHalfWidth;
-                trMaxY += maxTrailHalfWidth;
             }
 
-            bool ripplesActive = _hasActiveTapRipples || activeTrailCount >= 2 || _previewTapTimer > 0f || _previewTrailTimer > 0f;
-            SetWaterRipplesKeyword(ripplesActive);
+            for (int k = activeSegCount; k < MaxTrailSegments; k++)
+            {
+                _swipeSegA[k] = Vector4.zero;
+                _swipeSegAB[k] = Vector4.zero;
+            }
 
-            Shader.SetGlobalVectorArray(TapRipplesId, _tapRipples);
-            Shader.SetGlobalInt(SwipeTrailCountId, activeTrailCount);
-            Shader.SetGlobalVectorArray(SwipeTrailId, _swipeTrailShaderArray);
-            Shader.SetGlobalVector(TapBoundsId, new Vector4(tapMinX, tapMinY, tapMaxX, tapMaxY));
-            Shader.SetGlobalVector(TrailBoundsId, new Vector4(trMinX, trMinY, trMaxX, trMaxY));
-            Shader.SetGlobalFloat(DangerPulseId, _dangerPulse);
+            bool trailActive = activeSegCount > 0;
+            bool dangerActive = _dangerPulse > 0.001f;
+
+            bool tapWasActive = _waterTapKeywordActive;
+            bool trailWasActive = _waterTrailKeywordActive;
+
+            SetWaterTapKeyword(tapActive);
+            SetWaterTrailKeyword(trailActive);
+            SetWaterDangerKeyword(dangerActive);
+
+            if (tapActive || tapWasActive)
+            {
+                Shader.SetGlobalVectorArray(TapRipplesId, _tapRipples);
+                Shader.SetGlobalVector(TapBoundsId, new Vector4(tapMinX, tapMinY, tapMaxX, tapMaxY));
+            }
+            if (trailActive || trailWasActive)
+            {
+                Shader.SetGlobalInt(SwipeSegCountId, activeSegCount);
+                Shader.SetGlobalVectorArray(SwipeSegAId, _swipeSegA);
+                Shader.SetGlobalVectorArray(SwipeSegABId, _swipeSegAB);
+                Shader.SetGlobalVector(TrailBoundsId, new Vector4(trMinX, trMinY, trMaxX, trMaxY));
+            }
+            if (!Mathf.Approximately(_lastSentDangerPulse, _dangerPulse))
+            {
+                _lastSentDangerPulse = _dangerPulse;
+                Shader.SetGlobalFloat(DangerPulseId, _dangerPulse);
+            }
         }
 
         private void Update()

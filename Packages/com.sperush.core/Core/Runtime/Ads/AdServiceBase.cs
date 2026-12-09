@@ -174,7 +174,7 @@ namespace Sperush
         }
 
         public bool IsBannerShowing => Provider != null && Provider.IsBannerShowing;
-        public float BannerHeight => Provider.BannerHeight;
+        public float BannerHeight => Provider != null ? Provider.BannerHeight : 0f;
 
         public void ShowBanner()
         {
