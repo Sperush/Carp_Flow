@@ -537,6 +537,8 @@ namespace Sperush.Advertisement.Admob
             !_bannerOnlyMode && RewardedAd.IsAdAvailable(_rewardedVideoId);
 
         Action _onRewardedClaimed;
+        bool _rewardedEarned;
+        bool _rewardedAdClosed;
 
         public void ShowRewardedVideo(Action onReceive)
         {
@@ -570,6 +572,8 @@ namespace Sperush.Advertisement.Admob
             }
 
             _onRewardedClaimed = onReceive;
+            _rewardedEarned = false;
+            _rewardedAdClosed = false;
             AdDebugger.Log("Calling ShowRewardedVideo for Admob");
             _rewardedAd.OnAdPaid += OnRewardedPaid;
             _rewardedAd.OnAdClicked += OnRewardedClicked;
@@ -581,6 +585,10 @@ namespace Sperush.Advertisement.Admob
 
         private void OnRewardedShowFailed(AdError errorInfo)
         {
+            _isFullScreenAdShowing = false;
+            _rewardedEarned = false;
+            _rewardedAdClosed = false;
+            _onRewardedClaimed = null;
             AdStatic.ClearFullScreenAdShowingFlag();
             TrackAdShowFailEvent(
                 _rewardedVideoId,
@@ -598,6 +606,8 @@ namespace Sperush.Advertisement.Admob
                 _rewardedVideoId,
                 EAdFormat.RewardedVideo,
                 _rewardedAd.GetResponseInfo().GetLoadedAdapterResponseInfo());
+            _rewardedAdClosed = true;
+            if (_rewardedEarned) DispatchRewardedClaim();
         }
 
         private void OnRewardedClicked()
@@ -633,9 +643,18 @@ namespace Sperush.Advertisement.Admob
         void OnRewardedClaim(Reward reward)
         {
             AdDebugger.Log($"User rewarded with {reward.Amount} {reward.Type}");
-            _onRewardedClaimed?.Invoke();
-            _onRewardedClaimed = null;
+            _rewardedEarned = true;
+            if (_rewardedAdClosed) DispatchRewardedClaim();
             // Handle the reward logic here
+        }
+
+        void DispatchRewardedClaim()
+        {
+            var cb = _onRewardedClaimed;
+            _onRewardedClaimed = null;
+            _rewardedEarned = false;
+            _rewardedAdClosed = false;
+            cb?.Invoke();
         }
 
         #endregion

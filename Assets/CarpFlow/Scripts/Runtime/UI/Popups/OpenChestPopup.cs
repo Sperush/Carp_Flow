@@ -183,6 +183,7 @@ namespace CarpFlow.UI
             _anim.Rebind();
             _anim.Update(0f);
             _anim.ResetTrigger(ClaimTrigger);
+            yield return null;
             _anim.SetTrigger(OpenTrigger);
             Services.Get<IFeedbackService>()?.Play(FeedbackId.SFX_META_CHEST_OPEN_SEQ);
 
@@ -197,7 +198,7 @@ namespace CarpFlow.UI
                 bool inOpen = info.shortNameHash == OpenState && !_anim.IsInTransition(0);
                 if (inOpen && itemList != null && itemList.activeInHierarchy && itemList.transform.localScale.x >= itemPeakScale) break;
                 if (inOpen && info.normalizedTime >= 1f) break;
-                t += Time.unscaledDeltaTime;
+                t += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
                 yield return null;
             }
 
@@ -393,7 +394,7 @@ namespace CarpFlow.UI
                 var info = _anim.GetCurrentAnimatorStateInfo(0);
                 if (info.shortNameHash != OpenState) left = true;
                 if (left && info.shortNameHash == IdleState) break;
-                t += Time.unscaledDeltaTime;
+                t += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
                 yield return null;
             }
 

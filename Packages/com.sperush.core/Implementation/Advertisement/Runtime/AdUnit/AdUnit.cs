@@ -154,8 +154,12 @@ namespace Sperush.Advertisement
             AdInfo = null;
         }
 
+        protected virtual void OnAdHidden() { }
+        protected virtual void OnAdDisplayFailed() { }
+
         void OnDisplayFailed(EAdFormat format, MaxSdkBase.ErrorInfo error, MaxSdkBase.AdInfo info)
         {
+            OnAdDisplayFailed();
             InvokeOnClose();
 
             // invoke show fail
@@ -166,8 +170,10 @@ namespace Sperush.Advertisement
 
         void OnHidden(EAdFormat format, MaxSdkBase.AdInfo info)
         {
+            State = EAdUnitState.Hidden;
             AdTrackMax.TrackAdShowEndEvent(format, info);
             InvokeOnClose();
+            OnAdHidden();
         }
 
         void OnClicked(EAdFormat format, MaxSdkBase.AdInfo info)

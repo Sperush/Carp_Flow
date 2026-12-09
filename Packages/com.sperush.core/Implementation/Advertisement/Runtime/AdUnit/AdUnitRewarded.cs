@@ -11,6 +11,8 @@ namespace Sperush.Advertisement
         protected override EAdFormat Format => EAdFormat.RewardedVideo;
         protected override bool IsReadyInternal => MaxSdk.IsRewardedAdReady(AdId);
         private Action _onReceived;
+        private bool _rewardEarned;
+        private bool _adHidden;
         
 #pragma warning disable CS0414 // Field is assigned but its value is never used
         private bool _isFirstLoad = true;
@@ -59,14 +61,38 @@ namespace Sperush.Advertisement
 
         internal void SetOnReceived(Action onReceived)
         {
+            _rewardEarned = false;
+            _adHidden = false;
             _onReceived = onReceived;
         }
 
         private void OnReceived(EAdFormat arg1, MaxSdkBase.Reward rewarded, MaxSdkBase.AdInfo adInfo)
         {
             AdDebugger.LogSilly("OnReceived: " + Identifier + "_" + AdId);
-            _onReceived?.Invoke();
+            _rewardEarned = true;
+            if (_adHidden) DispatchReward();
+        }
+
+        protected override void OnAdHidden()
+        {
+            _adHidden = true;
+            if (_rewardEarned) DispatchReward();
+        }
+
+        protected override void OnAdDisplayFailed()
+        {
+            _rewardEarned = false;
+            _adHidden = false;
             _onReceived = null;
+        }
+
+        private void DispatchReward()
+        {
+            var cb = _onReceived;
+            _onReceived = null;
+            _rewardEarned = false;
+            _adHidden = false;
+            cb?.Invoke();
         }
     }
 }
