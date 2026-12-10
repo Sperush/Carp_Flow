@@ -23,6 +23,10 @@ namespace CarpFlow.Core
         private float _lastAppOpenRealtime = float.NegativeInfinity;
         private bool _bannerDesired;
         private float _nextBannerRetryRealtime;
+        private float _cachedBannerHeightPx = -1f;
+        private float _nextBannerHeightQueryRealtime;
+        private int _cachedBannerScreenW;
+        private int _cachedBannerScreenH;
 
         private static System.Type _aoaType;
         private static System.Reflection.PropertyInfo _aoaInstanceProp;
@@ -72,15 +76,46 @@ namespace CarpFlow.Core
 
         public float InterstitialCooldownSeconds => Mathf.Max(0f, RemoteConfig.RemoteKeys.InterstitialCooldownSeconds.Value);
 
+        private void InvalidateBannerHeightCache()
+        {
+            _cachedBannerHeightPx = -1f;
+            _nextBannerHeightQueryRealtime = 0f;
+        }
+
         public float BannerHeightPx
         {
             get
             {
                 if (NoAds || !RemoteConfig.RemoteKeys.BannerEnabled.Value) return 0f;
                 var sdk = Sdk;
-                if (sdk == null || !sdk.IsBannerShowing) return 0f;
-                float reported = sdk.BannerHeight;
-                if (reported > 0f) return reported;
+                if (sdk == null || !sdk.IsBannerShowing)
+                {
+                    _cachedBannerHeightPx = -1f;
+                    return 0f;
+                }
+
+                if (Screen.width != _cachedBannerScreenW || Screen.height != _cachedBannerScreenH)
+                {
+                    _cachedBannerScreenW = Screen.width;
+                    _cachedBannerScreenH = Screen.height;
+                    _cachedBannerHeightPx = -1f;
+                    _nextBannerHeightQueryRealtime = 0f;
+                }
+
+                if (_cachedBannerHeightPx > 0f)
+                    return _cachedBannerHeightPx;
+
+                float now = Time.realtimeSinceStartup;
+                if (now >= _nextBannerHeightQueryRealtime)
+                {
+                    _nextBannerHeightQueryRealtime = now + 1.5f;
+                    float reported = sdk.BannerHeight;
+                    if (reported > 0f)
+                    {
+                        _cachedBannerHeightPx = reported;
+                        return reported;
+                    }
+                }
 
                 float density = Screen.dpi > 0f ? Mathf.Clamp(Screen.dpi / 160f, 1f, 4f) : Mathf.Max(1f, Screen.width / 360f);
                 float widthDp = Screen.width / density;
@@ -245,6 +280,7 @@ namespace CarpFlow.Core
         {
             _bannerDesired = true;
             _nextBannerRetryRealtime = Time.realtimeSinceStartup + 3f;
+            InvalidateBannerHeightCache();
             if (NoAds || !RemoteConfig.RemoteKeys.BannerEnabled.Value)
             {
                 Sdk?.HideBanner();
@@ -266,6 +302,7 @@ namespace CarpFlow.Core
         public void HideBanner()
         {
             _bannerDesired = false;
+            InvalidateBannerHeightCache();
             Sdk?.HideBanner();
         }
 

@@ -64,13 +64,13 @@ namespace Sperush.Advertisement.Admob
 
         int GetInterstitialBufferSize()
         {
-            var defaultBufferSize = 5;
+            var defaultBufferSize = 1;
             var remoteConfigValue = RemoteConfig.GetRemoteConfigData(
                 Const.InterstitialPreloadBufferSizeRemoteConfigKey,
                 defaultBufferSize.ToString());
             if (int.TryParse(remoteConfigValue, out var remoteConfigBufferSize))
             {
-                return remoteConfigBufferSize;
+                return Mathf.Clamp(remoteConfigBufferSize, 1, 2);
             }
 
             return defaultBufferSize;
@@ -78,13 +78,13 @@ namespace Sperush.Advertisement.Admob
 
         int GetRewardedVideoBufferSize()
         {
-            var defaultBufferSize = 5;
+            var defaultBufferSize = 1;
             var remoteConfigValue = RemoteConfig.GetRemoteConfigData(
                 Const.RewardedVideoPreloadBufferSizeRemoteConfigKey,
                 defaultBufferSize.ToString());
             if (int.TryParse(remoteConfigValue, out var remoteConfigBufferSize))
             {
-                return remoteConfigBufferSize;
+                return Mathf.Clamp(remoteConfigBufferSize, 1, 2);
             }
 
             return defaultBufferSize;
@@ -682,17 +682,17 @@ namespace Sperush.Advertisement.Admob
         void CreateBannerRefreshConfiguration()
         {
             var bannerRefreshTimeStr =
-                RemoteConfig.GetRemoteConfigData(Const.AdmobBannerRefreshRateRemoteConfigKey, "5");
-            int bannerRefreshRate = 5;
+                RemoteConfig.GetRemoteConfigData(Const.AdmobBannerRefreshRateRemoteConfigKey, "30");
+            int bannerRefreshRate = 30;
             if (int.TryParse(bannerRefreshTimeStr, out var remoteConfigBannerRefreshTime))
             {
-                bannerRefreshRate = remoteConfigBannerRefreshTime;
+                bannerRefreshRate = Mathf.Clamp(remoteConfigBannerRefreshTime, 15, 150);
             }
 
             _configuration = new BannerRefreshConfiguration
             {
                 // Customize the ads buffer size. 
-                AdsBufferSize = 4,
+                AdsBufferSize = 1,
                 // Set a default refresh rate. 
                 DefaultRefreshRateInSeconds = bannerRefreshRate,
             };
@@ -872,6 +872,7 @@ namespace Sperush.Advertisement.Admob
         {
             get
             {
+                if (_bannerSize.y > 0f) return _bannerSize.y;
                 if (_bannerView != null && !_bannerView.IsDestroyed)
                 {
                     try

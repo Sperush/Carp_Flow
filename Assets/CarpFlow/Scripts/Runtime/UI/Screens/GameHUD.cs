@@ -95,6 +95,7 @@ namespace CarpFlow.UI
         private int _lastLayoutScreenH;
         private Rect _lastLayoutSafeArea;
         private float _lastBannerHeightPx;
+        private float _nextLayoutPollRealtime;
         private float _levelElapsedSeconds;
         private int _lastTrackedAttempt = -1;
         private int _lastDifficultyBannerAttempt = -1;
@@ -322,6 +323,7 @@ namespace CarpFlow.UI
         protected override void OnShow()
         {
             base.OnShow();
+            _nextLayoutPollRealtime = 0f;
             if (boosterOverlay != null) boosterOverlay.SetActive(false);
             if (_boosterNotiObj != null) _boosterNotiObj.SetActive(false);
             Services.Get<AdService>()?.ShowBanner();
@@ -394,7 +396,8 @@ namespace CarpFlow.UI
             out float canvasHeight,
             out float uiScale,
             out float topHudNormalized,
-            out float bottomHudNormalized)
+            out float bottomHudNormalized,
+            float? bannerPxOverride = null)
         {
             int w = Mathf.Max(1, screenWidth);
             int h = Mathf.Max(1, screenHeight);
@@ -443,7 +446,7 @@ namespace CarpFlow.UI
             if (canvasWidth < 836f)
                 uiScale = Mathf.Min(uiScale, Mathf.Max(0.75f, (canvasWidth - 24f) / 812f));
 
-            float bannerPx = Application.isPlaying ? (Services.Get<AdService>()?.BannerHeightPx ?? 0f) : 0f;
+            float bannerPx = bannerPxOverride ?? (Application.isPlaying ? (Services.Get<AdService>()?.BannerHeightPx ?? 0f) : 0f);
             float bannerCanvas = bannerPx * pxToCanvas;
 
             float usedTop = topInsetCanvas * topSafeAreaWeight + Mathf.Max(0f, -topBarOffsetY) + topBarHeight * uiScale;
@@ -483,7 +486,8 @@ namespace CarpFlow.UI
             EvaluateResponsiveMetrics(
                 w, h, sa, wideThreshold,
                 out float topInsetCanvas, out float bottomInsetCanvas,
-                out float canvasHeight, out float uiScale, out _, out _);
+                out float canvasHeight, out float uiScale, out _, out _,
+                bannerPx);
 
             float bannerCanvas = bannerPx * (canvasHeight / h);
 
@@ -692,12 +696,22 @@ namespace CarpFlow.UI
 
         private void Update()
         {
-            var ads = Services.Get<AdService>();
-            if (IsVisible) ads?.TickBanner();
-            float bannerPx = ads?.BannerHeightPx ?? 0f;
-            if (Screen.width != _lastLayoutScreenW || Screen.height != _lastLayoutScreenH || Screen.safeArea != _lastLayoutSafeArea || !Mathf.Approximately(bannerPx, _lastBannerHeightPx))
+            bool sizeChanged = Screen.width != _lastLayoutScreenW || Screen.height != _lastLayoutScreenH;
+            if (sizeChanged)
             {
                 ApplyResponsiveLayout();
+                _nextLayoutPollRealtime = Time.unscaledTime + 0.5f;
+            }
+            else if (Time.unscaledTime >= _nextLayoutPollRealtime)
+            {
+                _nextLayoutPollRealtime = Time.unscaledTime + 0.5f;
+                var ads = Services.Get<AdService>();
+                if (IsVisible) ads?.TickBanner();
+                float bannerPx = ads?.BannerHeightPx ?? 0f;
+                if (Screen.safeArea != _lastLayoutSafeArea || !Mathf.Approximately(bannerPx, _lastBannerHeightPx))
+                {
+                    ApplyResponsiveLayout();
+                }
             }
             var ctrl = GetCtrl();
             if (IsVisible && ctrl != null)

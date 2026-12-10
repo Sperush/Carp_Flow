@@ -25,6 +25,10 @@ namespace Sperush.Advertisement
 #if SPERUSH_AMAZON_APS
         AmazonApsSetting AmazonApsSetting => AmazonApsSetting.Instance;
 #endif
+        float _cachedHeightPx;
+        int _cachedScreenW;
+        int _cachedScreenH;
+
         public float GetHeigh
         {
             get
@@ -35,9 +39,18 @@ namespace Sperush.Advertisement
 #endif
 
 #pragma warning disable CS0162 // Unreachable code detected
+                if (_cachedHeightPx > 0f && Screen.width == _cachedScreenW && Screen.height == _cachedScreenH)
+                    return _cachedHeightPx;
+
                 var heightDp = MaxSdkUtils.GetAdaptiveBannerHeight();
                 var density = MaxSdkUtils.GetScreenDensity();
                 var heightPx = heightDp * density;
+                if (heightPx > 0f)
+                {
+                    _cachedHeightPx = heightPx;
+                    _cachedScreenW = Screen.width;
+                    _cachedScreenH = Screen.height;
+                }
 
                 return heightPx;
 #pragma warning restore CS0162 // Unreachable code detected

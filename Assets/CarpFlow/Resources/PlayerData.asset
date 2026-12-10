@@ -30,8 +30,8 @@ MonoBehaviour:
   noAds: 0
   rated: 0
   languageCode: en
-  themeId: 
-  lastCatalogDefaultThemeId: 
+  themeId: christmas
+  lastCatalogDefaultThemeId: christmas
   soundPackId: cartoon_boing_comedy
   unlockedSoundPackIds:
   - samurai_taiko_epic
@@ -101,7 +101,7 @@ MonoBehaviour:
   levelsWon: 0
   levelsPlayedSinceInterstitial: 0
   levelBestStars: 
-  lastSeenFeatureUnlockLevel: 3
+  lastSeenFeatureUnlockLevel: 1
   challengeStage: 1
   challengeBestStars: 0000000000000000000000000000000000000000
   challengeChestClaimed: 0
@@ -154,5 +154,5 @@ MonoBehaviour:
   soundTrialHistoryCounts: 
   _vipReceiptOverride: 0
   _debugUnlimitedWallet: 0
-  _monotonicSaveSeq: 15
-  _lastTrustedUtcTicks: 639323922416036772
+  _monotonicSaveSeq: 27
+  _lastTrustedUtcTicks: 639324081718373758

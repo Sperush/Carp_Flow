@@ -142,13 +142,18 @@ namespace GoogleMobileAds.BannerRefresh
         public void Destroy()
         {
             IsDestroyed = true;
+            _isTimerRunning = false;
             if(_failedToken != null)
             {
                 _failedToken.Cancel();
+                _failedToken.Dispose();
+                _failedToken = null;
             }
             if(_rotateToken != null)
             {
                 _rotateToken.Cancel();
+                _rotateToken.Dispose();
+                _rotateToken = null;
             }
             foreach(var banner in _bannersAll)
             {
@@ -272,6 +277,13 @@ namespace GoogleMobileAds.BannerRefresh
         public void Hide()
         {
             _isBannerVisible = false;
+            _isTimerRunning = false;
+            if (_rotateToken != null)
+            {
+                _rotateToken.Cancel();
+                _rotateToken.Dispose();
+                _rotateToken = new CancellationTokenSource();
+            }
             if (_currentBanner != null)
             {
                 _currentBanner.Hide();
@@ -490,7 +502,7 @@ namespace GoogleMobileAds.BannerRefresh
         {
             try
             {
-                if (_currentBanner == null)
+                if (!_isBannerVisible || _currentBanner == null)
                 {
                     #if DEBUG
                     Debug.LogWarning("BannerRefreshView.TryStartRotateTimer no banner visible.");
@@ -531,10 +543,12 @@ namespace GoogleMobileAds.BannerRefresh
                 Debug.LogWarning($"BannerRefreshView.TryStartRotateTimer adapter: {adSourceId} refreshRate: {refreshRate}");
                 #endif
                 
-                await Task.Delay(TimeSpan.FromSeconds(refreshRate), _rotateToken.Token);
+                var token = _rotateToken != null ? _rotateToken.Token : CancellationToken.None;
+                await Task.Delay(TimeSpan.FromSeconds(refreshRate), token);
                
-                if(IsDestroyedOrStopped())
+                if(IsDestroyedOrStopped() || !_isBannerVisible || token.IsCancellationRequested)
                 {
+                    _isTimerRunning = false;
                     return;
                 }
                 _isTimerRunning = false;
@@ -542,9 +556,11 @@ namespace GoogleMobileAds.BannerRefresh
             }
             catch (TaskCanceledException)
             {
+                _isTimerRunning = false;
             }
             catch (Exception ex)
             {
+                _isTimerRunning = false;
                 Debug.LogError($"BannerRefreshView.TryStartRotateTimer error: {ex}");
             }
         }
