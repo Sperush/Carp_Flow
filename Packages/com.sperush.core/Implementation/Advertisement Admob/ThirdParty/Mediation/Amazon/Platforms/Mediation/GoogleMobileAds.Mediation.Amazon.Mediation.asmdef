@@ -6,11 +6,7 @@
         "GoogleMobileAds.Mediation.Amazon.Android",
         "GoogleMobileAds.Mediation.Amazon.iOS"
     ],
-    "includePlatforms": [
-        "Android",
-        "iOS",
-        "Editor"
-    ],
+    "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,

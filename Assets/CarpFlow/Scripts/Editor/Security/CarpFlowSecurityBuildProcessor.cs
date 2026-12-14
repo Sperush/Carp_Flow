@@ -30,6 +30,7 @@ namespace CarpFlow.SecurityTools
         private const string TempBundleBuildDir = "Temp/CarpFlowSpriteVaultBuild";
 
         private static bool _isPrepared;
+        private static string[] _activeBuildScenes;
 
         [Serializable]
         private class BackupEntry
@@ -66,6 +67,45 @@ namespace CarpFlow.SecurityTools
                 || norm.StartsWith("Assets/CarpFlow/Art/Themes_V4/", StringComparison.OrdinalIgnoreCase);
         }
 
+        public static bool IsLevelToolOnlyBuild(string[] scenes)
+        {
+            const string LevelToolPrefix = "Assets/CarpFlow_LevelTool/";
+
+            if (scenes != null && scenes.Length > 0)
+            {
+                bool hasAnyScene = false;
+                for (int i = 0; i < scenes.Length; i++)
+                {
+                    string scenePath = scenes[i];
+                    if (string.IsNullOrEmpty(scenePath)) continue;
+                    hasAnyScene = true;
+                    string norm = scenePath.Replace('\\', '/');
+                    if (!norm.StartsWith(LevelToolPrefix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return false;
+                    }
+                }
+                return hasAnyScene;
+            }
+
+            EditorBuildSettingsScene[] settingsScenes = EditorBuildSettings.scenes;
+            if (settingsScenes == null || settingsScenes.Length == 0) return false;
+
+            bool hasEnabledScene = false;
+            for (int i = 0; i < settingsScenes.Length; i++)
+            {
+                EditorBuildSettingsScene s = settingsScenes[i];
+                if (s == null || !s.enabled || string.IsNullOrEmpty(s.path)) continue;
+                hasEnabledScene = true;
+                string norm = s.path.Replace('\\', '/');
+                if (!norm.StartsWith(LevelToolPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+            }
+            return hasEnabledScene;
+        }
+
         static CarpFlowSecurityBuildProcessor()
         {
             BuildPlayerWindow.RegisterBuildPlayerHandler(OnBuildPlayerWindow);
@@ -89,7 +129,7 @@ namespace CarpFlow.SecurityTools
         {
             if (!_isPrepared)
             {
-                PrepareBuildInternal(report.summary.platform, report.summary.options, allowAssetBundleBuild: false);
+                PrepareBuildInternal(report.summary.platform, report.summary.options, allowAssetBundleBuild: false, scenes: _activeBuildScenes);
             }
         }
 
@@ -100,29 +140,48 @@ namespace CarpFlow.SecurityTools
 
         private static void OnBuildPlayerWindow(BuildPlayerOptions options)
         {
+            _activeBuildScenes = options.scenes;
             try
             {
-                PreparePreBuild(options.target, options.options);
+                PreparePreBuild(options.target, options.options, options.scenes);
                 BuildPlayerWindow.DefaultBuildMethods.BuildPlayer(options);
             }
             finally
             {
-                CleanupPostBuild();
+                try
+                {
+                    CleanupPostBuild();
+                }
+                finally
+                {
+                    _activeBuildScenes = null;
+                }
             }
         }
 
         public static void PreparePreBuild(BuildTarget target, BuildOptions options)
         {
-            PrepareBuildInternal(target, options, allowAssetBundleBuild: true);
+            PreparePreBuild(target, options, scenes: null);
         }
 
-        private static void PrepareBuildInternal(BuildTarget target, BuildOptions options, bool allowAssetBundleBuild)
+        public static void PreparePreBuild(BuildTarget target, BuildOptions options, string[] scenes)
+        {
+            PrepareBuildInternal(target, options, allowAssetBundleBuild: true, scenes: scenes);
+        }
+
+        private static void PrepareBuildInternal(BuildTarget target, BuildOptions options, bool allowAssetBundleBuild, string[] scenes = null)
         {
             if (_isPrepared) return;
 
             if ((options & BuildOptions.Development) != 0)
             {
                 Debug.Log("[CarpFlow Security] Development build detected — skipping release vault poisoning/scrambling.");
+                return;
+            }
+
+            if (IsLevelToolOnlyBuild(scenes ?? _activeBuildScenes))
+            {
+                Debug.Log("[CarpFlow Security] Level Tool build detected — skipping release vault poisoning/scrambling.");
                 return;
             }
 
