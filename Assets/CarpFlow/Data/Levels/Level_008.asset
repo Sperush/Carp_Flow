@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Level_008
   m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.LevelDefinition
   levelNumber: 8
-  difficulty: 1
+  difficulty: 0
   pondCapacity: 12
   slotCount: 3
   tasks:
@@ -67,145 +67,215 @@ MonoBehaviour:
         a: 1
         b: 1
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 1
         b: 1
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 2
         b: 2
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 0
         b: 0
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 0
         b: 0
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 4
         b: 4
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 4
         b: 4
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 0
         b: 0
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 4
         b: 4
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     caveCount: 0
     bambooTask: -1
+    jadeSluiceState: 0
   - fish:
     - color:
         a: 1
         b: 1
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 3
         b: 3
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 3
         b: 3
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 0
         b: 0
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 3
         b: 3
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 1
         b: 1
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 2
         b: 2
       cloud: 1
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 2
         b: 2
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     caveCount: 0
     bambooTask: -1
+    jadeSluiceState: 0
   - fish:
     - color:
         a: 1
         b: 1
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 3
         b: 3
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 3
         b: 3
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 0
         b: 0
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 3
         b: 3
       cloud: 1
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 4
         b: 4
       cloud: 1
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 0
         b: 0
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 0
         b: 0
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     caveCount: 0
     bambooTask: -1
+    jadeSluiceState: 0
   - fish:
     - color:
         a: 2
         b: 2
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 2
         b: 2
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 2
         b: 2
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 0
         b: 0
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 4
         b: 4
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 1
         b: 1
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 0
         b: 0
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     - color:
         a: 4
         b: 4
       cloud: 0
+      magneticSchoolCount: 0
+      resonanceBubble: 0
     caveCount: 0
     bambooTask: -1
+    jadeSluiceState: 0
   rewardGems: 8
   designNote: Progression V5 Normal | Mono:5 BiKinds:0
   gen:
@@ -215,13 +285,16 @@ MonoBehaviour:
     lanes: 4
     monoColors: 5
     biColorKinds: 0
-    biColorShare: 0.0
+    biColorShare: 0
     taskMin: 3
     taskMax: 3
-    noise: 1.0
+    noise: 1
     maxWait: 8
     clouds: 3
     caves: 0
     caveSize: 0
     bamboos: 0
+    magneticSchools: 0
+    jadeSluices: 0
+    resonanceBubbles: 0
     capacity: 12

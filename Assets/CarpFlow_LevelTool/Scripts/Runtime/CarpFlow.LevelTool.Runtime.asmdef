@@ -1,0 +1,19 @@
+{
+    "name": "CarpFlow.LevelTool.Runtime",
+    "rootNamespace": "CarpFlow.LevelTool",
+    "references": [
+        "CarpFlow.Runtime",
+        "Unity.TextMeshPro",
+        "SFB",
+        "DOTween.Modules"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

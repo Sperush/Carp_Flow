@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Level_117
   m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.LevelDefinition
   levelNumber: 117
-  difficulty: 1
+  difficulty: 0
   pondCapacity: 13
   slotCount: 3
   tasks:

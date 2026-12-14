@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carp Flow: Nhập Target WinRate - Tự động tạo 1 Level</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--background, #FAF9F7);
+      color: var(--foreground, #1C1917);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .cf-card {
+      background: var(--card, #FFFFFF);
+      color: var(--card-foreground, #1C1917);
+      border: 1px solid var(--border, #E7E5E4);
+      border-radius: 16px;
+    }
+    .cf-sub {
+      background: var(--muted, #F5F5F4);
+      border: 1px solid var(--border, #E7E5E4);
+      border-radius: 12px;
+    }
+    .cf-btn {
+      border: 1px solid var(--border, #D6D3D1);
+      background: var(--card, #FFFFFF);
+      color: var(--foreground, #1C1917);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 140ms ease, transform 120ms ease;
+    }
+    .cf-btn:hover { opacity: 0.86; }
+    .cf-btn-active {
+      background: #1C1917;
+      color: #FAF9F7;
+      border-color: #1C1917;
+    }
+    .cf-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    input[type="range"] {
+      accent-color: #B45309;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="max-w-6xl mx-auto space-y-3.5">
+
+    <!-- Top Control Bar -->
+    <div class="cf-card p-3.5 flex flex-col gap-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Carp Flow: Cấu hình Đầu vào (Inspector / Blueprint) → Tự động tạo 1 Level</h1>
+          <div class="flex flex-wrap items-center gap-1.5 mt-2">
+            <button class="cf-btn tier-btn" data-tier="Bonus">Bonus (97%)</button>
+            <button class="cf-btn tier-btn" data-tier="Normal">Normal (88%)</button>
+            <button class="cf-btn tier-btn" data-tier="Hard">Hard (60%)</button>
+            <button class="cf-btn tier-btn cf-btn-active" data-tier="SuperHard">SuperHard (34%)</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="cf-sub px-3 py-1.5 flex items-center gap-2.5">
+            <span class="text-xs font-bold">Target WR:</span>
+            <input id="slTargetWR" type="range" min="30" max="100" step="1" value="34" class="w-24 sm:w-28" />
+            <span id="txtSliderWR" class="cf-mono text-sm font-extrabold" style="color:#6B21A8;">34%</span>
+          </div>
+          <div class="cf-sub px-3 py-1.5 flex items-center gap-2.5">
+            <span class="text-xs font-bold">Số cá:</span>
+            <input id="slFishCount" type="range" min="12" max="96" step="3" value="96" class="w-24 sm:w-28" />
+            <span id="txtSliderFish" class="cf-mono text-sm font-extrabold">96</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnPlay" class="cf-btn cf-btn-active">Tạm dừng</button>
+            <button id="btnStep" class="cf-btn">Bước tiếp</button>
+            <button id="btnRestart" class="cf-btn">Chạy lại</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Live Animated Canvas -->
+    <div class="cf-card p-2.5 sm:p-3">
+      <canvas id="flowCanvas" class="w-full block rounded-xl cursor-pointer" style="height: 540px;"></canvas>
+    </div>
+
+    <!-- Phase Jump Bar + 1-Line Narrator -->
+    <div class="cf-card p-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+      <div class="flex items-center gap-2">
+        <span id="phasePill" class="px-2.5 py-1 rounded-full text-xs font-bold" style="background:#F3E8FF;color:#6B21A8;">Pha 1 / 6</span>
+        <span id="narratorTxt" class="text-xs sm:text-sm font-semibold">Đầu vào chỉ nhận Loại Level và Target WinRate (34%).</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1">
+        <button class="cf-btn ph-btn cf-btn-active" data-ph="1">Đầu vào</button>
+        <button class="cf-btn ph-btn" data-ph="2">Bước 1: Seed &amp; Màu</button>
+        <button class="cf-btn ph-btn" data-ph="3">Bước 2: Nhịp &amp; Làn</button>
+        <button class="cf-btn ph-btn" data-ph="4">Bước 3: 50 Bot &amp; Lặp</button>
+        <button class="cf-btn ph-btn" data-ph="6">Đầu ra: 1 Level</button>
+      </div>
+    </div>
+
+    <!-- Collapsed C# Reference Drawer -->
+    <details class="cf-card p-3.5">
+      <summary class="text-xs font-bold cursor-pointer select-none opacity-80">
+        Chi tiết kỹ thuật C# (nhấn để mở)
+      </summary>
+      <div class="mt-3 pt-3 border-t grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs" style="border-color:var(--border,#E7E5E4);">
+        <div class="cf-sub p-3 space-y-1">
+          <div class="font-bold">1. Nhóm Đầu vào cố định (<span class="cf-mono">LevelGenParams</span> + <span class="cf-mono">Target WR</span>)</div>
+          <div class="opacity-80">Designer có thể bấm 1 nút <b>Blueprint V5</b> hoặc <b>set tay trong Inspector</b>: <span class="cf-mono">Target WR</span>, khung bàn (<span class="cf-mono">fishCount, lanes, slots, capacity</span>), bảng màu (<span class="cf-mono">monoColors, biColorKinds, biColorShare</span>) và chướng ngại (<span class="cf-mono">clouds, caves, bamboos, magneticSchools</span>).</div>
+        </div>
+        <div class="cf-sub p-3 space-y-1">
+          <div class="font-bold">2. Nhóm Auto-Tune tự dò (<span class="cf-mono">RegenerateInternal</span>)</div>
+          <div class="opacity-80">Sau khi bấm <b>Auto-Tune Theo Target WR</b>, hệ thống giữ nguyên các thông số cố định trên và tự dò 4 biến: <span class="cf-mono">seed</span> (<span class="cf-mono">base + attempt×29 + 7</span>), <span class="cf-mono">noise</span> (<span class="cf-mono">+0.08 / -0.09</span>), <span class="cf-mono">maxWait</span> (<span class="cf-mono">±1</span>), và nới <span class="cf-mono">capacity +1</span> nếu kẹt.</div>
+        </div>
+        <div class="cf-sub p-3 space-y-1">
+          <div class="font-bold">3. Sinh màn &amp; Lọc màu (<span class="cf-mono">LevelGenerator.cs</span>)</div>
+          <div class="opacity-80">Dùng <span class="cf-mono">System.Random(seed)</span> sinh thuyền, lọc màu CIE L*a*b* (<span class="cf-mono">ΔE ≥ 22</span>), mô phỏng cửa sổ căng thẳng <span class="cf-mono">0.3 ≤ t &lt; 0.9</span> rồi rải cá vào 3-4 làn.</div>
+        </div>
+        <div class="cf-sub p-3 space-y-1">
+          <div class="font-bold">4. Đầu ra hoàn chỉnh (<span class="cf-mono">Level_xxx.asset</span>)</div>
+          <div class="opacity-80">Khi 50 lượt SmartBot đạt sai số tối đa <span class="cf-mono">3%</span> so với <span class="cf-mono">Target WR</span> và có lời giải 100%, hệ thống khóa Seed cuối và lưu asset.</div>
+        </div>
+      </div>
+    </details>
+
+  </div>
+
+  <script>
+    (function () {
+      const TIERS = {
+        Bonus: {
+          name: "Bonus", lv: 25, targetWR: 97, seed1: 204925, seed2: 204925,
+          fish: 36, lanes: 3, slots: 4, cap: 12, mono: 5, biKinds: 2, bi: 20, noise1: 0.35, noise2: 0.35, peak: 16.7,
+          wins1: 50, wr1: 100.0, wins2: 50, wr2: 100.0, needsLoop: false,
+          obs1: "0 Mây · 0 Hang", obs2: "0 Tre · 0 Nam châm",
+          obstacles: ["Không chướng ngại"], colKey: "green"
+        },
+        Normal: {
+          name: "Normal", lv: 51, targetWR: 88, seed1: 210185, seed2: 210221,
+          fish: 69, lanes: 4, slots: 3, cap: 13, mono: 7, biKinds: 8, bi: 39, noise1: 0.63, noise2: 0.71, peak: 88.7,
+          wins1: 47, wr1: 94.0, wins2: 44, wr2: 88.5, needsLoop: true,
+          obs1: "12 Mây · 1 Hang (5 cá)", obs2: "0 Tre · 0 Nam châm",
+          obstacles: ["12 Mây", "1 Hang"], colKey: "amber"
+        },
+        Hard: {
+          name: "Hard", lv: 43, targetWR: 60, seed1: 209225, seed2: 209261,
+          fish: 63, lanes: 4, slots: 2, cap: 11, mono: 7, biKinds: 6, bi: 46, noise1: 0.65, noise2: 0.73, peak: 92.6,
+          wins1: 37, wr1: 74.0, wins2: 30, wr2: 59.5, needsLoop: true,
+          obs1: "13 Mây · 1 Hang (5 cá)", obs2: "1 Tre · 2 Nam châm",
+          obstacles: ["13 Mây", "1 Hang", "1 Tre", "2 Nam châm"], colKey: "crimson"
+        },
+        SuperHard: {
+          name: "SuperHard", lv: 120, targetWR: 34, seed1: 223930, seed2: 223966,
+          fish: 96, lanes: 4, slots: 2, cap: 11, mono: 7, biKinds: 21, bi: 70, noise1: 0.62, noise2: 0.70, peak: 97.2,
+          wins1: 25, wr1: 50.0, wins2: 16, wr2: 32.5, needsLoop: true,
+          obs1: "20 Mây · 2 Hang (5 cá)", obs2: "2 Tre · 2 Nam châm",
+          obstacles: ["20 Mây", "2 Hang", "2 Tre", "2 Nam châm"], colKey: "purple"
+        }
+      };
+
+      const FISH = ["#DC2626", "#EAB308", "#EA580C", "#16A34A", "#1D4ED8", "#7E22CE", "#DB2777"];
+
+      const state = {
+        tierKey: "SuperHard",
+        customTargetWR: 34,
+        customFish: 96,
+        phase: 1, // 1..6
+        u: 0,
+        playing: true,
+        lastTs: 0,
+        globalTime: 0
+      };
+
+      function getPal() {
+        const bg = getComputedStyle(document.body).backgroundColor || "rgb(250,249,247)";
+        const m = bg.match(/\d+/g);
+        const dark = m && m.length >= 3 && (0.2126 * (+m[0]) + 0.7152 * (+m[1]) + 0.0722 * (+m[2])) < 120;
+        return {
+          dark,
+          bg: dark ? "#1C1917" : "#FAF9F7",
+          card: dark ? "#292524" : "#FFFFFF",
+          sub: dark ? "#262322" : "#F5F5F4",
+          border: dark ? "#44403C" : "#D6D3D1",
+          ink: dark ? "#F5F5F4" : "#1C1917",
+          muted: dark ? "#A8A29E" : "#57534E",
+          amber: "#B45309",   amberBg: dark ? "#451A03" : "#FEF3C7",
+          green: "#166534",   greenBg: dark ? "#052E16" : "#DCFCE7",
+          crimson: "#991B1B", crimsonBg: dark ? "#450A0A" : "#FEE2E2",
+          purple: "#6B21A8",  purpleBg: dark ? "#3B0764" : "#F3E8FF"
+        };
+      }
+
+      const canvas = document.getElementById("flowCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const r = canvas.getBoundingClientRect();
+        canvas.width = Math.max(640, Math.floor(r.width * dpr));
+        canvas.height = Math.max(400, Math.floor(r.height * dpr));
+      }
+
+      function rr(x, y, w, h, r, fill, stroke, lw) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+      }
+
+      function arrowLine(pts, col, lw) {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = lw || 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.stroke();
+        const a = pts[pts.length - 2], b = pts[pts.length - 1];
+        const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(b[0], b[1]);
+        ctx.lineTo(b[0] - 10 * Math.cos(ang - 0.5), b[1] - 10 * Math.sin(ang - 0.5));
+        ctx.lineTo(b[0] - 10 * Math.cos(ang + 0.5), b[1] - 10 * Math.sin(ang + 0.5));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function lerpPts(pts, u) {
+        let total = 0;
+        const lens = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const d = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+          lens.push(d); total += d;
+        }
+        let target = Math.max(0, Math.min(1, u)) * total;
+        for (let i = 0; i < lens.length; i++) {
+          if (target <= lens[i] || i === lens.length - 1) {
+            const f = lens[i] > 0 ? target / lens[i] : 0;
+            return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f];
+          }
+          target -= lens[i];
+        }
+        return pts[0];
+      }
+
+      function tierColors(p, key) {
+        if (key === "Bonus") return { fg: p.green, bg: p.greenBg };
+        if (key === "Normal") return { fg: p.amber, bg: p.amberBg };
+        if (key === "Hard") return { fg: p.crimson, bg: p.crimsonBg };
+        return { fg: p.purple, bg: p.purpleBg };
+      }
+
+      function drawScene() {
+        const cw = canvas.width, ch = canvas.height;
+        const sx = cw / 1280, sy = ch / 620;
+        ctx.setTransform(sx, 0, 0, sy, 0, 0);
+
+        const p = getPal();
+        const t = TIERS[state.tierKey];
+        const tc = tierColors(p, state.tierKey);
+        const ph = state.phase;
+        const u = state.u;
+        const afterLoop = ph >= 5 || !t.needsLoop;
+        const isLoop = ph === 4 && t.needsLoop;
+
+        ctx.fillStyle = p.bg;
+        ctx.fillRect(0, 0, 1280, 620);
+
+        // 1. LEFT COLUMN: INPUT (x: 20..250, y: 18..574)
+        rr(20, 18, 230, 556, 16, ph === 1 ? tc.bg : p.card, ph === 1 ? tc.fg : p.border, ph === 1 ? 2.5 : 1.5);
+        rr(34, 30, 202, 30, 9, tc.bg);
+        ctx.fillStyle = tc.fg; ctx.font = "bold 13px sans-serif";
+        ctx.fillText("1. ĐẦU VÀO", 94, 50);
+
+        ctx.fillStyle = p.muted; ctx.font = "11px sans-serif";
+        ctx.fillText("Set tay / Blueprint V5", 72, 76);
+
+        // Card 1: Live Target WR Gauge (y: 86..206)
+        rr(34, 86, 202, 120, 11, p.sub, p.border, 1);
+        ctx.fillStyle = p.muted; ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Target WR · Level " + t.lv + " (" + t.name + ")", 46, 106);
+        const gaugeVal = ph === 1 ? Math.round(state.customTargetWR * Math.min(1, u * 1.4 + 0.2)) : state.customTargetWR;
+        ctx.fillStyle = tc.fg; ctx.font = "bold 32px monospace";
+        ctx.fillText(gaugeVal + "%", 46, 146);
+        rr(46, 162, 178, 10, 5, p.border);
+        const fillW = Math.max(10, Math.round(178 * (gaugeVal / 100)));
+        rr(46, 162, fillW, 10, 5, tc.fg);
+        ctx.fillStyle = p.muted; ctx.font = "11px sans-serif";
+        ctx.fillText("Sai số cho phép: ±3%", 46, 192);
+
+        // Card 2: Khung ban (y: 218..312)
+        rr(34, 218, 202, 94, 11, p.sub, p.border, 1);
+        ctx.fillStyle = p.ink; ctx.font = "bold 12px sans-serif";
+        ctx.fillText("Khung bàn (Set tay / gen)", 46, 238);
+        ctx.fillStyle = tc.fg; ctx.font = "bold 16px monospace";
+        ctx.fillText(state.customFish + " cá · " + t.lanes + " làn · " + t.slots + " slot", 46, 266);
+        ctx.fillStyle = p.muted; ctx.font = "11px sans-serif";
+        ctx.fillText("Hồ gốc: " + t.cap + " ô · Thuyền: 3 cá", 46, 294);
+
+        // Card 3: Bang mau (y: 324..418)
+        rr(34, 324, 202, 94, 11, p.sub, p.border, 1);
+        ctx.fillStyle = p.ink; ctx.font = "bold 12px sans-serif";
+        ctx.fillText("Bảng màu (Mono + Song sắc)", 46, 344);
+        ctx.fillStyle = p.ink; ctx.font = "bold 13px sans-serif";
+        ctx.fillText(t.mono + " đơn sắc · " + t.biKinds + " loại 2 màu", 46, 372);
+        ctx.fillStyle = p.muted; ctx.font = "11px sans-serif";
+        ctx.fillText("Tỷ lệ cá 2 màu: " + t.bi + "%", 46, 398);
+
+        // Card 4: Chuong ngai (y: 430..532)
+        rr(34, 430, 202, 102, 11, p.sub, p.border, 1);
+        ctx.fillStyle = p.ink; ctx.font = "bold 12px sans-serif";
+        ctx.fillText("Chướng ngại vật", 46, 452);
+        ctx.fillStyle = t.name === "Bonus" ? p.green : p.ink;
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(t.obs1, 46, 480);
+        ctx.fillStyle = p.muted; ctx.font = "12px sans-serif";
+        ctx.fillText(t.obs2, 46, 506);
+
+        ctx.fillStyle = p.muted; ctx.font = "italic 11px sans-serif";
+        ctx.fillText("Tự dò: Seed · noise · maxWait", 44, 558);
+
+        // 2. CENTER COLUMN: AUTOMATIC ENGINE (x: 284..996, y: 18..574)
+        rr(284, 18, 712, 526, 16, p.card, p.border, 1.5);
+        rr(328, 28, 650, 26, 8, p.sub);
+        ctx.fillStyle = p.ink; ctx.font = "bold 12px sans-serif";
+        ctx.fillText("2. QUY TRÌNH TỰ ĐỘNG (Tự dò Seed · noise · maxWait · cap)", 460, 45);
+
+        // Arrow Input -> Engine Step 1 (drawn after Engine border so shaft is clean)
+        arrowLine([[250, 118], [326, 118]], ph === 1 ? tc.fg : p.border, ph === 1 ? 3 : 2);
+        rr(253, 91, 68, 18, 4, p.bg);
+        ctx.fillStyle = ph === 1 ? tc.fg : p.muted;
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Target WR", 258, 104);
+
+        // --- BUOC 1: x: 328..978, y: 64..186 ---
+        const s1Act = ph === 2;
+        rr(328, 64, 650, 122, 12, s1Act ? p.amberBg : p.sub, s1Act ? p.amber : p.border, s1Act ? 2.5 : 1.5);
+        ctx.fillStyle = p.ink; ctx.font = "bold 13px sans-serif";
+        ctx.fillText("Bước 1: Tự sinh Seed & Lọc màu (ΔE ≥ 22)", 344, 86);
+
+        // 1A: Live Spinning Seed box
+        rr(344, 98, 160, 74, 9, p.card, p.border, 1);
+        ctx.fillStyle = p.muted; ctx.font = "11px sans-serif";
+        ctx.fillText("Thử Seed ngẫu nhiên", 356, 116);
+        const shownSeed = s1Act && u < 0.7 ? (t.seed1 + Math.floor(u * 30) * 7) : (afterLoop ? t.seed2 : t.seed1);
+        ctx.fillStyle = p.amber; ctx.font = "bold 20px monospace";
+        ctx.fillText(String(shownSeed), 356, 146);
+        ctx.fillStyle = p.muted; ctx.font = "11px monospace";
+        ctx.fillText(state.customFish + " cá · " + t.bi + "% 2 màu", 356, 164);
+
+        // 1B: Animated Color Filter Gate
+        rr(518, 98, 232, 74, 9, p.card, p.border, 1);
+        ctx.fillStyle = p.muted; ctx.font = "11px sans-serif";
+        ctx.fillText("Lọc tương phản ΔE ≥ 22", 530, 116);
+        // Gate line
+        ctx.strokeStyle = p.border; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(646, 122); ctx.lineTo(646, 166); ctx.stroke();
+        // Blocked pair bounces left of gate
+        const bounce = s1Act ? Math.abs(Math.sin(u * Math.PI * 3)) * 18 : 0;
+        ctx.fillStyle = FISH[0]; ctx.beginPath(); ctx.arc(548 + bounce, 134, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = FISH[2]; ctx.beginPath(); ctx.arc(564 + bounce, 134, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = p.crimson; ctx.font = "bold 11px sans-serif";
+        ctx.fillText("X Chặn", 590, 138);
+        // Valid pair glides through gate
+        const glide = s1Act ? ((u * 1.4) % 1) * 90 : 74;
+        ctx.fillStyle = FISH[1]; ctx.beginPath(); ctx.arc(544 + glide, 157, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = FISH[5]; ctx.beginPath(); ctx.arc(560 + glide, 157, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = p.green; ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Duyệt", 686, 161);
+
+        // 1C: 3 Mini Boats filling
+        rr(764, 98, 200, 74, 9, p.card, p.border, 1);
+        ctx.fillStyle = p.muted; ctx.font = "11px sans-serif";
+        ctx.fillText("Chuỗi Thuyền đầu ra", 776, 116);
+        const bCount = s1Act ? Math.max(1, Math.ceil(u * 3)) : (ph >= 2 ? 3 : 0);
+        for (let b = 0; b < 3; b++) {
+          const bx = 776 + b * 60;
+          rr(bx, 126, 52, 34, 6, b < bCount ? p.sub : p.bg, b < bCount ? p.amber : p.border, 1);
+          if (b < bCount) {
+            ctx.fillStyle = FISH[(b * 2) % 7]; ctx.beginPath(); ctx.arc(bx + 17, 143, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = FISH[(b * 2 + 3) % 7]; ctx.beginPath(); ctx.arc(bx + 35, 143, 6, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Arrow 1 -> 2
+        arrowLine([[653, 186], [653, 212]], ph === 2 ? p.amber : p.border, 2.5);
+        ctx.fillStyle = p.muted; ctx.font = "11px sans-serif";
+        ctx.fillText("Chuỗi thuyền rõ màu", 666, 203);
+
+        // --- BUOC 2: x: 328..978, y: 214..340 ---
+        const s2Act = ph === 3;
+        rr(328, 214, 650, 126, 12, s2Act ? p.purpleBg : p.sub, s2Act ? p.purple : p.border, s2Act ? 2.5 : 1.5);
+        ctx.fillStyle = p.ink; ctx.font = "bold 13px sans-serif";
+        ctx.fillText("Bước 2: Tạo nhịp (30-90%) & Xếp cá vào " + t.lanes + " làn", 344, 236);
+
+        // 2A: Live Tension Curve + Noise Meter
+        rr(344, 248, 248, 80, 9, p.card, p.border, 1);
+        const curNoise = afterLoop ? t.noise2 : t.noise1;
+        ctx.fillStyle = p.muted; ctx.font = "11px sans-serif";
+        ctx.fillText("noise = " + curNoise.toFixed(2) + " · Đỉnh hồ " + t.peak + "%", 356, 266);
+        rr(414, 274, 118, 44, 5, p.amberBg);
+        const waveSteps = s2Act ? Math.max(4, Math.floor(u * 36)) : 36;
+        ctx.strokeStyle = p.crimson; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        let lx = 356, ly = 312;
+        for (let i = 0; i <= waveSteps; i++) {
+          const r = i / 36;
+          const amp = r < 0.3 ? r * 0.8 : r < 0.9 ? (0.45 + 0.4 * Math.sin((r - 0.3) * 11)) : (1 - r) * 6;
+          const px = 356 + r * 222;
+          const py = 314 - Math.min(0.95, Math.max(0.05, amp)) * 34;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          lx = px; ly = py;
+        }
+        ctx.stroke();
+        ctx.fillStyle = p.crimson; ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI * 2); ctx.fill();
+
+        // 2B: Dropping Fish into 3 or 4 Mini Lanes + Obstacles
+        rr(606, 248, 358, 80, 9, p.card, p.border, 1);
+        const dropCount = s2Act ? Math.max(1, Math.ceil(u * 4)) : (ph >= 3 ? 4 : 1);
+        const laneW = Math.floor(224 / t.lanes);
+        for (let l = 0; l < t.lanes; l++) {
+          const lx1 = 618 + l * (laneW + 6);
+          rr(lx1, 258, laneW, 60, 6, p.sub, p.border, 1);
+          for (let d = 0; d < dropCount; d++) {
+            const fy = 268 + d * 13;
+            ctx.fillStyle = FISH[(l * 3 + d) % 7];
+            ctx.beginPath(); ctx.arc(lx1 + laneW / 2, fy, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        // Obstacles badge list on right of 2B (supports up to 4 pills)
+        ctx.fillStyle = p.muted; ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Chướng ngại:", 860, 262);
+        t.obstacles.forEach((ob, oi) => {
+          rr(860, 267 + oi * 15, 98, 13, 4, t.name === "Bonus" ? p.greenBg : p.purpleBg);
+          ctx.fillStyle = t.name === "Bonus" ? p.green : p.purple;
+          ctx.font = "bold 10px sans-serif";
+          ctx.fillText(ob.slice(0, 17), 864, 277 + oi * 15);
+        });
+
+        // Arrow 2 -> 3
+        arrowLine([[653, 340], [653, 366]], ph === 3 ? p.purple : p.border, 2.5);
+        ctx.fillStyle = p.muted; ctx.font = "11px sans-serif";
+        ctx.fillText("Bản nháp màn chơi", 666, 357);
+
+        // --- BUOC 3: x: 328..978, y: 368..522 ---
+        const s3Fill = isLoop ? p.crimsonBg : (ph === 5 ? p.greenBg : p.sub);
+        const s3Out = isLoop ? p.crimson : (ph === 5 ? p.green : p.border);
+        rr(328, 368, 650, 154, 12, s3Fill, s3Out, (isLoop || ph === 5) ? 2.5 : 1.5);
+        ctx.fillStyle = p.ink; ctx.font = "bold 13px sans-serif";
+        ctx.fillText("Bước 3: Thả 50 SmartBot chơi thử (Auto-Tune)", 344, 390);
+
+        // 3A: 10 x 5 Grid of 50 Bot squares
+        rr(344, 402, 274, 108, 9, p.card, p.border, 1);
+        const botProgress = (ph === 4 || ph === 5) ? Math.max(1, Math.min(50, Math.ceil(u * 50))) : (ph >= 6 ? 50 : 0);
+        const totalWins = isLoop ? t.wins1 : t.wins2;
+        for (let idx = 0; idx < 50; idx++) {
+          const col = idx % 10, row = Math.floor(idx / 10);
+          const bx = 358 + col * 25, by = 412 + row * 18;
+          let sqCol = p.border;
+          if (idx < botProgress) sqCol = idx < totalWins ? "#16A34A" : "#DC2626";
+          rr(bx, by, 20, 14, 3, sqCol);
+        }
+
+        // 3B: WR Bar vs Target Marker & LOAI/DAT verdict
+        rr(632, 402, 332, 108, 9, p.card, p.border, 1);
+        const measWR = isLoop ? t.wr1 : t.wr2;
+        ctx.fillStyle = p.muted; ctx.font = "bold 12px sans-serif";
+        ctx.fillText(ph < 4 ? "Sẽ thả 50 SmartBot chơi thử" : ("Kết quả thử nghiệm: " + totalWins + "/50 Bot thắng"), 648, 424);
+
+        // WR bar
+        rr(648, 438, 298, 16, 6, p.sub, p.border, 1);
+        const shownWR = botProgress > 0 ? measWR * Math.min(1, botProgress / 50 + 0.15) : 0;
+        const barCol = isLoop ? p.crimson : p.green;
+        if (shownWR > 0) rr(648, 438, Math.max(8, Math.round(298 * (shownWR / 100))), 16, 6, barCol);
+        // Target marker line
+        const tMarkX = 648 + Math.round(298 * (state.customTargetWR / 100));
+        ctx.strokeStyle = p.ink; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(tMarkX, 432); ctx.lineTo(tMarkX, 460); ctx.stroke();
+
+        // Verdict pill
+        const vBg = ph < 4 ? p.sub : (isLoop ? p.crimsonBg : p.greenBg);
+        const vFg = ph < 4 ? p.muted : (isLoop ? p.crimson : p.green);
+        const vTxt = ph < 4
+          ? "Chờ kiểm tra so với Target " + state.customTargetWR + "%"
+          : (isLoop ? ("Đo " + t.wr1.toFixed(1) + "% (Quá dễ) → LOẠI") : ("Đo " + t.wr2.toFixed(1) + "% (Khớp Target) → ĐẠT"));
+        rr(648, 468, 298, 30, 8, vBg, vFg, 1.2);
+        ctx.fillStyle = vFg; ctx.font = "bold 12px sans-serif";
+        ctx.fillText(vTxt, 660, 487);
+
+        // RED FEEDBACK LOOP INSIDE ENGINE: (653, 522) -> (653, 548) -> (304, 548) -> (304, 152) -> (328, 152)
+        const loopCol = isLoop ? p.crimson : p.border;
+        arrowLine([[653, 522], [653, 550], [304, 550], [304, 152], [326, 152]], loopCol, isLoop ? 3.5 : 2);
+        rr(354, 560, 290, 24, 7, isLoop ? p.crimsonBg : p.sub, loopCol, 1.2);
+        ctx.fillStyle = isLoop ? p.crimson : p.muted;
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Chưa đạt: Đổi Seed (+29) & Chỉnh noise", 374, 576);
+
+        // Arrow Engine Bước 3 -> Output
+        arrowLine([[996, 444], [1038, 444]], ph >= 5 ? p.green : p.border, ph >= 5 ? 3.5 : 2);
+        ctx.fillStyle = ph >= 5 ? p.green : p.muted;
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("ĐẠT", 1004, 432);
+
+        // 3. RIGHT COLUMN: OUTPUT - 1 PLAYABLE LEVEL (x: 1040..1260, y: 18..574)
+        const outAct = ph === 6;
+        rr(1040, 18, 220, 556, 16, outAct ? p.greenBg : p.card, ph >= 5 ? p.green : p.border, outAct ? 2.5 : 1.5);
+        rr(1054, 32, 192, 32, 9, p.greenBg);
+        ctx.fillStyle = p.green; ctx.font = "bold 13px sans-serif";
+        ctx.fillText("3. ĐẦU RA", 1114, 53);
+
+        ctx.fillStyle = p.ink; ctx.font = "bold 13px sans-serif";
+        ctx.fillText("Level_" + String(t.lv).padStart(3, "0") + " (" + t.name + ")", 1062, 88);
+
+        // Mini Playable Board Preview assembling
+        rr(1056, 102, 188, 306, 12, p.sub, p.border, 1);
+        ctx.fillStyle = p.muted; ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Thuyền (" + t.slots + " slot):", 1068, 122);
+        const visOut = outAct ? Math.max(1, Math.min(4, Math.ceil(u * 4))) : (ph >= 5 ? 4 : 1);
+        for (let sl = 0; sl < t.slots; sl++) {
+          const sx1 = 1068 + sl * 42;
+          rr(sx1, 130, 36, 24, 5, visOut >= 1 ? p.card : p.bg, tc.fg, 1.2);
+          if (visOut >= 1) {
+            ctx.fillStyle = FISH[(sl * 2) % 7];
+            ctx.beginPath(); ctx.arc(sx1 + 18, 142, 6, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        ctx.fillStyle = p.muted; ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Bảng cá (" + t.lanes + " làn):", 1068, 176);
+        const oLW = Math.floor(156 / t.lanes);
+        for (let l = 0; l < t.lanes; l++) {
+          const ox = 1068 + l * (oLW + 4);
+          rr(ox, 184, oLW, 152, 6, p.card, p.border, 1);
+          const dots = Math.min(5, visOut + 1);
+          for (let d = 0; d < dots; d++) {
+            ctx.fillStyle = FISH[(l + d * 2) % 7];
+            ctx.beginPath(); ctx.arc(ox + oLW / 2, 200 + d * 26, 7.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Obstacles in Output preview (2 clean lines so it never overflows)
+        ctx.fillStyle = tc.fg; ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Chướng ngại: " + t.obs1, 1068, 352);
+        ctx.fillText(t.obs2, 1068, 368);
+        ctx.fillStyle = p.ink; ctx.font = "bold 11px monospace";
+        ctx.fillText("Seed khóa: " + t.seed2, 1068, 386);
+        ctx.fillStyle = p.green;
+        ctx.fillText("SmartWR: " + t.wr2.toFixed(1) + "%", 1068, 401);
+
+        // Final 100% Solvable Stamp
+        rr(1056, 424, 188, 130, 12, p.card, ph >= 5 ? p.green : p.border, ph >= 5 ? 2 : 1);
+        ctx.fillStyle = p.muted; ctx.font = "bold 11px sans-serif";
+        ctx.fillText("Kiểm định hệ thống", 1088, 450);
+        rr(1070, 466, 160, 38, 8, ph >= 5 ? p.greenBg : p.sub, ph >= 5 ? p.green : p.border, 1.5);
+        ctx.fillStyle = ph >= 5 ? p.green : p.muted;
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText(ph >= 5 ? "100% CÓ LỜI GIẢI" : "Đang chờ tạo...", 1084, 490);
+        ctx.fillStyle = p.muted; ctx.font = "11px sans-serif";
+        ctx.fillText("Lưu Seed + Log phát lại", 1084, 532);
+
+        // 4. MOVING DATA PACKET DOT
+        let pts = [[250, 118], [328, 118]], pcol = tc.fg;
+        if (ph === 1) { pts = [[230, 118], [344, 118]]; pcol = tc.fg; }
+        else if (ph === 2) { pts = [[653, 186], [653, 224]]; pcol = p.amber; }
+        else if (ph === 3) { pts = [[653, 340], [653, 378]]; pcol = p.purple; }
+        else if (isLoop) { pts = [[653, 522], [653, 550], [304, 550], [304, 152], [328, 152]]; pcol = p.crimson; }
+        else if (ph === 4 && !t.needsLoop) { pts = [[978, 444], [1040, 444]]; pcol = p.green; }
+        else if (ph === 5) { pts = [[653, 120], [653, 376], [978, 376], [996, 444], [1040, 444]]; pcol = p.green; }
+        else { pts = [[1048, 440], [1048, 180]]; pcol = p.green; }
+        const [px, py] = lerpPts(pts, u);
+        ctx.fillStyle = pcol;
+        ctx.strokeStyle = p.card;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+
+      function syncUI() {
+        const t = TIERS[state.tierKey];
+        const ph = state.phase;
+        const isLoop = ph === 4 && t.needsLoop;
+
+        document.getElementById("slTargetWR").value = state.customTargetWR;
+        const txtWR = document.getElementById("txtSliderWR");
+        txtWR.textContent = state.customTargetWR + "%";
+        txtWR.style.color = state.tierKey === "Bonus" ? "#166534" : state.tierKey === "Normal" ? "#B45309" : state.tierKey === "Hard" ? "#991B1B" : "#6B21A8";
+
+        document.getElementById("slFishCount").value = state.customFish;
+        document.getElementById("txtSliderFish").textContent = String(state.customFish);
+
+        const tierHex = { Bonus: "#166534", Normal: "#B45309", Hard: "#991B1B", SuperHard: "#6B21A8" };
+        document.querySelectorAll(".tier-btn").forEach((b) => {
+          const k = b.dataset.tier;
+          const active = k === state.tierKey;
+          b.classList.toggle("cf-btn-active", active);
+          b.style.borderColor = tierHex[k];
+          b.style.background = active ? tierHex[k] : "";
+          b.style.color = active ? "#FFFFFF" : tierHex[k];
+        });
+
+        document.querySelectorAll(".ph-btn").forEach((b) => {
+          const bp = parseInt(b.dataset.ph, 10);
+          b.classList.toggle("cf-btn-active", bp === ph || (ph === 5 && bp === 4));
+        });
+
+        const narrs = {
+          1: "Pha 1: Đầu vào nhận Target WR (" + state.customTargetWR + "%), " + state.customFish + " cá, " + t.mono + " đơn + " + t.biKinds + " song sắc và chướng ngại.",
+          2: "Pha 2 (Bước 1): Tự thử Seed " + t.seed1 + ", lọc màu tương phản ΔE ≥ 22 và ghép chuỗi Thuyền.",
+          3: "Pha 3 (Bước 2): Tạo nhịp độ khó (noise " + t.noise1.toFixed(2) + "), xếp cá vào " + t.lanes + " làn cùng chướng ngại.",
+          4: isLoop
+            ? "Pha 4 (Bước 3): 50 Bot thắng " + t.wr1.toFixed(1) + "% (lệch Target) nên vòng lặp đỏ tự đổi Seed & tăng noise!"
+            : "Pha 4 (Bước 3): 50/50 Bot thắng (" + t.wr2.toFixed(1) + "%) khớp ngay Target, không cần vòng lặp!",
+          5: "Pha 5: Chạy lại với Seed " + t.seed2 + " đạt " + t.wins2 + "/50 Bot (" + t.wr2.toFixed(1) + "%), mở đường xuất Đầu ra!",
+          6: "Pha 6: Đầu ra hoàn chỉnh Level_" + String(t.lv).padStart(3, "0") + " (" + t.lanes + " làn, " + t.slots + " slot, 100% có lời giải)."
+        };
+        document.getElementById("phasePill").textContent = "Pha " + ph + " / 6";
+        document.getElementById("narratorTxt").textContent = narrs[ph];
+      }
+
+      // Interactions
+      document.querySelectorAll(".tier-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.tierKey = b.dataset.tier;
+          state.customTargetWR = TIERS[state.tierKey].targetWR;
+          state.customFish = TIERS[state.tierKey].fish;
+          state.phase = 1;
+          state.u = 0;
+          syncUI();
+          drawScene();
+        });
+      });
+
+      document.getElementById("slTargetWR").addEventListener("input", (e) => {
+        const v = parseInt(e.target.value, 10);
+        state.customTargetWR = v;
+        if (v >= 95) state.tierKey = "Bonus";
+        else if (v >= 75) state.tierKey = "Normal";
+        else if (v >= 46) state.tierKey = "Hard";
+        else state.tierKey = "SuperHard";
+        state.customFish = TIERS[state.tierKey].fish;
+        state.phase = 1;
+        state.u = 0;
+        syncUI();
+        drawScene();
+      });
+
+      document.getElementById("slFishCount").addEventListener("input", (e) => {
+        state.customFish = parseInt(e.target.value, 10);
+        state.phase = 1;
+        state.u = 0;
+        syncUI();
+        drawScene();
+      });
+
+      document.querySelectorAll(".ph-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.phase = parseInt(b.dataset.ph, 10);
+          state.u = 0.35;
+          syncUI();
+          drawScene();
+        });
+      });
+
+      canvas.addEventListener("click", (e) => {
+        const r = canvas.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width * 1280;
+        const y = (e.clientY - r.top) / r.height * 620;
+        if (x < 260) state.phase = 1;
+        else if (x > 1030) state.phase = 6;
+        else if (y < 195) state.phase = 2;
+        else if (y < 355) state.phase = 3;
+        else state.phase = 4;
+        state.u = 0.25;
+        syncUI();
+        drawScene();
+      });
+
+      document.getElementById("btnPlay").addEventListener("click", () => {
+        state.playing = !state.playing;
+        document.getElementById("btnPlay").textContent = state.playing ? "Tạm dừng" : "Chạy tiếp";
+      });
+      document.getElementById("btnStep").addEventListener("click", () => {
+        state.playing = false;
+        document.getElementById("btnPlay").textContent = "Chạy tiếp";
+        state.phase = (state.phase % 6) + 1;
+        state.u = 0.4;
+        syncUI();
+        drawScene();
+      });
+      document.getElementById("btnRestart").addEventListener("click", () => {
+        state.phase = 1;
+        state.u = 0;
+        state.playing = true;
+        document.getElementById("btnPlay").textContent = "Tạm dừng";
+        syncUI();
+        drawScene();
+      });
+
+      window.addEventListener("themechange", () => drawScene());
+      window.addEventListener("resize", () => { resizeCanvas(); drawScene(); });
+
+      function loop(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+        if (state.playing) {
+          state.u += dt / 3.0;
+          if (state.u >= 1) {
+            state.u = 0;
+            state.phase = (state.phase % 6) + 1;
+            syncUI();
+          }
+          drawScene();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      resizeCanvas();
+      syncUI();
+      drawScene();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

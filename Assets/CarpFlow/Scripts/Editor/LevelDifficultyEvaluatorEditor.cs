@@ -1412,39 +1412,39 @@ public class LevelDifficultyEvaluatorEditor : Editor
         int monoColors = prog.activeMonoCount;
         int biKinds = prog.biColorKinds;
 
-        int diffEnum;
+        CarpFlow.LevelDifficulty diffEnum;
         int gems;
         if (lvlNum % 10 == 0)
         {
-            diffEnum = 3; // SuperHard Boss
+            diffEnum = CarpFlow.LevelDifficulty.SuperHard; // Boss
             _targetWinRate = Mathf.Max(34f, 50f - lvlNum * 0.20f);
-            gems = 45;
+            gems = 25;
         }
         else if (lvlNum == 6 || lvlNum == 9 || lvlNum == 15 || (lvlNum >= 25 && lvlNum % 10 == 5))
         {
-            diffEnum = 0; // Bonus
+            diffEnum = CarpFlow.LevelDifficulty.Bonus;
             _targetWinRate = 97f;
-            gems = 30;
+            gems = 15;
         }
         else if ((lvlNum % 5 == 3 || lvlNum % 5 == 4) && lvlNum >= 13)
         {
-            diffEnum = 2; // Hard
+            diffEnum = CarpFlow.LevelDifficulty.Hard;
             _targetWinRate = Mathf.Max(46f, 70f - lvlNum * 0.22f);
-            gems = 25;
+            gems = 14;
         }
         else
         {
-            diffEnum = 1; // Normal
+            diffEnum = CarpFlow.LevelDifficulty.Normal;
             _targetWinRate = Mathf.Max(76f, 100f - lvlNum * 0.24f);
-            gems = 15;
+            gems = 8;
         }
 
         float biShare;
         if (lvlNum <= 15) biShare = 0f;
-        else if (diffEnum == 0) biShare = 0.20f;
+        else if (diffEnum == CarpFlow.LevelDifficulty.Bonus) biShare = 0.20f;
         else
         {
-            float baseS = (diffEnum == 1) ? 0.25f : 0.35f;
+            float baseS = (diffEnum == CarpFlow.LevelDifficulty.Normal) ? 0.25f : 0.35f;
             biShare = (float)Math.Round(Mathf.Min(0.70f, baseS + (lvlNum - 16) * 0.004f), 2);
         }
 
@@ -1454,32 +1454,32 @@ public class LevelDifficultyEvaluatorEditor : Editor
         else if (lvlNum == 3) fishCnt = 24;
         else if (lvlNum <= 15) fishCnt = Mathf.Min(45, 21 + (lvlNum / 2) * 3);
         else fishCnt = Mathf.Min(96, 42 + ((lvlNum - 15) / 4) * 3);
-        if (diffEnum == 0 && lvlNum > 15) fishCnt = Mathf.Max(30, fishCnt - 12);
+        if (diffEnum == CarpFlow.LevelDifficulty.Bonus && lvlNum > 15) fishCnt = Mathf.Max(30, fishCnt - 12);
 
         int slots, lanes;
         if (lvlNum == 1) { slots = 4; lanes = 2; }
         else if (lvlNum == 2 || lvlNum == 3) { slots = 2; lanes = 3; }
-        else if (lvlNum == 6 || lvlNum == 9 || lvlNum == 15 || diffEnum == 0) { slots = 4; lanes = 3; }
-        else if ((diffEnum == 2 || diffEnum == 3) && lvlNum >= 10) { slots = 2; lanes = 4; }
+        else if (lvlNum == 6 || lvlNum == 9 || lvlNum == 15 || diffEnum == CarpFlow.LevelDifficulty.Bonus) { slots = 4; lanes = 3; }
+        else if ((diffEnum == CarpFlow.LevelDifficulty.Hard || diffEnum == CarpFlow.LevelDifficulty.SuperHard) && lvlNum >= 10) { slots = 2; lanes = 4; }
         else { slots = 3; lanes = 4; }
 
-        int clouds = (lvlNum < 5 || diffEnum == 0)
+        int clouds = (lvlNum < 5 || diffEnum == CarpFlow.LevelDifficulty.Bonus)
             ? 0
-            : Mathf.Min(20, 3 + (lvlNum - 5) / 5 + (diffEnum == 3 ? 5 : (diffEnum == 2 ? 3 : 0)));
-        int caves = (lvlNum < 20 || diffEnum == 0) ? 0 : ((diffEnum == 3 && lvlNum >= 30) ? 2 : 1);
+            : Mathf.Min(20, 3 + (lvlNum - 5) / 5 + (diffEnum == CarpFlow.LevelDifficulty.SuperHard ? 5 : (diffEnum == CarpFlow.LevelDifficulty.Hard ? 3 : 0)));
+        int caves = (lvlNum < 20 || diffEnum == CarpFlow.LevelDifficulty.Bonus) ? 0 : ((diffEnum == CarpFlow.LevelDifficulty.SuperHard && lvlNum >= 30) ? 2 : 1);
         int caveSize = (caves == 0) ? 0 : (lvlNum < 40 ? 4 : 5);
-        int bamboos = (lvlNum < 30 || diffEnum == 0 || diffEnum == 1) ? 0 : ((diffEnum == 3 && lvlNum >= 60) ? 2 : 1);
-        int magneticSchools = lvlNum < 35 ? 0 : (lvlNum == 35 ? 1 : (diffEnum == 0 ? 0 : (lvlNum >= 43 ? 2 : 1)));
+        int bamboos = (lvlNum < 30 || diffEnum == CarpFlow.LevelDifficulty.Bonus || diffEnum == CarpFlow.LevelDifficulty.Normal) ? 0 : ((diffEnum == CarpFlow.LevelDifficulty.SuperHard && lvlNum >= 60) ? 2 : 1);
+        int magneticSchools = lvlNum < 35 ? 0 : (lvlNum == 35 ? 1 : (diffEnum == CarpFlow.LevelDifficulty.Bonus ? 0 : (lvlNum >= 43 ? 2 : 1)));
 
         float noise;
         int maxWait, pondCap;
         if (lvlNum == 1) { noise = 0f; maxWait = 1; pondCap = 12; }
-        else if (diffEnum == 0) { noise = 0.35f; maxWait = 3; pondCap = 12; }
-        else if (diffEnum == 1) { noise = (float)Math.Round(Mathf.Min(0.78f, 0.45f + lvlNum * 0.005f), 2); maxWait = 4; pondCap = (lvlNum >= 26) ? 13 : 12; }
-        else if (diffEnum == 2) { noise = 0.85f; maxWait = 5; pondCap = 11; }
+        else if (diffEnum == CarpFlow.LevelDifficulty.Bonus) { noise = 0.35f; maxWait = 3; pondCap = 12; }
+        else if (diffEnum == CarpFlow.LevelDifficulty.Normal) { noise = (float)Math.Round(Mathf.Min(0.78f, 0.45f + lvlNum * 0.005f), 2); maxWait = 4; pondCap = (lvlNum >= 26) ? 13 : 12; }
+        else if (diffEnum == CarpFlow.LevelDifficulty.Hard) { noise = 0.85f; maxWait = 5; pondCap = 11; }
         else { noise = 0.92f; maxWait = 6; pondCap = (lvlNum == 10) ? 12 : 11; }
 
-        serializedObject.FindProperty("difficulty").intValue = diffEnum;
+        serializedObject.FindProperty("difficulty").intValue = (int)diffEnum;
         serializedObject.FindProperty("pondCapacity").intValue = pondCap;
         serializedObject.FindProperty("slotCount").intValue = slots;
         serializedObject.FindProperty("rewardGems").intValue = gems;
@@ -1513,15 +1513,22 @@ public class LevelDifficultyEvaluatorEditor : Editor
 
     public static float ComputeTargetWinRateForLevel(int lvl, int diff)
     {
-        if (diff == 0) return 97f;
-        if (diff == 1) return Mathf.Max(76f, 100f - lvl * 0.24f);
-        if (diff == 2) return Mathf.Max(46f, 70f - lvl * 0.22f);
-        return Mathf.Max(34f, 50f - lvl * 0.20f);
+        switch ((CarpFlow.LevelDifficulty)diff)
+        {
+            case CarpFlow.LevelDifficulty.Bonus:
+                return 97f;
+            case CarpFlow.LevelDifficulty.Normal:
+                return Mathf.Max(76f, 100f - lvl * 0.24f);
+            case CarpFlow.LevelDifficulty.Hard:
+                return Mathf.Max(46f, 70f - lvl * 0.22f);
+            default:
+                return Mathf.Max(34f, 50f - lvl * 0.20f);
+        }
     }
 
     private void AutoDetectTargetWR()
     {
-        int diff = serializedObject.FindProperty("difficulty")?.intValue ?? 1;
+        int diff = serializedObject.FindProperty("difficulty")?.intValue ?? (int)CarpFlow.LevelDifficulty.Normal;
         int lvl = serializedObject.FindProperty("levelNumber")?.intValue ?? 1;
         _targetWinRate = ComputeTargetWinRateForLevel(lvl, diff);
     }
@@ -1535,7 +1542,7 @@ public class LevelDifficultyEvaluatorEditor : Editor
         LevelSnapshot snap = new LevelSnapshot
         {
             levelNumber = so.FindProperty("levelNumber")?.intValue ?? 1,
-            difficulty = so.FindProperty("difficulty")?.intValue ?? 1,
+            difficulty = so.FindProperty("difficulty")?.intValue ?? (int)CarpFlow.LevelDifficulty.Normal,
             pondCapacity = Mathf.Max(5, so.FindProperty("pondCapacity")?.intValue ?? 12),
             slotCount = Mathf.Max(1, so.FindProperty("slotCount")?.intValue ?? 3)
         };
@@ -2133,9 +2140,10 @@ public class LevelDifficultyEvaluatorEditor : Editor
         int resonanceBubbles = Mathf.Max(0, genProp.FindPropertyRelative("resonanceBubbles")?.intValue ?? 0);
         int baseCapacity = Mathf.Clamp(genProp.FindPropertyRelative("capacity")?.intValue ?? 12, 8, 16);
 
-        int diff = so.FindProperty("difficulty")?.intValue ?? 1;
+        int diff = so.FindProperty("difficulty")?.intValue ?? (int)CarpFlow.LevelDifficulty.Normal;
+        var diffKind = (CarpFlow.LevelDifficulty)diff;
         int lvlNum = so.FindProperty("levelNumber")?.intValue ?? 1;
-        if ((lvlNum == 35 || (lvlNum > 35 && diff != 0)) && magneticSchools == 0)
+        if ((lvlNum == 35 || (lvlNum > 35 && diffKind != CarpFlow.LevelDifficulty.Bonus)) && magneticSchools == 0)
             magneticSchools = lvlNum >= 43 ? 2 : 1;
 
         LevelSnapshot bestSnap = null;
@@ -2144,7 +2152,8 @@ public class LevelDifficultyEvaluatorEditor : Editor
         int bestWait = baseWait;
         float minErr = 9999f;
 
-        int maxAttempts = useAutoTuner ? (diff >= 2 ? 32 : 22) : 1;
+        bool isHardTier = diffKind == CarpFlow.LevelDifficulty.Hard || diffKind == CarpFlow.LevelDifficulty.SuperHard;
+        int maxAttempts = useAutoTuner ? (isHardTier ? 32 : 22) : 1;
         float currNoise = baseNoise;
         int currWait = baseWait;
         int currCap = baseCapacity;
@@ -2168,15 +2177,15 @@ public class LevelDifficultyEvaluatorEditor : Editor
 
             // Bắt buộc màn chơi phải có lời giải thắng hợp lệ (ev.smartWinRate > 0f chứng minh có ít nhất 1 ván thắng hợp lệ)
             bool hasSol = ev.smartWinRate > 0f || FindBestWinningSolution(candidate, 80).found;
-            float minValidWr = (diff == 3) ? 30f : (diff == 2 ? 42f : 65f);
+            float minValidWr = (diffKind == CarpFlow.LevelDifficulty.SuperHard) ? 30f : (diffKind == CarpFlow.LevelDifficulty.Hard ? 42f : 65f);
             if (hasSol && ev.smartWinRate >= minValidWr)
             {
                 float err = Mathf.Abs(ev.smartWinRate - _targetWinRate);
 
-                if (lvlNum > 1 && diff != 0 && ev.avgPondPeak < 20f)
+                if (lvlNum > 1 && diffKind != CarpFlow.LevelDifficulty.Bonus && ev.avgPondPeak < 20f)
                     err += (24f - ev.avgPondPeak) * 1.5f;
 
-                if (diff == 1 && lvlNum >= 15 && ev.randomWinRate < 20f)
+                if (diffKind == CarpFlow.LevelDifficulty.Normal && lvlNum >= 15 && ev.randomWinRate < 20f)
                     err += (22f - ev.randomWinRate) * 0.7f;
 
                 if (err < minErr)
@@ -2199,7 +2208,7 @@ public class LevelDifficultyEvaluatorEditor : Editor
             }
 
             // Tự động điều chỉnh thông số theo phản hồi của toàn bộ Mechanic đang bật
-            if (ev.smartWinRate > _targetWinRate + 4f || (lvlNum > 1 && diff != 0 && ev.avgPondPeak < 18f))
+            if (ev.smartWinRate > _targetWinRate + 4f || (lvlNum > 1 && diffKind != CarpFlow.LevelDifficulty.Bonus && ev.avgPondPeak < 18f))
             {
                 currNoise = Mathf.Clamp01(currNoise + 0.08f);
                 if (attempt % 2 == 1) currWait = Mathf.Min(8, currWait + 1);
@@ -2339,7 +2348,9 @@ public class LevelDifficultyEvaluatorEditor : Editor
             HashSet<ColorPair> activeColors = new HashSet<ColorPair>();
             for (int k = curT; k < activeEnd; k++) activeColors.Add(snap.tasks[k].color);
 
-            float trapProb = (diff <= 1) ? noise : Mathf.Min(0.96f, noise + 0.12f);
+            var diffKind = (CarpFlow.LevelDifficulty)diff;
+            bool isEasyTier = diffKind == CarpFlow.LevelDifficulty.Normal || diffKind == CarpFlow.LevelDifficulty.Bonus;
+            float trapProb = isEasyTier ? noise : Mathf.Min(0.96f, noise + 0.12f);
             if (lvlNum > 1 && curT >= 1 && rng.NextDouble() < trapProb)
             {
                 int searchLim = Mathf.Min(snap.tasks.Count, activeEnd + maxWait + 2);
@@ -2349,7 +2360,7 @@ public class LevelDifficultyEvaluatorEditor : Editor
                 {
                     if (!activeColors.Contains(snap.tasks[futT].color) && remFishPerTask[futT].Count > 0)
                     {
-                        int maxB = (diff == 1) ? 1 : 2;
+                        int maxB = isEasyTier ? 1 : 2;
                         int borrow = Mathf.Min(remFishPerTask[futT].Count, rng.Next(1, maxB + 1));
                         for (int b = 0; b < borrow; b++)
                         {
@@ -2362,7 +2373,7 @@ public class LevelDifficultyEvaluatorEditor : Editor
 
                 if (blockers.Count > 0)
                 {
-                    int maxTrap = (diff <= 1)
+                    int maxTrap = isEasyTier
                         ? Mathf.Max(2, (int)((pondCap - 4) * Mathf.Min(0.85f, noise)))
                         : Mathf.Max(availLanes.Count, (int)((pondCap - 2) * Mathf.Min(1f, noise * 1.1f)));
 
@@ -2596,6 +2607,70 @@ public class LevelDifficultyEvaluatorEditor : Editor
         }
 
         so.ApplyModifiedProperties();
+    }
+
+    /// <summary>Runs Unity Smart Bot, Random Bot, Solver, and asset validation on levels 1..maxLevel and writes a CSV report.</summary>
+    public static string ExportUnityEvaluationCsv(int maxLevel, int simRuns, string outputCsvPath)
+    {
+        var tempEditor = CreateInstance<LevelDifficultyEvaluatorEditor>();
+        var sb = new StringBuilder();
+        sb.AppendLine("lv,designType,enumDiff,rawDiff,gems,validateErr,staticScore,smartWR,randWR,avgPondPeak,simDiff,finalDiff,verdict,solFound,solType,solSteps,solPeak,compactMoves");
+
+        int solvedCount = 0;
+        int valid120Errors = 0;
+        try
+        {
+            for (int lv = 1; lv <= 120; lv++)
+            {
+                string path = $"Assets/CarpFlow/Data/Levels/Level_{lv:D3}.asset";
+                var def = AssetDatabase.LoadAssetAtPath<CarpFlow.LevelDefinition>(path);
+                if (def == null) continue;
+
+                string valErr = def.Validate() ?? "";
+                if (!string.IsNullOrEmpty(valErr)) valid120Errors++;
+
+                if (lv > maxLevel) continue;
+
+                string note = def.designNote ?? "";
+                string dtype = note.Contains("SuperHard") ? "Boss"
+                    : (note.Contains("Hard") ? "Hard"
+                    : (note.Contains("Bonus") ? "Bonus" : "Normal"));
+
+                var so = new SerializedObject(def);
+                LevelSnapshot snap = tempEditor.ExtractSnapshotFromSerializedObject(so);
+                EvalResult ev = tempEditor.EvaluateLevel(snap, simRuns);
+                SolutionRecord sol = tempEditor.FindBestWinningSolution(snap, 250);
+                if (sol.found) solvedCount++;
+
+                float wSmart = ev.smartWinRate / 100f;
+                float wRand = ev.randomWinRate / 100f;
+                float simDiff = 100f * (1f - (0.75f * wSmart + 0.25f * wRand));
+
+                string safeErr = valErr.Replace("\"", "'");
+                string safeVerdict = (ev.verdict ?? "").Replace("\"", "'");
+                string safeSolType = (sol.solverType ?? "").Replace("\"", "'");
+                string safeMoves = (sol.compactMoves ?? "").Replace("\"", "'");
+
+                sb.AppendLine(
+                    $"{lv},{dtype},{def.difficulty},{(int)def.difficulty},{def.rewardGems},\"{safeErr}\"," +
+                    $"{ev.staticScore.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}," +
+                    $"{ev.smartWinRate.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}," +
+                    $"{ev.randomWinRate.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}," +
+                    $"{ev.avgPondPeak.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}," +
+                    $"{simDiff.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}," +
+                    $"{ev.finalDiffScore.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}," +
+                    $"\"{safeVerdict}\",{sol.found},\"{safeSolType}\",{sol.totalSteps},{sol.peakPond},\"{safeMoves}\"");
+            }
+
+            string dir = System.IO.Path.GetDirectoryName(outputCsvPath);
+            if (!string.IsNullOrEmpty(dir)) System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.WriteAllText(outputCsvPath, sb.ToString(), Encoding.UTF8);
+            return $"Exported L1..L{maxLevel} ({simRuns} runs/level): solved={solvedCount}/{maxLevel}, valid120Errors={valid120Errors}, csv={outputCsvPath}";
+        }
+        finally
+        {
+            DestroyImmediate(tempEditor);
+        }
     }
 }
 #endif

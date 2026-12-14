@@ -48,12 +48,15 @@ MonoBehaviour:
   - funky_disco_groove
   - lunar_festival
   - lofi_rain_garden
-  dailyDate: 2026-12-09
-  dailyTaskIds: 000000000200000004000000070000000b000000
+  dailyDate: 2026-12-13
+  dailyTaskIds: 000000000300000004000000070000000a000000
   dailyTaskRewards:
   - type: 0
     amount: 10
     weight: 45
+  - type: 3
+    amount: 1
+    weight: 2
   - type: 0
     amount: 10
     weight: 45
@@ -61,12 +64,9 @@ MonoBehaviour:
     amount: 10
     weight: 45
   - type: 0
-    amount: 15
-    weight: 35
-  - type: 0
     amount: 10
     weight: 45
-  dailyProgress: 0000000000000000000000000200000000000000
+  dailyProgress: 1e00000000000000000000000000000000000000
   dailyClaimed: 0000000000
   dailyBonusClaimed: 0
   dailyMilestonesClaimed: 0000000000
@@ -87,8 +87,8 @@ MonoBehaviour:
   hearts: 5
   lastHeartRegenUtcTicks: 0
   giftDate: 
-  chestDate: 2026-12-09
-  chestAdClaims: 2
+  chestDate: 2026-12-13
+  chestAdClaims: 0
   hudBoosterAdDate: 
   hudBoosterAdClaims: 0
   passActive: 0
@@ -154,5 +154,5 @@ MonoBehaviour:
   soundTrialHistoryCounts: 
   _vipReceiptOverride: 0
   _debugUnlimitedWallet: 0
-  _monotonicSaveSeq: 27
-  _lastTrustedUtcTicks: 639324081718373758
+  _monotonicSaveSeq: 60
+  _lastTrustedUtcTicks: 639327473143852697
