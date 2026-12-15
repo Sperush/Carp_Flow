@@ -165,6 +165,7 @@ namespace CarpFlow.LevelTool
             };
             toolbar.OnImport += ImportLevel;
             toolbar.OnExport += ExportLevelAsset;
+            toolbar.OnOpenLevelCode += OpenLevelCodeModal;
             toolbar.OnSave += SaveLevel;
             toolbar.OnTogglePlaytest += TogglePlaytest;
             toolbar.OnToggleInspectorDrawer += TogglePortraitDrawer;
@@ -350,6 +351,39 @@ namespace CarpFlow.LevelTool
                 modals.ShowToast(msg);
             else if (!string.IsNullOrEmpty(msg))
                 modals.ShowToast(msg, isError: true);
+        }
+
+        public void OpenLevelCodeModal()
+        {
+            if (_state == null || _state.Document == null || modals == null) return;
+            string code = _state.Document.ExportLevelCode();
+            string status = _state.Validation != null && _state.Validation.IsValid
+                ? $"Hợp lệ • {code.Length} ký tự (CF1 Full Snapshot + CRC16)"
+                : $"Cảnh báo màu • {code.Length} ký tự (CF1 Full Snapshot + CRC16)";
+
+            modals.ShowLevelCode(
+                code,
+                status,
+                text =>
+                {
+                    GUIUtility.systemCopyBuffer = (text ?? string.Empty).Trim();
+                    modals.ShowToast("Đã sao chép mã CF1 vào clipboard");
+                },
+                text =>
+                {
+                    if (!LevelDocument.TryImportLevelCode(text, out var imported, out string err))
+                    {
+                        modals.ShowToast($"Mã CF1 lỗi: {err}", isError: true);
+                        return;
+                    }
+                    modals.CloseModals();
+                    ConfirmDiscardIfDirty(() =>
+                    {
+                        _currentDbIndex = -1;
+                        _state.LoadDocument(imported, markDirty: true);
+                        modals.ShowToast($"Đã nhập Level {imported.levelNumber} từ mã CF1 ({imported.TotalFish} cá)");
+                    });
+                });
         }
 
         private void SaveLevel()

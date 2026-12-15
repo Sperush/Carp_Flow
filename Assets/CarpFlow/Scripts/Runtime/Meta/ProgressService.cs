@@ -589,6 +589,9 @@ namespace CarpFlow.Meta
             EnsureChallengeSeasonCurrent();
             int total = ChallengeStageCount;
             int clampedStage = UnityEngine.Mathf.Clamp(stage, 1, total);
+            if (RemoteConfig.LevelCodeRemoteResolver.TryGetChallengeOverride(clampedStage, out var remoteDef))
+                return remoteDef;
+
             int season = CurrentChallengeSeason;
             ResolveChallengeRemoteConfig(clampedStage, out int seedOverride, out int stageSeedOverride, out int spotlightOverride);
             var key = (season, clampedStage, seedOverride, stageSeedOverride, spotlightOverride);

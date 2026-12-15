@@ -29,6 +29,7 @@ namespace CarpFlow.LevelTool
         [SerializeField] private Button redoBtn;
         [SerializeField] private Button importBtn;
         [SerializeField] private Button exportBtn;
+        [SerializeField] private Button codeBtn;
         [SerializeField] private Button saveBtn;
         [SerializeField] private Button playtestBtn;
         [SerializeField] private TMP_Text playtestBtnText;
@@ -45,6 +46,7 @@ namespace CarpFlow.LevelTool
         public event Action OnQuickFix;
         public event Action OnImport;
         public event Action OnExport;
+        public event Action OnOpenLevelCode;
         public event Action OnSave;
         public event Action OnTogglePlaytest;
         public event Action OnToggleInspectorDrawer;
@@ -66,6 +68,7 @@ namespace CarpFlow.LevelTool
             Button redo,
             Button importButton,
             Button exportButton,
+            Button codeButton,
             Button saveButton,
             Button playtestButton,
             TMP_Text playtestTxt,
@@ -87,6 +90,7 @@ namespace CarpFlow.LevelTool
             redoBtn = redo;
             importBtn = importButton;
             exportBtn = exportButton;
+            codeBtn = codeButton;
             saveBtn = saveButton;
             playtestBtn = playtestButton;
             playtestBtnText = playtestTxt;
@@ -108,6 +112,7 @@ namespace CarpFlow.LevelTool
             redoBtn.onClick.AddListener(() => _state?.Redo());
             importBtn.onClick.AddListener(() => OnImport?.Invoke());
             exportBtn.onClick.AddListener(() => OnExport?.Invoke());
+            if (codeBtn != null) codeBtn.onClick.AddListener(() => OnOpenLevelCode?.Invoke());
             saveBtn.onClick.AddListener(() => OnSave?.Invoke());
             playtestBtn.onClick.AddListener(() => OnTogglePlaytest?.Invoke());
             inspectorToggleBtn.onClick.AddListener(() => OnToggleInspectorDrawer?.Invoke());
@@ -207,6 +212,7 @@ namespace CarpFlow.LevelTool
             undoBtn.interactable = !_state.IsPlaytestMode && _state.CanUndo;
             redoBtn.interactable = !_state.IsPlaytestMode && _state.CanRedo;
             importBtn.interactable = !_state.IsPlaytestMode;
+            if (codeBtn != null) codeBtn.interactable = !_state.IsPlaytestMode;
             newBtn.interactable = !_state.IsPlaytestMode;
             saveBtn.interactable = !_state.IsPlaytestMode;
 

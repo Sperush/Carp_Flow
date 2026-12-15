@@ -29,6 +29,14 @@ namespace CarpFlow.LevelTool
         [SerializeField] private Button confirmCancelBtn;
         [SerializeField] private Button confirmOkBtn;
 
+        [Header("Level Code Modal")]
+        [SerializeField] private GameObject codeModal;
+        [SerializeField] private Button codeCloseBtn;
+        [SerializeField] private TMP_InputField codeInput;
+        [SerializeField] private TMP_Text codeInfoText;
+        [SerializeField] private Button codeCopyBtn;
+        [SerializeField] private Button codeImportBtn;
+
         private bool _initialized;
         private float _toastTimer;
         private readonly List<LevelPickerRowView> _pickerRows = new();
@@ -36,15 +44,19 @@ namespace CarpFlow.LevelTool
         private int _currentLevelNumber;
         private Action<LevelEntryInfo> _onPickEntry;
         private Action _onConfirmAction;
+        private Action<string> _onCopyCodeAction;
+        private Action<string> _onImportCodeAction;
 
         public bool IsAnyModalOpen =>
             (pickerModal != null && pickerModal.activeSelf) ||
-            (confirmModal != null && confirmModal.activeSelf);
+            (confirmModal != null && confirmModal.activeSelf) ||
+            (codeModal != null && codeModal.activeSelf);
 
         public void Wire(
             Image tBg, TMP_Text tText,
             GameObject pModal, Button pCloseBtn, TMP_InputField pSearchIn, RectTransform pContent, LevelPickerRowView pRowTemplate,
-            GameObject cModal, TMP_Text cTitle, TMP_Text cBody, Button cCancelBtn, Button cOkBtn)
+            GameObject cModal, TMP_Text cTitle, TMP_Text cBody, Button cCancelBtn, Button cOkBtn,
+            GameObject cdModal, Button cdCloseBtn, TMP_InputField cdInput, TMP_Text cdInfoTxt, Button cdCopyBtn, Button cdImportBtn)
         {
             toastBg = tBg;
             toastText = tText;
@@ -58,6 +70,12 @@ namespace CarpFlow.LevelTool
             confirmBody = cBody;
             confirmCancelBtn = cCancelBtn;
             confirmOkBtn = cOkBtn;
+            codeModal = cdModal;
+            codeCloseBtn = cdCloseBtn;
+            codeInput = cdInput;
+            codeInfoText = cdInfoTxt;
+            codeCopyBtn = cdCopyBtn;
+            codeImportBtn = cdImportBtn;
         }
 
         public void Initialize()
@@ -73,10 +91,26 @@ namespace CarpFlow.LevelTool
                 confirmModal.SetActive(false);
                 _onConfirmAction?.Invoke();
             });
+            if (codeCloseBtn != null)
+                codeCloseBtn.onClick.AddListener(() => codeModal.SetActive(false));
+            if (codeCopyBtn != null)
+                codeCopyBtn.onClick.AddListener(() => _onCopyCodeAction?.Invoke(codeInput != null ? codeInput.text : string.Empty));
+            if (codeImportBtn != null)
+                codeImportBtn.onClick.AddListener(() => _onImportCodeAction?.Invoke(codeInput != null ? codeInput.text : string.Empty));
+            if (codeInput != null)
+            {
+                codeInput.onValueChanged.AddListener(val =>
+                {
+                    if (codeInfoText == null || codeModal == null || !codeModal.activeSelf) return;
+                    string clean = (val ?? string.Empty).Trim();
+                    codeInfoText.text = $"Độ dài: {clean.Length} ký tự (CF1 Full Binary Snapshot + CRC16)";
+                });
+            }
 
             if (toastBg != null) toastBg.gameObject.SetActive(false);
             if (pickerModal != null) pickerModal.SetActive(false);
             if (confirmModal != null) confirmModal.SetActive(false);
+            if (codeModal != null) codeModal.SetActive(false);
             if (pickerRowTemplate != null) pickerRowTemplate.gameObject.SetActive(false);
         }
 
@@ -124,10 +158,21 @@ namespace CarpFlow.LevelTool
             confirmModal.SetActive(true);
         }
 
+        public void ShowLevelCode(string initialCode, string infoLine, Action<string> onCopy, Action<string> onImport)
+        {
+            if (codeModal == null) return;
+            _onCopyCodeAction = onCopy;
+            _onImportCodeAction = onImport;
+            if (codeInput != null) codeInput.text = initialCode ?? string.Empty;
+            if (codeInfoText != null) codeInfoText.text = infoLine ?? string.Empty;
+            codeModal.SetActive(true);
+        }
+
         public void CloseModals()
         {
             if (pickerModal != null) pickerModal.SetActive(false);
             if (confirmModal != null) confirmModal.SetActive(false);
+            if (codeModal != null) codeModal.SetActive(false);
         }
 
         private void RebuildPickerList()

@@ -28,6 +28,7 @@ namespace CarpFlow.LevelTool
         {
             public List<FishDto> fish = new();
             public int caveCount;
+            public int caveFrontCount;
             public int bambooTask = -1;
             public int jadeSluiceState;
         }
@@ -92,6 +93,7 @@ namespace CarpFlow.LevelTool
                 var lDto = new LaneDto
                 {
                     caveCount = l.caveCount,
+                    caveFrontCount = l.caveFrontCount,
                     bambooTask = l.bambooTask,
                     jadeSluiceState = l.jadeSluiceState
                 };
@@ -192,6 +194,7 @@ namespace CarpFlow.LevelTool
                         }
                     }
                     sb.AppendLine($"    caveCount: {lane.caveCount}");
+                    sb.AppendLine($"    caveFrontCount: {lane.caveFrontCount}");
                     sb.AppendLine($"    bambooTask: {lane.bambooTask}");
                     sb.AppendLine($"    jadeSluiceState: {lane.jadeSluiceState}");
                 }
@@ -267,6 +270,7 @@ namespace CarpFlow.LevelTool
                 var lane = new LaneSpec
                 {
                     caveCount = Mathf.Max(0, lDto.caveCount),
+                    caveFrontCount = Mathf.Max(0, lDto.caveFrontCount),
                     bambooTask = lDto.bambooTask,
                     jadeSluiceState = lDto.jadeSluiceState
                 };
@@ -464,6 +468,11 @@ namespace CarpFlow.LevelTool
                     {
                         FlushColor();
                         currentLane.caveCount = ParseInt(ReadValue(trimmed), 0);
+                    }
+                    else if (indent == 4 && trimmed.StartsWith("caveFrontCount:") && currentLane != null)
+                    {
+                        FlushColor();
+                        currentLane.caveFrontCount = ParseInt(ReadValue(trimmed), 0);
                     }
                     else if (indent == 4 && trimmed.StartsWith("bambooTask:") && currentLane != null)
                     {

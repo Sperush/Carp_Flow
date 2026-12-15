@@ -31,10 +31,48 @@ namespace CarpFlow
         public List<FishSpec> fish = new();
         [Tooltip("Cave: the LAST N fish of this lane start hidden inside the cave and come out one by one.")]
         public int caveCount;
+        [Tooltip("Cave position: visible fish count in front of the cave at start (0 = legacy default 1, right behind head; 1..visibleCount = middle/tail slot).")]
+        public int caveFrontCount;
         [Tooltip("Bamboo Lock: lane is blocked until task with this index (in the task list) is completed. -1 = none.")]
         public int bambooTask = -1;
         [Tooltip("Jade Sluice: alternating gate on this lane (0 = none, 1 = starts open, 2 = starts closed).")]
         public int jadeSluiceState;
+
+        public int VisibleFishCount => fish == null ? 0 : Math.Max(0, fish.Count - Math.Clamp(caveCount, 0, fish.Count));
+
+        /// <summary>
+        /// Effective visible fish count in front of the cave at level start (0 when no cave exists).
+        /// Legacy assets with caveCount &gt; 0 and caveFrontCount == 0 default to 1 (right behind the head fish).
+        /// </summary>
+        public int ResolvedCaveFrontCount
+        {
+            get
+            {
+                if (caveCount <= 0 || fish == null || fish.Count == 0) return 0;
+                int visible = VisibleFishCount;
+                if (visible == 0) return 0;
+                return Math.Clamp(caveFrontCount <= 0 ? 1 : caveFrontCount, 1, visible);
+            }
+        }
+
+        /// <summary>
+        /// Returns fish specs in exact runtime release order: front visible fish, then cave hidden fish, then back visible fish.
+        /// Single source of truth shared across gameplay, solver, and binary codec.
+        /// </summary>
+        public List<FishSpec> BuildEffectiveReleaseOrder()
+        {
+            if (fish == null || fish.Count == 0) return new List<FishSpec>();
+            int safeCave = Math.Clamp(caveCount, 0, fish.Count);
+            if (safeCave == 0) return new List<FishSpec>(fish);
+
+            int visible = fish.Count - safeCave;
+            int front = ResolvedCaveFrontCount;
+            var ordered = new List<FishSpec>(fish.Count);
+            for (int i = 0; i < front; i++) ordered.Add(fish[i]);
+            for (int i = visible; i < fish.Count; i++) ordered.Add(fish[i]);
+            for (int i = front; i < visible; i++) ordered.Add(fish[i]);
+            return ordered;
+        }
     }
 
     [Serializable]

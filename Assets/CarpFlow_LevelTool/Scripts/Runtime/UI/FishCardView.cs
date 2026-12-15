@@ -24,8 +24,13 @@ namespace CarpFlow.LevelTool
         private LaneBoardView _owner;
         private int _laneIndex;
         private int _fishIndex;
+        private int _section;
+        private int _sectionOffset;
 
         public RectTransform Root => root != null ? root : (RectTransform)transform;
+        public int RawFishIndex => _fishIndex;
+        public int Section => _section;
+        public int SectionOffset => _sectionOffset;
 
         public void Wire(
             RectTransform rt,
@@ -54,6 +59,10 @@ namespace CarpFlow.LevelTool
             ToolTheme theme,
             int laneIdx,
             int fishIdx,
+            string indexLabel,
+            bool highlightHead,
+            int section,
+            int sectionOffset,
             FishSpec spec,
             bool inCave,
             bool isSelected,
@@ -62,6 +71,8 @@ namespace CarpFlow.LevelTool
             _owner = owner;
             _laneIndex = laneIdx;
             _fishIndex = fishIdx;
+            _section = section;
+            _sectionOffset = sectionOffset;
 
             if (isSelected)
                 bgImage.color = ToolTheme.SurfaceSelected;
@@ -70,8 +81,8 @@ namespace CarpFlow.LevelTool
             else
                 bgImage.color = ToolTheme.SurfaceCard;
 
-            indexText.text = $"#{fishIdx + 1}";
-            indexText.color = fishIdx == 0 ? ToolTheme.AccentPrimary : ToolTheme.TextMuted;
+            indexText.text = indexLabel;
+            indexText.color = highlightHead ? ToolTheme.AccentPrimary : ToolTheme.TextMuted;
 
             koiIcon.SetColor(spec.color, theme);
             colorNameText.text = ToolTheme.GetColorShortName(spec.color);

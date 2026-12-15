@@ -250,6 +250,9 @@ namespace CarpFlow.LevelTool.Editor
             var exportBtn = EditorUIBuilder.CreateButton("ExportBtn", rightGroup, theme, "Xuất", ToolTheme.SurfaceCard, ToolTheme.TextPrimary, ToolTheme.FontSmall);
             EditorUIBuilder.AddLayout(exportBtn, minW: 62f, prefW: 66f, prefH: 38f);
 
+            var codeBtn = EditorUIBuilder.CreateButton("CodeBtn", rightGroup, theme, "Mã CF1", ToolTheme.SurfaceCard, ToolTheme.AccentSecondary, ToolTheme.FontSmall);
+            EditorUIBuilder.AddLayout(codeBtn, minW: 68f, prefW: 72f, prefH: 38f);
+
             var saveBtn = EditorUIBuilder.CreateButton("SaveBtn", rightGroup, theme, "Lưu", ToolTheme.AccentSecondary, ToolTheme.AccentPrimaryDark, ToolTheme.FontSmall);
             EditorUIBuilder.AddLayout(saveBtn, minW: 58f, prefW: 62f, prefH: 38f);
 
@@ -261,7 +264,7 @@ namespace CarpFlow.LevelTool.Editor
             EditorUIBuilder.AddLayout(inspToggle, minW: 60f, prefW: 64f, prefH: 38f);
             inspToggle.gameObject.SetActive(false);
 
-            view.Wire(le, leftGroup, centerGroup, rightGroup, prevBtn, pickerBtn, pickerTxt, nextBtn, newBtn, statusBg, statusTxt, quickFixBtn, undoBtn, redoBtn, importBtn, exportBtn, saveBtn, playtestBtn, playtestTxt, inspToggle);
+            view.Wire(le, leftGroup, centerGroup, rightGroup, prevBtn, pickerBtn, pickerTxt, nextBtn, newBtn, statusBg, statusTxt, quickFixBtn, undoBtn, redoBtn, importBtn, exportBtn, codeBtn, saveBtn, playtestBtn, playtestTxt, inspToggle);
             view.ApplyLayoutMode(isPortrait: false);
             return view;
         }
@@ -624,11 +627,35 @@ namespace CarpFlow.LevelTool.Editor
             var scroll = EditorUIBuilder.CreateVerticalScrollView($"LaneScroll_{laneIdx}", colBg.transform, out var content, spacing: 6f, padding: new RectOffset(2, 2, 2, 2));
             EditorUIBuilder.AddLayout(scroll, minH: 140f, flexH: 1f);
 
-            var caveDiv = EditorUIBuilder.CreatePanel("CaveDivider", content, theme, ToolTheme.SurfaceCaveTint, sliced: true, ppuMult: 4f, raycast: false);
-            EditorUIBuilder.AddLayout(caveDiv, minH: 24f, prefH: 24f);
-            var caveDivTxt = EditorUIBuilder.CreateLabel("DivTxt", caveDiv.transform, theme, "▼ Trong Hang (0)", ToolTheme.FontBadge, ToolTheme.AccentSecondary, TextAlignmentOptions.Center, FontStyles.Bold);
-            EditorUIBuilder.Stretch(caveDivTxt.rectTransform, 6f, 0f, 6f, 0f);
+            var caveDiv = EditorUIBuilder.CreatePanel("CaveDivider", content, theme, ToolTheme.SurfaceCaveTint, sliced: true, ppuMult: 4f, raycast: true);
+            EditorUIBuilder.AddLayout(caveDiv, minH: 28f, prefH: 28f);
+            var cdHlg = caveDiv.gameObject.AddComponent<HorizontalLayoutGroup>();
+            cdHlg.padding = new RectOffset(4, 4, 2, 2);
+            cdHlg.spacing = 4f;
+            cdHlg.childAlignment = TextAnchor.MiddleCenter;
+            cdHlg.childControlWidth = true;
+            cdHlg.childControlHeight = true;
+            cdHlg.childForceExpandWidth = false;
+
+            var caveUpBtn = EditorUIBuilder.CreateButton("CaveUpBtn", caveDiv.transform, theme, "▲", ToolTheme.SurfaceCard, ToolTheme.AccentSecondary, ToolTheme.FontBadge);
+            EditorUIBuilder.AddLayout(caveUpBtn, minW: 26f, prefW: 26f, prefH: 22f);
+            var upTxt = caveUpBtn.GetComponentInChildren<TMP_Text>(true);
+            if (upTxt != null) EditorUIBuilder.Stretch(upTxt.rectTransform, 1f, 0f, 1f, 0f);
+
+            var caveDivTxt = EditorUIBuilder.CreateLabel("DivTxt", caveDiv.transform, theme, "Hang (0)", ToolTheme.FontBadge, ToolTheme.AccentSecondary, TextAlignmentOptions.Center, FontStyles.Bold);
+            EditorUIBuilder.AddLayout(caveDivTxt, flexW: 1f, prefH: 22f);
+
+            var caveDownBtn = EditorUIBuilder.CreateButton("CaveDownBtn", caveDiv.transform, theme, "▼", ToolTheme.SurfaceCard, ToolTheme.AccentSecondary, ToolTheme.FontBadge);
+            EditorUIBuilder.AddLayout(caveDownBtn, minW: 26f, prefW: 26f, prefH: 22f);
+            var downTxt = caveDownBtn.GetComponentInChildren<TMP_Text>(true);
+            if (downTxt != null) EditorUIBuilder.Stretch(downTxt.rectTransform, 1f, 0f, 1f, 0f);
             caveDiv.gameObject.SetActive(false);
+
+            var caveEndDiv = EditorUIBuilder.CreatePanel("CaveEndDivider", content, theme, new Color(0.18f, 0.25f, 0.36f, 0.55f), sliced: true, ppuMult: 4f, raycast: true);
+            EditorUIBuilder.AddLayout(caveEndDiv, minH: 22f, prefH: 22f);
+            var caveEndDivTxt = EditorUIBuilder.CreateLabel("EndDivTxt", caveEndDiv.transform, theme, "Phía sau Hang", ToolTheme.FontBadge, ToolTheme.TextSecondary, TextAlignmentOptions.Center, FontStyles.Bold);
+            EditorUIBuilder.Stretch(caveEndDivTxt.rectTransform, 6f, 0f, 6f, 0f);
+            caveEndDiv.gameObject.SetActive(false);
 
             var addBtn = EditorUIBuilder.CreateButton("AddFishBtn", colBg.transform, theme, "+ Thêm cá", ToolTheme.SurfaceCard, ToolTheme.AccentPrimary, ToolTheme.FontSmall);
             EditorUIBuilder.AddLayout(addBtn, minH: 38f, prefH: 38f);
@@ -638,7 +665,7 @@ namespace CarpFlow.LevelTool.Editor
             var ptTapTxt = ptTapBtn.GetComponentInChildren<TMP_Text>(true);
             ptTapBtn.gameObject.SetActive(false);
 
-            colView.Wire(colBg.rectTransform, colBg, title, countTxt, caveBtn, caveTxt, bambooBtn, bambooTxt, lockBanner.gameObject, lockTxt, content, caveDiv.rectTransform, caveDivTxt, addBtn, ptTapBtn, ptTapTxt);
+            colView.Wire(colBg.rectTransform, colBg, title, countTxt, caveBtn, caveTxt, bambooBtn, bambooTxt, lockBanner.gameObject, lockTxt, content, caveDiv.rectTransform, caveDivTxt, caveUpBtn, caveDownBtn, caveEndDiv.rectTransform, caveEndDivTxt, addBtn, ptTapBtn, ptTapTxt);
             return colView;
         }
 
@@ -1158,7 +1185,67 @@ namespace CarpFlow.LevelTool.Editor
             var okBtn = EditorUIBuilder.CreateButton("OkBtn", btnRow, theme, "Đồng ý", ToolTheme.AccentPrimary, ToolTheme.AccentPrimaryDark, ToolTheme.FontBody);
             confirmOverlay.gameObject.SetActive(false);
 
-            view.Wire(toastBg, toastTxt, pickerOverlay.gameObject, closeBtn, searchInput, pickerContent, pickerRowTemplate, confirmOverlay.gameObject, cTitle, cBody, cancelBtn, okBtn);
+            // Level Code Modal
+            var codeOverlay = EditorUIBuilder.CreatePanel("CodeModal", root, theme, new Color(0.03f, 0.06f, 0.11f, 0.78f), sliced: false, raycast: true);
+            EditorUIBuilder.Stretch(codeOverlay.rectTransform);
+
+            var codeCard = EditorUIBuilder.CreatePanel("CodeCard", codeOverlay.transform, theme, ToolTheme.SurfacePanel, sliced: true, ppuMult: 3f, raycast: true);
+            codeCard.rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+            codeCard.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            codeCard.rectTransform.sizeDelta = new Vector2(580f, 340f);
+
+            var cdVlg = codeCard.gameObject.AddComponent<VerticalLayoutGroup>();
+            cdVlg.padding = new RectOffset(18, 18, 16, 16);
+            cdVlg.spacing = 10f;
+            cdVlg.childControlWidth = true;
+            cdVlg.childControlHeight = true;
+            cdVlg.childForceExpandWidth = true;
+            cdVlg.childForceExpandHeight = false;
+
+            var cdHeader = EditorUIBuilder.CreateRect("Header", codeCard.transform);
+            EditorUIBuilder.AddLayout(cdHeader, minH: 34f, prefH: 34f);
+            var cdHlg = cdHeader.gameObject.AddComponent<HorizontalLayoutGroup>();
+            cdHlg.spacing = 8f;
+            cdHlg.childControlWidth = true;
+            cdHlg.childControlHeight = true;
+            cdHlg.childForceExpandWidth = false;
+
+            var cdTitle = EditorUIBuilder.CreateLabel("Title", cdHeader, theme, "Mã Level LiveOps (CF1 Snapshot)", ToolTheme.FontTitle, ToolTheme.TextPrimary, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
+            EditorUIBuilder.AddLayout(cdTitle, flexW: 1f);
+
+            var cdCloseBtn = EditorUIBuilder.CreateButton("CloseBtn", cdHeader, theme, "X", ToolTheme.SurfaceCard, ToolTheme.TextPrimary, ToolTheme.FontHeader);
+            EditorUIBuilder.AddLayout(cdCloseBtn, minW: 36f, prefW: 36f, prefH: 34f);
+
+            var cdHint = EditorUIBuilder.CreateLabel("Hint", codeCard.transform, theme, "Dán mã CF1 từ Firebase Remote Config hoặc sao chép mã hiện tại để đưa lên server (hỗ trợ cả màn gen và màn sửa tay).", ToolTheme.FontSmall, ToolTheme.TextSecondary, TextAlignmentOptions.TopLeft);
+            cdHint.textWrappingMode = TextWrappingModes.Normal;
+            EditorUIBuilder.AddLayout(cdHint, minH: 36f, prefH: 36f);
+
+            var cdInput = EditorUIBuilder.CreateInputField("CodeInput", codeCard.transform, theme, "Dán chuỗi mã CF1... tại đây", ToolTheme.FontSmall);
+            cdInput.lineType = TMP_InputField.LineType.MultiLineNewline;
+            if (cdInput.textComponent != null)
+            {
+                cdInput.textComponent.textWrappingMode = TextWrappingModes.Normal;
+                cdInput.textComponent.alignment = TextAlignmentOptions.TopLeft;
+            }
+            if (cdInput.placeholder is TMP_Text cdPh) cdPh.alignment = TextAlignmentOptions.TopLeft;
+            EditorUIBuilder.AddLayout(cdInput, minH: 120f, flexH: 1f);
+
+            var cdInfo = EditorUIBuilder.CreateLabel("Info", codeCard.transform, theme, "", ToolTheme.FontBadge, ToolTheme.AccentSecondary, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
+            EditorUIBuilder.AddLayout(cdInfo, minH: 22f, prefH: 22f);
+
+            var cdBtnRow = EditorUIBuilder.CreateRect("CodeBtnRow", codeCard.transform);
+            EditorUIBuilder.AddLayout(cdBtnRow, minH: 40f, prefH: 40f);
+            var cdBtnHlg = cdBtnRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            cdBtnHlg.spacing = 10f;
+            cdBtnHlg.childControlWidth = true;
+            cdBtnHlg.childControlHeight = true;
+            cdBtnHlg.childForceExpandWidth = true;
+
+            var cdCopyBtn = EditorUIBuilder.CreateButton("CopyBtn", cdBtnRow, theme, "Sao chép mã CF1", ToolTheme.SurfaceCard, ToolTheme.AccentSecondary, ToolTheme.FontBody);
+            var cdImportBtn = EditorUIBuilder.CreateButton("ImportBtn", cdBtnRow, theme, "Nhập màn từ mã", ToolTheme.AccentPrimary, ToolTheme.AccentPrimaryDark, ToolTheme.FontBody);
+            codeOverlay.gameObject.SetActive(false);
+
+            view.Wire(toastBg, toastTxt, pickerOverlay.gameObject, closeBtn, searchInput, pickerContent, pickerRowTemplate, confirmOverlay.gameObject, cTitle, cBody, cancelBtn, okBtn, codeOverlay.gameObject, cdCloseBtn, cdInput, cdInfo, cdCopyBtn, cdImportBtn);
             return view;
         }
 

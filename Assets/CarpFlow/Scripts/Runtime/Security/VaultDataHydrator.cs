@@ -1192,6 +1192,7 @@ namespace CarpFlow.Internal
             {
                 var lane = def.lanes[i];
                 bw.Write(lane != null ? lane.caveCount : 0);
+                bw.Write(lane != null ? lane.caveFrontCount : 0);
                 bw.Write(lane != null ? lane.bambooTask : -1);
                 bw.Write(lane != null ? lane.jadeSluiceState : 0);
 
@@ -1263,6 +1264,7 @@ namespace CarpFlow.Internal
             for (int i = 0; i < laneCount; i++)
             {
                 int caveCount = br.ReadInt32();
+                int caveFrontCount = br.ReadInt32();
                 int bambooTask = br.ReadInt32();
                 int jadeSluice = br.ReadInt32();
                 int fishCount = br.ReadInt32();
@@ -1292,6 +1294,7 @@ namespace CarpFlow.Internal
                     lanes.Add(new LaneSpec
                     {
                         caveCount = caveCount,
+                        caveFrontCount = caveFrontCount,
                         bambooTask = bambooTask,
                         jadeSluiceState = jadeSluice,
                         fish = fishList

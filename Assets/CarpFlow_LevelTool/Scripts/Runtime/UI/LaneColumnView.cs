@@ -23,6 +23,10 @@ namespace CarpFlow.LevelTool
         [SerializeField] private RectTransform scrollContent;
         [SerializeField] private RectTransform caveDivider;
         [SerializeField] private TMP_Text caveDividerText;
+        [SerializeField] private Button caveUpBtn;
+        [SerializeField] private Button caveDownBtn;
+        [SerializeField] private RectTransform caveEndDivider;
+        [SerializeField] private TMP_Text caveEndDividerText;
         [SerializeField] private Button addFishBtn;
         [SerializeField] private Button playtestTapBtn;
         [SerializeField] private TMP_Text playtestTapBtnText;
@@ -40,6 +44,10 @@ namespace CarpFlow.LevelTool
         public RectTransform ScrollContent => scrollContent;
         public RectTransform CaveDivider => caveDivider;
         public TMP_Text CaveDividerText => caveDividerText;
+        public Button CaveUpBtn => caveUpBtn;
+        public Button CaveDownBtn => caveDownBtn;
+        public RectTransform CaveEndDivider => caveEndDivider;
+        public TMP_Text CaveEndDividerText => caveEndDividerText;
         public Button AddFishBtn => addFishBtn;
         public Button PlaytestTapBtn => playtestTapBtn;
         public TMP_Text PlaytestTapBtnText => playtestTapBtnText;
@@ -58,6 +66,10 @@ namespace CarpFlow.LevelTool
             RectTransform content,
             RectTransform caveDiv,
             TMP_Text caveDivTxt,
+            Button caveUp,
+            Button caveDown,
+            RectTransform caveEndDiv,
+            TMP_Text caveEndDivTxt,
             Button addBtn,
             Button ptTapBtn,
             TMP_Text ptTapTxt)
@@ -75,6 +87,10 @@ namespace CarpFlow.LevelTool
             scrollContent = content;
             caveDivider = caveDiv;
             caveDividerText = caveDivTxt;
+            caveUpBtn = caveUp;
+            caveDownBtn = caveDown;
+            caveEndDivider = caveEndDiv;
+            caveEndDividerText = caveEndDivTxt;
             addFishBtn = addBtn;
             playtestTapBtn = ptTapBtn;
             playtestTapBtnText = ptTapTxt;

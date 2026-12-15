@@ -93,6 +93,15 @@ namespace CarpFlow.RemoteConfig
             () => -1,
             "Ép mechanic spotlight của tuần (-1: tự động theo seed/season, 0: Mist & Cavern, 1: Lock & Sluice, 2: Spirit School).");
 
+        // ---------------------------------------------------------------- LiveOps Level Codes (CF1)
+        public static readonly RemoteString LevelCodeOverrides = new("level_code_overrides",
+            () => "",
+            "Ghi đè level tuyến chính bằng mã CF1 (vd: 10:CF1...,60:CF1... hoặc JSON {\"10\":\"CF1...\"}). Trống = dùng asset gốc.");
+
+        public static readonly RemoteString ChallengeLevelCodes = new("challenge_level_codes",
+            () => "",
+            "Danh sách mã CF1 cho từng chặng Weekly Challenge (cách nhau bởi dấu phẩy/xuống dòng; trống = dùng seed).");
+
         private static string[] CurveIds()
         {
             var ids = new System.Collections.Generic.List<string> { Meta.LevelCurveService.DefaultId };

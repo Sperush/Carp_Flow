@@ -4,6 +4,20 @@ using UnityEngine;
 
 namespace CarpFlow.LevelTool
 {
+    public readonly struct LaneDisplayItem
+    {
+        public readonly int RawIndex;
+        public readonly bool IsInCave;
+        public readonly int SectionIndex;
+
+        public LaneDisplayItem(int rawIndex, bool isInCave, int sectionIndex)
+        {
+            RawIndex = rawIndex;
+            IsInCave = isInCave;
+            SectionIndex = sectionIndex;
+        }
+    }
+
     /// <summary>
     /// Mutable deep-copy representation of a CarpFlow level used by the editor tool.
     /// Keeps all mutations isolated from ScriptableObject assets until explicitly saved.
@@ -323,9 +337,14 @@ namespace CarpFlow.LevelTool
                 }
                 if (lane.fish == null) lane.fish = new List<FishSpec>();
 
-                int maxCave = Mathf.Max(0, lane.fish.Count - 1);
+            int maxCave = Mathf.Max(0, lane.fish.Count - 1);
                 if (lane.fish.Count == 0) maxCave = 0;
                 lane.caveCount = Mathf.Clamp(lane.caveCount, 0, maxCave);
+
+                int visCount = lane.fish.Count - lane.caveCount;
+                lane.caveFrontCount = (lane.caveCount > 0 && visCount > 0)
+                    ? Mathf.Clamp(lane.caveFrontCount <= 0 ? 1 : lane.caveFrontCount, 1, visCount)
+                    : 0;
 
                 if (lane.bambooTask >= tasks.Count || lane.bambooTask < -1)
                     lane.bambooTask = -1;
@@ -368,11 +387,179 @@ namespace CarpFlow.LevelTool
         public bool IsValidFish(int laneIndex, int fishIndex) =>
             IsValidLane(laneIndex) && fishIndex >= 0 && fishIndex < lanes[laneIndex].fish.Count;
 
+        public static void DecomposeLane(LaneSpec lane, out List<FishSpec> front, out List<FishSpec> cave, out List<FishSpec> back)
+        {
+            front = new List<FishSpec>();
+            cave = new List<FishSpec>();
+            back = new List<FishSpec>();
+            if (lane == null || lane.fish == null || lane.fish.Count == 0) return;
+
+            int safeCave = Mathf.Clamp(lane.caveCount, 0, lane.fish.Count);
+            int visible = lane.fish.Count - safeCave;
+            int frontCount = safeCave > 0 ? lane.ResolvedCaveFrontCount : visible;
+
+            for (int i = 0; i < frontCount; i++) front.Add(lane.fish[i]);
+            for (int i = frontCount; i < visible; i++) back.Add(lane.fish[i]);
+            for (int i = visible; i < lane.fish.Count; i++) cave.Add(lane.fish[i]);
+        }
+
+        public static void ReassembleLane(LaneSpec lane, List<FishSpec> front, List<FishSpec> cave, List<FishSpec> back)
+        {
+            if (lane == null) return;
+            front ??= new List<FishSpec>();
+            cave ??= new List<FishSpec>();
+            back ??= new List<FishSpec>();
+
+            if (cave.Count > 0 && front.Count == 0)
+            {
+                if (back.Count > 0)
+                {
+                    front.Add(back[0]);
+                    back.RemoveAt(0);
+                }
+                else
+                {
+                    front.Add(cave[0]);
+                    cave.RemoveAt(0);
+                }
+            }
+
+            lane.fish.Clear();
+            lane.fish.AddRange(front);
+            lane.fish.AddRange(back);
+            lane.fish.AddRange(cave);
+            lane.caveCount = cave.Count;
+            int vis = front.Count + back.Count;
+            lane.caveFrontCount = (cave.Count > 0 && vis > 0) ? Mathf.Clamp(front.Count, 1, vis) : 0;
+        }
+
+        public List<LaneDisplayItem> GetDisplayOrderItems(int laneIndex)
+        {
+            var items = new List<LaneDisplayItem>();
+            if (!IsValidLane(laneIndex)) return items;
+            var lane = lanes[laneIndex];
+            int safeCave = Mathf.Clamp(lane.caveCount, 0, lane.fish.Count);
+            int visible = lane.fish.Count - safeCave;
+            int front = safeCave > 0 ? lane.ResolvedCaveFrontCount : visible;
+
+            for (int i = 0; i < front; i++)
+                items.Add(new LaneDisplayItem(i, false, i + 1));
+            for (int i = visible; i < lane.fish.Count; i++)
+                items.Add(new LaneDisplayItem(i, true, i - visible + 1));
+            for (int i = front; i < visible; i++)
+                items.Add(new LaneDisplayItem(i, false, i + 1));
+            return items;
+        }
+
+        public bool ShiftLaneCavePosition(int laneIndex, int delta)
+        {
+            if (!IsValidLane(laneIndex) || delta == 0) return false;
+            var lane = lanes[laneIndex];
+            int vis = lane.VisibleFishCount;
+            if (lane.caveCount <= 0 || vis <= 1) return false;
+
+            int cur = lane.ResolvedCaveFrontCount;
+            int next = Mathf.Clamp(cur + delta, 1, vis);
+            if (next == cur) return false;
+            lane.caveFrontCount = next;
+            ClampMechanics();
+            return true;
+        }
+
+        public bool MoveFishByDisplayOrder(int fromLane, int fromRawIdx, int toLane, int targetSection, int targetSectionOffset)
+        {
+            if (!IsValidFish(fromLane, fromRawIdx) || !IsValidLane(toLane)) return false;
+
+            var srcLane = lanes[fromLane];
+            int srcVis = srcLane.VisibleFishCount;
+            int srcFront = srcLane.caveCount > 0 ? srcLane.ResolvedCaveFrontCount : srcVis;
+            bool srcInCave = fromRawIdx >= srcVis;
+
+            int srcSection = srcInCave ? 1 : (fromRawIdx < srcFront ? 0 : 2);
+            int srcOffset = srcSection == 0 ? fromRawIdx : (srcSection == 1 ? fromRawIdx - srcVis : fromRawIdx - srcFront);
+
+            DecomposeLane(srcLane, out var sFront, out var sCave, out var sBack);
+            FishSpec moving = srcLane.fish[fromRawIdx];
+
+            List<FishSpec> srcList = srcSection == 0 ? sFront : (srcSection == 1 ? sCave : sBack);
+            srcList.RemoveAt(srcOffset);
+
+            if (fromLane == toLane)
+            {
+                List<FishSpec> dstList = targetSection == 0 ? sFront : (targetSection == 1 ? sCave : sBack);
+                int idx = targetSectionOffset;
+                if (srcSection == targetSection && idx > srcOffset) idx--;
+                idx = Mathf.Clamp(idx, 0, dstList.Count);
+                dstList.Insert(idx, moving);
+                ReassembleLane(srcLane, sFront, sCave, sBack);
+            }
+            else
+            {
+                ReassembleLane(srcLane, sFront, sCave, sBack);
+                var dstLane = lanes[toLane];
+                DecomposeLane(dstLane, out var dFront, out var dCave, out var dBack);
+                List<FishSpec> dstList = targetSection == 0 ? dFront : (targetSection == 1 ? dCave : dBack);
+                int idx = Mathf.Clamp(targetSectionOffset, 0, dstList.Count);
+                dstList.Insert(idx, moving);
+                ReassembleLane(dstLane, dFront, dCave, dBack);
+            }
+
+            ClampMechanics();
+            return true;
+        }
+
+        public string ExportLevelCode()
+        {
+            ClampMechanics();
+            return LevelCodeCodec.Encode(levelNumber, difficulty, pondCapacity, slotCount, rewardGems, tasks, lanes);
+        }
+
+        public static bool TryImportLevelCode(string code, out LevelDocument doc, out string error)
+        {
+            doc = null;
+            if (!LevelCodeCodec.TryDecode(code, out var decoded, out error))
+                return false;
+
+            doc = new LevelDocument
+            {
+                levelNumber = decoded.levelNumber,
+                difficulty = decoded.difficulty,
+                pondCapacity = decoded.pondCapacity,
+                slotCount = decoded.slotCount,
+                rewardGems = decoded.rewardGems,
+                designNote = $"Imported CF1 ({code.Trim().Length} chars)",
+                displayName = $"Level_{decoded.levelNumber:000}",
+                gen = new LevelGenParams
+                {
+                    seed = 1,
+                    slots = decoded.slotCount,
+                    lanes = decoded.lanes.Count,
+                    capacity = decoded.pondCapacity
+                }
+            };
+
+            for (int i = 0; i < decoded.tasks.Count; i++)
+            {
+                doc.tasks.Add(new TaskSpec
+                {
+                    color = decoded.tasks[i].color.Normalized(),
+                    count = decoded.tasks[i].count
+                });
+            }
+
+            for (int i = 0; i < decoded.lanes.Count; i++)
+                doc.lanes.Add(CloneLane(decoded.lanes[i]));
+
+            doc.ClampMechanics();
+            return true;
+        }
+
         private static LaneSpec CloneLane(LaneSpec src)
         {
             var copy = new LaneSpec
             {
                 caveCount = src.caveCount,
+                caveFrontCount = src.caveFrontCount,
                 bambooTask = src.bambooTask,
                 jadeSluiceState = src.jadeSluiceState,
                 fish = new List<FishSpec>(src.fish != null ? src.fish.Count : 0)
