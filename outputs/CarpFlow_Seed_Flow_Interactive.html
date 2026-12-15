@@ -60,7 +60,7 @@
     <div class="cf-card p-3.5 flex flex-col gap-3">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight">Carp Flow: Cấu hình Đầu vào (Inspector / Blueprint) → Tự động tạo 1 Level</h1>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Carp Flow: Đầu vào Inspector → Auto-Tune Seed → Xuất mã CF1 LiveOps</h1>
           <div class="flex flex-wrap items-center gap-1.5 mt-2">
             <button class="cf-btn tier-btn" data-tier="Bonus">Bonus (97%)</button>
             <button class="cf-btn tier-btn" data-tier="Normal">Normal (88%)</button>
@@ -128,8 +128,8 @@
           <div class="opacity-80">Dùng <span class="cf-mono">System.Random(seed)</span> sinh thuyền, lọc màu CIE L*a*b* (<span class="cf-mono">ΔE ≥ 22</span>), mô phỏng cửa sổ căng thẳng <span class="cf-mono">0.3 ≤ t &lt; 0.9</span> rồi rải cá vào 3-4 làn.</div>
         </div>
         <div class="cf-sub p-3 space-y-1">
-          <div class="font-bold">4. Đầu ra hoàn chỉnh (<span class="cf-mono">Level_xxx.asset</span>)</div>
-          <div class="opacity-80">Khi 50 lượt SmartBot đạt sai số tối đa <span class="cf-mono">3%</span> so với <span class="cf-mono">Target WR</span> và có lời giải 100%, hệ thống khóa Seed cuối và lưu asset.</div>
+          <div class="font-bold">4. Đầu ra (<span class="cf-mono">Asset + CF1 + Cave</span>)</div>
+          <div class="opacity-80">Khi 50 SmartBot đạt sai số tối đa <span class="cf-mono">3%</span> so với <span class="cf-mono">Target WR</span>, <span class="cf-mono">Level_xxx.asset</span> (kèm <span class="cf-mono">LaneSpec.caveFrontCount</span> đặt Hang bất kỳ &amp; tự tịnh tiến) được đóng gói thành 1 mã <span class="cf-mono">CF1</span> qua <span class="cf-mono">LevelCodeCodec.cs</span> (~73-187 ký tự + CRC16) để phát hành trực tiếp qua <span class="cf-mono">LevelCodeRemoteResolver.cs</span> (<span class="cf-mono">level_code_overrides</span>, <span class="cf-mono">challenge_level_codes</span>).</div>
         </div>
       </div>
     </details>
@@ -144,28 +144,32 @@
           fish: 36, lanes: 3, slots: 4, cap: 12, mono: 5, biKinds: 2, bi: 20, noise1: 0.35, noise2: 0.35, peak: 16.7,
           wins1: 50, wr1: 100.0, wins2: 50, wr2: 100.0, needsLoop: false,
           obs1: "0 Mây · 0 Hang", obs2: "0 Tre · 0 Nam châm",
+          cf1Prefix: "CF1AZNk0OThZ...", cf1Len: 73,
           obstacles: ["Không chướng ngại"], colKey: "green"
         },
         Normal: {
           name: "Normal", lv: 51, targetWR: 88, seed1: 210185, seed2: 210221,
           fish: 69, lanes: 4, slots: 3, cap: 13, mono: 7, biKinds: 8, bi: 39, noise1: 0.63, noise2: 0.71, peak: 88.7,
           wins1: 47, wr1: 94.0, wins2: 44, wr2: 88.5, needsLoop: true,
-          obs1: "12 Mây · 1 Hang (5 cá)", obs2: "0 Tre · 0 Nam châm",
-          obstacles: ["12 Mây", "1 Hang"], colKey: "amber"
+          obs1: "12 Mây · 1 Hang tịnh tiến", obs2: "0 Tre · 0 Nam châm",
+          cf1Prefix: "CF1ARXKvQqDM...", cf1Len: 154,
+          obstacles: ["12 Mây", "1 Hang tịnh tiến"], colKey: "amber"
         },
         Hard: {
           name: "Hard", lv: 43, targetWR: 60, seed1: 209225, seed2: 209261,
           fish: 63, lanes: 4, slots: 2, cap: 11, mono: 7, biKinds: 6, bi: 46, noise1: 0.65, noise2: 0.73, peak: 92.6,
           wins1: 37, wr1: 74.0, wins2: 30, wr2: 59.5, needsLoop: true,
-          obs1: "13 Mây · 1 Hang (5 cá)", obs2: "1 Tre · 2 Nam châm",
-          obstacles: ["13 Mây", "1 Hang", "1 Tre", "2 Nam châm"], colKey: "crimson"
+          obs1: "13 Mây · 1 Hang tịnh tiến", obs2: "1 Tre · 2 Nam châm",
+          cf1Prefix: "CF1AdNmMOLmY...", cf1Len: 145,
+          obstacles: ["13 Mây", "1 Hang tịnh tiến", "1 Tre", "2 Nam châm"], colKey: "crimson"
         },
         SuperHard: {
           name: "SuperHard", lv: 120, targetWR: 34, seed1: 223930, seed2: 223966,
           fish: 96, lanes: 4, slots: 2, cap: 11, mono: 7, biKinds: 21, bi: 70, noise1: 0.62, noise2: 0.70, peak: 97.2,
           wins1: 25, wr1: 50.0, wins2: 16, wr2: 32.5, needsLoop: true,
-          obs1: "20 Mây · 2 Hang (5 cá)", obs2: "2 Tre · 2 Nam châm",
-          obstacles: ["20 Mây", "2 Hang", "2 Tre", "2 Nam châm"], colKey: "purple"
+          obs1: "20 Mây · 2 Hang tịnh tiến", obs2: "2 Tre · 2 Nam châm",
+          cf1Prefix: "CF1AR2MuxKCM...", cf1Len: 187,
+          obstacles: ["20 Mây", "2 Hang tịnh tiến", "2 Tre", "2 Nam châm"], colKey: "purple"
         }
       };
 
@@ -551,7 +555,7 @@
 
         // Obstacles in Output preview (2 clean lines so it never overflows)
         ctx.fillStyle = tc.fg; ctx.font = "bold 11px sans-serif";
-        ctx.fillText("Chướng ngại: " + t.obs1, 1068, 352);
+        ctx.fillText(t.obs1, 1068, 352);
         ctx.fillText(t.obs2, 1068, 368);
         ctx.fillStyle = p.ink; ctx.font = "bold 11px monospace";
         ctx.fillText("Seed khóa: " + t.seed2, 1068, 386);
@@ -560,14 +564,22 @@
 
         // Final 100% Solvable Stamp
         rr(1056, 424, 188, 130, 12, p.card, ph >= 5 ? p.green : p.border, ph >= 5 ? 2 : 1);
-        ctx.fillStyle = p.muted; ctx.font = "bold 11px sans-serif";
-        ctx.fillText("Kiểm định hệ thống", 1088, 450);
-        rr(1070, 466, 160, 38, 8, ph >= 5 ? p.greenBg : p.sub, ph >= 5 ? p.green : p.border, 1.5);
+        // Final 100% Solvable + CF1 Level Code Stamp
+        rr(1056, 424, 188, 130, 12, p.card, ph >= 5 ? p.green : p.border, ph >= 5 ? 2 : 1);
+        rr(1070, 434, 160, 28, 7, ph >= 5 ? p.greenBg : p.sub, ph >= 5 ? p.green : p.border, 1.5);
         ctx.fillStyle = ph >= 5 ? p.green : p.muted;
-        ctx.font = "bold 13px sans-serif";
-        ctx.fillText(ph >= 5 ? "100% CÓ LỜI GIẢI" : "Đang chờ tạo...", 1084, 490);
-        ctx.fillStyle = p.muted; ctx.font = "11px sans-serif";
-        ctx.fillText("Lưu Seed + Log phát lại", 1084, 532);
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(ph >= 5 ? "100% CÓ LỜI GIẢI" : "Đang chờ tạo...", 1088, 452);
+
+        ctx.fillStyle = p.muted; ctx.font = "bold 10.5px sans-serif";
+        ctx.fillText("Mã CF1 (Gen / Sửa tay):", 1070, 478);
+        rr(1066, 486, 168, 28, 7, p.sub, ph >= 5 ? p.green : p.border, 1.2);
+        ctx.fillStyle = ph >= 5 ? p.ink : p.muted;
+        ctx.font = "bold 10.5px monospace";
+        ctx.fillText(ph >= 5 ? (t.cf1Prefix + " (" + t.cf1Len + " kt)") : "Đang đóng gói CF1...", 1073, 504);
+
+        ctx.fillStyle = p.muted; ctx.font = "10.5px sans-serif";
+        ctx.fillText("Asset + Firebase Remote Config", 1072, 536);
 
         // 4. MOVING DATA PACKET DOT
         let pts = [[250, 118], [328, 118]], pcol = tc.fg;
@@ -621,7 +633,7 @@
             ? "Pha 4 (Bước 3): 50 Bot thắng " + t.wr1.toFixed(1) + "% (lệch Target) nên vòng lặp đỏ tự đổi Seed & tăng noise!"
             : "Pha 4 (Bước 3): 50/50 Bot thắng (" + t.wr2.toFixed(1) + "%) khớp ngay Target, không cần vòng lặp!",
           5: "Pha 5: Chạy lại với Seed " + t.seed2 + " đạt " + t.wins2 + "/50 Bot (" + t.wr2.toFixed(1) + "%), mở đường xuất Đầu ra!",
-          6: "Pha 6: Đầu ra hoàn chỉnh Level_" + String(t.lv).padStart(3, "0") + " (" + t.lanes + " làn, " + t.slots + " slot, 100% có lời giải)."
+          6: "Pha 6: Đầu ra Level_" + String(t.lv).padStart(3, "0") + " kèm mã " + t.cf1Prefix + " (" + t.cf1Len + " ký tự + CRC16) đẩy Firebase Remote Config!"
         };
         document.getElementById("phasePill").textContent = "Pha " + ph + " / 6";
         document.getElementById("narratorTxt").textContent = narrs[ph];
