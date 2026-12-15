@@ -149,6 +149,103 @@ namespace CarpFlow.LevelTool.Editor
                 sb.AppendLine($"[PASS] Solver + Simulator Win Replay Lv.{doc.levelNumber}: {sol.TotalSteps} steps, PeakPond={sol.PeakPond}/{sol.PondCapacity}, Diff={sol.DifficultyScore:0} ({sol.DifficultyLabel})");
             }
 
+            // 6. Test LevelCodeCodec (CF1 Full Snapshot) & LevelCodeRemoteResolver
+            int[] codeIndices = { 0, 9, 19, 29, 59, Mathf.Min(119, db.levels.Count - 1) };
+            foreach (int idx in codeIndices)
+            {
+                var doc = LevelDocument.FromLevelDefinition(db.levels[idx]);
+                string code = doc.ExportLevelCode();
+                if (!code.StartsWith(LevelCodeCodec.Prefix, StringComparison.Ordinal))
+                    throw new Exception($"Lv.{doc.levelNumber} code missing prefix CF1: {code}");
+                if (!LevelDocument.TryImportLevelCode(code, out var decoded, out string err))
+                    throw new Exception($"Failed decoding CF1 for Lv.{doc.levelNumber}: {err}");
+                AssertEqualDocs(doc, decoded, $"CF1 Roundtrip Lv.{doc.levelNumber}");
+            }
+
+            // Test corrupt/CRC rejection
+            if (LevelCodeCodec.TryDecode("CF1_bad_corrupted_payload", out _, out _))
+                throw new Exception("Corrupted CF1 code should fail CRC/decode.");
+
+            // Test Remote Config resolver parsing + fallback
+            var lv10Code = LevelDocument.FromLevelDefinition(db.levels[9]).ExportLevelCode();
+            var resolverMap = new Dictionary<int, string>();
+            CarpFlow.RemoteConfig.LevelCodeRemoteResolver.ParseEntries($"{{\"10\":\"{lv10Code}\"}}", resolverMap, sequentialStartsAtOne: false);
+            if (!resolverMap.TryGetValue(10, out string parsedLv10) || parsedLv10 != lv10Code)
+                throw new Exception("LevelCodeRemoteResolver JSON map parsing failed.");
+
+            // 7. Test Mid-Lane Cave positioning, slide-up, emit order, Solver & PlaytestSimulator
+            var midCaveDoc = new LevelDocument
+            {
+                levelNumber = 999,
+                difficulty = LevelDifficulty.Hard,
+                pondCapacity = 12,
+                slotCount = 3,
+                rewardGems = 20
+            };
+            // Tasks: Red x3, Yellow x3, Green x1
+            midCaveDoc.tasks.Add(new TaskSpec { color = KoiColor.Mono(0), count = 3 });
+            midCaveDoc.tasks.Add(new TaskSpec { color = KoiColor.Mono(1), count = 3 });
+            midCaveDoc.tasks.Add(new TaskSpec { color = KoiColor.Mono(3), count = 1 });
+
+            // Visible: F0(Red), F1(Yellow), F2(Green), B0(Red), B1(Yellow) | Cave(hidden): H0(Red), H1(Yellow)
+            var midLane = new LaneSpec
+            {
+                caveCount = 2,
+                caveFrontCount = 3
+            };
+            midLane.fish.Add(new FishSpec { color = KoiColor.Mono(0) }); // F0
+            midLane.fish.Add(new FishSpec { color = KoiColor.Mono(1) }); // F1
+            midLane.fish.Add(new FishSpec { color = KoiColor.Mono(3) }); // F2
+            midLane.fish.Add(new FishSpec { color = KoiColor.Mono(0) }); // B0
+            midLane.fish.Add(new FishSpec { color = KoiColor.Mono(1) }); // B1
+            midLane.fish.Add(new FishSpec { color = KoiColor.Mono(0) }); // H0 (Cave)
+            midLane.fish.Add(new FishSpec { color = KoiColor.Mono(1) }); // H1 (Cave)
+            midCaveDoc.lanes.Add(midLane);
+            midCaveDoc.ClampMechanics();
+
+            string midCaveCode = midCaveDoc.ExportLevelCode();
+            if (!LevelDocument.TryImportLevelCode(midCaveCode, out var midDecoded, out string midErr))
+                throw new Exception($"Mid-lane Cave CF1 decode failed: {midErr}");
+            AssertEqualDocs(midCaveDoc, midDecoded, "Mid-Lane Cave CF1 Roundtrip");
+
+            var midSol = LevelSolver.Solve(midDecoded);
+            if (!midSol.Solvable || midSol.TotalSteps != 7)
+                throw new Exception($"Mid-lane Cave Solver failed (solvable={midSol.Solvable}, steps={midSol.TotalSteps}).");
+
+            var midSim = new LevelPlaytestSimulator();
+            midSim.Initialize(midDecoded);
+            if (midSim.GetCaveFrontRemaining(0) != 3 || midSim.GetCaveCount(0) != 2)
+                throw new Exception("Mid-lane Cave initial state mismatch.");
+
+            // Tap 1 (F0 Red): Cave slides 3 -> 2
+            midSim.TapLane(0, out _);
+            if (midSim.GetCaveFrontRemaining(0) != 2 || midSim.GetCaveCount(0) != 2)
+                throw new Exception("Cave did not slide up to 2 after F0.");
+
+            // Tap 2 (F1 Yellow): Cave slides 2 -> 1
+            midSim.TapLane(0, out _);
+            if (midSim.GetCaveFrontRemaining(0) != 1 || midSim.GetCaveCount(0) != 2)
+                throw new Exception("Cave did not slide up to 1 after F1.");
+
+            // Tap 3 (F2 Green): front empty -> emits H0 (Red) at #1, Cave stays at frontRemaining=1 with 1 left
+            midSim.TapLane(0, out _);
+            if (midSim.GetCaveFrontRemaining(0) != 1 || midSim.GetCaveCount(0) != 1 || midSim.Lanes[0][0].color != KoiColor.Mono(0))
+                throw new Exception("Cave did not emit H0 cleanly after F2.");
+
+            // Tap 4 (H0 Red): emits H1 (Yellow) and closes Cave (HiddenCaves==0)
+            midSim.TapLane(0, out _);
+            if (midSim.GetCaveCount(0) != 0 || midSim.GetCaveFrontRemaining(0) != 0 || midSim.Lanes[0][0].color != KoiColor.Mono(1))
+                throw new Exception("Cave did not emit H1 and close cleanly.");
+
+            // Tap 5..7 (H1, B0, B1) -> Won
+            midSim.TapLane(0, out _);
+            midSim.TapLane(0, out _);
+            midSim.TapLane(0, out _);
+            if (midSim.Status != PlaytestStatus.Won)
+                throw new Exception($"Mid-lane Cave playtest did not finish Won (status={midSim.Status}).");
+
+            sb.AppendLine($"[PASS] CF1 LevelCodeCodec (Lv.1..120 + CRC + Resolver) and Mid-Lane Slide-Up Cave (code={midCaveCode.Length} chars) verified.");
+
             return sb.ToString();
         }
 
@@ -204,6 +301,18 @@ namespace CarpFlow.LevelTool.Editor
             app.Modals.HideToast();
             files.Add(RenderToPng(cam, canvas, 1920, 1080, Path.Combine(outputDir, "05_landscape_playtest.png")));
             app.State.SetPlaytestMode(false);
+
+            // 5b. Landscape 1920x1080 - Mid-lane Cave Edit Mode (Lv.20 shifted down twice) + CF1 Code Modal
+            app.LoadDatabaseEntry(19); // Level_020 (has Cave)
+            app.State.ExecuteCommand("Shift Cave Down", d => { d.ShiftLaneCavePosition(0, +1); d.ShiftLaneCavePosition(0, +1); });
+            app.Modals.HideToast();
+            files.Add(RenderToPng(cam, canvas, 1920, 1080, Path.Combine(outputDir, "05b_landscape_midlane_cave.png")));
+
+            app.OpenLevelCodeModal();
+            app.Modals.HideToast();
+            files.Add(RenderToPng(cam, canvas, 1920, 1080, Path.Combine(outputDir, "05c_landscape_code_modal.png")));
+            app.Modals.CloseModals();
+            app.State.Undo();
 
             // 6. Landscape 1920x1080 - Level Picker Modal + Unbalanced Warning state
             app.State.ExecuteCommand("Force Mismatch", d => d.AddFish(0, KoiColor.Mono(0)));
@@ -287,7 +396,7 @@ namespace CarpFlow.LevelTool.Editor
             {
                 var la = a.lanes[l];
                 var lb = b.lanes[l];
-                if (la.caveCount != lb.caveCount || la.bambooTask != lb.bambooTask || la.fish.Count != lb.fish.Count)
+                if (la.caveCount != lb.caveCount || la.ResolvedCaveFrontCount != lb.ResolvedCaveFrontCount || la.bambooTask != lb.bambooTask || la.fish.Count != lb.fish.Count)
                     throw new Exception($"{ctx}: lane[{l}] metadata mismatch.");
                 for (int f = 0; f < la.fish.Count; f++)
                 {

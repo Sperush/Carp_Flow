@@ -28,9 +28,12 @@ namespace CarpFlow.LevelTool
             new(), new(), new(), new()
         };
 
+        private readonly int[] _activeCardCount = new int[4];
         private bool _isDragging;
         private int _dragFromLane = -1;
         private int _dragFromFish = -1;
+        private int _dragFromSection = -1;
+        private int _dragFromOffset = -1;
 
         public event Action<int> OnPlaytestTapLane;
 
@@ -64,6 +67,10 @@ namespace CarpFlow.LevelTool
                 if (columns[i] == null) continue;
                 int laneIdx = i;
                 columns[i].CaveBtn.onClick.AddListener(() => CycleCaveCount(laneIdx));
+                if (columns[i].CaveUpBtn != null)
+                    columns[i].CaveUpBtn.onClick.AddListener(() => ShiftCavePosition(laneIdx, -1));
+                if (columns[i].CaveDownBtn != null)
+                    columns[i].CaveDownBtn.onClick.AddListener(() => ShiftCavePosition(laneIdx, +1));
                 columns[i].BambooBtn.onClick.AddListener(() => CycleBambooTask(laneIdx));
                 columns[i].AddFishBtn.onClick.AddListener(() => AddFishToLane(laneIdx));
                 columns[i].PlaytestTapBtn.onClick.AddListener(() => OnPlaytestTapLane?.Invoke(laneIdx));
@@ -117,30 +124,75 @@ namespace CarpFlow.LevelTool
                     lane.bambooTask >= 0 ? ToolTheme.SurfaceSelected : ToolTheme.SurfaceCard,
                     lane.bambooTask >= 0 ? ToolTheme.Success : ToolTheme.TextSecondary);
 
-                int visibleLimit = Mathf.Max(0, lane.fish.Count - lane.caveCount);
-                EnsureCardPool(l, col, lane.fish.Count);
+                int visibleLimit = lane.VisibleFishCount;
+                int frontCount = lane.caveCount > 0 ? lane.ResolvedCaveFrontCount : lane.fish.Count;
+                int backCount = Mathf.Max(0, visibleLimit - frontCount);
+                var displayItems = doc.GetDisplayOrderItems(l);
+                _activeCardCount[l] = displayItems.Count;
 
-                col.CaveDivider.gameObject.SetActive(lane.caveCount > 0 && lane.fish.Count > 0);
-                if (lane.caveCount > 0)
-                    col.CaveDividerText.text = $"▼ Trong Hang ({lane.caveCount} cá)";
+                EnsureCardPool(l, col, displayItems.Count);
+
+                bool showCave = lane.caveCount > 0 && lane.fish.Count > 0;
+                col.CaveDivider.gameObject.SetActive(showCave);
+                if (showCave)
+                    col.CaveDividerText.text = $"Hang ({lane.caveCount} cá • sau #{frontCount})";
+                if (col.CaveUpBtn != null)
+                {
+                    col.CaveUpBtn.gameObject.SetActive(showCave);
+                    col.CaveUpBtn.interactable = showCave && frontCount > 1;
+                }
+                if (col.CaveDownBtn != null)
+                {
+                    col.CaveDownBtn.gameObject.SetActive(showCave);
+                    col.CaveDownBtn.interactable = showCave && frontCount < visibleLimit;
+                }
+
+                bool showEndDiv = showCave && backCount > 0;
+                if (col.CaveEndDivider != null)
+                {
+                    col.CaveEndDivider.gameObject.SetActive(showEndDiv);
+                    if (showEndDiv && col.CaveEndDividerText != null)
+                        col.CaveEndDividerText.text = $"Phía sau Hang ({backCount} cá)";
+                }
 
                 var pool = _lanePools[l];
                 int siblingOrder = 0;
-                for (int f = 0; f < pool.Count; f++)
+                bool insertedCaveDiv = false;
+                bool insertedEndDiv = false;
+
+                for (int d = 0; d < pool.Count; d++)
                 {
-                    var card = pool[f];
-                    bool show = f < lane.fish.Count;
+                    var card = pool[d];
+                    bool show = d < displayItems.Count;
                     card.gameObject.SetActive(show);
                     if (!show) continue;
 
-                    if (lane.caveCount > 0 && f == visibleLimit)
+                    if (showCave && !insertedCaveDiv && d == frontCount)
+                    {
                         col.CaveDivider.SetSiblingIndex(siblingOrder++);
+                        insertedCaveDiv = true;
+                    }
+                    if (showEndDiv && !insertedEndDiv && d == frontCount + lane.caveCount)
+                    {
+                        col.CaveEndDivider.SetSiblingIndex(siblingOrder++);
+                        insertedEndDiv = true;
+                    }
 
                     card.Root.SetSiblingIndex(siblingOrder++);
-                    bool inCave = lane.caveCount > 0 && f >= visibleLimit;
-                    bool isSelected = _state.SelectedLaneIndex == l && _state.SelectedFishIndex == f;
-                    card.Bind(this, _theme, l, f, lane.fish[f], inCave, isSelected, dimmed: false);
+                    var item = displayItems[d];
+                    int section = item.IsInCave ? 1 : (d < frontCount ? 0 : 2);
+                    int sectionOffset = section == 0 ? d : (section == 1 ? d - frontCount : d - frontCount - lane.caveCount);
+                    string idxLabel = item.IsInCave ? $"H{item.SectionIndex}" : $"#{item.SectionIndex}";
+                    bool highlightHead = !item.IsInCave && item.SectionIndex == 1;
+                    bool isSelected = _state.SelectedLaneIndex == l && _state.SelectedFishIndex == item.RawIndex;
+
+                    card.Bind(this, _theme, l, item.RawIndex, idxLabel, highlightHead, section, sectionOffset, lane.fish[item.RawIndex], item.IsInCave, isSelected, dimmed: false);
                 }
+
+                if (showCave && !insertedCaveDiv)
+                    col.CaveDivider.SetSiblingIndex(siblingOrder++);
+                if (showEndDiv && !insertedEndDiv)
+                    col.CaveEndDivider.SetSiblingIndex(siblingOrder++);
             }
         }
 
@@ -157,13 +209,18 @@ namespace CarpFlow.LevelTool
                 if (!active) continue;
 
                 var laneFish = _simulator.Lanes[l];
-                int caveCount = l < _simulator.CaveCounts.Count ? _simulator.CaveCounts[l] : 0;
+                int caveCount = _simulator.GetCaveCount(l);
+                int frontRem = _simulator.GetCaveFrontRemaining(l);
+                _activeCardCount[l] = laneFish.Count;
 
                 col.TitleText.text = $"Rãnh {l + 1}";
-                col.CountText.text = $"{laneFish.Count} cá";
+                col.CountText.text = caveCount > 0 ? $"{laneFish.Count}+{caveCount} cá" : $"{laneFish.Count} cá";
                 col.CaveBtn.gameObject.SetActive(false);
                 col.BambooBtn.gameObject.SetActive(false);
                 col.AddFishBtn.gameObject.SetActive(false);
+                if (col.CaveUpBtn != null) col.CaveUpBtn.gameObject.SetActive(false);
+                if (col.CaveDownBtn != null) col.CaveDownBtn.gameObject.SetActive(false);
+                if (col.CaveEndDivider != null) col.CaveEndDivider.gameObject.SetActive(false);
 
                 bool canTap = _simulator.CanTapLane(l, out string reason);
                 col.PlaytestTapBtn.gameObject.SetActive(true);
@@ -175,7 +232,7 @@ namespace CarpFlow.LevelTool
                 if (col.PlaytestTapBtnText != null)
                     col.PlaytestTapBtnText.text = canTap ? "Thả cá đầu rãnh" : (string.IsNullOrEmpty(reason) ? "Không thể thả" : reason);
 
-                if (!canTap && laneFish.Count > 0)
+                if (!canTap && (laneFish.Count > 0 || caveCount > 0))
                 {
                     col.LockBanner.SetActive(true);
                     col.LockBannerText.text = reason;
@@ -185,14 +242,16 @@ namespace CarpFlow.LevelTool
                     col.LockBanner.SetActive(false);
                 }
 
-                int visibleLimit = Mathf.Max(0, laneFish.Count - caveCount);
                 EnsureCardPool(l, col, laneFish.Count);
-                col.CaveDivider.gameObject.SetActive(caveCount > 0 && laneFish.Count > 0);
-                if (caveCount > 0)
-                    col.CaveDividerText.text = $"▼ Trong Hang ({caveCount} cá)";
+                bool showCave = caveCount > 0;
+                int caveSlot = Mathf.Clamp(frontRem, 0, laneFish.Count);
+                col.CaveDivider.gameObject.SetActive(showCave);
+                if (showCave)
+                    col.CaveDividerText.text = $"▼ Hang Ngầm (còn {caveCount} cá)";
 
                 var pool = _lanePools[l];
                 int siblingOrder = 0;
+                bool insertedDiv = false;
                 for (int f = 0; f < pool.Count; f++)
                 {
                     var card = pool[f];
@@ -200,13 +259,17 @@ namespace CarpFlow.LevelTool
                     card.gameObject.SetActive(show);
                     if (!show) continue;
 
-                    if (caveCount > 0 && f == visibleLimit)
+                    if (showCave && !insertedDiv && f == caveSlot)
+                    {
                         col.CaveDivider.SetSiblingIndex(siblingOrder++);
+                        insertedDiv = true;
+                    }
 
                     card.Root.SetSiblingIndex(siblingOrder++);
-                    bool inCave = caveCount > 0 && f >= visibleLimit;
-                    card.Bind(this, _theme, l, f, laneFish[f], inCave, isSelected: f == 0 && canTap, dimmed: !canTap);
+                    card.Bind(this, _theme, l, f, $"#{f + 1}", f == 0 && canTap, 0, f, laneFish[f], inCave: false, isSelected: f == 0 && canTap, dimmed: !canTap);
                 }
+                if (showCave && !insertedDiv)
+                    col.CaveDivider.SetSiblingIndex(siblingOrder++);
             }
         }
 
@@ -286,10 +349,23 @@ namespace CarpFlow.LevelTool
             _isDragging = true;
             _dragFromLane = laneIdx;
             _dragFromFish = fishIdx;
+            _dragFromSection = 0;
+            _dragFromOffset = fishIdx;
+
+            var pool = _lanePools[laneIdx];
+            for (int i = 0; i < _activeCardCount[laneIdx] && i < pool.Count; i++)
+            {
+                if (pool[i].RawFishIndex == fishIdx)
+                {
+                    _dragFromSection = pool[i].Section;
+                    _dragFromOffset = pool[i].SectionOffset;
+                    break;
+                }
+            }
 
             var spec = _state.Document.lanes[laneIdx].fish[fishIdx];
             dragGhostKoi.SetColor(spec.color, _theme);
-            dragGhostLabel.text = $"{ToolTheme.GetColorShortName(spec.color)} (R{laneIdx + 1} #{fishIdx + 1})";
+            dragGhostLabel.text = $"{ToolTheme.GetColorShortName(spec.color)} (R{laneIdx + 1})";
             dragGhost.gameObject.SetActive(true);
             UpdateFishDrag(eventData);
         }
@@ -308,7 +384,8 @@ namespace CarpFlow.LevelTool
             dragGhost.gameObject.SetActive(false);
 
             int targetLane = -1;
-            int targetIndex = -1;
+            int targetSection = 0;
+            int targetOffset = 0;
 
             for (int l = 0; l < _state.Document.lanes.Count; l++)
             {
@@ -317,18 +394,42 @@ namespace CarpFlow.LevelTool
                     continue;
 
                 targetLane = l;
-                int fishCount = _state.Document.lanes[l].fish.Count;
-                targetIndex = fishCount;
+                var dstLane = _state.Document.lanes[l];
+                bool hasCave = dstLane.caveCount > 0;
+                int visibleCount = dstLane.VisibleFishCount;
+                int frontCount = hasCave ? dstLane.ResolvedCaveFrontCount : visibleCount;
+                int backCount = Mathf.Max(0, visibleCount - frontCount);
+
+                targetSection = hasCave ? 2 : 0;
+                targetOffset = hasCave ? backCount : visibleCount;
+
+                if (hasCave && col.CaveDivider != null && col.CaveDivider.gameObject.activeSelf &&
+                    RectTransformUtility.RectangleContainsScreenPoint(col.CaveDivider, eventData.position, eventData.pressEventCamera))
+                {
+                    targetSection = 1;
+                    targetOffset = 0;
+                    break;
+                }
+
+                if (hasCave && col.CaveEndDivider != null && col.CaveEndDivider.gameObject.activeSelf &&
+                    RectTransformUtility.RectangleContainsScreenPoint(col.CaveEndDivider, eventData.position, eventData.pressEventCamera))
+                {
+                    targetSection = 2;
+                    targetOffset = 0;
+                    break;
+                }
 
                 var pool = _lanePools[l];
-                for (int f = 0; f < fishCount && f < pool.Count; f++)
+                for (int d = 0; d < _activeCardCount[l] && d < pool.Count; d++)
                 {
-                    var cardRt = pool[f].Root;
+                    var card = pool[d];
+                    var cardRt = card.Root;
                     if (RectTransformUtility.ScreenPointToLocalPointInRectangle(cardRt, eventData.position, eventData.pressEventCamera, out var localPt))
                     {
                         if (localPt.y >= -cardRt.rect.height * 0.5f && localPt.y <= cardRt.rect.height * 0.5f)
                         {
-                            targetIndex = localPt.y >= 0f ? f : f + 1;
+                            targetSection = card.Section;
+                            targetOffset = localPt.y >= 0f ? card.SectionOffset : card.SectionOffset + 1;
                             break;
                         }
                     }
@@ -340,15 +441,22 @@ namespace CarpFlow.LevelTool
             {
                 int fromL = _dragFromLane;
                 int fromF = _dragFromFish;
-                int toL = targetLane;
-                int toF = targetIndex;
-
-                if (fromL != toL || (toF != fromF && toF != fromF + 1))
-                    _state.ExecuteCommand("Di chuyển cá", doc => doc.MoveFish(fromL, fromF, toL, toF));
+                bool isNoOp = fromL == targetLane && _dragFromSection == targetSection &&
+                    (targetOffset == _dragFromOffset || targetOffset == _dragFromOffset + 1);
+                if (!isNoOp)
+                    _state.ExecuteCommand("Di chuyển cá", doc => doc.MoveFishByDisplayOrder(fromL, fromF, targetLane, targetSection, targetOffset));
             }
 
             _dragFromLane = -1;
             _dragFromFish = -1;
+            _dragFromSection = -1;
+            _dragFromOffset = -1;
+        }
+
+        private void ShiftCavePosition(int laneIdx, int delta)
+        {
+            if (_state.IsPlaytestMode) return;
+            _state.ExecuteCommand("Đổi vị trí Hang", doc => doc.ShiftLaneCavePosition(laneIdx, delta));
         }
 
         private void CycleCaveCount(int laneIdx)

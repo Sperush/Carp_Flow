@@ -85,6 +85,7 @@ namespace CarpFlow.LevelTool
                 }
 
                 int visibleLimit = Mathf.Max(0, lane.fish.Count - lane.caveCount);
+                int frontCount = lane.caveCount > 0 ? lane.ResolvedCaveFrontCount : visibleLimit;
                 for (int f = 0; f < lane.fish.Count; f++)
                 {
                     var fish = lane.fish[f];
@@ -93,13 +94,19 @@ namespace CarpFlow.LevelTool
                     report.ColorDelta[c] = (report.ColorDelta.TryGetValue(c, out int d) ? d : 0) - 1;
                     report.TotalLaneFish++;
 
-                    if (fish.magneticSchoolCount > 1 && f + fish.magneticSchoolCount > visibleLimit)
+                    if (fish.magneticSchoolCount > 1)
                     {
-                        report.Issues.Add(new ValidationIssue
+                        bool inCave = f >= visibleLimit;
+                        bool crossesCave = lane.caveCount > 0 && f < frontCount && f + fish.magneticSchoolCount > frontCount;
+                        bool exceedsVisible = !inCave && f + fish.magneticSchoolCount > visibleLimit;
+                        if (inCave || crossesCave || exceedsVisible)
                         {
-                            Severity = IssueSeverity.Warning,
-                            Message = $"Rãnh {l + 1} cá #{f + 1}: Đàn nối đuôi x{fish.magneticSchoolCount} bị vướng Hang hoặc thiếu cá."
-                        });
+                            report.Issues.Add(new ValidationIssue
+                            {
+                                Severity = IssueSeverity.Warning,
+                                Message = $"Rãnh {l + 1} cá #{f + 1}: Đàn nối đuôi x{fish.magneticSchoolCount} bị vướng Hang hoặc thiếu cá."
+                            });
+                        }
                     }
                 }
             }

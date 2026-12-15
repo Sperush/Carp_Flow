@@ -29,7 +29,8 @@ namespace CarpFlow.LevelTool
         private sealed class Snapshot
         {
             public List<List<FishSpec>> Lanes;
-            public List<int> CaveCounts;
+            public List<List<FishSpec>> HiddenCaves;
+            public List<int> CaveFrontRemaining;
             public List<int> BambooTasks;
             public List<KoiColor> Pond;
             public List<PlaytestTaskState> Tasks;
@@ -44,11 +45,15 @@ namespace CarpFlow.LevelTool
         public int StepCount => _history.Count;
 
         public readonly List<List<FishSpec>> Lanes = new();
-        public readonly List<int> CaveCounts = new();
+        public readonly List<List<FishSpec>> HiddenCaves = new();
+        public readonly List<int> CaveFrontRemaining = new();
         public readonly List<int> BambooTasks = new();
         public readonly List<KoiColor> Pond = new();
         public readonly List<PlaytestTaskState> Tasks = new();
         public readonly List<int> ActiveTaskIndices = new();
+
+        public int GetCaveCount(int laneIdx) => (laneIdx >= 0 && laneIdx < HiddenCaves.Count) ? HiddenCaves[laneIdx].Count : 0;
+        public int GetCaveFrontRemaining(int laneIdx) => (laneIdx >= 0 && laneIdx < CaveFrontRemaining.Count) ? CaveFrontRemaining[laneIdx] : 0;
 
         private int _nextTaskIndex;
         private readonly Stack<Snapshot> _history = new();
@@ -66,7 +71,8 @@ namespace CarpFlow.LevelTool
         {
             _history.Clear();
             Lanes.Clear();
-            CaveCounts.Clear();
+            HiddenCaves.Clear();
+            CaveFrontRemaining.Clear();
             BambooTasks.Clear();
             Pond.Clear();
             Tasks.Clear();
@@ -95,16 +101,24 @@ namespace CarpFlow.LevelTool
             for (int l = 0; l < _sourceDoc.lanes.Count; l++)
             {
                 var srcLane = _sourceDoc.lanes[l];
-                var list = new List<FishSpec>(srcLane.fish.Count);
-                for (int f = 0; f < srcLane.fish.Count; f++)
-                    list.Add(srcLane.fish[f].Clone());
+                int safeCave = Mathf.Clamp(srcLane.caveCount, 0, srcLane.fish.Count);
+                int visibleCount = srcLane.fish.Count - safeCave;
+
+                var visibleList = new List<FishSpec>(visibleCount);
+                for (int f = 0; f < visibleCount; f++)
+                    visibleList.Add(srcLane.fish[f].Clone());
+
+                var hiddenList = new List<FishSpec>(safeCave);
+                for (int f = visibleCount; f < srcLane.fish.Count; f++)
+                    hiddenList.Add(srcLane.fish[f].Clone());
 
                 // Reveal head fish if it started with Cloud
-                if (list.Count > 0 && list[0].cloud)
-                    list[0].cloud = false;
+                if (visibleList.Count > 0 && visibleList[0].cloud)
+                    visibleList[0].cloud = false;
 
-                Lanes.Add(list);
-                CaveCounts.Add(Mathf.Clamp(srcLane.caveCount, 0, Mathf.Max(0, list.Count - 1)));
+                Lanes.Add(visibleList);
+                HiddenCaves.Add(hiddenList);
+                CaveFrontRemaining.Add(safeCave > 0 ? srcLane.ResolvedCaveFrontCount : 0);
                 BambooTasks.Add(srcLane.bambooTask);
             }
 
@@ -170,10 +184,18 @@ namespace CarpFlow.LevelTool
                 var f = lane[0];
                 lane.RemoveAt(0);
                 Pond.Add(f.color.Normalized());
+
+                if (HiddenCaves[laneIdx].Count > 0 && CaveFrontRemaining[laneIdx] > 0)
+                    CaveFrontRemaining[laneIdx]--;
             }
 
-            if (CaveCounts[laneIdx] > 0 && CaveCounts[laneIdx] > lane.Count - 1)
-                CaveCounts[laneIdx] = Mathf.Max(0, lane.Count - 1);
+            if (HiddenCaves[laneIdx].Count > 0 && CaveFrontRemaining[laneIdx] <= 0)
+            {
+                var emitted = HiddenCaves[laneIdx][0];
+                HiddenCaves[laneIdx].RemoveAt(0);
+                lane.Insert(0, emitted);
+                CaveFrontRemaining[laneIdx] = HiddenCaves[laneIdx].Count > 0 ? 1 : 0;
+            }
 
             if (lane.Count > 0 && lane[0].cloud)
                 lane[0].cloud = false;
@@ -193,8 +215,10 @@ namespace CarpFlow.LevelTool
 
             Lanes.Clear();
             Lanes.AddRange(snap.Lanes);
-            CaveCounts.Clear();
-            CaveCounts.AddRange(snap.CaveCounts);
+            HiddenCaves.Clear();
+            HiddenCaves.AddRange(snap.HiddenCaves);
+            CaveFrontRemaining.Clear();
+            CaveFrontRemaining.AddRange(snap.CaveFrontRemaining);
             BambooTasks.Clear();
             BambooTasks.AddRange(snap.BambooTasks);
             Pond.Clear();
@@ -290,7 +314,7 @@ namespace CarpFlow.LevelTool
             bool allLanesEmpty = true;
             for (int l = 0; l < Lanes.Count; l++)
             {
-                if (Lanes[l].Count > 0)
+                if (Lanes[l].Count > 0 || HiddenCaves[l].Count > 0)
                 {
                     allLanesEmpty = false;
                     break;
@@ -328,6 +352,15 @@ namespace CarpFlow.LevelTool
                 lanesCopy.Add(list);
             }
 
+            var cavesCopy = new List<List<FishSpec>>(HiddenCaves.Count);
+            for (int l = 0; l < HiddenCaves.Count; l++)
+            {
+                var list = new List<FishSpec>(HiddenCaves[l].Count);
+                for (int f = 0; f < HiddenCaves[l].Count; f++)
+                    list.Add(HiddenCaves[l][f].Clone());
+                cavesCopy.Add(list);
+            }
+
             var tasksCopy = new List<PlaytestTaskState>(Tasks.Count);
             for (int t = 0; t < Tasks.Count; t++)
             {
@@ -343,7 +376,8 @@ namespace CarpFlow.LevelTool
             _history.Push(new Snapshot
             {
                 Lanes = lanesCopy,
-                CaveCounts = new List<int>(CaveCounts),
+                HiddenCaves = cavesCopy,
+                CaveFrontRemaining = new List<int>(CaveFrontRemaining),
                 BambooTasks = new List<int>(BambooTasks),
                 Pond = new List<KoiColor>(Pond),
                 Tasks = tasksCopy,

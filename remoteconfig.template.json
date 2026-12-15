@@ -23,6 +23,13 @@
           },
           "description": "Challenge mechanic spotlight override (-1 = auto by seed/season, 0 = Mist & Cavern, 1 = Lock & Sluice, 2 = Spirit School).",
           "valueType": "NUMBER"
+        },
+        "challenge_level_codes": {
+          "defaultValue": {
+            "value": ""
+          },
+          "description": "Optional CF1 level codes per Challenge stage 1..5 (comma/newline-separated, empty = fallback to seed).",
+          "valueType": "STRING"
         }
       }
     },
@@ -150,6 +157,13 @@
           },
           "description": "Send action_log analytics events for gameplay replay/analysis.",
           "valueType": "BOOLEAN"
+        },
+        "level_code_overrides": {
+          "defaultValue": {
+            "value": ""
+          },
+          "description": "Override main progression levels via CF1 Level Codes (e.g. 10:CF1...,60:CF1... or JSON {\"10\":\"CF1...\"}). Empty = use built-in assets.",
+          "valueType": "STRING"
         }
       }
     },

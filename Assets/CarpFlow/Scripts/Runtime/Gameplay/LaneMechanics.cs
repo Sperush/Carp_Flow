@@ -33,6 +33,7 @@ namespace CarpFlow.Gameplay
         }
 
         protected virtual void OnAttach() { }
+        public virtual void OnFishRemovedAt(int queueOrPendingIndex) { }
         public virtual void OnHeadReleased() { }
         public virtual void OnHeadChanged(Fish head) { }
         public virtual void OnTaskCompleted(int taskIndex) { }
@@ -113,39 +114,47 @@ namespace CarpFlow.Gameplay
     }
 
     /// <summary>
-    /// Underwater Cave: sits on the 2nd slot of the lane (right behind the head). Each time the fish in front of it
-    /// leaves, the cave pushes its next fish out to the front. When empty it disappears and the fish behind move up.
+    /// Underwater Cave: sits behind <see cref="LaneSpec.ResolvedCaveFrontCount"/> front fish (default 1, or mid-lane).
+    /// As fish in front of it leave, the cave slides upward toward slot 1; once directly behind head is empty,
+    /// it pushes its next hidden fish out to the front. When empty it closes and rear fish move up.
     /// </summary>
     public class CaveMechanic : LaneMechanic
     {
-        private const int CaveSlot = 1;
-
         private CaveView _view;
-        private Fish _front;
+        private int _frontRemaining;
         private bool _closed;
 
         public override string MechanicId => "Cave";
         public override Transform ViewTransform => !_closed && _view != null ? _view.transform : null;
-        public override int ReservedSlot => _closed ? -1 : CaveSlot;
+        public override int ReservedSlot => _closed ? -1 : Mathf.Max(1, _frontRemaining);
 
         protected override void OnAttach()
         {
-            _view = SpawnView(Ctx.Config.cavePrefab, Lane.SlotPos(CaveSlot));
-            _front = Lane.Head;
-            if (_front == null) Emit(animate: false);
+            _frontRemaining = Lane.Spec != null ? Lane.Spec.ResolvedCaveFrontCount : 1;
+            _view = SpawnView(Ctx.Config.cavePrefab, Lane.SlotPos(Mathf.Max(1, _frontRemaining)));
+            if (_frontRemaining <= 0) Emit(animate: false);
+            SyncViewPosition(animate: false);
             Refresh();
+        }
+
+        public override void OnFishRemovedAt(int queueOrPendingIndex)
+        {
+            if (_closed) return;
+            if (queueOrPendingIndex < _frontRemaining)
+                _frontRemaining = Mathf.Max(0, _frontRemaining - 1);
         }
 
         public override void OnHeadReleased()
         {
-            // Still a fish waiting in front of the cave (e.g. a booster removed a fish further back).
-            if (_closed || (_front != null && Lane.Queue.Contains(_front))) return;
+            // Emit next hidden fish only once no front fish remain ahead of the cave.
+            if (_closed || _frontRemaining > 0) return;
             Emit(animate: true);
         }
 
         public override void OnRelayout()
         {
             if (_closed) return;
+            SyncViewPosition(animate: true);
             Refresh();
             if (Lane.Hidden.Count == 0) Close();
         }
@@ -160,22 +169,49 @@ namespace CarpFlow.Gameplay
 
             var spec = Lane.Hidden[0];
             Lane.Hidden.RemoveAt(0);
-            var pos = _view != null ? _view.SpawnPosition : Lane.SlotPos(CaveSlot);
+            var pos = _view != null ? _view.SpawnPosition : Lane.SlotPos(1);
             var f = Ctx.Pool.Get(spec.color, spec.cloud, Ctx.Palette, pos);
             f.LinkedSchoolCount = spec.magneticSchoolCount;
             // f.HasResonanceBubble = spec.resonanceBubble;
             Lane.InsertFront(f);
-            _front = f;
+            _frontRemaining = 1;
 
-            if (animate && _view != null)
+            if (animate && _view != null && _view.gameObject.activeSelf)
             {
                 _view.PlayEmit();
                 Services.Get<IFeedbackService>()?.Play(
                     FeedbackId.SFX_MECH_CAVE_EMIT,
                     FeedbackContext.WithStep(Mathf.Max(0, 4 - Lane.Hidden.Count)));
             }
+            SyncViewPosition(animate: animate);
             Refresh();
             if (Lane.Hidden.Count == 0) Close();
+        }
+
+        private void SyncViewPosition(bool animate)
+        {
+            if (_view == null || _closed) return;
+            int slot = ReservedSlot;
+            bool shouldShow = slot < Lane.MaxVisibleFish;
+            if (!shouldShow)
+            {
+                _view.transform.DOKill();
+                _view.gameObject.SetActive(false);
+                return;
+            }
+
+            Vector3 targetPos = Lane.SlotPos(slot);
+            if (!_view.gameObject.activeSelf)
+            {
+                _view.gameObject.SetActive(true);
+                _view.transform.position = Lane.SlotPos(Lane.MaxVisibleFish);
+            }
+
+            _view.transform.DOKill();
+            if (animate)
+                _view.transform.DOMove(targetPos, 0.22f).SetEase(Ease.OutQuad);
+            else
+                _view.transform.position = targetPos;
         }
 
         private void Refresh()
@@ -187,7 +223,11 @@ namespace CarpFlow.Gameplay
         {
             if (_closed) return;
             _closed = true;
-            if (_view != null) _view.Close();
+            if (_view != null)
+            {
+                if (_view.gameObject.activeSelf) _view.Close();
+                else _view.gameObject.SetActive(false);
+            }
             Services.Get<IFeedbackService>()?.Play(FeedbackId.SFX_MECH_CAVE_CLOSE);
         }
 

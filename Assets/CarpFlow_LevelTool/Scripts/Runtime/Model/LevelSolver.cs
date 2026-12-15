@@ -74,6 +74,10 @@ namespace CarpFlow.LevelTool
             int taskCount = doc.tasks.Count;
             int slotCount = Mathf.Clamp(doc.slotCount, 2, 4);
 
+            var effectiveLanes = new FishSpec[laneCount][];
+            for (int l = 0; l < laneCount; l++)
+                effectiveLanes[l] = doc.lanes[l].BuildEffectiveReleaseOrder().ToArray();
+
             var init = new SimState
             {
                 LanePointers = new int[laneCount],
@@ -112,23 +116,23 @@ namespace CarpFlow.LevelTool
                 for (int b = 0; b < beam.Count; b++)
                 {
                     var state = beam[b];
-                    if (IsWon(doc, state))
+                    if (IsWon(effectiveLanes, state))
                     {
                         return BuildWinReport(doc, state);
                     }
 
                     for (int l = 0; l < laneCount; l++)
                     {
-                        if (!CanReleaseLane(doc, state, l, out int releaseCount))
+                        if (!CanReleaseLane(doc, effectiveLanes, state, l, out int releaseCount))
                             continue;
 
-                        var child = StepState(doc, state, l, releaseCount);
-                        if (IsWon(doc, child))
+                        var child = StepState(doc, effectiveLanes, state, l, releaseCount);
+                        if (IsWon(effectiveLanes, child))
                             return BuildWinReport(doc, child);
 
                         if (visited.Add(child.Signature))
                         {
-                            child.Score = ScoreState(doc, child);
+                            child.Score = ScoreState(doc, effectiveLanes, child);
                             nextBeam.Add(child);
                         }
                     }
@@ -151,21 +155,21 @@ namespace CarpFlow.LevelTool
             return report;
         }
 
-        private static bool CanReleaseLane(LevelDocument doc, SimState state, int laneIdx, out int releaseCount)
+        private static bool CanReleaseLane(LevelDocument doc, FishSpec[][] effectiveLanes, SimState state, int laneIdx, out int releaseCount)
         {
             releaseCount = 0;
-            var lane = doc.lanes[laneIdx];
+            var laneFish = effectiveLanes[laneIdx];
             int ptr = state.LanePointers[laneIdx];
-            if (ptr >= lane.fish.Count) return false;
+            if (ptr >= laneFish.Length) return false;
             if (!state.UnlockedBamboo[laneIdx]) return false;
 
-            var head = lane.fish[ptr];
-            int available = lane.fish.Count - ptr;
+            var head = laneFish[ptr];
+            int available = laneFish.Length - ptr;
             releaseCount = head.magneticSchoolCount > 1 ? Mathf.Min(head.magneticSchoolCount, available) : 1;
             return state.PondTotal + releaseCount <= doc.pondCapacity;
         }
 
-        private static SimState StepState(LevelDocument doc, SimState src, int laneIdx, int releaseCount)
+        private static SimState StepState(LevelDocument doc, FishSpec[][] effectiveLanes, SimState src, int laneIdx, int releaseCount)
         {
             var dst = new SimState
             {
@@ -181,9 +185,9 @@ namespace CarpFlow.LevelTool
             };
             dst.Steps.AddRange(src.Steps);
 
-            var lane = doc.lanes[laneIdx];
+            var laneFish = effectiveLanes[laneIdx];
             int ptr = dst.LanePointers[laneIdx];
-            KoiColor headColor = lane.fish[ptr].color.Normalized();
+            KoiColor headColor = laneFish[ptr].color.Normalized();
 
             var step = new SolverStep
             {
@@ -195,7 +199,7 @@ namespace CarpFlow.LevelTool
 
             for (int i = 0; i < releaseCount; i++)
             {
-                var c = lane.fish[ptr + i].color.Normalized();
+                var c = laneFish[ptr + i].color.Normalized();
                 dst.PondCounts[c.Key]++;
                 dst.PondTotal++;
             }
@@ -246,17 +250,17 @@ namespace CarpFlow.LevelTool
             return dst;
         }
 
-        private static bool IsWon(LevelDocument doc, SimState state)
+        private static bool IsWon(FishSpec[][] effectiveLanes, SimState state)
         {
-            for (int l = 0; l < doc.lanes.Count; l++)
+            for (int l = 0; l < effectiveLanes.Length; l++)
             {
-                if (state.LanePointers[l] < doc.lanes[l].fish.Count)
+                if (state.LanePointers[l] < effectiveLanes[l].Length)
                     return false;
             }
             return state.PondTotal == 0;
         }
 
-        private static float ScoreState(LevelDocument doc, SimState state)
+        private static float ScoreState(LevelDocument doc, FishSpec[][] effectiveLanes, SimState state)
         {
             int released = 0;
             for (int l = 0; l < doc.lanes.Count; l++)
@@ -270,12 +274,12 @@ namespace CarpFlow.LevelTool
 
             // Count how many exposed heads match an active task right now
             int immediateMatches = 0;
-            for (int l = 0; l < doc.lanes.Count; l++)
+            for (int l = 0; l < effectiveLanes.Length; l++)
             {
                 if (!state.UnlockedBamboo[l]) continue;
                 int ptr = state.LanePointers[l];
-                if (ptr >= doc.lanes[l].fish.Count) continue;
-                var c = doc.lanes[l].fish[ptr].color.Normalized();
+                if (ptr >= effectiveLanes[l].Length) continue;
+                var c = effectiveLanes[l][ptr].color.Normalized();
                 for (int s = 0; s < state.ActiveSlots.Length; s++)
                 {
                     int ti = state.ActiveSlots[s];

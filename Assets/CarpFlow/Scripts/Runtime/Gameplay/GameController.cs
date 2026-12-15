@@ -1299,7 +1299,7 @@ namespace CarpFlow.Gameplay
                 {
                     if (lane.Hidden[i].color != color) continue;
                     lane.Hidden.RemoveAt(i);
-                    var f = pool.Get(color, false, Ctx.Palette, lane.SlotPos(1));
+                    var f = pool.Get(color, false, Ctx.Palette, lane.GetCaveWorldPos());
                     lane.Relayout();
                     SendToGate(f, slot, delay);
                     delay += 0.1f;

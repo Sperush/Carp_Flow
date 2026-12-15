@@ -47,7 +47,12 @@ namespace CarpFlow.Meta
 
         public LevelDatabase Current => Find(CurrentId) ?? _cfg.levels;
 
-        public LevelDefinition Get(int levelNumber) => Current.Get(levelNumber);
+        public LevelDefinition Get(int levelNumber)
+        {
+            if (LevelCodeRemoteResolver.TryGetLevelOverride(levelNumber, out var remoteDef))
+                return remoteDef;
+            return Current.Get(levelNumber);
+        }
 
         /// <summary>All selectable curve ids (default first).</summary>
         public IEnumerable<string> Ids

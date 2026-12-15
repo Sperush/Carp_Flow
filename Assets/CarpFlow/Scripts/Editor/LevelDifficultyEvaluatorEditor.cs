@@ -163,6 +163,7 @@ public class LevelDifficultyEvaluatorEditor : Editor
     {
         public List<FishSim> fish = new List<FishSim>();
         public int caveCount;
+        public int caveFrontCount;
         public int bambooTask;
         public int jadeSluiceState;
     }
@@ -1570,6 +1571,7 @@ public class LevelDifficultyEvaluatorEditor : Editor
                 LaneSim laneSim = new LaneSim
                 {
                     caveCount = lElem.FindPropertyRelative("caveCount")?.intValue ?? 0,
+                    caveFrontCount = lElem.FindPropertyRelative("caveFrontCount")?.intValue ?? 0,
                     bambooTask = lElem.FindPropertyRelative("bambooTask")?.intValue ?? -1,
                     jadeSluiceState = lElem.FindPropertyRelative("jadeSluiceState")?.intValue ?? 0
                 };
@@ -1794,6 +1796,7 @@ public class LevelDifficultyEvaluatorEditor : Editor
 
         List<List<FishSim>> visLanes = new List<List<FishSim>>();
         List<Queue<FishSim>> caveQueues = new List<Queue<FishSim>>();
+        int[] caveFrontRemaining = new int[snap.lanes.Count];
         int[] sluiceStates = new int[snap.lanes.Count];
 
         for (int lIdx = 0; lIdx < snap.lanes.Count; lIdx++)
@@ -1803,11 +1806,14 @@ public class LevelDifficultyEvaluatorEditor : Editor
             int cCnt = activeMechs.cave ? l.caveCount : 0;
             if (cCnt > 0 && l.fish.Count > cCnt)
             {
-                visLanes.Add(l.fish.Take(l.fish.Count - cCnt).Select(f => f.Clone()).ToList());
-                caveQueues.Add(new Queue<FishSim>(l.fish.Skip(l.fish.Count - cCnt).Select(f => f.Clone())));
+                int visCount = l.fish.Count - cCnt;
+                caveFrontRemaining[lIdx] = Mathf.Clamp(l.caveFrontCount <= 0 ? 1 : l.caveFrontCount, 1, visCount);
+                visLanes.Add(l.fish.Take(visCount).Select(f => f.Clone()).ToList());
+                caveQueues.Add(new Queue<FishSim>(l.fish.Skip(visCount).Select(f => f.Clone())));
             }
             else
             {
+                caveFrontRemaining[lIdx] = 0;
                 visLanes.Add(l.fish.Select(f => f.Clone()).ToList());
                 caveQueues.Add(new Queue<FishSim>());
             }
@@ -2008,10 +2014,17 @@ public class LevelDifficultyEvaluatorEditor : Editor
                 pond.Add(popped.color);
                 PopResonanceBubblesMatching(popped.color);
 
-                // Trong Runtime (Lane.PopHead -> CaveMechanic.OnHeadReleased -> Emit -> Lane.InsertFront):
-                // Khi không còn cá chặn trước cửa hang (k == releaseCount - 1), cá trong Hang Đá sẽ chui ra đầu rãnh
-                if (k == releaseCount - 1 && caveQueues[chosenLane].Count > 0)
-                    visLanes[chosenLane].Insert(0, caveQueues[chosenLane].Dequeue());
+                // Trong Runtime (Lane.PopHead -> CaveMechanic.OnFishRemovedAt / OnHeadReleased -> Emit -> Lane.InsertFront):
+                // Hang tự tịnh tiến lên khi các cá phía trước rời đi; chỉ nhả cá trong Hang khi frontRemaining == 0
+                if (caveQueues[chosenLane].Count > 0)
+                {
+                    caveFrontRemaining[chosenLane]--;
+                    if (caveFrontRemaining[chosenLane] <= 0 && k == releaseCount - 1)
+                    {
+                        visLanes[chosenLane].Insert(0, caveQueues[chosenLane].Dequeue());
+                        caveFrontRemaining[chosenLane] = caveQueues[chosenLane].Count > 0 ? 1 : 0;
+                    }
+                }
 
                 if (visLanes[chosenLane].Count > 0)
                     visLanes[chosenLane][0].cloud = 0;

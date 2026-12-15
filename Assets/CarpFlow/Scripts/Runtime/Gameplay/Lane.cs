@@ -171,8 +171,10 @@ namespace CarpFlow.Gameplay
         public Fish PopPendingAt(int pendingIndex)
         {
             if (pendingIndex < 0 || pendingIndex >= _pending.Count) return null;
+            int absIdx = _queue.Count + pendingIndex;
             var fs = _pending[pendingIndex];
             _pending.RemoveAt(pendingIndex);
+            foreach (var m in _mechanics) m?.OnFishRemovedAt(absIdx);
             var f = Ctx.Pool.Get(fs.color, false, Ctx.Palette, QueuePos(_queue.Count));
             f.FaceUp();
             return f;
@@ -187,6 +189,7 @@ namespace CarpFlow.Gameplay
             _queue.RemoveAt(0);
             f.Lane = null;
             var ctx = Context;
+            foreach (var m in _mechanics) m?.OnFishRemovedAt(0);
             foreach (var m in _mechanics) m?.OnFishReleased(ctx, koiData);
             foreach (var ext in _externalMechanics) ext?.OnFishReleased(ctx, koiData);
             RefillVisibleWindow(spawnBelowForSlideIn: true);
@@ -204,6 +207,7 @@ namespace CarpFlow.Gameplay
             _queue.RemoveAt(i);
             f.Lane = null;
             var ctx = Context;
+            foreach (var m in _mechanics) m?.OnFishRemovedAt(i);
             foreach (var m in _mechanics) m?.OnFishReleased(ctx, koiData);
             foreach (var ext in _externalMechanics) ext?.OnFishReleased(ctx, koiData);
             RefillVisibleWindow(spawnBelowForSlideIn: true);
@@ -241,6 +245,17 @@ namespace CarpFlow.Gameplay
                 f.transform.DOPunchScale(new Vector3(-0.04f, 0.06f, 0f), duration, 4, 0.5f).SetDelay(delay);
             }
             foreach (var m in _mechanics) m?.OnRelayout();
+        }
+
+        public Vector3 GetCaveWorldPos()
+        {
+            foreach (var m in _mechanics)
+            {
+                if (m is CaveMechanic cm && cm.ViewTransform != null)
+                    return cm.ViewTransform.position;
+            }
+            int fallbackSlot = Spec != null ? Mathf.Max(1, Spec.ResolvedCaveFrontCount) : 1;
+            return SlotPos(fallbackSlot);
         }
 
         public void NotifyHeadChanged()
