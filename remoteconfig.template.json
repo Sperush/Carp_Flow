@@ -26,7 +26,7 @@
         },
         "challenge_level_codes": {
           "defaultValue": {
-            "value": ""
+            "value": "{\"1\":\"CF1AWNksOaSYZBLTEhIBGIgCUIgCGZCiERJhv8MjIwMQMAIRmAGhGZgEANJAqVBUnBFYAWiUBmwYrAUI7IWCGBkRFCMDACmuA\"}"
           },
           "description": "Optional CF1 level codes per Challenge stage 1..5 (comma/newline-separated, empty = fallback to seed).",
           "valueType": "STRING"
