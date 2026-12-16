@@ -12,6 +12,50 @@ namespace CarpFlow.LevelTool
         public Button minusBtn;
         public Button plusBtn;
         public TMP_Text valueText;
+        public TMP_InputField inputField;
+
+        public void SetDisplay(string text)
+        {
+            if (inputField != null)
+            {
+                if (!inputField.isFocused)
+                    inputField.SetTextWithoutNotify(text);
+            }
+            else if (valueText != null)
+            {
+                valueText.text = text;
+            }
+        }
+
+        public void BindNumericInput(Action<int> onValidInt, Action onRestore)
+        {
+            var field = inputField;
+            if (field == null) return;
+            field.onSelect.AddListener(raw =>
+            {
+                string digits = ExtractDigits(raw);
+                if (!string.IsNullOrEmpty(digits) && digits != raw)
+                    field.SetTextWithoutNotify(digits);
+            });
+            field.onEndEdit.AddListener(raw =>
+            {
+                string digits = ExtractDigits(raw);
+                if (!string.IsNullOrEmpty(digits) && int.TryParse(digits, out int parsed))
+                    onValidInt?.Invoke(parsed);
+                else
+                    onRestore?.Invoke();
+            });
+        }
+
+        private static string ExtractDigits(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return string.Empty;
+            var chars = new char[raw.Length];
+            int len = 0;
+            for (int i = 0; i < raw.Length; i++)
+                if (char.IsDigit(raw[i])) chars[len++] = raw[i];
+            return len > 0 ? new string(chars, 0, len) : string.Empty;
+        }
     }
 
     /// <summary>
@@ -22,10 +66,13 @@ namespace CarpFlow.LevelTool
         [Header("Tabs")]
         [SerializeField] private Button tabBrushBtn;
         [SerializeField] private Button tabSettingsBtn;
+        [SerializeField] private Button tabGenBtn;
         [SerializeField] private Button tabDiagBtn;
         [SerializeField] private GameObject brushPage;
         [SerializeField] private GameObject settingsPage;
+        [SerializeField] private GameObject genPage;
         [SerializeField] private GameObject diagPage;
+        [SerializeField] private QuickGenPanelView quickGenPanel;
 
         [Header("Brush Tab")]
         [SerializeField] private Button brushPaintBtn;
@@ -52,9 +99,7 @@ namespace CarpFlow.LevelTool
         [SerializeField] private Button[] laneCountBtns = new Button[4];
         [SerializeField] private StepperBinding gemsStepper;
         [SerializeField] private TMP_InputField noteInput;
-        [SerializeField] private StepperBinding genSeedStepper;
-        [SerializeField] private StepperBinding genFishStepper;
-        [SerializeField] private Button generateBtn;
+        [SerializeField] private Button openGenTabBtn;
 
         [Header("Diagnostics Tab")]
         [SerializeField] private Image diagValBanner;
@@ -77,8 +122,9 @@ namespace CarpFlow.LevelTool
         public event Action OnAutoPlaySolutionRequested;
 
         public void Wire(
-            Button tabBrush, Button tabSettings, Button tabDiag,
-            GameObject pBrush, GameObject pSettings, GameObject pDiag,
+            Button tabBrush, Button tabSettings, Button tabGen, Button tabDiag,
+            GameObject pBrush, GameObject pSettings, GameObject pGen, GameObject pDiag,
+            QuickGenPanelView genPanel,
             Button bPaint, Button bCloud, Button bSchool, Button bErase, Button bSelect,
             KoiIconWidget actKoi, TMP_Text actName,
             Button[] mBtns, Image[] mRings,
@@ -86,16 +132,19 @@ namespace CarpFlow.LevelTool
             Button syncBtn, Button fillBtn, Button shufBtn,
             StepperBinding lvlStep, Button[] dBtns, StepperBinding pondStep,
             Button[] sBtns, Button[] lBtns, StepperBinding gStep, TMP_InputField noteIn,
-            StepperBinding seedStep, StepperBinding fishStep, Button genBtn,
+            Button openGenBtn,
             Image valBanner, TMP_Text valTitle, RectTransform balRoot, BalanceRowView balTemplate,
             Button slvBtn, Image slvCardBg, TMP_Text slvSummary, TMP_Text slvMoves, Button autoPlayBtn)
         {
             tabBrushBtn = tabBrush;
             tabSettingsBtn = tabSettings;
+            tabGenBtn = tabGen;
             tabDiagBtn = tabDiag;
             brushPage = pBrush;
             settingsPage = pSettings;
+            genPage = pGen;
             diagPage = pDiag;
+            quickGenPanel = genPanel;
 
             brushPaintBtn = bPaint;
             brushCloudBtn = bCloud;
@@ -120,9 +169,7 @@ namespace CarpFlow.LevelTool
             laneCountBtns = lBtns;
             gemsStepper = gStep;
             noteInput = noteIn;
-            genSeedStepper = seedStep;
-            genFishStepper = fishStep;
-            generateBtn = genBtn;
+            openGenTabBtn = openGenBtn;
 
             diagValBanner = valBanner;
             diagValTitle = valTitle;
@@ -144,7 +191,11 @@ namespace CarpFlow.LevelTool
 
             tabBrushBtn.onClick.AddListener(() => _state.SetInspectorTab(InspectorTab.Brush));
             tabSettingsBtn.onClick.AddListener(() => _state.SetInspectorTab(InspectorTab.Settings));
+            if (tabGenBtn != null)
+                tabGenBtn.onClick.AddListener(() => _state.SetInspectorTab(InspectorTab.Generator));
             tabDiagBtn.onClick.AddListener(() => _state.SetInspectorTab(InspectorTab.Diagnostics));
+            if (quickGenPanel != null)
+                quickGenPanel.Initialize(_theme, _state);
 
             // Brush tab
             brushPaintBtn.onClick.AddListener(() => _state.SetBrush(BrushMode.PaintColor));
@@ -187,6 +238,7 @@ namespace CarpFlow.LevelTool
             // Settings tab
             levelNumStepper.minusBtn.onClick.AddListener(() => _state.ExecuteCommand("Đổi số màn", d => d.levelNumber = Mathf.Max(1, d.levelNumber - 1)));
             levelNumStepper.plusBtn.onClick.AddListener(() => _state.ExecuteCommand("Đổi số màn", d => d.levelNumber++));
+            levelNumStepper.BindNumericInput(v => _state.ExecuteCommand("Nhập số màn", d => d.levelNumber = Mathf.Max(1, v)), RefreshSettingsTab);
 
             var diffs = new[] { LevelDifficulty.Normal, LevelDifficulty.Bonus, LevelDifficulty.Hard, LevelDifficulty.SuperHard };
             for (int i = 0; i < diffBtns.Length && i < diffs.Length; i++)
@@ -197,6 +249,7 @@ namespace CarpFlow.LevelTool
 
             pondCapStepper.minusBtn.onClick.AddListener(() => _state.ExecuteCommand("Giảm sức chứa hồ", d => d.pondCapacity = Mathf.Clamp(d.pondCapacity - 1, 6, 20)));
             pondCapStepper.plusBtn.onClick.AddListener(() => _state.ExecuteCommand("Tăng sức chứa hồ", d => d.pondCapacity = Mathf.Clamp(d.pondCapacity + 1, 6, 20)));
+            pondCapStepper.BindNumericInput(v => _state.ExecuteCommand("Nhập sức chứa hồ", d => d.pondCapacity = Mathf.Clamp(v, 6, 20)), RefreshSettingsTab);
 
             for (int i = 0; i < slotBtns.Length; i++)
             {
@@ -219,6 +272,7 @@ namespace CarpFlow.LevelTool
 
             gemsStepper.minusBtn.onClick.AddListener(() => _state.ExecuteCommand("Giảm Gem", d => d.rewardGems = Mathf.Max(0, d.rewardGems - 5)));
             gemsStepper.plusBtn.onClick.AddListener(() => _state.ExecuteCommand("Tăng Gem", d => d.rewardGems += 5));
+            gemsStepper.BindNumericInput(v => _state.ExecuteCommand("Nhập Gem", d => d.rewardGems = Mathf.Max(0, v)), RefreshSettingsTab);
 
             noteInput.onEndEdit.AddListener(val =>
             {
@@ -226,25 +280,8 @@ namespace CarpFlow.LevelTool
                 _state.ExecuteCommand("Sửa ghi chú", doc => doc.designNote = val);
             });
 
-            genSeedStepper.minusBtn.onClick.AddListener(() => _state.ExecuteCommand("Đổi Seed", d => d.gen.seed = Mathf.Max(1, d.gen.seed - 1)));
-            genSeedStepper.plusBtn.onClick.AddListener(() => _state.ExecuteCommand("Đổi Seed", d => d.gen.seed++));
-
-            genFishStepper.minusBtn.onClick.AddListener(() => _state.ExecuteCommand("Đổi tổng cá mẫu", d => d.gen.fishCount = Mathf.Clamp(d.gen.fishCount - 2, 6, 90)));
-            genFishStepper.plusBtn.onClick.AddListener(() => _state.ExecuteCommand("Đổi tổng cá mẫu", d => d.gen.fishCount = Mathf.Clamp(d.gen.fishCount + 2, 6, 90)));
-
-            generateBtn.onClick.AddListener(() =>
-            {
-                _state.ExecuteCommand("Sinh màn từ Generator", doc =>
-                {
-                    doc.gen.lanes = doc.lanes.Count;
-                    doc.gen.slots = doc.slotCount;
-                    doc.gen.capacity = doc.pondCapacity;
-                    var res = LevelGenerator.Generate(doc.gen);
-                    doc.tasks = res.tasks;
-                    doc.lanes = res.lanes;
-                });
-                _state.NotifyToast("Đã sinh bản nháp màn chơi mới", false);
-            });
+            if (openGenTabBtn != null)
+                openGenTabBtn.onClick.AddListener(() => _state.SetInspectorTab(InspectorTab.Generator));
 
             // Diagnostics tab
             solveBtn.onClick.AddListener(RunSolver);
@@ -261,14 +298,19 @@ namespace CarpFlow.LevelTool
             var tab = _state.ActiveTab;
             brushPage.SetActive(tab == InspectorTab.Brush);
             settingsPage.SetActive(tab == InspectorTab.Settings);
+            if (genPage != null) genPage.SetActive(tab == InspectorTab.Generator);
             diagPage.SetActive(tab == InspectorTab.Diagnostics);
 
             ToolTheme.SetButtonColors(tabBrushBtn, tab == InspectorTab.Brush ? ToolTheme.AccentPrimary : ToolTheme.BgCanvas, tab == InspectorTab.Brush ? ToolTheme.AccentPrimaryDark : ToolTheme.TextSecondary);
             ToolTheme.SetButtonColors(tabSettingsBtn, tab == InspectorTab.Settings ? ToolTheme.AccentPrimary : ToolTheme.BgCanvas, tab == InspectorTab.Settings ? ToolTheme.AccentPrimaryDark : ToolTheme.TextSecondary);
+            if (tabGenBtn != null)
+                ToolTheme.SetButtonColors(tabGenBtn, tab == InspectorTab.Generator ? ToolTheme.AccentPrimary : ToolTheme.BgCanvas, tab == InspectorTab.Generator ? ToolTheme.AccentPrimaryDark : ToolTheme.TextSecondary);
             ToolTheme.SetButtonColors(tabDiagBtn, tab == InspectorTab.Diagnostics ? ToolTheme.AccentPrimary : ToolTheme.BgCanvas, tab == InspectorTab.Diagnostics ? ToolTheme.AccentPrimaryDark : ToolTheme.TextSecondary);
 
             RefreshBrushTab();
             RefreshSettingsTab();
+            if (quickGenPanel != null && tab == InspectorTab.Generator)
+                quickGenPanel.Refresh();
             RefreshDiagnosticsTab();
         }
 
@@ -324,9 +366,9 @@ namespace CarpFlow.LevelTool
         private void RefreshSettingsTab()
         {
             var doc = _state.Document;
-            levelNumStepper.valueText.text = doc.levelNumber.ToString();
-            pondCapStepper.valueText.text = doc.pondCapacity.ToString();
-            gemsStepper.valueText.text = doc.rewardGems.ToString();
+            levelNumStepper.SetDisplay(doc.levelNumber.ToString());
+            pondCapStepper.SetDisplay(doc.pondCapacity.ToString());
+            gemsStepper.SetDisplay(doc.rewardGems.ToString());
 
             var diffs = new[] { LevelDifficulty.Normal, LevelDifficulty.Bonus, LevelDifficulty.Hard, LevelDifficulty.SuperHard };
             for (int i = 0; i < diffBtns.Length && i < diffs.Length; i++)
@@ -351,12 +393,6 @@ namespace CarpFlow.LevelTool
             if (!noteInput.isFocused)
                 noteInput.text = doc.designNote ?? string.Empty;
             _suppressNoteEvent = false;
-
-            if (doc.gen != null)
-            {
-                genSeedStepper.valueText.text = doc.gen.seed.ToString();
-                genFishStepper.valueText.text = doc.gen.fishCount.ToString();
-            }
         }
 
         private void RefreshDiagnosticsTab()
@@ -405,7 +441,10 @@ namespace CarpFlow.LevelTool
             {
                 solverCardBg.color = ToolTheme.SuccessBg;
                 solverSummaryText.color = ToolTheme.TextPrimary;
-                solverSummaryText.text = sol.Summary;
+                var ev = _state.LastEvalReport;
+                solverSummaryText.text = ev != null && ev.hasMonteCarlo
+                    ? $"{sol.Summary}\nSmart WR: {ev.smartWinRate:0.0}% | Random WR: {ev.randomWinRate:0.0}% | FinalDiff: {ev.finalDiffScore:0.0}"
+                    : sol.Summary;
                 solverMovesText.gameObject.SetActive(true);
                 solverMovesText.text = $"Thứ tự tap: {sol.CompactMoves}";
                 autoPlaySolBtn.gameObject.SetActive(true);
@@ -436,6 +475,7 @@ namespace CarpFlow.LevelTool
         private void RunSolver()
         {
             _state.LastSolverReport = LevelSolver.Solve(_state.Document);
+            _state.LastEvalReport = LevelToolAutoGenerator.Evaluate(_state.Document, _state.GenOptions.simRuns);
             RefreshDiagnosticsTab();
         }
     }

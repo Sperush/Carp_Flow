@@ -1,0 +1,678 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CarpFlow.LevelTool
+{
+    /// <summary>
+    /// Scene-bound Quick Generator with 2 dedicated modes:
+    /// 1) AutoByTargetWinRate: Pick a target winrate and let the tool auto-configure level stats & Auto-Tune.
+    /// 2) ManualParams: Place exact structure, obstacles, mono/bi colors, and seed before generating.
+    /// Includes a pinned bottom footer with mode-specific Generate/Eval actions and live Evaluation Card.
+    /// </summary>
+    public sealed class QuickGenPanelView : MonoBehaviour
+    {
+        [Header("Mode & Scroll")]
+        [SerializeField] private ScrollRect genScrollRect;
+        [SerializeField] private RectTransform scrollContent;
+        [SerializeField] private Button modeTargetWrBtn;
+        [SerializeField] private Button modeManualBtn;
+        [SerializeField] private GameObject targetWrSection;
+        [SerializeField] private GameObject manualSection;
+
+        [Header("Mode A: Theo Target WR")]
+        [SerializeField] private StepperBinding targetWrStepper;
+        [SerializeField] private Button[] wrPresetBtns = new Button[4]; // SH 38%, Hard 58%, Norm 85%, Bn 97%
+        [SerializeField] private Button suggestWrBtn;
+        [SerializeField] private StepperBinding simRunsStepper;
+        [SerializeField] private TMP_Text autoProfileTitleText;
+        [SerializeField] private TMP_Text autoProfileSummaryText;
+        [SerializeField] private Button switchToManualBtn;
+
+        [Header("Mode B: Theo Chi So Dat")]
+        [SerializeField] private Button blueprintBtn;
+        [SerializeField] private StepperBinding fishCountStepper;
+        [SerializeField] private StepperBinding taskSizeStepper;
+        [SerializeField] private StepperBinding seedStepper;
+        [SerializeField] private Button randomSeedBtn;
+        [SerializeField] private Button[] laneBtns = new Button[3]; // 2, 3, 4 lanes
+        [SerializeField] private Button[] slotBtns = new Button[3]; // 2, 3, 4 slots
+        [SerializeField] private StepperBinding pondCapStepper;
+
+        [Header("Mode B: Colors & Mono/Bi Balance")]
+        [SerializeField] private Button colorModeAutoBtn;
+        [SerializeField] private Button colorModeCustomBtn;
+        [SerializeField] private GameObject autoColorGroup;
+        [SerializeField] private StepperBinding monoCountStepper;
+        [SerializeField] private StepperBinding biCountStepper;
+        [SerializeField] private GameObject customColorGroup;
+        [SerializeField] private Button pickFromLevelBtn;
+        [SerializeField] private Button pickFromLvPlanBtn;
+        [SerializeField] private Button clearColorsBtn;
+        [SerializeField] private Button[] monoToggleBtns = new Button[7];
+        [SerializeField] private Image[] monoToggleRings = new Image[7];
+        [SerializeField] private Image[] monoToggleFills = new Image[7];
+        [SerializeField] private Button biToggleFoldBtn;
+        [SerializeField] private TMP_Text biToggleFoldText;
+        [SerializeField] private GameObject biGridRoot;
+        [SerializeField] private BiSwatchView[] biToggles = new BiSwatchView[21];
+        [SerializeField] private StepperBinding biShareStepper;
+        [SerializeField] private TMP_Text breakdownText;
+
+        [Header("Mode B: Obstacles, Noise & Bot")]
+        [SerializeField] private Button mechFoldBtn;
+        [SerializeField] private TMP_Text mechFoldText;
+        [SerializeField] private GameObject mechGroup;
+        [SerializeField] private StepperBinding cloudStepper;
+        [SerializeField] private StepperBinding caveCountStepper;
+        [SerializeField] private StepperBinding caveSizeStepper;
+        [SerializeField] private StepperBinding bambooStepper;
+        [SerializeField] private StepperBinding magnetStepper;
+        [SerializeField] private StepperBinding noiseStepper;
+        [SerializeField] private StepperBinding maxWaitStepper;
+        [SerializeField] private StepperBinding manualSimRunsStepper;
+
+        [Header("Pinned Footer Actions & Eval")]
+        [SerializeField] private GameObject targetWrActionsGroup;
+        [SerializeField] private Button genByTargetWrBtn;
+        [SerializeField] private Button evalInTargetBtn;
+        [SerializeField] private GameObject manualActionsGroup;
+        [SerializeField] private Button genManualBtn;
+        [SerializeField] private Button genManualRndSeedBtn;
+        [SerializeField] private Button evalInManualBtn;
+        [SerializeField] private Image evalCardBg;
+        [SerializeField] private TMP_Text evalTitleText;
+        [SerializeField] private TMP_Text evalDetailText;
+
+        private static readonly float[] WrPresets = { 38f, 58f, 85f, 97f };
+
+        private ToolTheme _theme;
+        private LevelEditorState _state;
+        private bool _initialized;
+        private bool _biGridExpanded;
+        private bool _mechExpanded;
+        private float _lastAutoGeneratedWr = -1f;
+        private int _lastAutoGeneratedSeed = -1;
+
+        public void Wire(
+            ScrollRect sRect, RectTransform contentRt,
+            Button mTargetBtn, Button mManualBtn, GameObject tWrSec, GameObject manSec,
+            StepperBinding wrStep, Button[] wrBtns, Button sugWrBtn, StepperBinding runsStep,
+            TMP_Text autoProfTitle, TMP_Text autoProfSum, Button swManualBtn,
+            Button bpBtn,
+            StepperBinding fishStep, StepperBinding tSizeStep, StepperBinding sdStep, Button rndSeedBtn,
+            Button[] lBtns, Button[] sBtns, StepperBinding capStep,
+            Button modeAutoBtn, Button modeCustomBtn, GameObject autoGrp,
+            StepperBinding mCntStep, StepperBinding bCntStep, GameObject customGrp,
+            Button fromLvlBtn, Button fromPlanBtn, Button clrColsBtn,
+            Button[] mTogBtns, Image[] mTogRings, Image[] mTogFills,
+            Button bFoldBtn, TMP_Text bFoldTxt, GameObject bGridRoot, BiSwatchView[] bTogs,
+            StepperBinding bShareStep, TMP_Text brkTxt,
+            Button mFoldBtn, TMP_Text mFoldTxt, GameObject mGrp,
+            StepperBinding cldStep, StepperBinding cvCntStep, StepperBinding cvSzStep,
+            StepperBinding bamStep, StepperBinding magStep, StepperBinding nsStep, StepperBinding waitStep,
+            StepperBinding manRunsStep,
+            GameObject tWrActGrp, Button gByTargetBtn, Button evTargetBtn,
+            GameObject manActGrp, Button gManBtn, Button gManRndBtn, Button evManBtn,
+            Image evBg, TMP_Text evTitle, TMP_Text evDetail)
+        {
+            genScrollRect = sRect;
+            scrollContent = contentRt;
+            modeTargetWrBtn = mTargetBtn;
+            modeManualBtn = mManualBtn;
+            targetWrSection = tWrSec;
+            manualSection = manSec;
+
+            targetWrStepper = wrStep;
+            wrPresetBtns = wrBtns;
+            suggestWrBtn = sugWrBtn;
+            simRunsStepper = runsStep;
+            autoProfileTitleText = autoProfTitle;
+            autoProfileSummaryText = autoProfSum;
+            switchToManualBtn = swManualBtn;
+
+            blueprintBtn = bpBtn;
+            fishCountStepper = fishStep;
+            taskSizeStepper = tSizeStep;
+            seedStepper = sdStep;
+            randomSeedBtn = rndSeedBtn;
+            laneBtns = lBtns;
+            slotBtns = sBtns;
+            pondCapStepper = capStep;
+
+            colorModeAutoBtn = modeAutoBtn;
+            colorModeCustomBtn = modeCustomBtn;
+            autoColorGroup = autoGrp;
+            monoCountStepper = mCntStep;
+            biCountStepper = bCntStep;
+            customColorGroup = customGrp;
+            pickFromLevelBtn = fromLvlBtn;
+            pickFromLvPlanBtn = fromPlanBtn;
+            clearColorsBtn = clrColsBtn;
+            monoToggleBtns = mTogBtns;
+            monoToggleRings = mTogRings;
+            monoToggleFills = mTogFills;
+            biToggleFoldBtn = bFoldBtn;
+            biToggleFoldText = bFoldTxt;
+            biGridRoot = bGridRoot;
+            biToggles = bTogs;
+            biShareStepper = bShareStep;
+            breakdownText = brkTxt;
+
+            mechFoldBtn = mFoldBtn;
+            mechFoldText = mFoldTxt;
+            mechGroup = mGrp;
+            cloudStepper = cldStep;
+            caveCountStepper = cvCntStep;
+            caveSizeStepper = cvSzStep;
+            bambooStepper = bamStep;
+            magnetStepper = magStep;
+            noiseStepper = nsStep;
+            maxWaitStepper = waitStep;
+            manualSimRunsStepper = manRunsStep;
+
+            targetWrActionsGroup = tWrActGrp;
+            genByTargetWrBtn = gByTargetBtn;
+            evalInTargetBtn = evTargetBtn;
+            manualActionsGroup = manActGrp;
+            genManualBtn = gManBtn;
+            genManualRndSeedBtn = gManRndBtn;
+            evalInManualBtn = evManBtn;
+            evalCardBg = evBg;
+            evalTitleText = evTitle;
+            evalDetailText = evDetail;
+        }
+
+        public void Initialize(ToolTheme theme, LevelEditorState state)
+        {
+            _theme = theme;
+            _state = state;
+            if (_initialized) return;
+            _initialized = true;
+
+            // Mode Switcher
+            modeTargetWrBtn.onClick.AddListener(() => SwitchMode(QuickGenMode.AutoByTargetWinRate));
+            modeManualBtn.onClick.AddListener(() => SwitchMode(QuickGenMode.ManualParams));
+
+            // Mode A: Theo Target WR
+            targetWrStepper.minusBtn.onClick.AddListener(() =>
+            {
+                _state.GenOptions.targetWinRate = Mathf.Clamp(_state.GenOptions.targetWinRate - 5f, 1f, 100f);
+                Refresh();
+            });
+            targetWrStepper.plusBtn.onClick.AddListener(() =>
+            {
+                _state.GenOptions.targetWinRate = Mathf.Clamp(_state.GenOptions.targetWinRate + 5f, 1f, 100f);
+                Refresh();
+            });
+            targetWrStepper.BindNumericInput(v =>
+            {
+                _state.GenOptions.targetWinRate = Mathf.Clamp(v, 1f, 100f);
+                Refresh();
+            }, Refresh);
+
+            for (int i = 0; i < wrPresetBtns.Length && i < WrPresets.Length; i++)
+            {
+                float preset = WrPresets[i];
+                wrPresetBtns[i].onClick.AddListener(() =>
+                {
+                    _state.GenOptions.targetWinRate = preset;
+                    Refresh();
+                });
+            }
+
+            suggestWrBtn.onClick.AddListener(() =>
+            {
+                var d = _state.Document;
+                _state.GenOptions.targetWinRate = LevelToolAutoGenerator.ComputeSuggestedTargetWinRate(d.levelNumber, d.difficulty);
+                Refresh();
+            });
+
+            simRunsStepper.minusBtn.onClick.AddListener(() => AdjustSimRuns(-20));
+            simRunsStepper.plusBtn.onClick.AddListener(() => AdjustSimRuns(+20));
+            simRunsStepper.BindNumericInput(SetSimRuns, Refresh);
+
+            switchToManualBtn.onClick.AddListener(() =>
+            {
+                var doc = _state.Document;
+                var opts = _state.GenOptions;
+                bool alreadyApplied = doc?.gen != null
+                    && _state.LastEvalReport != null
+                    && _lastAutoGeneratedSeed == doc.gen.seed
+                    && Mathf.Abs(_lastAutoGeneratedWr - opts.targetWinRate) < 0.5f;
+
+                if (!alreadyApplied)
+                {
+                    _state.ExecuteCommand("Áp bộ chỉ số Target WR", d =>
+                        LevelToolAutoGenerator.ApplyProfileForTargetWinRate(d, opts));
+                    _state.NotifyToast($"Đã nạp bộ chỉ số Target WR {opts.targetWinRate:0}% sang chế độ chỉnh tay", false);
+                }
+
+                SwitchMode(QuickGenMode.ManualParams);
+            });
+
+            // Mode B: Theo chi so dat
+            blueprintBtn.onClick.AddListener(() =>
+            {
+                _state.ExecuteCommand("Điền chuẩn Progression V5", d =>
+                    LevelToolAutoGenerator.ApplyBlueprintV5(d, _state.GenOptions));
+                _state.NotifyToast($"Đã điền cấu hình chuẩn Level {_state.Document.levelNumber}", false);
+            });
+
+            fishCountStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm tổng cá", (d, g) =>
+            {
+                int step = Mathf.Max(1, g.taskMin <= 0 ? 3 : g.taskMin);
+                g.fishCount = Mathf.Max(1, g.fishCount - step);
+            }));
+            fishCountStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng tổng cá", (d, g) =>
+            {
+                int step = Mathf.Max(1, g.taskMin <= 0 ? 3 : g.taskMin);
+                g.fishCount += step;
+            }));
+            fishCountStepper.BindNumericInput(v => UpdateGen("Nhập tổng cá", (d, g) => g.fishCount = Mathf.Max(1, v)), Refresh);
+
+            taskSizeStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm cỡ Task", (d, g) => { g.taskMin = Mathf.Max(1, g.taskMin - 1); g.taskMax = g.taskMin; }));
+            taskSizeStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng cỡ Task", (d, g) => { g.taskMin = Mathf.Max(1, g.taskMin) + 1; g.taskMax = g.taskMin; }));
+            taskSizeStepper.BindNumericInput(v => UpdateGen("Nhập cỡ Task", (d, g) => { g.taskMin = Mathf.Max(1, v); g.taskMax = g.taskMin; }), Refresh);
+
+            seedStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm Seed", (d, g) => g.seed = Mathf.Max(1, g.seed - 1)));
+            seedStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng Seed", (d, g) => g.seed = Mathf.Max(1, g.seed + 1)));
+            seedStepper.BindNumericInput(v => UpdateGen("Nhập Seed", (d, g) => g.seed = Mathf.Max(1, v)), Refresh);
+            randomSeedBtn.onClick.AddListener(() => UpdateGen("Seed ngẫu nhiên", (d, g) => g.seed = UnityEngine.Random.Range(1000, 99999)));
+
+            for (int i = 0; i < laneBtns.Length; i++)
+            {
+                int targetLanes = i + 2; // 2, 3, 4
+                laneBtns[i].onClick.AddListener(() => UpdateGen("Đổi số rãnh", (d, g) =>
+                {
+                    while (d.lanes.Count < targetLanes) d.AddLane();
+                    while (d.lanes.Count > targetLanes) d.RemoveLane(d.lanes.Count - 1);
+                    g.lanes = targetLanes;
+                }));
+            }
+
+            for (int i = 0; i < slotBtns.Length; i++)
+            {
+                int targetSlots = i + 2; // 2, 3, 4
+                slotBtns[i].onClick.AddListener(() => UpdateGen("Đổi số ô Task", (d, g) =>
+                {
+                    d.slotCount = targetSlots;
+                    g.slots = targetSlots;
+                }));
+            }
+
+            pondCapStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm sức hồ", (d, g) => { d.pondCapacity = Mathf.Clamp(d.pondCapacity - 1, 6, 20); g.capacity = d.pondCapacity; }));
+            pondCapStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng sức hồ", (d, g) => { d.pondCapacity = Mathf.Clamp(d.pondCapacity + 1, 6, 20); g.capacity = d.pondCapacity; }));
+            pondCapStepper.BindNumericInput(v => UpdateGen("Nhập sức hồ", (d, g) => { d.pondCapacity = Mathf.Clamp(v, 6, 20); g.capacity = d.pondCapacity; }), Refresh);
+
+            colorModeAutoBtn.onClick.AddListener(() => { _state.GenOptions.useCustomColors = false; Refresh(); });
+            colorModeCustomBtn.onClick.AddListener(() =>
+            {
+                _state.GenOptions.useCustomColors = true;
+                if (_state.GenOptions.selectedMonoIndices.Count == 0 && _state.GenOptions.selectedBiColors.Count == 0)
+                    LevelToolAutoGenerator.SyncCustomColorsFromDocument(_state.Document, _state.GenOptions);
+                Refresh();
+            });
+
+            monoCountStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm màu đơn sắc", (d, g) => g.monoColors = Mathf.Clamp(g.monoColors - 1, g.biColorKinds > 0 ? 0 : 1, 7)));
+            monoCountStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng màu đơn sắc", (d, g) => g.monoColors = Mathf.Clamp(g.monoColors + 1, 0, 7)));
+            monoCountStepper.BindNumericInput(v => UpdateGen("Nhập màu đơn sắc", (d, g) => g.monoColors = Mathf.Clamp(v, g.biColorKinds > 0 ? 0 : 1, 7)), Refresh);
+
+            biCountStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm loại nhị sắc", (d, g) => { g.biColorKinds = Mathf.Clamp(g.biColorKinds - 1, 0, 21); if (g.biColorKinds == 0 && g.monoColors == 0) g.monoColors = 1; }));
+            biCountStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng loại nhị sắc", (d, g) => g.biColorKinds = Mathf.Clamp(g.biColorKinds + 1, 0, 21)));
+            biCountStepper.BindNumericInput(v => UpdateGen("Nhập loại nhị sắc", (d, g) => { g.biColorKinds = Mathf.Clamp(v, 0, 21); if (g.biColorKinds == 0 && g.monoColors == 0) g.monoColors = 1; }), Refresh);
+
+            pickFromLevelBtn.onClick.AddListener(() =>
+            {
+                LevelToolAutoGenerator.SyncCustomColorsFromDocument(_state.Document, _state.GenOptions);
+                Refresh();
+            });
+            pickFromLvPlanBtn.onClick.AddListener(() =>
+            {
+                LevelToolAutoGenerator.ApplyProgressionPaletteToOptions(_state.Document.levelNumber, _state.GenOptions);
+                Refresh();
+            });
+            clearColorsBtn.onClick.AddListener(() =>
+            {
+                _state.GenOptions.selectedMonoIndices.Clear();
+                _state.GenOptions.selectedBiColors.Clear();
+                Refresh();
+            });
+
+            for (int i = 0; i < monoToggleBtns.Length; i++)
+            {
+                int idx = i;
+                monoToggleBtns[i].onClick.AddListener(() =>
+                {
+                    if (!_state.GenOptions.selectedMonoIndices.Add(idx))
+                        _state.GenOptions.selectedMonoIndices.Remove(idx);
+                    Refresh();
+                });
+            }
+
+            for (int i = 0; i < biToggles.Length; i++)
+            {
+                var sw = biToggles[i];
+                if (sw == null) continue;
+                sw.Init(_theme, kc =>
+                {
+                    var norm = kc.Normalized();
+                    if (!_state.GenOptions.selectedBiColors.Add(norm))
+                        _state.GenOptions.selectedBiColors.Remove(norm);
+                    Refresh();
+                });
+            }
+
+            biToggleFoldBtn.onClick.AddListener(() =>
+            {
+                _biGridExpanded = !_biGridExpanded;
+                Refresh();
+            });
+
+            biShareStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm tỷ lệ Nhị sắc", (d, g) => g.biColorShare = (float)Math.Round(Mathf.Clamp01(g.biColorShare - 0.05f), 2)));
+            biShareStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng tỷ lệ Nhị sắc", (d, g) => g.biColorShare = (float)Math.Round(Mathf.Clamp01(g.biColorShare + 0.05f), 2)));
+            biShareStepper.BindNumericInput(v => UpdateGen("Nhập tỷ lệ Nhị sắc", (d, g) => g.biColorShare = (float)Math.Round(Mathf.Clamp01(v / 100f), 2)), Refresh);
+
+            mechFoldBtn.onClick.AddListener(() =>
+            {
+                _mechExpanded = !_mechExpanded;
+                Refresh();
+            });
+
+            cloudStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm Cloud", (d, g) => g.clouds = Mathf.Max(0, g.clouds - 1)));
+            cloudStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng Cloud", (d, g) => g.clouds = Mathf.Max(0, g.clouds) + 1));
+            cloudStepper.BindNumericInput(v => UpdateGen("Nhập Cloud", (d, g) => g.clouds = Mathf.Max(0, v)), Refresh);
+
+            caveCountStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm số Hang", (d, g) => g.caves = Mathf.Max(0, g.caves - 1)));
+            caveCountStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng số Hang", (d, g) => g.caves = Mathf.Max(0, g.caves) + 1));
+            caveCountStepper.BindNumericInput(v => UpdateGen("Nhập số Hang", (d, g) => g.caves = Mathf.Max(0, v)), Refresh);
+
+            caveSizeStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm cá/Hang", (d, g) => g.caveSize = Mathf.Max(1, g.caveSize - 1)));
+            caveSizeStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng cá/Hang", (d, g) => g.caveSize = Mathf.Max(1, g.caveSize) + 1));
+            caveSizeStepper.BindNumericInput(v => UpdateGen("Nhập cá/Hang", (d, g) => g.caveSize = Mathf.Max(1, v)), Refresh);
+
+            bambooStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm Khóa Tre", (d, g) => g.bamboos = Mathf.Max(0, g.bamboos - 1)));
+            bambooStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng Khóa Tre", (d, g) => g.bamboos = Mathf.Max(0, g.bamboos) + 1));
+            bambooStepper.BindNumericInput(v => UpdateGen("Nhập Khóa Tre", (d, g) => g.bamboos = Mathf.Max(0, v)), Refresh);
+
+            magnetStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm Đàn Cá", (d, g) => g.magneticSchools = Mathf.Max(0, g.magneticSchools - 1)));
+            magnetStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng Đàn Cá", (d, g) => g.magneticSchools = Mathf.Max(0, g.magneticSchools) + 1));
+            magnetStepper.BindNumericInput(v => UpdateGen("Nhập Đàn Cá", (d, g) => g.magneticSchools = Mathf.Max(0, v)), Refresh);
+
+            noiseStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm Noise", (d, g) => g.noise = (float)Math.Round(Mathf.Clamp01(g.noise - 0.05f), 2)));
+            noiseStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng Noise", (d, g) => g.noise = (float)Math.Round(Mathf.Clamp01(g.noise + 0.05f), 2)));
+            noiseStepper.BindNumericInput(v => UpdateGen("Nhập Noise", (d, g) => g.noise = (float)Math.Round(Mathf.Clamp01(v / 100f), 2)), Refresh);
+
+            maxWaitStepper.minusBtn.onClick.AddListener(() => UpdateGen("Giảm MaxWait", (d, g) => g.maxWait = Mathf.Max(0, g.maxWait - 1)));
+            maxWaitStepper.plusBtn.onClick.AddListener(() => UpdateGen("Tăng MaxWait", (d, g) => g.maxWait = Mathf.Max(0, g.maxWait) + 1));
+            maxWaitStepper.BindNumericInput(v => UpdateGen("Nhập MaxWait", (d, g) => g.maxWait = Mathf.Max(0, v)), Refresh);
+
+            manualSimRunsStepper.minusBtn.onClick.AddListener(() => AdjustSimRuns(-20));
+            manualSimRunsStepper.plusBtn.onClick.AddListener(() => AdjustSimRuns(+20));
+            manualSimRunsStepper.BindNumericInput(SetSimRuns, Refresh);
+
+            // Pinned Footer Actions
+            genByTargetWrBtn.onClick.AddListener(HandleGenerateFromTargetWr);
+            evalInTargetBtn.onClick.AddListener(HandleEvaluateCurrent);
+
+            genManualBtn.onClick.AddListener(() => HandleGenerateManual(randomizeSeed: false));
+            genManualRndSeedBtn.onClick.AddListener(() => HandleGenerateManual(randomizeSeed: true));
+            evalInManualBtn.onClick.AddListener(HandleEvaluateCurrent);
+        }
+
+        public void Refresh()
+        {
+            if (_state == null || _state.Document == null) return;
+            var doc = _state.Document;
+            doc.gen ??= new LevelGenParams();
+            var g = doc.gen;
+            var opts = _state.GenOptions;
+            bool isTargetMode = opts.mode == QuickGenMode.AutoByTargetWinRate;
+
+            // Mode Switcher & Visibility
+            ToolTheme.SetButtonColors(modeTargetWrBtn, isTargetMode ? ToolTheme.AccentPrimary : ToolTheme.SurfacePanel, isTargetMode ? ToolTheme.AccentPrimaryDark : ToolTheme.TextSecondary);
+            ToolTheme.SetButtonColors(modeManualBtn, !isTargetMode ? ToolTheme.AccentPrimary : ToolTheme.SurfacePanel, !isTargetMode ? ToolTheme.AccentPrimaryDark : ToolTheme.TextSecondary);
+
+            targetWrSection.SetActive(isTargetMode);
+            manualSection.SetActive(!isTargetMode);
+            targetWrActionsGroup.SetActive(isTargetMode);
+            manualActionsGroup.SetActive(!isTargetMode);
+
+            // Mode A fields
+            targetWrStepper.SetDisplay($"{opts.targetWinRate:0}%");
+            simRunsStepper.SetDisplay(opts.simRuns.ToString());
+            for (int i = 0; i < wrPresetBtns.Length && i < WrPresets.Length; i++)
+            {
+                bool active = Mathf.Abs(opts.targetWinRate - WrPresets[i]) < 1.5f;
+                ToolTheme.SetButtonColors(wrPresetBtns[i], active ? ToolTheme.AccentPrimary : ToolTheme.SurfacePanel, active ? ToolTheme.AccentPrimaryDark : ToolTheme.TextSecondary);
+            }
+
+            bool syncedForCurrWr = _state.LastEvalReport != null
+                && _lastAutoGeneratedSeed == g.seed
+                && Mathf.Abs(_lastAutoGeneratedWr - opts.targetWinRate) < 0.5f;
+
+            var prof = LevelToolAutoGenerator.BuildProfileForTargetWinRate(opts.targetWinRate, doc.levelNumber);
+            string diffLabel = FormatDifficulty(prof.difficulty);
+            if (syncedForCurrWr)
+            {
+                autoProfileTitleText.text = $"Đã sinh theo Target {opts.targetWinRate:0}% (Seed {g.seed})";
+                autoProfileSummaryText.text =
+                    $"Độ khó: {FormatDifficulty(doc.difficulty)} | Số cá: {doc.TotalFish} ({g.taskMin}/task)\n" +
+                    $"Rãnh / Ô / Hồ: {doc.lanes.Count} rãnh | {doc.slotCount} ô | {doc.pondCapacity} hồ\n" +
+                    $"Màu Đơn / Nhị: {g.monoColors} đơn + {g.biColorKinds} nhị ({Mathf.RoundToInt(g.biColorShare * 100f)}%)\n" +
+                    $"Chướng ngại: {g.clouds} Mây | {g.caves} Hang ({g.caveSize}) | {g.bamboos} Tre | {g.magneticSchools} Đàn\n" +
+                    $"Noise / MaxWait: {Mathf.RoundToInt(g.noise * 100f)}% | MaxWait {g.maxWait}";
+            }
+            else
+            {
+                autoProfileTitleText.text = $"Dự kiến tự đặt cho Target {opts.targetWinRate:0}%:";
+                autoProfileSummaryText.text =
+                    $"Độ khó: {diffLabel} | Số cá: {prof.fishCount} ({prof.taskSize}/task)\n" +
+                    $"Rãnh / Ô / Hồ: {prof.lanes} rãnh | {prof.slots} ô | {prof.pondCapacity} hồ\n" +
+                    $"Màu Đơn / Nhị: {prof.monoColors} đơn + {prof.biColorKinds} nhị ({Mathf.RoundToInt(prof.biColorShare * 100f)}%)\n" +
+                    $"Chướng ngại: {prof.clouds} Mây | {prof.caves} Hang ({prof.caveSize}) | {prof.bamboos} Tre | {prof.magneticSchools} Đàn\n" +
+                    $"Noise / MaxWait: {Mathf.RoundToInt(prof.noise * 100f)}% | MaxWait {prof.maxWait} (Auto-Tune tinh chỉnh thêm)";
+            }
+
+            // Mode B fields
+            fishCountStepper.SetDisplay(g.fishCount.ToString());
+            int tSize = Mathf.Max(1, g.taskMin <= 0 ? 3 : g.taskMin);
+            taskSizeStepper.SetDisplay($"×{tSize}");
+            seedStepper.SetDisplay(g.seed.ToString());
+
+            int laneCnt = Mathf.Clamp(doc.lanes.Count, 2, 4);
+            for (int i = 0; i < laneBtns.Length; i++)
+            {
+                bool active = laneCnt == (i + 2);
+                ToolTheme.SetButtonColors(laneBtns[i], active ? ToolTheme.AccentPrimary : ToolTheme.SurfacePanel, active ? ToolTheme.AccentPrimaryDark : ToolTheme.TextPrimary);
+            }
+
+            for (int i = 0; i < slotBtns.Length; i++)
+            {
+                bool active = doc.slotCount == (i + 2);
+                ToolTheme.SetButtonColors(slotBtns[i], active ? ToolTheme.AccentPrimary : ToolTheme.SurfacePanel, active ? ToolTheme.AccentPrimaryDark : ToolTheme.TextPrimary);
+            }
+
+            pondCapStepper.SetDisplay(doc.pondCapacity.ToString());
+
+            ToolTheme.SetButtonColors(colorModeAutoBtn, !opts.useCustomColors ? ToolTheme.AccentPrimary : ToolTheme.SurfacePanel, !opts.useCustomColors ? ToolTheme.AccentPrimaryDark : ToolTheme.TextSecondary);
+            ToolTheme.SetButtonColors(colorModeCustomBtn, opts.useCustomColors ? ToolTheme.AccentPrimary : ToolTheme.SurfacePanel, opts.useCustomColors ? ToolTheme.AccentPrimaryDark : ToolTheme.TextSecondary);
+
+            autoColorGroup.SetActive(!opts.useCustomColors);
+            customColorGroup.SetActive(opts.useCustomColors);
+
+            monoCountStepper.SetDisplay(g.monoColors.ToString());
+            biCountStepper.SetDisplay(g.biColorKinds.ToString());
+
+            for (int i = 0; i < monoToggleBtns.Length; i++)
+            {
+                bool selected = opts.selectedMonoIndices.Contains(i);
+                Color baseCol = _theme != null ? _theme.GetBaseColor(i) : Color.white;
+                if (monoToggleRings != null && i < monoToggleRings.Length && monoToggleRings[i] != null)
+                    monoToggleRings[i].color = selected ? ToolTheme.AccentPrimary : ToolTheme.Border;
+                if (monoToggleFills != null && i < monoToggleFills.Length && monoToggleFills[i] != null)
+                    monoToggleFills[i].color = selected ? baseCol : new Color(baseCol.r * 0.35f, baseCol.g * 0.35f, baseCol.b * 0.35f, 0.7f);
+            }
+
+            biToggleFoldText.text = $"Chọn màu Nhị sắc ({opts.selectedBiColors.Count}/21) {(_biGridExpanded ? "▲" : "▼")}";
+            biGridRoot.SetActive(opts.useCustomColors && _biGridExpanded);
+            if (biGridRoot.activeSelf)
+            {
+                for (int i = 0; i < biToggles.Length; i++)
+                {
+                    var sw = biToggles[i];
+                    if (sw == null) continue;
+                    bool sel = opts.selectedBiColors.Contains(sw.Color);
+                    sw.BgImage.color = sel ? ToolTheme.SurfaceSelected : ToolTheme.SurfacePanel;
+                }
+            }
+
+            biShareStepper.SetDisplay($"{Mathf.RoundToInt(g.biColorShare * 100f)}%");
+            var brk = LevelToolAutoGenerator.ComputeBreakdown(doc, opts);
+            breakdownText.text = $"Dự kiến: {brk.totalTasks} Task ({g.fishCount} cá) | Đơn: {brk.monoFish} cá ({brk.monoTasks}T, {brk.activeMonoKinds} màu) | Nhị: {brk.biFish} cá ({brk.biTasks}T, {brk.activeBiKinds} loại)";
+
+            mechFoldText.text = $"Chướng ngại & Noise ({g.clouds}M/{g.caves}H/{g.bamboos}T/{g.magneticSchools}Đ | {Mathf.RoundToInt(g.noise * 100f)}%) {(_mechExpanded ? "▲" : "▼")}";
+            mechGroup.SetActive(!isTargetMode && _mechExpanded);
+            cloudStepper.SetDisplay(g.clouds.ToString());
+            caveCountStepper.SetDisplay(g.caves.ToString());
+            caveSizeStepper.SetDisplay(g.caveSize.ToString());
+            bambooStepper.SetDisplay(g.bamboos.ToString());
+            magnetStepper.SetDisplay(g.magneticSchools.ToString());
+            noiseStepper.SetDisplay($"{Mathf.RoundToInt(g.noise * 100f)}%");
+            maxWaitStepper.SetDisplay(g.maxWait.ToString());
+            manualSimRunsStepper.SetDisplay(opts.simRuns.ToString());
+
+            // Pinned Evaluation Report Card
+            var ev = _state.LastEvalReport;
+            if (ev == null)
+            {
+                evalCardBg.color = ToolTheme.SurfacePanel;
+                evalTitleText.color = ToolTheme.TextSecondary;
+                evalTitleText.text = "Chưa đánh giá WR màn hiện tại";
+                evalDetailText.text = isTargetMode
+                    ? "Bấm \"Sinh màn theo Target WR\" để tự đặt chỉ số & Auto-Tune."
+                    : "Bấm \"Sinh theo chỉ số đặt\", \"Đổi Seed & Sinh\" hoặc \"Đánh giá WR\".";
+            }
+            else if (isTargetMode)
+            {
+                bool nearTarget = ev.hasMonteCarlo && ev.solvable && Mathf.Abs(ev.smartWinRate - opts.targetWinRate) <= 10f;
+                evalCardBg.color = !ev.solvable && ev.hasMonteCarlo ? ToolTheme.DangerBg : (nearTarget ? ToolTheme.SuccessBg : ToolTheme.WarningBg);
+                evalTitleText.color = !ev.solvable && ev.hasMonteCarlo ? ToolTheme.Danger : (nearTarget ? ToolTheme.Success : ToolTheme.Warning);
+                evalTitleText.text = ev.hasMonteCarlo
+                    ? $"Smart WR: {ev.smartWinRate:0.0}% (Target {opts.targetWinRate:0}%) | Diff {ev.finalDiffScore:0.0}"
+                    : $"Static Score: {ev.staticScore:0.0}/100";
+                evalDetailText.text =
+                    $"Random WR: {ev.randomWinRate:0.0}% | Pond Peak: {ev.avgPondPeak:0.0}% | P_miss {ev.pMiss * 100f:0.0}% | Inv {ev.inversions}\n{ev.verdict}";
+            }
+            else
+            {
+                evalCardBg.color = !ev.solvable && ev.hasMonteCarlo ? ToolTheme.DangerBg : ToolTheme.SuccessBg;
+                evalTitleText.color = !ev.solvable && ev.hasMonteCarlo ? ToolTheme.Danger : ToolTheme.Success;
+                evalTitleText.text = ev.hasMonteCarlo
+                    ? $"Smart WR: {ev.smartWinRate:0.0}% | Static {ev.staticScore:0.0} | Diff {ev.finalDiffScore:0.0}"
+                    : $"Static Score: {ev.staticScore:0.0}/100";
+                evalDetailText.text =
+                    $"Random WR: {ev.randomWinRate:0.0}% | Pond Peak: {ev.avgPondPeak:0.0}% | P_miss {ev.pMiss * 100f:0.0}% | Inv {ev.inversions}\n{ev.verdict}";
+            }
+
+            if (scrollContent != null && gameObject.activeInHierarchy)
+            {
+                Canvas.ForceUpdateCanvases();
+                LayoutRebuilder.ForceRebuildLayoutImmediate(scrollContent);
+                var rootRt = transform as RectTransform;
+                if (rootRt != null) LayoutRebuilder.ForceRebuildLayoutImmediate(rootRt);
+            }
+        }
+
+        private void SwitchMode(QuickGenMode newMode)
+        {
+            if (_state == null) return;
+            _state.GenOptions.mode = newMode;
+            if (genScrollRect != null) genScrollRect.verticalNormalizedPosition = 1f;
+            Refresh();
+        }
+
+        private void AdjustSimRuns(int delta)
+        {
+            _state.GenOptions.simRuns = Mathf.Max(1, _state.GenOptions.simRuns + delta);
+            Refresh();
+        }
+
+        private void SetSimRuns(int value)
+        {
+            _state.GenOptions.simRuns = Mathf.Max(1, value);
+            Refresh();
+        }
+
+        private void HandleGenerateFromTargetWr()
+        {
+            AutoTuneResult res = null;
+            _state.ExecuteCommand("Sinh tự động theo Target WR", doc =>
+            {
+                res = LevelToolAutoGenerator.GenerateFromTargetWinRate(doc, _state.GenOptions);
+            });
+            if (res != null && res.success)
+            {
+                _lastAutoGeneratedWr = _state.GenOptions.targetWinRate;
+                _lastAutoGeneratedSeed = res.finalSeed;
+                _state.LastEvalReport = res.eval;
+                _state.NotifyToast($"Đã tự đặt chỉ số & sinh màn: Smart WR {res.eval.smartWinRate:0.0}% (Target {_state.GenOptions.targetWinRate:0}%)", false);
+            }
+            else
+            {
+                _state.NotifyToast(res?.errorMessage ?? "Không tìm được cấu hình đạt Target WR.", true);
+            }
+            Refresh();
+        }
+
+        private void HandleGenerateManual(bool randomizeSeed)
+        {
+            AutoTuneResult res = null;
+            string cmdTitle = randomizeSeed ? "Đổi Seed & Sinh theo chỉ số đặt" : "Sinh màn theo chỉ số đặt";
+            _state.ExecuteCommand(cmdTitle, doc =>
+            {
+                doc.gen ??= new LevelGenParams();
+                if (randomizeSeed)
+                    doc.gen.seed = UnityEngine.Random.Range(1000, 99999);
+                res = LevelToolAutoGenerator.GenerateSingle(doc, _state.GenOptions);
+            });
+            if (res != null && res.success)
+            {
+                _state.LastEvalReport = res.eval;
+                _state.NotifyToast($"Đã sinh Seed {res.finalSeed} theo chỉ số đặt (Smart WR {res.eval.smartWinRate:0}%)", false);
+            }
+            else
+            {
+                _state.NotifyToast(res?.errorMessage ?? "Không thể sinh màn.", true);
+            }
+            Refresh();
+        }
+
+        private void HandleEvaluateCurrent()
+        {
+            _state.LastEvalReport = LevelToolAutoGenerator.Evaluate(_state.Document, _state.GenOptions.simRuns);
+            Refresh();
+        }
+
+        private static string FormatDifficulty(LevelDifficulty diff)
+        {
+            return diff switch
+            {
+                LevelDifficulty.Bonus => "Bonus",
+                LevelDifficulty.Hard => "Hard",
+                LevelDifficulty.SuperHard => "SuperHard",
+                _ => "Normal"
+            };
+        }
+
+        private void UpdateGen(string label, Action<LevelDocument, LevelGenParams> action)
+        {
+            _state.ExecuteCommand(label, doc =>
+            {
+                doc.gen ??= new LevelGenParams();
+                action(doc, doc.gen);
+            });
+        }
+    }
+}

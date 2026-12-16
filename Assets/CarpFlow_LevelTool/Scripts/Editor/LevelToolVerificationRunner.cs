@@ -246,6 +246,128 @@ namespace CarpFlow.LevelTool.Editor
 
             sb.AppendLine($"[PASS] CF1 LevelCodeCodec (Lv.1..120 + CRC + Resolver) and Mid-Lane Slide-Up Cave (code={midCaveCode.Length} chars) verified.");
 
+            // 8. Quick Generator + Blueprint V5 + Custom Color Palette + Auto-Tune Target WR tests
+            var bpDoc = LevelDocument.CreateDefault(30);
+            var bpOpts = new QuickGenOptions();
+            LevelToolAutoGenerator.ApplyBlueprintV5(bpDoc, bpOpts);
+            if (bpDoc.difficulty != LevelDifficulty.SuperHard || bpDoc.gen.fishCount <= 12 || bpOpts.selectedBiColors.Count == 0)
+                throw new Exception("ApplyBlueprintV5 Lv.30 did not populate SuperHard params or Bi-color progression.");
+
+            // Mode B (ManualParams): Custom Color subset ONLY Mono {0, 3, 5} + Bi {(0,1), (2,4)}, 45 fish, 40% bi-color share
+            var customDoc = LevelDocument.CreateDefault(40);
+            customDoc.difficulty = LevelDifficulty.Hard;
+            customDoc.slotCount = 3;
+            customDoc.pondCapacity = 12;
+            while (customDoc.lanes.Count < 4) customDoc.AddLane();
+            customDoc.gen.fishCount = 45;
+            customDoc.gen.taskMin = 3;
+            customDoc.gen.taskMax = 3;
+            customDoc.gen.biColorShare = 0.40f;
+            customDoc.gen.clouds = 6;
+            customDoc.gen.magneticSchools = 1;
+            customDoc.gen.seed = 12345;
+            customDoc.gen.noise = 0.65f;
+            var allowedMono = new HashSet<int> { 0, 3, 5 };
+            var allowedBi = new HashSet<KoiColor> { KoiColor.Bi(0, 1), KoiColor.Bi(2, 4) };
+            var customOpts = new QuickGenOptions { mode = QuickGenMode.ManualParams, useCustomColors = true, simRuns = 40, targetWinRate = 65f };
+            customOpts.selectedMonoIndices.Clear();
+            foreach (int m in allowedMono) customOpts.selectedMonoIndices.Add(m);
+            foreach (var b in allowedBi) customOpts.selectedBiColors.Add(b);
+
+            var genRes = LevelToolAutoGenerator.GenerateSingle(customDoc, customOpts);
+            if (!genRes.success) throw new Exception($"GenerateSingle custom failed: {genRes.errorMessage}");
+            if (customDoc.TotalFish != 45 || customDoc.lanes.Count != 4 || customDoc.slotCount != 3 || customDoc.pondCapacity != 12 || customDoc.gen.seed != 12345 || Mathf.Abs(customDoc.gen.noise - 0.65f) > 0.001f)
+                throw new Exception("GenerateSingle (ManualParams) altered user-placed params unexpectedly.");
+            var customVal = LevelValidator.Validate(customDoc);
+            if (!customVal.IsValid) throw new Exception($"Custom color level failed validation: {customVal.Issues[0].Message}");
+            foreach (var t in customDoc.tasks)
+            {
+                var c = t.color.Normalized();
+                if (c.IsMono && !allowedMono.Contains(c.a))
+                    throw new Exception($"Unexpected Mono color {c} outside custom selection!");
+                if (!c.IsMono && !allowedBi.Contains(c))
+                    throw new Exception($"Unexpected Bi color {c} outside custom selection!");
+            }
+            var customSol = LevelSolver.Solve(customDoc);
+            if (!customSol.Solvable) throw new Exception("Custom color generated level was not solvable!");
+
+            // Bi-only custom mode (0 Mono selected)
+            var biOnlyDoc = customDoc.DeepClone();
+            biOnlyDoc.gen.fishCount = 30;
+            var biOnlyOpts = new QuickGenOptions { mode = QuickGenMode.ManualParams, useCustomColors = true, simRuns = 30 };
+            biOnlyOpts.selectedMonoIndices.Clear();
+            biOnlyOpts.selectedBiColors.Add(KoiColor.Bi(0, 1));
+            biOnlyOpts.selectedBiColors.Add(KoiColor.Bi(1, 4));
+            var biOnlyRes = LevelToolAutoGenerator.GenerateSingle(biOnlyDoc, biOnlyOpts);
+            if (!biOnlyRes.success || !LevelValidator.Validate(biOnlyDoc).IsValid)
+                throw new Exception("Bi-only custom generation failed!");
+            foreach (var t in biOnlyDoc.tasks)
+                if (t.color.IsMono) throw new Exception("Bi-only custom generation produced a Mono task!");
+
+            // Mode A (AutoByTargetWinRate): Hard/SuperHard 40% starting from small Lv.1 (12 fish, 2 lanes)
+            var autoHardDoc = LevelDocument.CreateDefault(1);
+            var autoHardOpts = new QuickGenOptions { mode = QuickGenMode.AutoByTargetWinRate, targetWinRate = 40f, simRuns = 40 };
+            var autoHardRes = LevelToolAutoGenerator.GenerateFromTargetWinRate(autoHardDoc, autoHardOpts, seedOverride: 42001);
+            if (!autoHardRes.success || !LevelValidator.Validate(autoHardDoc).IsValid || !LevelSolver.Solve(autoHardDoc).Solvable)
+                throw new Exception($"Mode A GenerateFromTargetWinRate (40% from Lv.1) failed: {autoHardRes.errorMessage}");
+            if (autoHardDoc.difficulty != LevelDifficulty.SuperHard || autoHardDoc.TotalFish < 51 || autoHardDoc.lanes.Count != 4 || autoHardDoc.slotCount != 2 || autoHardDoc.gen.clouds <= 0 || autoHardDoc.gen.caves <= 0 || autoHardRes.eval.smartWinRate > 65f)
+                throw new Exception($"Mode A 40% stats mismatch: diff={autoHardDoc.difficulty}, fish={autoHardDoc.TotalFish}, lanes={autoHardDoc.lanes.Count}, slots={autoHardDoc.slotCount}, clouds={autoHardDoc.gen.clouds}, caves={autoHardDoc.gen.caves}, WR={autoHardRes.eval.smartWinRate:0.0}%");
+
+            // Mode A (AutoByTargetWinRate): Bonus 95% starting from dense Lv.30
+            var autoBonusDoc = LevelDocument.FromLevelDefinition(db.levels[29]);
+            var autoBonusOpts = new QuickGenOptions { mode = QuickGenMode.AutoByTargetWinRate, targetWinRate = 95f, simRuns = 40 };
+            var autoBonusRes = LevelToolAutoGenerator.GenerateFromTargetWinRate(autoBonusDoc, autoBonusOpts, seedOverride: 42002);
+            if (!autoBonusRes.success || !LevelValidator.Validate(autoBonusDoc).IsValid)
+                throw new Exception($"Mode A GenerateFromTargetWinRate (95% from Lv.30) failed: {autoBonusRes.errorMessage}");
+            if (autoBonusDoc.difficulty != LevelDifficulty.Bonus || autoBonusDoc.slotCount != 4 || autoBonusDoc.gen.clouds != 0 || autoBonusDoc.gen.caves != 0 || autoBonusRes.eval.smartWinRate < 85f)
+                throw new Exception($"Mode A 95% stats mismatch: diff={autoBonusDoc.difficulty}, slots={autoBonusDoc.slotCount}, clouds={autoBonusDoc.gen.clouds}, caves={autoBonusDoc.gen.caves}, WR={autoBonusRes.eval.smartWinRate:0.0}%");
+
+            // Unbounded Parameters test: 180 fish (>120), taskSize=9 (>6), clouds=45 (>30), caves=4 (>3), caveSize=10 (>8), magneticSchools=5 (>3), maxWait=15 (>10), simRuns=250 (>200)
+            var bigDoc = LevelDocument.CreateDefault(50);
+            bigDoc.difficulty = LevelDifficulty.Normal;
+            bigDoc.slotCount = 3;
+            bigDoc.pondCapacity = 16;
+            while (bigDoc.lanes.Count < 4) bigDoc.AddLane();
+            bigDoc.gen.fishCount = 180;
+            bigDoc.gen.taskMin = 9;
+            bigDoc.gen.taskMax = 9;
+            bigDoc.gen.monoColors = 6;
+            bigDoc.gen.biColorKinds = 4;
+            bigDoc.gen.biColorShare = 0.35f;
+            bigDoc.gen.clouds = 45;
+            bigDoc.gen.caves = 4;
+            bigDoc.gen.caveSize = 10;
+            bigDoc.gen.magneticSchools = 5;
+            bigDoc.gen.maxWait = 15;
+            bigDoc.gen.noise = 0.25f;
+            bigDoc.gen.seed = 77777;
+
+            var bigRes = LevelToolAutoGenerator.GenerateSingle(bigDoc, new QuickGenOptions { mode = QuickGenMode.ManualParams, simRuns = 20 });
+            if (!bigRes.success || bigDoc.TotalFish != 180 || bigDoc.tasks.Count != 20)
+                throw new Exception($"Unbounded 180-fish generation failed: success={bigRes.success}, fish={bigDoc.TotalFish}, tasks={bigDoc.tasks.Count}, err={bigRes.errorMessage}");
+            foreach (var t in bigDoc.tasks)
+                if (t.count != 9) throw new Exception($"Unbounded taskSize=9 mismatch: got {t.count}");
+            int bigClouds = 0, bigCaveLanes = 0, bigSchools = 0;
+            foreach (var l in bigDoc.lanes)
+            {
+                if (l.caveCount == 10) bigCaveLanes++;
+                foreach (var f in l.fish)
+                {
+                    if (f.cloud) bigClouds++;
+                    if (f.magneticSchoolCount > 1) bigSchools++;
+                }
+            }
+            if (bigClouds != 45 || bigCaveLanes != 4 || bigSchools < 4)
+                throw new Exception($"Unbounded obstacle mismatch: clouds={bigClouds}, caveLanes={bigCaveLanes}, schools={bigSchools}");
+            if (!LevelValidator.Validate(bigDoc).IsValid || !LevelSolver.Solve(bigDoc).Solvable)
+                throw new Exception("Unbounded 180-fish level failed validation or Solver!");
+
+            var bigRunsEv = LevelToolAutoGenerator.Evaluate(LevelDocument.CreateDefault(1), 250);
+            if (!bigRunsEv.hasMonteCarlo || bigRunsEv.smartWinRate < 90f)
+                throw new Exception($"Unbounded simRuns=250 failed: WR={bigRunsEv.smartWinRate:0.0}%");
+
+            sb.AppendLine($"[PASS] Dual-Mode & Unbounded Generator verified: Mode A (Lv1->40% WR={autoHardRes.eval.smartWinRate:0.0}%, fish={autoHardDoc.TotalFish}; Lv30->95% WR={autoBonusRes.eval.smartWinRate:0.0}%, fish={autoBonusDoc.TotalFish}), Mode B (45 fish Mono+Bi & Bi-only), Unbounded (180 fish, 20 tasks x9, {bigClouds} clouds, {bigCaveLanes} caves x10, {bigSchools} schools, 250 runs).");
+
             return sb.ToString();
         }
 
@@ -286,6 +408,29 @@ namespace CarpFlow.LevelTool.Editor
             app.State.SetInspectorTab(InspectorTab.Settings);
             app.Modals.HideToast();
             files.Add(RenderToPng(cam, canvas, 1920, 1080, Path.Combine(outputDir, "03_landscape_settings.png")));
+
+            // 3b. Landscape 1920x1080 - Generator Tab Mode A (Theo Target WR = 58%)
+            app.State.GenOptions.mode = QuickGenMode.AutoByTargetWinRate;
+            app.State.GenOptions.useCustomColors = false;
+            app.State.GenOptions.targetWinRate = 58f;
+            app.State.GenOptions.simRuns = 40;
+            AutoTuneResult qaTuneRes = null;
+            app.State.ExecuteCommand("QA TargetWR AutoGen", doc => { qaTuneRes = LevelToolAutoGenerator.GenerateFromTargetWinRate(doc, app.State.GenOptions, seedOverride: 42058); });
+            if (qaTuneRes != null && qaTuneRes.success) app.State.LastEvalReport = qaTuneRes.eval;
+            app.State.SetInspectorTab(InspectorTab.Generator);
+            app.Modals.HideToast();
+            files.Add(RenderToPng(cam, canvas, 1920, 1080, Path.Combine(outputDir, "03b_landscape_generator_target_wr.png")));
+
+            // 3c. Landscape 1920x1080 - Generator Tab Mode B (Theo chi so dat + Custom Color Mode)
+            app.State.GenOptions.mode = QuickGenMode.ManualParams;
+            app.State.GenOptions.useCustomColors = true;
+            LevelToolAutoGenerator.SyncCustomColorsFromDocument(app.State.Document, app.State.GenOptions);
+            app.Inspector.Refresh();
+            app.Modals.HideToast();
+            files.Add(RenderToPng(cam, canvas, 1920, 1080, Path.Combine(outputDir, "03c_landscape_generator_manual_custom.png")));
+            app.State.Undo();
+            app.State.GenOptions.useCustomColors = false;
+            app.State.GenOptions.mode = QuickGenMode.AutoByTargetWinRate;
 
             // 4. Landscape 1920x1080 - Diagnostics Tab with Solver Result
             app.State.LastSolverReport = LevelSolver.Solve(app.State.Document);
@@ -328,11 +473,19 @@ namespace CarpFlow.LevelTool.Editor
             app.Modals.HideToast();
             files.Add(RenderToPng(cam, canvas, 1080, 1920, Path.Combine(outputDir, "07_portrait_main.png")));
 
-            // 8. Portrait 1080x1920 - Inspector Drawer Open
+            // 8. Portrait 1080x1920 - Inspector Drawer Open (Brush)
             app.State.SetInspectorTab(InspectorTab.Brush);
             app.SetPortraitDrawerOpen(true);
             app.Modals.HideToast();
             files.Add(RenderToPng(cam, canvas, 1080, 1920, Path.Combine(outputDir, "08_portrait_drawer.png")));
+
+            // 8b. Portrait 1080x1920 - Inspector Drawer Open (Generator Mode A)
+            app.State.GenOptions.mode = QuickGenMode.AutoByTargetWinRate;
+            app.State.GenOptions.targetWinRate = 58f;
+            app.State.SetInspectorTab(InspectorTab.Generator);
+            app.SetPortraitDrawerOpen(true);
+            app.Modals.HideToast();
+            files.Add(RenderToPng(cam, canvas, 1080, 1920, Path.Combine(outputDir, "08b_portrait_generator.png")));
 
             // Re-open clean saved scene so Editor scene remains unpolluted
             EditorSceneManager.OpenScene(LevelToolSceneBuilder.ScenePath, OpenSceneMode.Single);

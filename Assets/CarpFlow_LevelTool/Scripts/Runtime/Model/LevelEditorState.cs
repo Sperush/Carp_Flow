@@ -16,6 +16,7 @@ namespace CarpFlow.LevelTool
     {
         Brush,
         Settings,
+        Generator,
         Diagnostics
     }
 
@@ -32,6 +33,8 @@ namespace CarpFlow.LevelTool
         public LevelDocument Document { get; private set; }
         public ValidationReport Validation { get; private set; }
         public SolverReport LastSolverReport { get; set; }
+        public LevelEvalReport LastEvalReport { get; set; }
+        public QuickGenOptions GenOptions { get; } = new();
 
         public bool IsDirty { get; private set; }
         public BrushMode ActiveBrush { get; private set; } = BrushMode.PaintColor;
@@ -65,6 +68,9 @@ namespace CarpFlow.LevelTool
             _redoStack.Clear();
             IsDirty = markDirty;
             LastSolverReport = null;
+            LastEvalReport = null;
+            GenOptions.targetWinRate = LevelToolAutoGenerator.ComputeSuggestedTargetWinRate(Document.levelNumber, Document.difficulty);
+            LevelToolAutoGenerator.SyncCustomColorsFromDocument(Document, GenOptions);
             SelectedLaneIndex = -1;
             SelectedFishIndex = -1;
             SelectedTaskIndex = Document.tasks.Count > 0 ? 0 : -1;
@@ -93,6 +99,7 @@ namespace CarpFlow.LevelTool
             Document.ClampMechanics();
             IsDirty = true;
             LastSolverReport = null;
+            LastEvalReport = null;
 
             ClampSelection();
             Validation = LevelValidator.Validate(Document);
@@ -108,6 +115,7 @@ namespace CarpFlow.LevelTool
 
             IsDirty = true;
             LastSolverReport = null;
+            LastEvalReport = null;
             ClampSelection();
             Validation = LevelValidator.Validate(Document);
             OnDocumentChanged?.Invoke();
@@ -124,6 +132,7 @@ namespace CarpFlow.LevelTool
 
             IsDirty = true;
             LastSolverReport = null;
+            LastEvalReport = null;
             ClampSelection();
             Validation = LevelValidator.Validate(Document);
             OnDocumentChanged?.Invoke();

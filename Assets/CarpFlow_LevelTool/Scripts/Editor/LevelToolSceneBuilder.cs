@@ -740,9 +740,10 @@ namespace CarpFlow.LevelTool.Editor
             tHlg.childForceExpandWidth = true;
             tHlg.childForceExpandHeight = true;
 
-            var tabBrushBtn = EditorUIBuilder.CreateButton("TabBrush", tabBar.transform, theme, "Cọ vẽ", ToolTheme.AccentPrimary, ToolTheme.AccentPrimaryDark, ToolTheme.FontSmall);
-            var tabSettingsBtn = EditorUIBuilder.CreateButton("TabSettings", tabBar.transform, theme, "Cài đặt", ToolTheme.BgCanvas, ToolTheme.TextSecondary, ToolTheme.FontSmall);
-            var tabDiagBtn = EditorUIBuilder.CreateButton("TabDiag", tabBar.transform, theme, "Kiểm tra", ToolTheme.BgCanvas, ToolTheme.TextSecondary, ToolTheme.FontSmall);
+            var tabBrushBtn = EditorUIBuilder.CreateButton("TabBrush", tabBar.transform, theme, "Cọ vẽ", ToolTheme.AccentPrimary, ToolTheme.AccentPrimaryDark, ToolTheme.FontBadge);
+            var tabSettingsBtn = EditorUIBuilder.CreateButton("TabSettings", tabBar.transform, theme, "Cài đặt", ToolTheme.BgCanvas, ToolTheme.TextSecondary, ToolTheme.FontBadge);
+            var tabGenBtn = EditorUIBuilder.CreateButton("TabGen", tabBar.transform, theme, "Sinh màn", ToolTheme.BgCanvas, ToolTheme.TextSecondary, ToolTheme.FontBadge);
+            var tabDiagBtn = EditorUIBuilder.CreateButton("TabDiag", tabBar.transform, theme, "Kiểm tra", ToolTheme.BgCanvas, ToolTheme.TextSecondary, ToolTheme.FontBadge);
 
             var pages = EditorUIBuilder.CreateRect("Pages", bg.transform);
             EditorUIBuilder.AddLayout(pages, minH: 200f, flexH: 1f);
@@ -946,24 +947,16 @@ namespace CarpFlow.LevelTool.Editor
             var noteInput = EditorUIBuilder.CreateInputField("NoteInput", sContent, theme, "Nhập ghi chú màn chơi...", ToolTheme.FontSmall);
             EditorUIBuilder.AddLayout(noteInput, minH: 46f, prefH: 46f);
 
-            var genCard = EditorUIBuilder.CreatePanel("GenCard", sContent, theme, ToolTheme.SurfaceCard, sliced: true, ppuMult: 3f, raycast: false);
-            var gVlg = genCard.gameObject.AddComponent<VerticalLayoutGroup>();
-            gVlg.padding = new RectOffset(10, 10, 10, 10);
-            gVlg.spacing = 8f;
-            gVlg.childControlWidth = true;
-            gVlg.childControlHeight = true;
-            gVlg.childForceExpandWidth = true;
-            gVlg.childForceExpandHeight = false;
-
-            EditorUIBuilder.AddLayout(EditorUIBuilder.CreateLabel("GenTitle", genCard.transform, theme, "Sinh nhanh bản nháp (Generator)", ToolTheme.FontSmall, ToolTheme.AccentSecondary, TextAlignmentOptions.MidlineLeft, FontStyles.Bold), prefH: 22f);
-            var genSeedStepper = BuildStepperRow(genCard.transform, theme, "Seed", "1");
-            var genFishStepper = BuildStepperRow(genCard.transform, theme, "Tổng số cá", "12");
-            var generateBtn = EditorUIBuilder.CreateButton("GenerateBtn", genCard.transform, theme, "Sinh bản nháp mới", ToolTheme.AccentPrimary, ToolTheme.AccentPrimaryDark, ToolTheme.FontSmall);
-            EditorUIBuilder.AddLayout(generateBtn, minH: 38f, prefH: 38f);
+            var openGenTabBtn = EditorUIBuilder.CreateButton("OpenGenTabBtn", sContent, theme, "Mở tab Sinh màn & Auto-Tune WR...", ToolTheme.AccentSecondary, ToolTheme.AccentPrimaryDark, ToolTheme.FontSmall);
+            EditorUIBuilder.AddLayout(openGenTabBtn, minH: 38f, prefH: 38f);
 
             settingsScroll.gameObject.SetActive(false);
 
-            // --- Page 3: Diagnostics ---
+            // --- Page 3: Dual-Mode Quick Generator ---
+            var (genRoot, quickGenPanel) = BuildQuickGenPage(pages, theme);
+            genRoot.SetActive(false);
+
+            // --- Page 4: Diagnostics ---
             var diagScroll = EditorUIBuilder.CreateVerticalScrollView("DiagScroll", pages, out var dContent, spacing: 10f, padding: new RectOffset(2, 2, 2, 6));
             EditorUIBuilder.Stretch(diagScroll.GetComponent<RectTransform>());
 
@@ -1015,17 +1008,464 @@ namespace CarpFlow.LevelTool.Editor
             diagScroll.gameObject.SetActive(false);
 
             view.Wire(
-                tabBrushBtn, tabSettingsBtn, tabDiagBtn,
-                brushScroll.gameObject, settingsScroll.gameObject, diagScroll.gameObject,
+                tabBrushBtn, tabSettingsBtn, tabGenBtn, tabDiagBtn,
+                brushScroll.gameObject, settingsScroll.gameObject, genRoot, diagScroll.gameObject,
+                quickGenPanel,
                 brushPaintBtn, brushCloudBtn, brushSchoolBtn, brushEraseBtn, brushSelectBtn,
                 activeColorKoi, activeColorName, monoButtons, monoRings,
                 biFilterBtn, biFilterBtnText, biSwatches,
                 syncTasksBtn, fillFishBtn, shuffleBtn,
                 levelNumStepper, diffBtns, pondCapStepper, slotBtns, laneCountBtns, gemsStepper, noteInput,
-                genSeedStepper, genFishStepper, generateBtn,
+                openGenTabBtn,
                 valBanner, valTitle, balRoot, balTemplate, solveBtn, slvCardBg, slvSummary, slvMoves, autoPlaySolBtn);
 
             return view;
+        }
+
+        private static (GameObject genRoot, QuickGenPanelView panel) BuildQuickGenPage(Transform pages, ToolTheme theme)
+        {
+            var genRoot = EditorUIBuilder.CreateRect("GenPageRoot", pages);
+            EditorUIBuilder.Stretch(genRoot);
+            var rootVlg = genRoot.gameObject.AddComponent<VerticalLayoutGroup>();
+            rootVlg.spacing = 6f;
+            rootVlg.childControlWidth = true;
+            rootVlg.childControlHeight = true;
+            rootVlg.childForceExpandWidth = true;
+            rootVlg.childForceExpandHeight = false;
+
+            var panel = genRoot.gameObject.AddComponent<QuickGenPanelView>();
+
+            // Child 1: Mode Switcher
+            var modeSwitchRow = EditorUIBuilder.CreateRect("ModeSwitchRow", genRoot);
+            EditorUIBuilder.AddLayout(modeSwitchRow, minH: 34f, prefH: 34f);
+            var msHlg = modeSwitchRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            msHlg.spacing = 6f;
+            msHlg.childControlWidth = true;
+            msHlg.childControlHeight = true;
+            msHlg.childForceExpandWidth = true;
+            msHlg.childForceExpandHeight = true;
+
+            var modeTargetWrBtn = EditorUIBuilder.CreateButton("ModeTargetWrBtn", modeSwitchRow, theme, "Theo Target WR", ToolTheme.AccentPrimary, ToolTheme.AccentPrimaryDark, ToolTheme.FontBadge);
+            var modeManualBtn = EditorUIBuilder.CreateButton("ModeManualBtn", modeSwitchRow, theme, "Theo chỉ số đặt", ToolTheme.SurfacePanel, ToolTheme.TextSecondary, ToolTheme.FontBadge);
+
+            // Child 2: Flexible Scroll Area
+            var genScroll = EditorUIBuilder.CreateVerticalScrollView("GenScroll", genRoot, out var gContent, spacing: 8f, padding: new RectOffset(2, 2, 2, 6));
+            EditorUIBuilder.AddLayout(genScroll, minH: 120f, flexH: 1f);
+
+            // Mode A Section: Theo Target WR
+            var targetWrSection = EditorUIBuilder.CreateRect("TargetWrSection", gContent);
+            var twVlg = targetWrSection.gameObject.AddComponent<VerticalLayoutGroup>();
+            twVlg.spacing = 8f;
+            twVlg.childControlWidth = true;
+            twVlg.childControlHeight = true;
+            twVlg.childForceExpandWidth = true;
+            twVlg.childForceExpandHeight = false;
+
+            var wrCard = CreateGenSectionCard("TargetWrCard", targetWrSection, theme, "1. MỤC TIÊU WINRATE");
+            var wrCaption = EditorUIBuilder.CreateLabel("WrCaption", wrCard, theme, "Chọn Winrate mong muốn. Tool tự đặt số cá, màu, rãnh, hồ, chướng ngại và Auto-Tune.", ToolTheme.FontBadge, ToolTheme.TextSecondary, TextAlignmentOptions.TopLeft);
+            wrCaption.textWrappingMode = TextWrappingModes.Normal;
+            wrCaption.overflowMode = TextOverflowModes.Overflow;
+            EditorUIBuilder.AddLayout(wrCaption, minH: 30f);
+
+            var targetWrStepper = BuildCompactStepperRow(wrCard, theme, "Target Smart WR", "80%");
+
+            var wrPreRow = EditorUIBuilder.CreateRect("WrPresets", wrCard);
+            EditorUIBuilder.AddLayout(wrPreRow, minH: 28f, prefH: 28f);
+            var wpHlg = wrPreRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            wpHlg.spacing = 4f;
+            wpHlg.childControlWidth = true;
+            wpHlg.childControlHeight = true;
+            wpHlg.childForceExpandWidth = true;
+            wpHlg.childForceExpandHeight = true;
+
+            var wrPresetBtns = new Button[4];
+            var wrLabels = new[] { "SH 38%", "Hard 58%", "Norm 85%", "Bn 97%" };
+            for (int i = 0; i < 4; i++)
+                wrPresetBtns[i] = EditorUIBuilder.CreateButton($"WrPre_{i}", wrPreRow, theme, wrLabels[i], ToolTheme.SurfacePanel, ToolTheme.TextSecondary, ToolTheme.FontBadge);
+
+            var suggestWrBtn = EditorUIBuilder.CreateButton("SuggestWrBtn", wrCard, theme, "Gợi ý WR theo Level", ToolTheme.SurfacePanel, ToolTheme.AccentSecondary, ToolTheme.FontBadge);
+            EditorUIBuilder.AddLayout(suggestWrBtn, minH: 30f, prefH: 30f);
+
+            var simRunsStepper = BuildCompactStepperRow(wrCard, theme, "Số ván Bot (Runs)", "60");
+
+            var autoProfCard = CreateGenSectionCard("AutoProfileCard", targetWrSection, theme, "2. BỘ CHỈ SỐ TỰ ĐẶT");
+            var autoProfileTitleText = EditorUIBuilder.CreateLabel("AutoProfTitle", autoProfCard, theme, "Dự kiến tự đặt cho Target 80%:", ToolTheme.FontBadge, ToolTheme.AccentPrimary, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
+            EditorUIBuilder.AddLayout(autoProfileTitleText, minH: 20f);
+
+            var autoProfileSummaryText = EditorUIBuilder.CreateLabel("AutoProfSummary", autoProfCard, theme, "Độ khó: Normal", ToolTheme.FontBadge, ToolTheme.TextPrimary, TextAlignmentOptions.TopLeft);
+            autoProfileSummaryText.textWrappingMode = TextWrappingModes.Normal;
+            autoProfileSummaryText.overflowMode = TextOverflowModes.Overflow;
+            EditorUIBuilder.AddLayout(autoProfileSummaryText, minH: 76f);
+
+            var switchToManualBtn = EditorUIBuilder.CreateButton("SwitchToManualBtn", autoProfCard, theme, "Chỉnh tay bộ chỉ số này >", ToolTheme.SurfacePanel, ToolTheme.AccentSecondary, ToolTheme.FontBadge);
+            EditorUIBuilder.AddLayout(switchToManualBtn, minH: 30f, prefH: 30f);
+
+            // Mode B Section: Theo Chi So Dat
+            var manualSection = EditorUIBuilder.CreateRect("ManualSection", gContent);
+            var manVlg = manualSection.gameObject.AddComponent<VerticalLayoutGroup>();
+            manVlg.spacing = 8f;
+            manVlg.childControlWidth = true;
+            manVlg.childControlHeight = true;
+            manVlg.childForceExpandWidth = true;
+            manVlg.childForceExpandHeight = false;
+
+            var blueprintBtn = EditorUIBuilder.CreateButton("BlueprintBtn", manualSection, theme, "Điền chuẩn theo Level (Blueprint V5)", ToolTheme.AccentSecondary, ToolTheme.AccentPrimaryDark, ToolTheme.FontBadge);
+            EditorUIBuilder.AddLayout(blueprintBtn, minH: 32f, prefH: 32f);
+
+            var stCard = CreateGenSectionCard("StructCard", manualSection, theme, "1. CẤU TRÚC & SỐ CÁ");
+            var fishCountStepper = BuildCompactStepperRow(stCard, theme, "Tổng số cá", "45");
+            var taskSizeStepper = BuildCompactStepperRow(stCard, theme, "Cá mỗi Task", "×3");
+
+            var seedRow = EditorUIBuilder.CreateRect("SeedRow", stCard);
+            EditorUIBuilder.AddLayout(seedRow, minH: 32f, prefH: 32f);
+            var sdHlg = seedRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            sdHlg.spacing = 4f;
+            sdHlg.childAlignment = TextAnchor.MiddleLeft;
+            sdHlg.childControlWidth = true;
+            sdHlg.childControlHeight = true;
+            sdHlg.childForceExpandWidth = false;
+            sdHlg.childForceExpandHeight = false;
+
+            var sdLbl = EditorUIBuilder.CreateLabel("Lbl", seedRow, theme, "Seed", ToolTheme.FontBadge, ToolTheme.TextPrimary, TextAlignmentOptions.MidlineLeft);
+            EditorUIBuilder.AddLayout(sdLbl, minW: 36f, prefW: 38f, prefH: 30f);
+            var sdMinus = EditorUIBuilder.CreateButton("Minus", seedRow, theme, "-", ToolTheme.SurfacePanel, ToolTheme.TextPrimary, ToolTheme.FontHeader);
+            EditorUIBuilder.AddLayout(sdMinus, minW: 28f, prefW: 28f, prefH: 30f);
+            var sdValInput = CreateCenteredNumericInput("ValInput", seedRow, theme, "30100", ToolTheme.FontSmall);
+            EditorUIBuilder.AddLayout(sdValInput, flexW: 1f, prefH: 30f);
+            var sdPlus = EditorUIBuilder.CreateButton("Plus", seedRow, theme, "+", ToolTheme.SurfacePanel, ToolTheme.TextPrimary, ToolTheme.FontHeader);
+            EditorUIBuilder.AddLayout(sdPlus, minW: 28f, prefW: 28f, prefH: 30f);
+            var rndSeedBtn = EditorUIBuilder.CreateButton("RndBtn", seedRow, theme, "Ngẫu nhiên", ToolTheme.SurfacePanel, ToolTheme.AccentSecondary, ToolTheme.FontBadge);
+            EditorUIBuilder.AddLayout(rndSeedBtn, minW: 86f, prefW: 88f, prefH: 30f);
+            var seedStepper = new StepperBinding { minusBtn = sdMinus, plusBtn = sdPlus, valueText = sdValInput.textComponent, inputField = sdValInput };
+
+            var laneRow = EditorUIBuilder.CreateRect("GenLaneRow", stCard);
+            EditorUIBuilder.AddLayout(laneRow, minH: 28f, prefH: 28f);
+            var glHlg = laneRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            glHlg.spacing = 4f;
+            glHlg.childControlWidth = true;
+            glHlg.childControlHeight = true;
+            glHlg.childForceExpandWidth = true;
+            glHlg.childForceExpandHeight = true;
+            var laneBtns = new Button[3];
+            for (int i = 0; i < 3; i++)
+                laneBtns[i] = EditorUIBuilder.CreateButton($"GLane_{i + 2}", laneRow, theme, $"{i + 2} rãnh", ToolTheme.SurfacePanel, ToolTheme.TextPrimary, ToolTheme.FontBadge);
+
+            var slotRow = EditorUIBuilder.CreateRect("GenSlotRow", stCard);
+            EditorUIBuilder.AddLayout(slotRow, minH: 28f, prefH: 28f);
+            var gsHlg = slotRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            gsHlg.spacing = 4f;
+            gsHlg.childControlWidth = true;
+            gsHlg.childControlHeight = true;
+            gsHlg.childForceExpandWidth = true;
+            gsHlg.childForceExpandHeight = true;
+            var slotBtns = new Button[3];
+            for (int i = 0; i < 3; i++)
+                slotBtns[i] = EditorUIBuilder.CreateButton($"GSlot_{i + 2}", slotRow, theme, $"{i + 2} ô Task", ToolTheme.SurfacePanel, ToolTheme.TextPrimary, ToolTheme.FontBadge);
+
+            var pondCapStepper = BuildCompactStepperRow(stCard, theme, "Sức chứa Hồ (6-20)", "12");
+
+            var colCard = CreateGenSectionCard("ColorCard", manualSection, theme, "2. MÀU SẮC & TỶ LỆ ĐƠN / NHỊ");
+
+            var modeRow = EditorUIBuilder.CreateRect("ColorModeRow", colCard);
+            EditorUIBuilder.AddLayout(modeRow, minH: 30f, prefH: 30f);
+            var cmHlg = modeRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            cmHlg.spacing = 6f;
+            cmHlg.childControlWidth = true;
+            cmHlg.childControlHeight = true;
+            cmHlg.childForceExpandWidth = true;
+            cmHlg.childForceExpandHeight = true;
+            var colorModeAutoBtn = EditorUIBuilder.CreateButton("ModeAuto", modeRow, theme, "Số lượng tự động", ToolTheme.AccentPrimary, ToolTheme.AccentPrimaryDark, ToolTheme.FontBadge);
+            var colorModeCustomBtn = EditorUIBuilder.CreateButton("ModeCustom", modeRow, theme, "Chọn màu cụ thể", ToolTheme.SurfacePanel, ToolTheme.TextSecondary, ToolTheme.FontBadge);
+
+            var autoColorGroup = EditorUIBuilder.CreateRect("AutoColorGroup", colCard);
+            var acVlg = autoColorGroup.gameObject.AddComponent<VerticalLayoutGroup>();
+            acVlg.spacing = 6f;
+            acVlg.childControlWidth = true;
+            acVlg.childControlHeight = true;
+            acVlg.childForceExpandWidth = true;
+            acVlg.childForceExpandHeight = false;
+            var monoCountStepper = BuildCompactStepperRow(autoColorGroup, theme, "Màu Đơn sắc (0-7)", "2");
+            var biCountStepper = BuildCompactStepperRow(autoColorGroup, theme, "Loại Nhị sắc (0-21)", "0");
+
+            var customColorGroup = EditorUIBuilder.CreateRect("CustomColorGroup", colCard);
+            var ccVlg = customColorGroup.gameObject.AddComponent<VerticalLayoutGroup>();
+            ccVlg.spacing = 6f;
+            ccVlg.childControlWidth = true;
+            ccVlg.childControlHeight = true;
+            ccVlg.childForceExpandWidth = true;
+            ccVlg.childForceExpandHeight = false;
+
+            var pickRow = EditorUIBuilder.CreateRect("PickRow", customColorGroup);
+            EditorUIBuilder.AddLayout(pickRow, minH: 26f, prefH: 26f);
+            var pkHlg = pickRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            pkHlg.spacing = 4f;
+            pkHlg.childControlWidth = true;
+            pkHlg.childControlHeight = true;
+            pkHlg.childForceExpandWidth = true;
+            pkHlg.childForceExpandHeight = true;
+            var pickFromLevelBtn = EditorUIBuilder.CreateButton("PickFromLevel", pickRow, theme, "Từ màn", ToolTheme.SurfacePanel, ToolTheme.AccentPrimary, ToolTheme.FontBadge);
+            var pickFromLvPlanBtn = EditorUIBuilder.CreateButton("PickFromPlan", pickRow, theme, "Chuẩn Lv", ToolTheme.SurfacePanel, ToolTheme.AccentSecondary, ToolTheme.FontBadge);
+            var clearColorsBtn = EditorUIBuilder.CreateButton("ClearCols", pickRow, theme, "Bỏ chọn", ToolTheme.SurfacePanel, ToolTheme.Danger, ToolTheme.FontBadge);
+
+            EditorUIBuilder.AddLayout(EditorUIBuilder.CreateLabel("LblMonoPick", customColorGroup, theme, "Chọn màu Đơn sắc (bật/tắt):", ToolTheme.FontBadge, ToolTheme.TextSecondary, TextAlignmentOptions.MidlineLeft), prefH: 18f);
+
+            var monoTogRow = EditorUIBuilder.CreateRect("MonoToggleRow", customColorGroup);
+            EditorUIBuilder.AddLayout(monoTogRow, minH: 34f, prefH: 34f);
+            var mtHlg = monoTogRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            mtHlg.spacing = 4f;
+            mtHlg.childControlWidth = true;
+            mtHlg.childControlHeight = true;
+            mtHlg.childForceExpandWidth = true;
+            mtHlg.childForceExpandHeight = true;
+
+            var monoToggleBtns = new Button[7];
+            var monoToggleRings = new Image[7];
+            var monoToggleFills = new Image[7];
+            for (int i = 0; i < 7; i++)
+            {
+                var ring = EditorUIBuilder.CreatePanel($"GenMonoRing_{i}", monoTogRow, theme, ToolTheme.Border, sliced: true, ppuMult: 4f, raycast: false);
+                var fill = EditorUIBuilder.CreatePanel("Fill", ring.transform, theme, theme.GetBaseColor(i), sliced: true, ppuMult: 4f, raycast: true);
+                EditorUIBuilder.Stretch(fill.rectTransform, 3f, 3f, 3f, 3f);
+                var btn = fill.gameObject.AddComponent<Button>();
+                btn.targetGraphic = fill;
+                var num = EditorUIBuilder.CreateLabel("Num", fill.transform, theme, (i + 1).ToString(), ToolTheme.FontBadge, Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
+                EditorUIBuilder.Stretch(num.rectTransform);
+                monoToggleRings[i] = ring;
+                monoToggleFills[i] = fill;
+                monoToggleBtns[i] = btn;
+            }
+
+            var biToggleFoldBtn = EditorUIBuilder.CreateButton("BiFoldBtn", customColorGroup, theme, "Chọn màu Nhị sắc (0/21) ▼", ToolTheme.SurfacePanel, ToolTheme.AccentSecondary, ToolTheme.FontBadge);
+            EditorUIBuilder.AddLayout(biToggleFoldBtn, minH: 28f, prefH: 28f);
+            var biToggleFoldText = biToggleFoldBtn.GetComponentInChildren<TMP_Text>(true);
+
+            var biGridRoot = EditorUIBuilder.CreateRect("GenBiGrid", customColorGroup);
+            var bgGrid = biGridRoot.gameObject.AddComponent<GridLayoutGroup>();
+            bgGrid.cellSize = new Vector2(148f, 34f);
+            bgGrid.spacing = new Vector2(6f, 5f);
+            bgGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            bgGrid.constraintCount = 2;
+            var bgFitter = biGridRoot.gameObject.AddComponent<ContentSizeFitter>();
+            bgFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var biToggles = new BiSwatchView[21];
+            for (int i = 0; i < LevelToolAutoGenerator.Ordered21BiColors.Length; i++)
+            {
+                var kc = LevelToolAutoGenerator.Ordered21BiColors[i];
+                var swBg = EditorUIBuilder.CreatePanel($"GenBi_{kc.a}_{kc.b}", biGridRoot, theme, ToolTheme.SurfacePanel, sliced: true, ppuMult: 4f, raycast: true);
+                var btn = swBg.gameObject.AddComponent<Button>();
+                btn.targetGraphic = swBg;
+                var hlg = swBg.gameObject.AddComponent<HorizontalLayoutGroup>();
+                hlg.padding = new RectOffset(4, 4, 2, 2);
+                hlg.spacing = 4f;
+                hlg.childAlignment = TextAnchor.MiddleLeft;
+                hlg.childControlWidth = true;
+                hlg.childControlHeight = true;
+                hlg.childForceExpandWidth = false;
+
+                var koi = CreateKoiWidget("Koi", swBg.transform, theme);
+                EditorUIBuilder.AddLayout(koi, minW: 32f, prefW: 32f, prefH: 22f);
+                var lbl = EditorUIBuilder.CreateLabel("Lbl", swBg.transform, theme, ToolTheme.GetColorShortName(kc), ToolTheme.FontBadge, ToolTheme.TextPrimary, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
+                EditorUIBuilder.AddLayout(lbl, flexW: 1f);
+
+                var sw = swBg.gameObject.AddComponent<BiSwatchView>();
+                sw.Wire(kc, btn, swBg, koi, lbl);
+                biToggles[i] = sw;
+            }
+            biGridRoot.gameObject.SetActive(false);
+            customColorGroup.gameObject.SetActive(false);
+
+            var biShareStepper = BuildCompactStepperRow(colCard, theme, "Tỷ lệ Task Nhị sắc", "0%");
+            var breakdownText = EditorUIBuilder.CreateLabel("BreakdownTxt", colCard, theme, "Dự kiến: 15 Task", ToolTheme.FontBadge, ToolTheme.TextSecondary, TextAlignmentOptions.TopLeft);
+            breakdownText.textWrappingMode = TextWrappingModes.Normal;
+            breakdownText.overflowMode = TextOverflowModes.Overflow;
+            EditorUIBuilder.AddLayout(breakdownText, minH: 32f);
+
+            var mechCard = CreateGenSectionCard("MechCard", manualSection, theme, null);
+            var mechFoldBtn = EditorUIBuilder.CreateButton("MechFoldBtn", mechCard, theme, "Chướng ngại & Noise ▼", ToolTheme.SurfacePanel, ToolTheme.AccentSecondary, ToolTheme.FontBadge);
+            EditorUIBuilder.AddLayout(mechFoldBtn, minH: 28f, prefH: 28f);
+            var mechFoldText = mechFoldBtn.GetComponentInChildren<TMP_Text>(true);
+
+            var mechGroup = EditorUIBuilder.CreateRect("MechGroup", mechCard);
+            var mgVlg = mechGroup.gameObject.AddComponent<VerticalLayoutGroup>();
+            mgVlg.spacing = 6f;
+            mgVlg.childControlWidth = true;
+            mgVlg.childControlHeight = true;
+            mgVlg.childForceExpandWidth = true;
+            mgVlg.childForceExpandHeight = false;
+
+            var cloudStepper = BuildCompactStepperRow(mechGroup, theme, "Mây che (Cloud)", "0");
+            var caveCountStepper = BuildCompactStepperRow(mechGroup, theme, "Số Hang ngầm (Cave)", "0");
+            var caveSizeStepper = BuildCompactStepperRow(mechGroup, theme, "Số cá mỗi Hang", "4");
+            var bambooStepper = BuildCompactStepperRow(mechGroup, theme, "Khóa Tre (Bamboo)", "0");
+            var magnetStepper = BuildCompactStepperRow(mechGroup, theme, "Đàn Cá (Magnetic)", "0");
+            var noiseStepper = BuildCompactStepperRow(mechGroup, theme, "Độ nhiễu (Noise)", "10%");
+            var maxWaitStepper = BuildCompactStepperRow(mechGroup, theme, "Chờ tối đa (MaxWait)", "2");
+            mechGroup.gameObject.SetActive(false);
+
+            var manualBotCard = CreateGenSectionCard("ManualBotCard", manualSection, theme, null);
+            var manualSimRunsStepper = BuildCompactStepperRow(manualBotCard, theme, "Số ván Bot đánh giá", "60");
+
+            manualSection.gameObject.SetActive(false);
+
+            // Child 3: Pinned Bottom Footer (Actions + EvalCard)
+            var footer = EditorUIBuilder.CreatePanel("GenFooter", genRoot, theme, ToolTheme.SurfaceCard, sliced: true, ppuMult: 3f, raycast: false);
+            var fVlg = footer.gameObject.AddComponent<VerticalLayoutGroup>();
+            fVlg.padding = new RectOffset(8, 8, 8, 8);
+            fVlg.spacing = 6f;
+            fVlg.childControlWidth = true;
+            fVlg.childControlHeight = true;
+            fVlg.childForceExpandWidth = true;
+            fVlg.childForceExpandHeight = false;
+
+            var targetWrActionsGroup = EditorUIBuilder.CreateRect("TargetWrActions", footer.transform);
+            var twaVlg = targetWrActionsGroup.gameObject.AddComponent<VerticalLayoutGroup>();
+            twaVlg.spacing = 5f;
+            twaVlg.childControlWidth = true;
+            twaVlg.childControlHeight = true;
+            twaVlg.childForceExpandWidth = true;
+            twaVlg.childForceExpandHeight = false;
+
+            var genByTargetWrBtn = EditorUIBuilder.CreateButton("GenByTargetWrBtn", targetWrActionsGroup, theme, "Sinh màn theo Target WR", ToolTheme.AccentPrimary, ToolTheme.AccentPrimaryDark, ToolTheme.FontSmall);
+            EditorUIBuilder.AddLayout(genByTargetWrBtn, minH: 38f, prefH: 38f);
+            var evalInTargetBtn = EditorUIBuilder.CreateButton("EvalInTargetBtn", targetWrActionsGroup, theme, "Đánh giá WR màn hiện tại", ToolTheme.SurfacePanel, ToolTheme.AccentSecondary, ToolTheme.FontBadge);
+            EditorUIBuilder.AddLayout(evalInTargetBtn, minH: 30f, prefH: 30f);
+
+            var manualActionsGroup = EditorUIBuilder.CreateRect("ManualActions", footer.transform);
+            var maVlg = manualActionsGroup.gameObject.AddComponent<VerticalLayoutGroup>();
+            maVlg.spacing = 5f;
+            maVlg.childControlWidth = true;
+            maVlg.childControlHeight = true;
+            maVlg.childForceExpandWidth = true;
+            maVlg.childForceExpandHeight = false;
+
+            var manBtnRow = EditorUIBuilder.CreateRect("ManualBtnRow", manualActionsGroup);
+            EditorUIBuilder.AddLayout(manBtnRow, minH: 36f, prefH: 36f);
+            var mbrHlg = manBtnRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            mbrHlg.spacing = 6f;
+            mbrHlg.childControlWidth = true;
+            mbrHlg.childControlHeight = true;
+            mbrHlg.childForceExpandWidth = false;
+            mbrHlg.childForceExpandHeight = true;
+
+            var genManualBtn = EditorUIBuilder.CreateButton("GenManualBtn", manBtnRow, theme, "Sinh theo chỉ số đặt", ToolTheme.AccentPrimary, ToolTheme.AccentPrimaryDark, ToolTheme.FontBadge);
+            EditorUIBuilder.AddLayout(genManualBtn, flexW: 1.25f);
+            var genManualRndSeedBtn = EditorUIBuilder.CreateButton("GenManualRndSeedBtn", manBtnRow, theme, "Đổi Seed & Sinh", ToolTheme.AccentSecondary, ToolTheme.AccentPrimaryDark, ToolTheme.FontBadge);
+            EditorUIBuilder.AddLayout(genManualRndSeedBtn, flexW: 1f);
+
+            var evalInManualBtn = EditorUIBuilder.CreateButton("EvalInManualBtn", manualActionsGroup, theme, "Đánh giá WR màn hiện tại", ToolTheme.SurfacePanel, ToolTheme.AccentSecondary, ToolTheme.FontBadge);
+            EditorUIBuilder.AddLayout(evalInManualBtn, minH: 30f, prefH: 30f);
+            manualActionsGroup.gameObject.SetActive(false);
+
+            var evalCardBg = EditorUIBuilder.CreatePanel("EvalCard", footer.transform, theme, ToolTheme.SurfacePanel, sliced: true, ppuMult: 3f, raycast: false);
+            var evVlg = evalCardBg.gameObject.AddComponent<VerticalLayoutGroup>();
+            evVlg.padding = new RectOffset(8, 8, 6, 6);
+            evVlg.spacing = 3f;
+            evVlg.childControlWidth = true;
+            evVlg.childControlHeight = true;
+            evVlg.childForceExpandWidth = true;
+            evVlg.childForceExpandHeight = false;
+
+            var evalTitleText = EditorUIBuilder.CreateLabel("EvalTitle", evalCardBg.transform, theme, "Chưa đánh giá WR màn hiện tại", ToolTheme.FontBadge, ToolTheme.TextSecondary, TextAlignmentOptions.TopLeft, FontStyles.Bold);
+            evalTitleText.textWrappingMode = TextWrappingModes.Normal;
+            evalTitleText.overflowMode = TextOverflowModes.Overflow;
+            var evalDetailText = EditorUIBuilder.CreateLabel("EvalDetail", evalCardBg.transform, theme, "Bấm Sinh màn theo Target WR để tự đặt chỉ số & Auto-Tune.", ToolTheme.FontBadge, ToolTheme.TextSecondary, TextAlignmentOptions.TopLeft);
+            evalDetailText.textWrappingMode = TextWrappingModes.Normal;
+            evalDetailText.overflowMode = TextOverflowModes.Overflow;
+
+            panel.Wire(
+                genScroll, gContent,
+                modeTargetWrBtn, modeManualBtn, targetWrSection.gameObject, manualSection.gameObject,
+                targetWrStepper, wrPresetBtns, suggestWrBtn, simRunsStepper,
+                autoProfileTitleText, autoProfileSummaryText, switchToManualBtn,
+                blueprintBtn,
+                fishCountStepper, taskSizeStepper, seedStepper, rndSeedBtn, laneBtns, slotBtns, pondCapStepper,
+                colorModeAutoBtn, colorModeCustomBtn, autoColorGroup.gameObject,
+                monoCountStepper, biCountStepper, customColorGroup.gameObject,
+                pickFromLevelBtn, pickFromLvPlanBtn, clearColorsBtn,
+                monoToggleBtns, monoToggleRings, monoToggleFills,
+                biToggleFoldBtn, biToggleFoldText, biGridRoot.gameObject, biToggles,
+                biShareStepper, breakdownText,
+                mechFoldBtn, mechFoldText, mechGroup.gameObject,
+                cloudStepper, caveCountStepper, caveSizeStepper, bambooStepper, magnetStepper, noiseStepper, maxWaitStepper,
+                manualSimRunsStepper,
+                targetWrActionsGroup.gameObject, genByTargetWrBtn, evalInTargetBtn,
+                manualActionsGroup.gameObject, genManualBtn, genManualRndSeedBtn, evalInManualBtn,
+                evalCardBg, evalTitleText, evalDetailText);
+
+            return (genRoot.gameObject, panel);
+        }
+
+        private static Transform CreateGenSectionCard(string name, Transform parent, ToolTheme theme, string title)
+        {
+            var card = EditorUIBuilder.CreatePanel(name, parent, theme, ToolTheme.SurfaceCard, sliced: true, ppuMult: 3f, raycast: false);
+            var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(10, 10, 8, 8);
+            vlg.spacing = 6f;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+            if (!string.IsNullOrEmpty(title))
+                EditorUIBuilder.AddLayout(EditorUIBuilder.CreateLabel("Title", card.transform, theme, title, ToolTheme.FontBadge, ToolTheme.AccentSecondary, TextAlignmentOptions.MidlineLeft, FontStyles.Bold), prefH: 20f);
+            return card.transform;
+        }
+
+        private static TMP_InputField CreateCenteredNumericInput(string name, Transform parent, ToolTheme theme, string initialVal, float fontSize)
+        {
+            var bg = EditorUIBuilder.CreatePanel(name, parent, theme, ToolTheme.BgCanvas, sliced: true, ppuMult: 4f, raycast: true);
+            var viewport = EditorUIBuilder.CreateRect("Viewport", bg.transform);
+            EditorUIBuilder.Stretch(viewport, 4f, 2f, 4f, 2f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+
+            var textComp = EditorUIBuilder.CreateLabel("Text", viewport, theme, initialVal, fontSize, ToolTheme.AccentPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
+            EditorUIBuilder.Stretch(textComp.rectTransform);
+            textComp.textWrappingMode = TextWrappingModes.NoWrap;
+
+            var input = bg.gameObject.AddComponent<TMP_InputField>();
+            input.textViewport = viewport;
+            input.textComponent = textComp;
+            input.fontAsset = theme != null ? theme.Font : null;
+            input.pointSize = fontSize;
+            input.contentType = TMP_InputField.ContentType.Standard;
+            input.lineType = TMP_InputField.LineType.SingleLine;
+            input.text = initialVal;
+            input.caretColor = ToolTheme.AccentPrimary;
+            input.selectionColor = new Color(0.18f, 0.83f, 0.75f, 0.3f);
+            return input;
+        }
+
+        private static StepperBinding BuildCompactStepperRow(Transform parent, ToolTheme theme, string label, string initialVal)
+        {
+            var row = EditorUIBuilder.CreateRect($"Row_{label}", parent);
+            EditorUIBuilder.AddLayout(row, minH: 30f, prefH: 30f);
+            var hlg = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 4f;
+            hlg.childAlignment = TextAnchor.MiddleLeft;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = false;
+
+            var lbl = EditorUIBuilder.CreateLabel("Label", row, theme, label, ToolTheme.FontBadge, ToolTheme.TextPrimary, TextAlignmentOptions.MidlineLeft);
+            EditorUIBuilder.AddLayout(lbl, flexW: 1f, prefH: 28f);
+
+            var minus = EditorUIBuilder.CreateButton("Minus", row, theme, "-", ToolTheme.SurfacePanel, ToolTheme.TextPrimary, ToolTheme.FontSmall);
+            EditorUIBuilder.AddLayout(minus, minW: 28f, prefW: 28f, prefH: 28f);
+
+            var valInput = CreateCenteredNumericInput("ValueInput", row, theme, initialVal, ToolTheme.FontSmall);
+            EditorUIBuilder.AddLayout(valInput, minW: 58f, prefW: 62f, prefH: 28f);
+
+            var plus = EditorUIBuilder.CreateButton("Plus", row, theme, "+", ToolTheme.SurfacePanel, ToolTheme.TextPrimary, ToolTheme.FontSmall);
+            EditorUIBuilder.AddLayout(plus, minW: 28f, prefW: 28f, prefH: 28f);
+
+            return new StepperBinding
+            {
+                minusBtn = minus,
+                plusBtn = plus,
+                valueText = valInput.textComponent,
+                inputField = valInput
+            };
         }
 
         private static StepperBinding BuildStepperRow(Transform parent, ToolTheme theme, string label, string initialVal)
@@ -1046,8 +1486,8 @@ namespace CarpFlow.LevelTool.Editor
             var minus = EditorUIBuilder.CreateButton("Minus", row, theme, "-", ToolTheme.SurfaceCard, ToolTheme.TextPrimary, ToolTheme.FontHeader);
             EditorUIBuilder.AddLayout(minus, minW: 32f, prefW: 32f, prefH: 34f);
 
-            var valTxt = EditorUIBuilder.CreateLabel("Value", row, theme, initialVal, ToolTheme.FontBody, ToolTheme.AccentPrimary, TextAlignmentOptions.Center, FontStyles.Bold);
-            EditorUIBuilder.AddLayout(valTxt, minW: 72f, prefW: 78f, prefH: 32f);
+            var valInput = CreateCenteredNumericInput("ValueInput", row, theme, initialVal, ToolTheme.FontBody);
+            EditorUIBuilder.AddLayout(valInput, minW: 72f, prefW: 78f, prefH: 34f);
 
             var plus = EditorUIBuilder.CreateButton("Plus", row, theme, "+", ToolTheme.SurfaceCard, ToolTheme.TextPrimary, ToolTheme.FontHeader);
             EditorUIBuilder.AddLayout(plus, minW: 32f, prefW: 32f, prefH: 34f);
@@ -1056,7 +1496,8 @@ namespace CarpFlow.LevelTool.Editor
             {
                 minusBtn = minus,
                 plusBtn = plus,
-                valueText = valTxt
+                valueText = valInput.textComponent,
+                inputField = valInput
             };
         }
 
