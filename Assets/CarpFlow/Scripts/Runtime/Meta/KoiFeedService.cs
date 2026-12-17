@@ -201,7 +201,7 @@ namespace CarpFlow.Meta
             if (_fish == null || fishId < 0) return false;
             var def = _fish.GetFish(fishId);
             if (def == null || def.IsRainbow) return false;
-            return _fish.IsUnlocked(fishId) && _fish.IsGrafted(fishId);
+            return _fish.IsUnlocked(fishId) && _fish.IsGrafted(fishId) && _fish.IsClaimed(fishId);
         }
 
         public int GetFishLevel(int fishId)

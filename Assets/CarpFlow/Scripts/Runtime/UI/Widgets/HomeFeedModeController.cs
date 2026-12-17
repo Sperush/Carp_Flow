@@ -314,7 +314,7 @@ namespace CarpFlow.UI
 
             if (feedModeTopBannerLabel != null)
             {
-                bool hasBlessed = fishSvc != null && fishSvc.GraftedCount > 0;
+                bool hasBlessed = fishSvc != null && fishSvc.ClaimedCount > 0;
                 if (hasBlessed)
                     LocalizationManager.SetText(feedModeTopBannerLabel, "ui.feed.tap_pond", "Tap pond to feed");
                 else
@@ -451,7 +451,7 @@ namespace CarpFlow.UI
             var fishSvc = Services.Get<FishCollectionService>();
             if (feedSvc == null || fishSvc == null) return;
 
-            if (fishSvc.GraftedCount <= 0)
+            if (fishSvc.ClaimedCount <= 0)
             {
                 Toast.Show("ui.feed.toast_bless_first");
                 Services.Get<IFeedbackService>()?.Play(FeedbackId.UI_TAB_LOCKED);

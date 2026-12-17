@@ -89,6 +89,7 @@ namespace CarpFlow.UI
         [SerializeField, Range(0.7f, 1.0f)] private float wideScreenUiScale = 0.86f;
 
         private TMP_Text _feverBadgeText;
+        private ChallengeEventHudPill _challengeEventHud;
         private bool _isFeverActive;
         private GameController _cachedCtrl;
         private int _lastLayoutScreenW;
@@ -101,6 +102,7 @@ namespace CarpFlow.UI
         private int _lastDifficultyBannerAttempt = -1;
         private int _lastDisplayedSecond = -1;
         private int _lastDisplayedStars = -1;
+        private int _lastDisplayedFishRemaining = -1;
         private Tween _lockedToastTween;
         private float _lockedToastBaseY = 152f;
         private float _lockedToastPointerBaseY = -40f;
@@ -131,6 +133,7 @@ namespace CarpFlow.UI
             }
 
             EnsureComboChainFx();
+            EnsureChallengeEventHud();
             ApplyResponsiveLayout();
             CaptureLockedToastBase();
             HideLockedBoosterToastImmediate();
@@ -155,6 +158,28 @@ namespace CarpFlow.UI
             }
             EnsureSubCanvas(comboChainFx.gameObject, interactive: false);
             comboChainFx.EnsureInitialized();
+        }
+
+        private void EnsureChallengeEventHud()
+        {
+            if (_challengeEventHud == null)
+            {
+                _challengeEventHud = GetComponentInChildren<ChallengeEventHudPill>(true);
+            }
+            if (_challengeEventHud == null)
+            {
+                var go = new GameObject("ChallengeEventHud", typeof(RectTransform), typeof(ChallengeEventHudPill));
+                var rt = (RectTransform)go.transform;
+                rt.SetParent(transform, false);
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+                _challengeEventHud = go.GetComponent<ChallengeEventHudPill>();
+            }
+            EnsureSubCanvas(_challengeEventHud.gameObject, interactive: false);
+            var capBarRt = GetCapacityBarRoot() as RectTransform;
+            _challengeEventHud.EnsureInitialized(capBarRt);
         }
 
         private void OnEnable()
@@ -583,7 +608,7 @@ namespace CarpFlow.UI
             UpdateSpeedUI();
             RefreshCapacity();
             RefreshBoosters();
-            RefreshFishCounter();
+            RefreshFishCounter(force: true);
             RefreshTimerLabel(force: true);
             RefreshStars(force: true);
         }
@@ -594,6 +619,7 @@ namespace CarpFlow.UI
             _levelElapsedSeconds = 0f;
             _lastDisplayedSecond = -1;
             _lastDisplayedStars = -1;
+            _lastDisplayedFishRemaining = -1;
             var ctrl = GetCtrl();
             if (ctrl != null) _lastTrackedAttempt = ctrl.Attempt;
             Refresh();
@@ -602,13 +628,17 @@ namespace CarpFlow.UI
 
         private void OnFishAscended(FishAscendedEvent _) => RefreshFishCounter();
 
-        private void RefreshFishCounter()
+        private void RefreshFishCounter(bool force = false)
         {
             if (fishCounterText == null) return;
             var ctrl = GetCtrl();
             if (ctrl == null || ctrl.Level == null)
             {
-                fishCounterText.text = "0/0";
+                if (force || _lastDisplayedFishRemaining != 0)
+                {
+                    _lastDisplayedFishRemaining = 0;
+                    fishCounterText.SetText("{0}", 0);
+                }
                 return;
             }
             int total = ctrl.Level.TotalFish;
@@ -620,8 +650,10 @@ namespace CarpFlow.UI
                     if (ctrl.Lanes[i] != null) remaining += ctrl.Lanes[i].TotalCount;
                 }
             }
-            int done = Mathf.Clamp(total - remaining, 0, total);
-            fishCounterText.text = $"{done}/{total}";
+            remaining = Mathf.Clamp(remaining, 0, total);
+            if (!force && remaining == _lastDisplayedFishRemaining) return;
+            _lastDisplayedFishRemaining = remaining;
+            fishCounterText.SetText("{0}", remaining);
         }
 
         private void RefreshTimerLabel(bool force = false)
@@ -721,7 +753,8 @@ namespace CarpFlow.UI
                     _lastTrackedAttempt = ctrl.Attempt;
                     _levelElapsedSeconds = 0f;
                     _lastDisplayedSecond = -1;
-                    RefreshFishCounter();
+                    _lastDisplayedFishRemaining = -1;
+                    RefreshFishCounter(force: true);
                 }
                 if (ctrl.State == GameState.Playing)
                 {

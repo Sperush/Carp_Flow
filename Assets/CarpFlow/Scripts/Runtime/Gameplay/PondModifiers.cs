@@ -22,6 +22,7 @@ namespace CarpFlow.Gameplay
 
         public float EvaluateSpeedMultiplier(PondContext ctx, PondFishEntity fish)
         {
+            if (ctx.Pond != null && ctx.Pond.SuppressSwipeSpeedBoost) return 1f;
             if (Time.unscaledTime >= _boostUntilTime) return 1f;
             return ctx.Pond != null ? ctx.Pond.SwipeBoostMultiplier : 1.45f;
         }
@@ -220,6 +221,37 @@ namespace CarpFlow.Gameplay
             else
                 _stacks = 1;
 
+            _lastAscendTime = now;
+
+            if (_stacks >= MaxStacks)
+            {
+                _stacks = 0;
+                _feverUntilTime = now + FeverDuration;
+                GameEventBus.Raise(new FeverModeChangedEvent
+                {
+                    active = true,
+                    stacks = MaxStacks,
+                    maxStacks = MaxStacks,
+                    remainingTime = FeverDuration
+                });
+            }
+            else
+            {
+                GameEventBus.Raise(new FeverModeChangedEvent
+                {
+                    active = false,
+                    stacks = _stacks,
+                    maxStacks = MaxStacks,
+                    remainingTime = 0f
+                });
+            }
+        }
+
+        public void AddBonusStacks(int amount)
+        {
+            if (amount <= 0 || IsFeverActive) return;
+            float now = Time.unscaledTime;
+            _stacks += amount;
             _lastAscendTime = now;
 
             if (_stacks >= MaxStacks)

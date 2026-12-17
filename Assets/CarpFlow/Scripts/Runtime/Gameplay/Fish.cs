@@ -190,6 +190,8 @@ namespace CarpFlow.Gameplay
         private SpriteRenderer _schoolBadge;
 
         public static float PondDangerAgitation { get; set; } = 1f;
+        public static bool PondFrozen { get; set; }
+        public static float PondSwimAnimScale { get; set; } = 1f;
 
         public KoiColor Color { get; private set; }
         public bool Hidden { get; private set; }
@@ -245,6 +247,7 @@ namespace CarpFlow.Gameplay
             _hasResonanceBubble = false;
             UpdateBubbleVisual();
             State = FishState.Lane;
+            if (animator3D != null) animator3D.speed = 1f;
             transform.DOKill();
             transform.localScale = Vector3.one;
             body.color = UnityEngine.Color.white;
@@ -468,10 +471,20 @@ namespace CarpFlow.Gameplay
 
         private void Update()
         {
+            bool frozen = PondFrozen && State == FishState.Pond;
+            float pondAnimScale = State == FishState.Pond ? Mathf.Clamp(PondSwimAnimScale, 0.1f, 2f) : 1f;
+            if (animator3D != null && animator3D.gameObject.activeInHierarchy)
+            {
+                float desiredSpeed = frozen ? 0f : pondAnimScale;
+                if (!Mathf.Approximately(animator3D.speed, desiredSpeed))
+                    animator3D.speed = desiredSpeed;
+            }
+            if (frozen) return;
+
             // idle swim wiggle on the body only (root rotation = heading)
             float agitation = State == FishState.Pond ? PondDangerAgitation : 1f;
             float staggeredBoost = Time.time < _wiggleBoostUntil ? 1.5f : 1f;
-            float speed = (State == FishState.Pond ? 9f : 4f) * agitation * staggeredBoost;
+            float speed = (State == FishState.Pond ? 9f : 4f) * agitation * staggeredBoost * pondAnimScale;
             float amp = (State == FishState.Pond ? 7f : 3f) * Mathf.Lerp(1f, 1.35f, Mathf.Clamp01(agitation - 1f)) * staggeredBoost;
             Transform bt = _bodyTransform != null ? _bodyTransform : (body != null ? (_bodyTransform = body.transform) : null);
             if (bt != null)
@@ -483,7 +496,7 @@ namespace CarpFlow.Gameplay
             if (frames != null && frames.Length > 0 && body != null)
             {
                 float animScale = State == FishState.Pond ? agitation : 1f;
-                _animTimer += Time.deltaTime * animScale * staggeredBoost;
+                _animTimer += Time.deltaTime * animScale * staggeredBoost * pondAnimScale;
                 if (_animTimer >= SwimFrameDuration)
                 {
                     int steps = (int)(_animTimer / SwimFrameDuration);

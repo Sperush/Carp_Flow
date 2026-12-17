@@ -31,7 +31,20 @@ namespace CarpFlow.Tutorial
         private bool _skipRequested;
         private int _pondSwipeTicks;
 
+        private static readonly TutorialSequence ChallengeSentinelSeq = new() { id = "__challenge_event_tutorial" };
+        private ChallengeEventKind _activeChallengeEventKind;
+        private bool _challengeEventCompleted;
+        private bool _challengeTutorialPausedTimer;
+        private bool _tutorialClockPaused;
+
         public bool IsRunning => _current != null;
+
+        private void SetTutorialClockPaused(bool paused)
+        {
+            if (_tutorialClockPaused == paused) return;
+            _tutorialClockPaused = paused;
+            EventBus<TutorialStateChangedEvent>.Raise(new TutorialStateChangedEvent { active = paused });
+        }
 
         public void Init(TutorialConfig cfg, SaveService save)
         {
@@ -56,10 +69,13 @@ namespace CarpFlow.Tutorial
             EventBus<BoosterFinishedEvent>.Subscribe(OnBoosterFinished);
             EventBus<PondRippleSwipeEvent>.Subscribe(OnPondRippleSwiped);
             EventBus<PondDirectionReversedEvent>.Subscribe(OnPondDirectionReversed);
+            EventBus<ChallengeEventStartedEvent>.Subscribe(OnChallengeEventStarted);
+            EventBus<ChallengeEventEndedEvent>.Subscribe(OnChallengeEventEnded);
         }
 
         private void OnDisable()
         {
+            SetTutorialClockPaused(false);
             EventBus<LevelStartedEvent>.Unsubscribe(OnLevelStarted);
             EventBus<LevelWonEvent>.Unsubscribe(OnLevelEnded);
             EventBus<LevelFailedEvent>.Unsubscribe(OnLevelFailed);
@@ -70,6 +86,8 @@ namespace CarpFlow.Tutorial
             EventBus<BoosterFinishedEvent>.Unsubscribe(OnBoosterFinished);
             EventBus<PondRippleSwipeEvent>.Unsubscribe(OnPondRippleSwiped);
             EventBus<PondDirectionReversedEvent>.Unsubscribe(OnPondDirectionReversed);
+            EventBus<ChallengeEventStartedEvent>.Unsubscribe(OnChallengeEventStarted);
+            EventBus<ChallengeEventEndedEvent>.Unsubscribe(OnChallengeEventEnded);
         }
 
         // ------------------------------------------------------------------ events
@@ -89,6 +107,124 @@ namespace CarpFlow.Tutorial
         private void OnPondDirectionReversed(PondDirectionReversedEvent _) => _fired.Add(TutorialAdvance.PondReversed);
         private void OnLevelEnded(LevelWonEvent _) => Abort();
         private void OnLevelFailed(LevelFailedEvent _) => Abort();
+
+        private void OnChallengeEventStarted(ChallengeEventStartedEvent e)
+        {
+            if (_cfg == null || !RemoteKeys.TutorialEnabled.Value || _overlay == null || IsRunning) return;
+            if (!e.tutorialMeta.enabled || string.IsNullOrEmpty(e.tutorialMeta.tutorialId) || IsDone(e.tutorialMeta.tutorialId)) return;
+
+            var ctrl = Services.Get<GameController>();
+            var router = Services.Get<UIRouter>();
+            if (!CanEvaluateTutorials(ctrl, router)) return;
+
+            if (_routine != null) StopCoroutine(_routine);
+            _routine = StartCoroutine(RunChallengeEventTutorial(e));
+        }
+
+        private void OnChallengeEventEnded(ChallengeEventEndedEvent e)
+        {
+            if (_activeChallengeEventKind == ChallengeEventKind.None) return;
+            if (e.kind == ChallengeEventKind.None || e.kind == _activeChallengeEventKind)
+                _challengeEventCompleted = true;
+        }
+
+        private IEnumerator RunChallengeEventTutorial(ChallengeEventStartedEvent e)
+        {
+            _current = ChallengeSentinelSeq;
+            _activeChallengeEventKind = e.kind;
+            _challengeEventCompleted = false;
+            _skipRequested = false;
+            SetTutorialClockPaused(true);
+
+            if (e.tutorialMeta.pauseEventTimer)
+            {
+                _challengeTutorialPausedTimer = true;
+                EventBus<ChallengeEventTutorialStateChangedEvent>.Raise(new ChallengeEventTutorialStateChangedEvent
+                {
+                    active = true,
+                    kind = e.kind,
+                });
+            }
+
+            var ctrl = Services.Get<GameController>();
+            _overlay.SetCamera(ctrl != null && ctrl.WorldCamera != null ? ctrl.WorldCamera : Camera.main);
+
+            var loc = Localization.LocalizationManager.Instance;
+            bool isVi = loc == null || loc.CurrentLanguageCode.Equals("vi", System.StringComparison.OrdinalIgnoreCase);
+            string fallback = isVi ? e.tutorialMeta.fallbackMessageVi : e.tutorialMeta.fallbackMessageEn;
+            string rawOrLocMsg = !string.IsNullOrEmpty(e.tutorialMeta.messageLocKey)
+                && loc != null
+                && !string.Equals(loc.Get(e.tutorialMeta.messageLocKey), e.tutorialMeta.messageLocKey, System.StringComparison.Ordinal)
+                ? e.tutorialMeta.messageLocKey
+                : fallback;
+
+            int handSwipeDir = e.tutorialMeta.handMode switch
+            {
+                CarpFlow.Data.ChallengeEventTutorialHandMode.SwipeCircle360 => 2,
+                CarpFlow.Data.ChallengeEventTutorialHandMode.SwipeFollowDirection => e.requiredSwimDirection >= 0 ? 1 : -1,
+                _ => 0,
+            };
+            bool showHand = e.tutorialMeta.handMode != CarpFlow.Data.ChallengeEventTutorialHandMode.None;
+            bool visible = e.tutorialMeta.dimBackground || showHand || !string.IsNullOrEmpty(rawOrLocMsg);
+
+            if (visible)
+            {
+                _overlay.Present(rawOrLocMsg, e.tutorialMeta.dimBackground, showHand, tapAnywhere: false);
+                Services.Get<Core.IFeedbackService>()?.Play(FeedbackId.UI_TUTORIAL_PROMPT);
+            }
+            else
+            {
+                _overlay.Hide();
+            }
+
+            const float initialLockSec = 0.45f;
+            float t = 0f;
+            while (!_skipRequested && !_challengeEventCompleted)
+            {
+                if (visible)
+                {
+                    _overlay.SetInputLocked(t < initialLockSec);
+                    bool found = TutorialTargets.TryResolveChallengeEventTarget(
+                        e.tutorialMeta.targetKind, e.kind, e.sealedLaneIndex, out var rect, _targets);
+                    bool dim = e.tutorialMeta.dimBackground && found;
+                    _overlay.SetDimEnabled(dim);
+                    _overlay.SetHandSwipeDirection(handSwipeDir);
+                    _overlay.SetTarget(found ? rect : (Rect?)null, e.tutorialMeta.padding);
+                    if (!dim) _targets.Clear();
+                    _highlighter.Set(_targets);
+                }
+
+                t += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            _highlighter?.Clear();
+            _overlay.Hide();
+
+            var endedKind = _activeChallengeEventKind;
+            _activeChallengeEventKind = ChallengeEventKind.None;
+            _challengeEventCompleted = false;
+            _current = null;
+            _routine = null;
+            SetTutorialClockPaused(false);
+
+            if (_challengeTutorialPausedTimer)
+            {
+                _challengeTutorialPausedTimer = false;
+                EventBus<ChallengeEventTutorialStateChangedEvent>.Raise(new ChallengeEventTutorialStateChangedEvent
+                {
+                    active = false,
+                    kind = endedKind,
+                });
+            }
+
+            MarkDone(e.tutorialMeta.tutorialId);
+            EventBus<TutorialCompletedEvent>.Raise(new TutorialCompletedEvent
+            {
+                id = e.tutorialMeta.tutorialId,
+                skipped = _skipRequested,
+            });
+        }
 
         private void OnStateChanged(GameStateChangedEvent e)
         {
@@ -249,6 +385,7 @@ namespace CarpFlow.Tutorial
 
             EndStep();
             _overlay.Hide();
+            SetTutorialClockPaused(false);
             MarkDone(seq.id);
             EventBus<TutorialCompletedEvent>.Raise(new TutorialCompletedEvent { id = seq.id, skipped = _skipRequested });
             _current = null;
@@ -264,11 +401,13 @@ namespace CarpFlow.Tutorial
             {
                 while (ctrl != null && (ctrl.Pond == null || ctrl.Pond.Fish == null || ctrl.Pond.Fish.Count == 0))
                 {
+                    SetTutorialClockPaused(false);
                     _overlay.Hide();
                     yield return null;
                 }
             }
 
+            SetTutorialClockPaused(true);
             if (step.pauseGame && ctrl != null && ctrl.State == GameState.Playing)
             {
                 ctrl.SetPaused(true);
@@ -387,6 +526,19 @@ namespace CarpFlow.Tutorial
             _pending.Clear();
             _current = null;
             _pausedByStep = false; // the level is ending / restarting – don't touch its pause state
+            var abortedKind = _activeChallengeEventKind;
+            _activeChallengeEventKind = ChallengeEventKind.None;
+            _challengeEventCompleted = false;
+            SetTutorialClockPaused(false);
+            if (_challengeTutorialPausedTimer)
+            {
+                _challengeTutorialPausedTimer = false;
+                EventBus<ChallengeEventTutorialStateChangedEvent>.Raise(new ChallengeEventTutorialStateChangedEvent
+                {
+                    active = false,
+                    kind = abortedKind,
+                });
+            }
             var ctrl = Services.Get<GameController>();
             if (ctrl?.Pond != null) ctrl.Pond.SuppressCheckpoint = false;
             RefreshTutorialHolds();

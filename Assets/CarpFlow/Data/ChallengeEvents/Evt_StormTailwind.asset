@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56784e8aa4b3a7545a2da5aebb4bc741, type: 3}
+  m_Name: Evt_StormTailwind
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.Data.StormTailwindEventConfig
+  enabled: 1
+  weight: 1
+  duration: 12
+  hud:
+    titleLocKey: ui.challenge.evt_storm
+    fallbackTitleVi: "M\u1EAET B\xC3O"
+    fallbackTitleEn: WIND STORM
+    pillSpriteName: evt_pill_storm
+    fallbackPillColor:
+      serializedVersion: 2
+      rgba: 4294064274
+    showMicroPill: 1
+    microIconSpriteName: evt_icon_storm
+    microPipOnSpriteName: evt_pip_gold
+    microPipOffSpriteName: evt_pip_off
+    microPipCount: 3
+    showMicroCountText: 0
+    fallbackPipOnColor:
+      serializedVersion: 2
+      rgba: 4284013823
+  tutorial:
+    enabled: 1
+    tutorialId: challenge_evt_storm
+    messageLocKey: tut.challenge.evt_storm
+    fallbackMessageVi: "M\u1EAFt B\xE3o l\xE0m c\xE1 b\u01A1i r\u1EA5t ch\u1EADm!
+      Vu\u1ED1t 3 l\u1EA7n theo chi\u1EC1u m\u0169i t\xEAn \u0111\u1EC3 t\u0103ng
+      t\u1ED1c v\xE0 nh\u1EADn +2 Ng\u1ECDc R\u1ED3ng!"
+    fallbackMessageEn: Wind Storm slows fish way down! Swipe 3 times along the arrow to
+      speed up and earn +2 Dragon Pearls!
+    targetKind: 0
+    handMode: 2
+    pauseEventTimer: 1
+    dimBackground: 1
+    padding: 24
+  sfxStart: 359
+  sfxProgress: 360
+  sfxResolve: 361
+  sfxBlocked: 351
+  stepSpeedMultipliers:
+  - 0.12
+  - 0.38
+  - 0.72
+  swipeArcDeg: 48
+  swipeCooldownSec: 0.28
+  swipeIdleResetSec: 0.18
+  swipeMaxNormDist: 1.75
+  initialCausticsSpeed: 0.12
+  causticsStepDelta: 0.28
+  burstDuration: 3.5
+  burstSpeedMultiplier: 1.55
+  burstCausticsSpeed: 1.65
+  pearlRewardStacks: 2

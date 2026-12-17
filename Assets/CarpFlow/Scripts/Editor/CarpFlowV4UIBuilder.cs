@@ -5023,7 +5023,7 @@ namespace CarpFlow.EditorTools
             var koiIconRt = PlaceLeft(Child(fishPill, "KoiIcon"), new Vector2(42f, 2f), new Vector2(84f, 90f));
             koiIconRt.localRotation = Quaternion.Euler(0f, 0f, -22f);
             Img(koiIconRt, "Icons/v4_koi_orange.png", Color.white, false, true);
-            var fishCntTxt = Text(fishPill, "Count", "0/0", 29f, new Vector2(28f, 0f), new Vector2(114f, 50f), Color.white, TextAlignmentOptions.Center, true);
+            var fishCntTxt = Text(fishPill, "Count", "0", 29f, new Vector2(28f, 0f), new Vector2(114f, 50f), Color.white, TextAlignmentOptions.Center, true);
 
             // Center Level Banner (Figma 889:4072)
             var bannerRt = Place(Child(topRt, "DifficultBanner"), new Vector2(0f, -8f), new Vector2(326f, 102f));

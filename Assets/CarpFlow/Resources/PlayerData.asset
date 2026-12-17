@@ -15,10 +15,10 @@ MonoBehaviour:
   saveType: 0
   version: 1
   level: 1
-  levelCurve: default
-  gems: 90
+  levelCurve: 
+  gems: 80
   walletInitialized: 1
-  boosters: 000000000100000000000000
+  boosters: 000000000000000000000000
   boosterUnlocked: 000000
   music: 1
   sound: 1
@@ -30,8 +30,8 @@ MonoBehaviour:
   noAds: 0
   rated: 0
   languageCode: en
-  themeId: christmas
-  lastCatalogDefaultThemeId: christmas
+  themeId: 
+  lastCatalogDefaultThemeId: 
   soundPackId: cartoon_boing_comedy
   unlockedSoundPackIds:
   - samurai_taiko_epic
@@ -48,28 +48,13 @@ MonoBehaviour:
   - funky_disco_groove
   - lunar_festival
   - lofi_rain_garden
-  dailyDate: 2026-12-13
-  dailyTaskIds: 000000000300000004000000070000000a000000
-  dailyTaskRewards:
-  - type: 0
-    amount: 10
-    weight: 45
-  - type: 3
-    amount: 1
-    weight: 2
-  - type: 0
-    amount: 10
-    weight: 45
-  - type: 0
-    amount: 10
-    weight: 45
-  - type: 0
-    amount: 10
-    weight: 45
-  dailyProgress: 1e00000000000000000000000000000000000000
-  dailyClaimed: 0000000000
+  dailyDate: 
+  dailyTaskIds: 
+  dailyTaskRewards: []
+  dailyProgress: 
+  dailyClaimed: 
   dailyBonusClaimed: 0
-  dailyMilestonesClaimed: 0000000000
+  dailyMilestonesClaimed: 
   winStreak: 0
   bestWinStreak: 0
   winStreakChestsClaimed: 0
@@ -84,10 +69,10 @@ MonoBehaviour:
   rareRainbowFish: 0
   rareFishExpiryUtcTicks: 
   infiniteHeartsExpiryUtcTicks: 0
-  hearts: 5
+  hearts: -1
   lastHeartRegenUtcTicks: 0
   giftDate: 
-  chestDate: 2026-12-13
+  chestDate: 
   chestAdClaims: 0
   hudBoosterAdDate: 
   hudBoosterAdClaims: 0
@@ -101,18 +86,18 @@ MonoBehaviour:
   levelsWon: 0
   levelsPlayedSinceInterstitial: 0
   levelBestStars: 
-  lastSeenFeatureUnlockLevel: 1
+  lastSeenFeatureUnlockLevel: 22
   challengeStage: 1
   challengeBestStars: 0000000000000000000000000000000000000000
   challengeChestClaimed: 0
   challengeBonusScore: 0
-  challengeSeasonId: 49
+  challengeSeasonId: 0
   totalChallengeStars: 0
   lastKnownLeagueRank: 0
   pendingLeagueRewardGems: 0
   pendingLeagueRewardRank: 0
   pendingLeagueRewardSeason: 0
-  globalSeasonId: 202612
+  globalSeasonId: 0
   monthlyChallengeStars: 0
   lastKnownGlobalRank: 0
   pendingGlobalRewardGems: 0
@@ -127,14 +112,10 @@ MonoBehaviour:
   fishBlessingSteps: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   fishSummoned: 0000000000000000000000000000000000000000000000000000000000
   lastViewedFishIndex: 0
-  foodIds:
-  - pellets
-  - spirulina
-  - shrimp
-  - silkworm
-  foodCounts: 00000000000000000000000000000000
+  foodIds: []
+  foodCounts: 
   selectedFoodId: pellets
-  dailyFreeFoodDate: 2026-12-09
+  dailyFreeFoodDate: 
   dailyFreeFoodClaims: 0
   fishLevels: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   fishExp: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
@@ -144,7 +125,7 @@ MonoBehaviour:
   chapterOfferPurchased: 
   activeOfferChapter: 0
   activeOfferExpiryUtcTicks: 0
-  soundTrialDate: 2026-12-09
+  soundTrialDate: 
   soundTrialAdsUsed: 0
   activeTrialSoundPackId: 
   preTrialSoundPackId: 
@@ -154,5 +135,5 @@ MonoBehaviour:
   soundTrialHistoryCounts: 
   _vipReceiptOverride: 0
   _debugUnlimitedWallet: 0
-  _monotonicSaveSeq: 60
-  _lastTrustedUtcTicks: 639327473143852697
+  _monotonicSaveSeq: 1
+  _lastTrustedUtcTicks: 639330975542831908

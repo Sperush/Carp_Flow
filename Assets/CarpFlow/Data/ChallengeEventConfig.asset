@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 534e3245e28fad24c9ddf1f05419d813, type: 3}
+  m_Name: ChallengeEventConfig
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.Data.ChallengeEventConfig
+  enableChallengeEvents: 1
+  firstEventDelaySec: 6.5
+  minCooldownBetweenEventsSec: 13
+  maxCooldownBetweenEventsSec: 17
+  minRemainingFishToTrigger: 5
+  minFreePondSlotsToTrigger: 2
+  retryDelayWhenIneligibleSec: 2
+  events:
+  - {fileID: 11400000, guid: 59437ea1593ff774f8e760720e812f3f, type: 2}
+  - {fileID: 11400000, guid: 0cb6dd67bb5314246817f02ceaf47b69, type: 2}
+  - {fileID: 11400000, guid: 7ba7d458ba95c8f40b51363c8124ce6b, type: 2}
+  - {fileID: 11400000, guid: 10d6ef00b235c3d42aa08ec73d97f627, type: 2}

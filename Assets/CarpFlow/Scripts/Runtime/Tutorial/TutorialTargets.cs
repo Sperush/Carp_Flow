@@ -263,6 +263,76 @@ namespace CarpFlow.Tutorial
             };
         }
 
+        public static bool TryResolveChallengeEventTarget(
+            CarpFlow.Data.ChallengeEventTutorialTarget targetKind,
+            ChallengeEventKind eventKind,
+            int sealedLaneIndex,
+            out Rect screenRect,
+            List<Transform> highlights)
+        {
+            screenRect = default;
+            highlights.Clear();
+
+            var ctrl = Services.Get<GameController>();
+            if (ctrl == null || ctrl.Ctx == null) return false;
+            var cam = ctrl.WorldCamera != null ? ctrl.WorldCamera : Camera.main;
+            var layout = ctrl.Ctx.Layout;
+            if (cam == null || layout == null) return false;
+
+            // Lift Challenge Event HUD pill & MicroPill above DarkPanel so timer/title stay legible.
+            var pill = Object.FindFirstObjectByType<UI.ChallengeEventHudPill>(FindObjectsInactive.Exclude);
+            if (pill != null) highlights.Add(pill.transform);
+
+            var vfxRig = ctrl.ChallengeEvents != null ? ctrl.ChallengeEvents.GetComponent<ChallengeEventVfxRig>() : null;
+            vfxRig?.CollectHighlightTargets(eventKind, highlights);
+
+            if (targetKind == CarpFlow.Data.ChallengeEventTutorialTarget.SealedLaneHead)
+            {
+                Lane sealedLane = null;
+                if (ctrl.Lanes != null && sealedLaneIndex >= 0 && sealedLaneIndex < ctrl.Lanes.Count)
+                    sealedLane = ctrl.Lanes[sealedLaneIndex];
+                if (sealedLane == null && ctrl.Lanes != null)
+                    sealedLane = ctrl.Lanes.FirstOrDefault(l => l != null && ctrl.ChallengeEvents != null && ctrl.ChallengeEvents.IsLaneSealed(l));
+
+                Vector3 anchor = sealedLane != null
+                    ? (sealedLane.Head != null ? sealedLane.Head.transform.position : sealedLane.SlotPos(0))
+                    : new Vector3(layout.pondCenter.x, layout.pondCenter.y, 0f);
+
+                if (sealedLane != null && sealedLane.Head != null)
+                    highlights.Add(sealedLane.Head.transform);
+
+                screenRect = WorldToScreenRect(cam, Around(anchor, 1.35f, 1.35f));
+                return true;
+            }
+
+            if (ctrl.Pond != null)
+            {
+                if (ctrl.Pond.WaterRenderer != null)
+                    highlights.Add(ctrl.Pond.WaterRenderer.transform);
+                if (ctrl.Pond.Fish != null)
+                    highlights.AddRange(ctrl.Pond.Fish.Where(f => f != null).Select(f => f.transform));
+            }
+            if (ctrl.Ctx.Pool != null && ctrl.Ctx.Pool.Active != null)
+            {
+                highlights.AddRange(ctrl.Ctx.Pool.Active
+                    .Where(f => f != null && (f.State == FishState.ToPond || f.State == FishState.ToGate))
+                    .Select(f => f.transform));
+            }
+            if (ctrl.Gate != null) highlights.Add(ctrl.Gate.transform);
+            if (ctrl.Tasks != null && ctrl.Tasks.Slots != null)
+            {
+                highlights.AddRange(ctrl.Tasks.Slots.Take(ctrl.Tasks.SlotCount)
+                    .Where(s => s != null && s.IsActive)
+                    .Select(s => s.transform));
+            }
+            if (TutorialAnchor.TryGet("capacity", out var capRt))
+                highlights.Add(capRt);
+
+            var pondWorld = Around(layout.pondCenter, layout.ringRadius.x + 1.15f, layout.ringRadius.y + 1.15f);
+            screenRect = WorldToScreenRect(cam, pondWorld);
+            return true;
+        }
+
         private static Rect Around(Vector2 c, float hx, float hy) => Rect.MinMaxRect(c.x - hx, c.y - hy, c.x + hx, c.y + hy);
     }
 }

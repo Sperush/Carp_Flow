@@ -152,6 +152,22 @@ namespace CarpFlow.UI
         private Vector2 _pedestalBasePos;
         private bool _pedestalBaseCaptured;
 
+        private bool _summonBtnLayoutCaptured;
+        private Vector2 _summonBtnDefaultAnchorMin;
+        private Vector2 _summonBtnDefaultAnchorMax;
+        private Vector2 _summonBtnDefaultOffsetMin;
+        private Vector2 _summonBtnDefaultOffsetMax;
+        private float _blessBtnLeftOffset = 26f;
+
+        private GameObject _claimGemPillRoot;
+        private Image _claimGemPillBg;
+        private Image _claimGemPillIcon;
+        private TMP_Text _claimGemPillText;
+
+        private bool _claimWiggleActive;
+        private float _claimWiggleTime;
+        private readonly List<RectTransform> _claimableCardPills = new();
+
         private void Awake()
         {
             UIView.EnsureSubCanvas(gameObject, interactive: true);
@@ -213,6 +229,7 @@ namespace CarpFlow.UI
         private void OnDisable()
         {
             CancelActiveUpgradeFx();
+            SetClaimWiggleActive(false);
             EventBus<FishCollectionChangedEvent>.Unsubscribe(OnCollectionChanged);
             EventBus<GemsChangedEvent>.Unsubscribe(OnGemsChanged);
             EventBus<ThemeChangedEvent>.Unsubscribe(OnThemeChanged);
@@ -318,6 +335,8 @@ namespace CarpFlow.UI
                     }
                 }
             }
+
+            UpdateClaimWiggle(Time.unscaledDeltaTime);
 
             bool rainbowSelected = _selectedFishId == FishDefinition.RareRainbowFishId;
             bool hasCardLabel = _rainbowSubLabel != null && _rainbowSubLabel.gameObject.activeInHierarchy;
@@ -600,6 +619,7 @@ namespace CarpFlow.UI
         {
             _rainbowSubLabel = null;
             _cardByFishId.Clear();
+            _claimableCardPills.Clear();
             if (gridContainer == null || cardTemplate == null) return;
 
             while (_spawnedCards.Count < _filteredList.Count)
@@ -961,6 +981,11 @@ namespace CarpFlow.UI
                 bool pillActionable = showPill && unlocked && (isRainbow || grafted);
                 actionPill.raycastTarget = pillActionable;
                 pillBtn.interactable = pillActionable;
+                actionPill.rectTransform.localRotation = Quaternion.identity;
+                if (pillActionable && !claimed)
+                {
+                    _claimableCardPills.Add(actionPill.rectTransform);
+                }
                 pillBtn.onClick.RemoveAllListeners();
                 if (pillActionable)
                 {
@@ -1019,8 +1044,9 @@ namespace CarpFlow.UI
             int fishExp = feedSvc != null ? feedSvc.GetFishExp(def.id) : 0;
             int fishExpReq = feedSvc != null ? feedSvc.GetFishExpRequired(def.id) : 100;
             bool isMaxLv = feedSvc != null && feedSvc.IsFishMaxLevel(def.id);
-            bool expUpgradeReady = !isRainbow && unlocked && grafted && feedSvc != null && feedSvc.IsFishReadyToUpgrade(def.id);
-            bool inExpMode = !isRainbow && unlocked && grafted && feedSvc != null;
+            bool canClaim = unlocked && grafted && !claimed;
+            bool expUpgradeReady = !isRainbow && unlocked && grafted && claimed && feedSvc != null && feedSvc.IsFishReadyToUpgrade(def.id);
+            bool inExpMode = !isRainbow && unlocked && grafted && claimed && feedSvc != null;
 
             if (selectedNameText != null)
             {
@@ -1365,75 +1391,99 @@ namespace CarpFlow.UI
 
             if (blessButton != null)
             {
-                var blessImg = blessButtonBg != null ? blessButtonBg : blessButton.GetComponent<Image>();
-                var costPillObj = blessButton.transform.Find("CostPill")?.gameObject;
-                var costGemIcon = blessButton.transform.Find("CostPill/GemIcon")?.gameObject;
-                if (costPillObj != null) costPillObj.SetActive(!inExpMode || !expUpgradeReady);
-                if (costGemIcon != null) costGemIcon.SetActive(!inExpMode);
-                if (blessButtonLabel != null)
+                bool showBlessOrFeed = !canClaim;
+                blessButton.gameObject.SetActive(showBlessOrFeed);
+                if (showBlessOrFeed)
                 {
-                    var lRt = blessButtonLabel.rectTransform;
-                    lRt.anchoredPosition = (inExpMode && expUpgradeReady) ? Vector2.zero : new Vector2(0f, 10f);
-                }
-                if (blessCostText != null)
-                {
-                    blessCostText.rectTransform.anchoredPosition = new Vector2(inExpMode ? 0f : 22f, 0f);
-                    blessCostText.rectTransform.sizeDelta = new Vector2(inExpMode ? 128f : 68f, 38f);
-                    blessCostText.enableAutoSizing = true;
-                    blessCostText.fontSizeMin = 16f;
-                    blessCostText.fontSizeMax = 28f;
-                }
-
-                if (inExpMode)
-                {
-                    if (expUpgradeReady)
+                    var blessImg = blessButtonBg != null ? blessButtonBg : blessButton.GetComponent<Image>();
+                    var costPillObj = blessButton.transform.Find("CostPill")?.gameObject;
+                    var costGemIcon = blessButton.transform.Find("CostPill/GemIcon")?.gameObject;
+                    if (costPillObj != null) costPillObj.SetActive(!inExpMode || !expUpgradeReady);
+                    if (costGemIcon != null) costGemIcon.SetActive(!inExpMode);
+                    if (blessButtonLabel != null)
                     {
-                        blessButton.interactable = true;
-                        if (blessImg != null) SetSlicedSpriteFit(blessImg, btnSummonLargeSprite != null ? btnSummonLargeSprite : btnGreenSprite);
-                        if (blessCostText != null) blessCostText.text = $"Lv.{fishLevel} → Lv.{fishLevel + 1}";
-                        LocalizationManager.SetText(blessButtonLabel, "ui.sanctuary.upgrade_upper", "UPGRADE");
+                        var lRt = blessButtonLabel.rectTransform;
+                        lRt.anchoredPosition = (inExpMode && expUpgradeReady) ? Vector2.zero : new Vector2(0f, 10f);
                     }
-                    else if (isMaxLv)
+                    if (blessCostText != null)
                     {
-                        blessButton.interactable = false;
-                        if (blessImg != null) SetSlicedSpriteFit(blessImg, btnDisabledSprite != null ? btnDisabledSprite : btnBlueSprite);
-                        LocalizationManager.SetText(blessCostText, "ui.sanctuary.max_level_upper", "MAX LEVEL");
-                        LocalizationManager.SetText(blessButtonLabel, "ui.sanctuary.maxed_upper", "MAXED");
+                        blessCostText.rectTransform.anchoredPosition = new Vector2(inExpMode ? 0f : 22f, 0f);
+                        blessCostText.rectTransform.sizeDelta = new Vector2(inExpMode ? 128f : 68f, 38f);
+                        blessCostText.enableAutoSizing = true;
+                        blessCostText.fontSizeMin = 16f;
+                        blessCostText.fontSizeMax = 28f;
+                    }
+
+                    if (inExpMode)
+                    {
+                        if (expUpgradeReady)
+                        {
+                            blessButton.interactable = true;
+                            if (blessImg != null) SetSlicedSpriteFit(blessImg, btnSummonLargeSprite != null ? btnSummonLargeSprite : btnGreenSprite);
+                            if (blessCostText != null) blessCostText.text = $"Lv.{fishLevel} → Lv.{fishLevel + 1}";
+                            LocalizationManager.SetText(blessButtonLabel, "ui.sanctuary.upgrade_upper", "UPGRADE");
+                        }
+                        else if (isMaxLv)
+                        {
+                            blessButton.interactable = false;
+                            if (blessImg != null) SetSlicedSpriteFit(blessImg, btnDisabledSprite != null ? btnDisabledSprite : btnBlueSprite);
+                            LocalizationManager.SetText(blessCostText, "ui.sanctuary.max_level_upper", "MAX LEVEL");
+                            LocalizationManager.SetText(blessButtonLabel, "ui.sanctuary.maxed_upper", "MAXED");
+                        }
+                        else
+                        {
+                            blessButton.interactable = true;
+                            if (blessImg != null) SetSlicedSpriteFit(blessImg, btnBlessLargeSprite);
+                            if (blessCostText != null) blessCostText.text = $"{fishExp}/{fishExpReq} EXP";
+                            LocalizationManager.SetText(blessButtonLabel, "ui.sanctuary.feed_upper", "FEED");
+                        }
+                        loc?.ApplyFontAndMaterial(blessCostText);
+                        loc?.ApplyFontAndMaterial(blessButtonLabel);
                     }
                     else
                     {
-                        blessButton.interactable = true;
-                        if (blessImg != null) SetSlicedSpriteFit(blessImg, btnBlessLargeSprite);
-                        if (blessCostText != null) blessCostText.text = $"{fishExp}/{fishExpReq} EXP";
-                        LocalizationManager.SetText(blessButtonLabel, "ui.sanctuary.feed_upper", "FEED");
-                    }
-                    loc?.ApplyFontAndMaterial(blessCostText);
-                    loc?.ApplyFontAndMaterial(blessButtonLabel);
-                }
-                else
-                {
-                    bool canBless = svc.CanGraft(def.id);
-                    blessButton.interactable = canBless;
-                    if (blessImg != null && btnBlessLargeSprite != null) SetSlicedSpriteFit(blessImg, btnBlessLargeSprite);
-                    if (blessCostText != null)
-                    {
-                        blessCostText.text = canBless
-                            ? $"{svc.GetStepCostGems(def.id)}"
-                            : (grafted ? (loc != null ? loc.GetWithFallback("ui.common.max", "MAX") : "MAX") : "---");
-                        loc?.ApplyFontAndMaterial(blessCostText);
-                    }
-                    if (blessButtonLabel != null)
-                    {
-                        blessButtonLabel.text = grafted
-                            ? (loc != null ? loc.GetWithFallback("ui.sanctuary.blessed", "BLESSED") : "BLESSED")
-                            : (loc != null ? loc.GetWithFallback("ui.sanctuary.bless", "BLESS") : "BLESS");
-                        loc?.ApplyFontAndMaterial(blessButtonLabel);
+                        bool canBless = svc.CanGraft(def.id);
+                        blessButton.interactable = canBless;
+                        if (blessImg != null && btnBlessLargeSprite != null) SetSlicedSpriteFit(blessImg, btnBlessLargeSprite);
+                        if (blessCostText != null)
+                        {
+                            blessCostText.text = canBless
+                                ? $"{svc.GetStepCostGems(def.id)}"
+                                : (grafted ? (loc != null ? loc.GetWithFallback("ui.common.max", "MAX") : "MAX") : "---");
+                            loc?.ApplyFontAndMaterial(blessCostText);
+                        }
+                        if (blessButtonLabel != null)
+                        {
+                            blessButtonLabel.text = grafted
+                                ? (loc != null ? loc.GetWithFallback("ui.sanctuary.blessed", "BLESSED") : "BLESSED")
+                                : (loc != null ? loc.GetWithFallback("ui.sanctuary.bless", "BLESS") : "BLESS");
+                            loc?.ApplyFontAndMaterial(blessButtonLabel);
+                        }
                     }
                 }
             }
 
             if (summonRecallButton != null)
             {
+                CaptureSummonBtnDefaultLayout();
+                if (summonRecallButton.transform is RectTransform sumRt && _summonBtnLayoutCaptured)
+                {
+                    if (canClaim)
+                    {
+                        sumRt.anchorMin = new Vector2(0f, _summonBtnDefaultAnchorMin.y);
+                        sumRt.anchorMax = new Vector2(1f, _summonBtnDefaultAnchorMax.y);
+                        sumRt.offsetMin = new Vector2(_blessBtnLeftOffset, _summonBtnDefaultOffsetMin.y);
+                        sumRt.offsetMax = _summonBtnDefaultOffsetMax;
+                    }
+                    else
+                    {
+                        sumRt.anchorMin = _summonBtnDefaultAnchorMin;
+                        sumRt.anchorMax = _summonBtnDefaultAnchorMax;
+                        sumRt.offsetMin = _summonBtnDefaultOffsetMin;
+                        sumRt.offsetMax = _summonBtnDefaultOffsetMax;
+                    }
+                }
+
                 Sprite disSpr = btnDisabledSprite != null ? btnDisabledSprite : btnBlueSprite;
                 Sprite sumSpr = btnSummonLargeSprite != null ? btnSummonLargeSprite : btnGreenSprite;
                 Sprite recSpr = btnRecallLargeSprite != null ? btnRecallLargeSprite : btnBlueSprite;
@@ -1513,14 +1563,262 @@ namespace CarpFlow.UI
                     }
                 }
 
+                bool showClaimGems = canClaim && def.rewardGems > 0;
+                if (showClaimGems)
+                {
+                    EnsureClaimGemPill();
+                    if (_claimGemPillRoot != null)
+                    {
+                        if (_claimGemPillBg != null && blessButton != null)
+                        {
+                            var srcPill = blessButton.transform.Find("CostPill")?.GetComponent<Image>();
+                            if (srcPill != null)
+                            {
+                                _claimGemPillBg.color = srcPill.color;
+                                if (srcPill.sprite != null)
+                                {
+                                    _claimGemPillBg.sprite = srcPill.sprite;
+                                    _claimGemPillBg.type = srcPill.type;
+                                    _claimGemPillBg.pixelsPerUnitMultiplier = srcPill.pixelsPerUnitMultiplier;
+                                }
+                            }
+                        }
+                        if (_claimGemPillIcon != null && _claimGemPillIcon.sprite == null && blessButton != null)
+                        {
+                            var srcGem = blessButton.transform.Find("CostPill/GemIcon")?.GetComponent<Image>();
+                            if (srcGem != null) _claimGemPillIcon.sprite = srcGem.sprite;
+                        }
+                        _claimGemPillRoot.SetActive(true);
+                        if (_claimGemPillText != null)
+                        {
+                            _claimGemPillText.text = $"+{def.rewardGems}";
+                            loc?.ApplyFontAndMaterial(_claimGemPillText);
+                            _claimGemPillText.ForceMeshUpdate(true, true);
+                        }
+                        if (_claimGemPillRoot.transform is RectTransform pillRt)
+                            LayoutRebuilder.ForceRebuildLayoutImmediate(pillRt);
+                    }
+                }
+                else if (_claimGemPillRoot != null)
+                {
+                    _claimGemPillRoot.SetActive(false);
+                }
+
                 if (useLayoutGroup)
                 {
-                    hlg.padding.bottom = isPurpleGlossy ? 12 : 0;
-                    LayoutRebuilder.MarkLayoutForRebuild(summonRecallButton.transform as RectTransform);
+                    hlg.padding.bottom = showClaimGems ? 40 : (isPurpleGlossy ? 12 : 0);
+                    if (summonRecallButton.transform is RectTransform summonBtnRt)
+                        LayoutRebuilder.ForceRebuildLayoutImmediate(summonBtnRt);
                 }
                 else if (summonRecallLabel != null)
                 {
-                    summonRecallLabel.rectTransform.anchoredPosition = fallbackLabelPos;
+                    summonRecallLabel.rectTransform.anchoredPosition = showClaimGems ? new Vector2(0f, 20f) : fallbackLabelPos;
+                }
+
+                SetClaimWiggleActive(canClaim);
+            }
+            else
+            {
+                SetClaimWiggleActive(false);
+            }
+        }
+
+        private void CaptureSummonBtnDefaultLayout()
+        {
+            if (_summonBtnLayoutCaptured || summonRecallButton == null) return;
+            if (summonRecallButton.transform is RectTransform rt)
+            {
+                _summonBtnDefaultAnchorMin = rt.anchorMin;
+                _summonBtnDefaultAnchorMax = rt.anchorMax;
+                _summonBtnDefaultOffsetMin = rt.offsetMin;
+                _summonBtnDefaultOffsetMax = rt.offsetMax;
+                if (blessButton != null && blessButton.transform is RectTransform blessRt)
+                    _blessBtnLeftOffset = blessRt.offsetMin.x;
+                _summonBtnLayoutCaptured = true;
+            }
+        }
+
+        private void EnsureClaimGemPill()
+        {
+            if (_claimGemPillRoot != null || summonRecallButton == null) return;
+
+            var existing = summonRecallButton.transform.Find("ClaimGemPill");
+            if (existing != null)
+            {
+                _claimGemPillRoot = existing.gameObject;
+                _claimGemPillBg = existing.GetComponent<Image>();
+                _claimGemPillIcon = existing.Find("GemIcon")?.GetComponent<Image>();
+                _claimGemPillText = existing.Find("Amount")?.GetComponent<TMP_Text>();
+                return;
+            }
+
+            var go = new GameObject("ClaimGemPill", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+            go.layer = summonRecallButton.gameObject.layer;
+            go.transform.SetParent(summonRecallButton.transform, false);
+
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(0f, -20f);
+            rt.sizeDelta = new Vector2(160f, 38f);
+
+            var le = go.GetComponent<LayoutElement>();
+            le.ignoreLayout = true;
+
+            var pillImg = go.GetComponent<Image>();
+            pillImg.raycastTarget = false;
+            var srcPill = blessButton != null ? blessButton.transform.Find("CostPill")?.GetComponent<Image>() : null;
+            if (srcPill != null && srcPill.sprite != null)
+            {
+                pillImg.sprite = srcPill.sprite;
+                pillImg.type = srcPill.type;
+                pillImg.pixelsPerUnitMultiplier = srcPill.pixelsPerUnitMultiplier;
+                pillImg.color = srcPill.color;
+            }
+            else
+            {
+                pillImg.color = new Color(0.04f, 0.16f, 0.28f, 0.65f);
+            }
+
+            var hlg = go.GetComponent<HorizontalLayoutGroup>();
+            hlg.padding = new RectOffset(14, 14, 0, 0);
+            hlg.spacing = 6f;
+            hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = false;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = false;
+
+            var iconGo = new GameObject("GemIcon", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            iconGo.layer = go.layer;
+            iconGo.transform.SetParent(rt, false);
+            var iconRt = (RectTransform)iconGo.transform;
+            iconRt.sizeDelta = new Vector2(26f, 30f);
+            var iconLe = iconGo.GetComponent<LayoutElement>();
+            iconLe.minWidth = 26f;
+            iconLe.preferredWidth = 26f;
+            iconLe.minHeight = 30f;
+            iconLe.preferredHeight = 30f;
+            var iconImg = iconGo.GetComponent<Image>();
+            iconImg.preserveAspect = true;
+            iconImg.raycastTarget = false;
+            iconImg.color = Color.white;
+            Sprite gemSpr = blessButton != null ? blessButton.transform.Find("CostPill/GemIcon")?.GetComponent<Image>()?.sprite : null;
+            if (gemSpr == null && selectedRewardGemText != null && selectedRewardGemText.transform.parent != null)
+                gemSpr = selectedRewardGemText.transform.parent.Find("Gem")?.GetComponent<Image>()?.sprite;
+            iconImg.sprite = gemSpr;
+
+            var amtGo = new GameObject("Amount", typeof(RectTransform), typeof(TextMeshProUGUI));
+            amtGo.layer = go.layer;
+            amtGo.transform.SetParent(rt, false);
+            var amtRt = (RectTransform)amtGo.transform;
+            amtRt.sizeDelta = new Vector2(80f, 34f);
+            var amtTxt = amtGo.GetComponent<TextMeshProUGUI>();
+            CopyFontAndMaterial(amtTxt, blessCostText != null ? blessCostText : summonRecallLabel);
+            amtTxt.fontSize = 26f;
+            amtTxt.fontStyle = FontStyles.Bold;
+            amtTxt.color = new Color32(255, 232, 120, 255);
+            amtTxt.alignment = TextAlignmentOptions.Center;
+            amtTxt.textWrappingMode = TextWrappingModes.NoWrap;
+            amtTxt.raycastTarget = false;
+
+            _claimGemPillRoot = go;
+            _claimGemPillBg = pillImg;
+            _claimGemPillIcon = iconImg;
+            _claimGemPillText = amtTxt;
+            go.SetActive(false);
+        }
+
+        private void SetClaimWiggleActive(bool active)
+        {
+            if (_claimWiggleActive == active)
+            {
+                if (!active) ResetClaimButtonTransform();
+                return;
+            }
+
+            _claimWiggleActive = active;
+            if (active)
+            {
+                _claimWiggleTime = 0f;
+            }
+            else
+            {
+                ResetClaimButtonTransform();
+            }
+        }
+
+        private void ResetClaimButtonTransform()
+        {
+            if (summonRecallButton != null && summonRecallButton.transform is RectTransform rt)
+            {
+                rt.localRotation = Quaternion.identity;
+                if (!DOTween.IsTweening(rt))
+                    rt.localScale = Vector3.one;
+            }
+            for (int i = 0; i < _claimableCardPills.Count; i++)
+            {
+                var pillRt = _claimableCardPills[i];
+                if (pillRt != null) pillRt.localRotation = Quaternion.identity;
+            }
+        }
+
+        private void UpdateClaimWiggle(float dt)
+        {
+            bool hasBtn = _claimWiggleActive && summonRecallButton != null && summonRecallButton.gameObject.activeInHierarchy && !_isPlayingUpgradeCelebration;
+            bool hasCardPills = _claimableCardPills.Count > 0 && !_isPlayingUpgradeCelebration;
+            if (!hasBtn && !hasCardPills) return;
+
+            _claimWiggleTime += dt;
+            const float cycleDuration = 1.45f;
+            const float wiggleDuration = 0.70f;
+            float t = _claimWiggleTime % cycleDuration;
+
+            if (t < wiggleDuration)
+            {
+                float u = t / wiggleDuration;
+                float env = Mathf.Sin(u * Mathf.PI);
+                float wave = Mathf.Sin(u * Mathf.PI * 4f) * env;
+
+                if (hasBtn && summonRecallButton.transform is RectTransform rt)
+                {
+                    rt.localRotation = Quaternion.Euler(0f, 0f, wave * 2.2f);
+                    if (!DOTween.IsTweening(rt))
+                    {
+                        float scale = 1f + 0.035f * env;
+                        rt.localScale = new Vector3(scale, scale, 1f);
+                    }
+                }
+
+                if (hasCardPills)
+                {
+                    Quaternion cardRot = Quaternion.Euler(0f, 0f, wave * 3.0f);
+                    for (int i = 0; i < _claimableCardPills.Count; i++)
+                    {
+                        var pillRt = _claimableCardPills[i];
+                        if (pillRt != null && pillRt.gameObject.activeInHierarchy)
+                            pillRt.localRotation = cardRot;
+                    }
+                }
+            }
+            else
+            {
+                if (hasBtn && summonRecallButton.transform is RectTransform rt)
+                {
+                    rt.localRotation = Quaternion.identity;
+                    if (!DOTween.IsTweening(rt))
+                        rt.localScale = Vector3.one;
+                }
+
+                if (hasCardPills)
+                {
+                    for (int i = 0; i < _claimableCardPills.Count; i++)
+                    {
+                        var pillRt = _claimableCardPills[i];
+                        if (pillRt != null && pillRt.gameObject.activeInHierarchy)
+                            pillRt.localRotation = Quaternion.identity;
+                    }
                 }
             }
         }

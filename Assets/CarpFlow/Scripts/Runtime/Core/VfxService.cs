@@ -21,16 +21,78 @@ namespace CarpFlow.Core
             public float RecycleAt;
         }
 
+        private const float SpawnCooldownSec = 0.07f;
+        private const int MaxActivePerId = 4;
+
         private VfxCatalog _catalog;
+        private readonly Dictionary<VfxId, VfxCatalog.Entry> _entryMap = new();
         private readonly Dictionary<VfxId, Queue<PooledVfx>> _pool = new();
+        private readonly Dictionary<VfxId, float> _lastSpawnTime = new();
         private readonly List<ActiveVfx> _active = new(16);
 
-        public void Init(VfxCatalog catalog) => _catalog = catalog;
+        public void Init(VfxCatalog catalog)
+        {
+            _catalog = catalog;
+            _entryMap.Clear();
+            if (_catalog != null && _catalog.entries != null)
+            {
+                var entries = _catalog.entries;
+                for (int i = 0; i < entries.Length; i++)
+                {
+                    var e = entries[i];
+                    if (e != null && !_entryMap.ContainsKey(e.id))
+                        _entryMap[e.id] = e;
+                }
+            }
+
+            Prewarm(VfxId.Splash, 4);
+            Prewarm(VfxId.GateBurst, 3);
+            Prewarm(VfxId.TaskComplete, 2);
+            Prewarm(VfxId.StarAppear, 3);
+        }
+
+        private void Prewarm(VfxId id, int count)
+        {
+            if (!_entryMap.TryGetValue(id, out var e) || e == null || e.prefab == null) return;
+            if (!_pool.TryGetValue(id, out var q)) _pool[id] = q = new Queue<PooledVfx>();
+            while (q.Count < count)
+            {
+                var item = CreatePooledVfx(e);
+                item.Go.SetActive(false);
+                q.Enqueue(item);
+            }
+        }
+
+        private PooledVfx CreatePooledVfx(VfxCatalog.Entry e)
+        {
+            var go = Instantiate(e.prefab, transform);
+            return new PooledVfx
+            {
+                Go = go,
+                Systems = go.GetComponentsInChildren<ParticleSystem>(true),
+                Renderers = go.GetComponentsInChildren<Renderer>(true),
+                LastSortingOrder = int.MinValue,
+            };
+        }
 
         public void Spawn(VfxId id, Vector3 position, float scaleMul = 1f)
         {
-            var e = _catalog != null ? _catalog.Get(id) : null;
+            VfxCatalog.Entry e = null;
+            if (!_entryMap.TryGetValue(id, out e) && _catalog != null)
+            {
+                e = _catalog.Get(id);
+            }
             if (e == null || e.prefab == null) return;
+
+            if (id is VfxId.Splash or VfxId.GateBurst or VfxId.StarAppear)
+            {
+                float nowUnscaled = Time.unscaledTime;
+                if (_lastSpawnTime.TryGetValue(id, out float prevTime) && nowUnscaled - prevTime < SpawnCooldownSec)
+                {
+                    return;
+                }
+                _lastSpawnTime[id] = nowUnscaled;
+            }
 
             if (!_pool.TryGetValue(id, out var q)) _pool[id] = q = new Queue<PooledVfx>();
             PooledVfx item = null;
@@ -39,16 +101,34 @@ namespace CarpFlow.Core
                 var candidate = q.Dequeue();
                 if (candidate != null && candidate.Go != null) item = candidate;
             }
+
             if (item == null)
             {
-                var go = Instantiate(e.prefab, transform);
-                item = new PooledVfx
+                int activeForId = 0;
+                int oldestIdx = -1;
+                float oldestRecycleAt = float.MaxValue;
+                for (int i = 0; i < _active.Count; i++)
                 {
-                    Go = go,
-                    Systems = go.GetComponentsInChildren<ParticleSystem>(true),
-                    Renderers = go.GetComponentsInChildren<Renderer>(true),
-                    LastSortingOrder = int.MinValue,
-                };
+                    if (_active[i].Id != id) continue;
+                    activeForId++;
+                    if (_active[i].RecycleAt < oldestRecycleAt)
+                    {
+                        oldestRecycleAt = _active[i].RecycleAt;
+                        oldestIdx = i;
+                    }
+                }
+
+                if (activeForId >= MaxActivePerId && oldestIdx >= 0)
+                {
+                    item = _active[oldestIdx].Item;
+                    _active.RemoveAt(oldestIdx);
+                    if (item != null && item.Go == null) item = null;
+                }
+            }
+
+            if (item == null)
+            {
+                item = CreatePooledVfx(e);
             }
 
             if (item.LastSortingOrder != e.sortingOrder)

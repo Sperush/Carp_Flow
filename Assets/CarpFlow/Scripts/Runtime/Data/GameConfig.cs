@@ -28,6 +28,7 @@ namespace CarpFlow
         public Data.ChapterMonetizationConfig chapterMonetization;
         public ProfileConfig profile;
         public MetaProgressionConfig metaProgression;
+        public Data.ChallengeEventConfig challengeEvents;
 
         [Header("Themes")]
         public ThemeCatalog themes;

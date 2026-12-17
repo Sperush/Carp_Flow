@@ -54,6 +54,8 @@ namespace CarpFlow
     public struct DailyTaskClaimedEvent { public string task; public bool bonus; public Reward reward; }
     public struct FishCollectionActionEvent { public int fishId; public string action; }
     public struct TutorialCompletedEvent { public string id; public bool skipped; }
+    /// <summary>Raised when any tutorial starts or stops actively presenting (pauses gameplay clock/lose/hint timers).</summary>
+    public struct TutorialStateChangedEvent { public bool active; }
 
     // ----- Meta Expansion (Food, Upgrades, Chapter Cosmetics, Sound Packs)
     public struct KoiFoodChangedEvent { public string foodId; public int totalBagCount; }
@@ -76,4 +78,53 @@ namespace CarpFlow
     // ----- UI
     public struct UiButtonClickedEvent { public string button; public string screen; }
     public struct ScreenShownEvent { public string screen; }
+
+    // ----- Challenge Surprise Events
+    public struct ChallengeEventStartedEvent
+    {
+        public ChallengeEventKind kind;
+        public float duration;
+        public int targetSteps;
+        public int sealedLaneIndex;
+        public int requiredSwimDirection;
+        public UnityEngine.Vector3 worldPos;
+        public CarpFlow.Data.ChallengeEventHudMeta hudMeta;
+        public CarpFlow.Data.ChallengeEventTutorialMeta tutorialMeta;
+    }
+
+    public struct ChallengeEventTutorialStateChangedEvent
+    {
+        public bool active;
+        public ChallengeEventKind kind;
+    }
+
+    public struct ChallengeEventProgressEvent
+    {
+        public ChallengeEventKind kind;
+        public int currentStep;
+        public int targetSteps;
+        public float remainingTime;
+        public UnityEngine.Vector3 worldPos;
+        public bool isStepChange;
+    }
+
+    public struct ChallengeEventEndedEvent
+    {
+        public ChallengeEventKind kind;
+        public bool resolvedEarly;
+        public float rewardDuration;
+        public int rewardStacks;
+        public UnityEngine.Vector3 worldPos;
+    }
+
+    public struct ChallengeGateBounceEvent
+    {
+        public UnityEngine.Vector3 worldPos;
+    }
+
+    public struct ChallengeFrostSectorsUpdatedEvent
+    {
+        public float[] sectors;
+        public UnityEngine.Vector3 worldPos;
+    }
 }

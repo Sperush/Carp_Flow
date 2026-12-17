@@ -175,6 +175,7 @@ namespace CarpFlow.Gameplay
 
         public bool VisualsActive { get; set; } = true;
         public bool HasPondAngleListeners { get; set; }
+        public bool IsFrozen { get; set; }
 
         public RippleSwipeModifier RippleSwipe { get; private set; }
         public DragonPearlOverdriveModifier DragonPearl { get; private set; }
@@ -189,10 +190,46 @@ namespace CarpFlow.Gameplay
         public float SwipeBoostMultiplier { get => swipeBoostMultiplier; set => swipeBoostMultiplier = Mathf.Max(1f, value); }
         public float SwipeBoostDuration { get => swipeBoostDuration; set => swipeBoostDuration = Mathf.Max(0.05f, value); }
         public bool AllowSwipeReverseDirection { get => allowSwipeReverseDirection; set => allowSwipeReverseDirection = value; }
+        public bool SuppressSwipeSpeedBoost { get; set; }
         public float ReverseSwipeThreshold { get => reverseSwipeThreshold; set => reverseSwipeThreshold = Mathf.Max(1f, value); }
         public int Count => _fish.Count + _incoming;
         public bool IsFull => Count >= Capacity;
         public IReadOnlyList<Fish> Fish => _fish;
+        public Renderer WaterRenderer => waterRenderer;
+
+        public void NotifyCapacityChanged() => Changed?.Invoke();
+
+        public void SetWaterCausticsOverride(float speedMultiplier, float reverseFlowSign = 1f)
+        {
+            EnsureWaterRenderer();
+            if (waterRenderer == null || waterRenderer.sharedMaterial == null) return;
+            var mat = waterRenderer.sharedMaterial;
+            _waterMpb ??= new MaterialPropertyBlock();
+
+            if (Mathf.Approximately(speedMultiplier, 1f) && reverseFlowSign >= 0f)
+            {
+                _waterMpb.Clear();
+                waterRenderer.SetPropertyBlock(_waterMpb);
+                return;
+            }
+
+            waterRenderer.GetPropertyBlock(_waterMpb);
+            if (mat.HasProperty("_CausticsSpeed"))
+                _waterMpb.SetFloat("_CausticsSpeed", mat.GetFloat("_CausticsSpeed") * Mathf.Max(0.05f, speedMultiplier));
+            if (mat.HasProperty("_CausticSpeed"))
+                _waterMpb.SetFloat("_CausticSpeed", mat.GetFloat("_CausticSpeed") * Mathf.Max(0.05f, speedMultiplier));
+            if (mat.HasProperty("_CausticsFlowDir"))
+            {
+                Vector4 flow = mat.GetVector("_CausticsFlowDir");
+                _waterMpb.SetVector("_CausticsFlowDir", flow * reverseFlowSign);
+            }
+            if (mat.HasProperty("_FlowDirection"))
+            {
+                Vector4 flow = mat.GetVector("_FlowDirection");
+                _waterMpb.SetVector("_FlowDirection", flow * reverseFlowSign);
+            }
+            waterRenderer.SetPropertyBlock(_waterMpb);
+        }
 
         public void SetSwimDirection(int direction)
         {
@@ -214,6 +251,7 @@ namespace CarpFlow.Gameplay
 
         public event Action<Fish> CheckpointCrossed;
         public event Action Changed;
+        public event Action SwipeEnded;
 
         public void AddModifier(IPondModifier modifier)
         {
@@ -333,7 +371,12 @@ namespace CarpFlow.Gameplay
             _incomingAngles.Clear();
             _crossed.Clear();
             SpeedMultiplier = 1f;
+            SuppressSwipeSpeedBoost = false;
             _dangerPulse = 0f;
+            IsFrozen = false;
+            Gameplay.Fish.PondFrozen = false;
+            Gameplay.Fish.PondSwimAnimScale = 1f;
+            SetWaterCausticsOverride(1f, 1f);
 
             if (_modifiers.Count == 0)
             {
@@ -541,6 +584,7 @@ namespace CarpFlow.Gameplay
         {
             EndSwipeTrail();
             RippleSwipe?.ResetSwipe();
+            SwipeEnded?.Invoke();
         }
 
         /// <summary>
@@ -604,6 +648,10 @@ namespace CarpFlow.Gameplay
             _incomingAngles.Clear();
             _crossed.Clear();
             SuppressCheckpoint = false;
+            SuppressSwipeSpeedBoost = false;
+            IsFrozen = false;
+            Gameplay.Fish.PondFrozen = false;
+            Gameplay.Fish.PondSwimAnimScale = 1f;
         }
 
         private void OnEnable()
@@ -938,6 +986,7 @@ namespace CarpFlow.Gameplay
             UpdateWaterShader(Time.unscaledDeltaTime);
             if (Application.isPlaying && !VisualsActive) return;
             if (!Application.isPlaying) return;
+            if (IsFrozen) return;
             float dt = Time.deltaTime;
             if (_layout == null || _fish.Count == 0) return;
 

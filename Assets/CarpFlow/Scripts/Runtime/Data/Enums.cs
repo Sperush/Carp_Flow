@@ -113,6 +113,20 @@ namespace CarpFlow
         SFX_BOOST_RAINBOW_BLESS = 311,
         SFX_BOOST_VORTEX_SWIRL = 312,
 
+        // 2.3b Challenge Surprise Events
+        SFX_EVT_REVERSE_ON = 350,
+        SFX_EVT_REVERSE_BOUNCE = 351,
+        SFX_EVT_REVERSE_BREAK = 352,
+        SFX_EVT_FROST_FREEZE = 353,
+        SFX_EVT_FROST_CRACK = 354,
+        SFX_EVT_FROST_SHATTER = 355,
+        SFX_EVT_VORTEX_SPAWN = 356,
+        SFX_EVT_VORTEX_HIT = 357,
+        SFX_EVT_VORTEX_BREAK = 358,
+        SFX_EVT_STORM_ON = 359,
+        SFX_EVT_STORM_CRACK = 360,
+        SFX_EVT_STORM_BREAK = 361,
+
         // 2.4 Combo, Streak & Fever Overdrive
         SFX_COMBO_ASCEND_CHAIN = 400,
         SFX_COMBO_PEARL_CHARGE = 401,
@@ -192,5 +206,15 @@ namespace CarpFlow
         StateTogglePair = 4,
         InverseLinearStep = 5,
         DirectionPair = 6,
+    }
+
+    /// <summary>Surprise dynamic mechanics triggered mid-stage in Challenge mode.</summary>
+    public enum ChallengeEventKind
+    {
+        None = 0,
+        ReverseGate = 1,
+        FrostCurrent = 2,
+        WhirlpoolSeal = 3,
+        ShrinkingPond = 4,
     }
 }
