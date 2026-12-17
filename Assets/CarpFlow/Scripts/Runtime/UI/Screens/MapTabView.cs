@@ -398,9 +398,9 @@ namespace CarpFlow.UI
                 : rawChapterTitle;
             var chDef = Services.Get<ChapterCosmeticService>()?.Config?.GetByChapter(chapterIndex + 1)
                 ?? GameServices.Config?.chapterMonetization?.GetByChapter(chapterIndex + 1);
-            if (chDef != null && !string.IsNullOrEmpty(chDef.themeName))
+            if (chDef != null && (!string.IsNullOrEmpty(chDef.themeId) || !string.IsNullOrEmpty(chDef.themeName)))
             {
-                chapterTitle = chDef.themeName;
+                chapterTitle = chDef.GetLocalizedThemeName();
             }
 
             if (chapterNumberText != null)

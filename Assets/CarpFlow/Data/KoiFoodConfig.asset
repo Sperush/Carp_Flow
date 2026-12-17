@@ -24,7 +24,7 @@ MonoBehaviour:
     rarityColor: {r: 0.32156864, g: 0.69803923, b: 1, a: 1}
     expPerFeed: 15
     packQuantity: 10
-    gemCost: 30
+    gemCost: 40
     icon: {fileID: 21300000, guid: 910cef6f90beb4140b358cbd2d25910e, type: 3}
     dropSprite: {fileID: 21300000, guid: d0ef27d6fd482e941a29b276e345a028, type: 3}
     piecesPerTap: 5
@@ -50,7 +50,7 @@ MonoBehaviour:
     rarityColor: {r: 1, g: 0.7058824, b: 0.21960784, a: 1}
     expPerFeed: 65
     packQuantity: 10
-    gemCost: 150
+    gemCost: 140
     icon: {fileID: 21300000, guid: bfd20ddbb2e07644bbe363aeb5acbb04, type: 3}
     dropSprite: {fileID: 21300000, guid: abeb60ac7e6e007479d85641ce2b4a31, type: 3}
     piecesPerTap: 5
@@ -63,7 +63,7 @@ MonoBehaviour:
     rarityColor: {r: 0.9254902, g: 0.38431373, b: 1, a: 1}
     expPerFeed: 120
     packQuantity: 10
-    gemCost: 280
+    gemCost: 240
     icon: {fileID: 21300000, guid: 196f04fdc78bda14db8fa5e5e57ab3ac, type: 3}
     dropSprite: {fileID: 21300000, guid: 71b2a2d9ac81b0e4e8aedc65d222c51e, type: 3}
     piecesPerTap: 5

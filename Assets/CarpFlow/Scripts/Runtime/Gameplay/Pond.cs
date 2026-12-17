@@ -123,10 +123,19 @@ namespace CarpFlow.Gameplay
         private BoardLayout _layout;
         private int _incoming;
         private int _swimDirection = 1; // +1 = Counter-Clockwise (ngược kim đồng hồ), -1 = Clockwise (cùng kim đồng hồ)
+        private const float PondFishZStep = 0.004f;
         private float[] _pushesBuffer = new float[32];
+        private float[] _crowdPushesBuffer = new float[32];
         private float[] _brakesBuffer = new float[32];
         private int[] _frontIdxBuffer = new int[32];
         private float[] _frontGapBuffer = new float[32];
+
+        private Vector3 PondRingPoint(float angle, int listIndex)
+        {
+            Vector3 p = _layout.RingPoint(angle);
+            p.z = -(listIndex + 1) * PondFishZStep;
+            return p;
+        }
         private bool _hasActiveTapRipples;
         private bool _waterShaderDirty = true;
         private float _lastSentDangerPulse = -1f;
@@ -621,7 +630,7 @@ namespace CarpFlow.Gameplay
 
             // Đảm bảo vị trí và góc xoay chính xác tuyệt đối tại thời điểm hạ cánh (không teleport)
             var t = f.transform;
-            t.position = _layout.RingPoint(f.Angle);
+            t.position = PondRingPoint(f.Angle, _fish.Count - 1);
             t.rotation = Quaternion.Euler(0, 0, _layout.RingHeading(f.Angle, _swimDirection));
             if (!f.IsSelectable) t.localScale = Vector3.one * TargetFishScale;
 
@@ -1008,17 +1017,20 @@ namespace CarpFlow.Gameplay
             {
                 int newCap = Mathf.Max(count * 2, 32);
                 _pushesBuffer = new float[newCap];
+                _crowdPushesBuffer = new float[newCap];
                 _brakesBuffer = new float[newCap];
                 _frontIdxBuffer = new int[newCap];
                 _frontGapBuffer = new float[newCap];
             }
             float[] pushes = _pushesBuffer;
+            float[] crowdPushes = _crowdPushesBuffer;
             float[] brakes = _brakesBuffer;
             int[] frontIdxBuf = _frontIdxBuffer;
             float[] frontGapBuf = _frontGapBuffer;
             for (int i = 0; i < count; i++)
             {
                 pushes[i] = 0f;
+                crowdPushes[i] = 0f;
                 brakes[i] = 0f;
                 frontIdxBuf[i] = -1;
                 frontGapBuf[i] = 360f;
@@ -1028,7 +1040,8 @@ namespace CarpFlow.Gameplay
             for (int i = 0; i < count; i++)
             {
                 var f = _fish[i];
-                float maxPush = 0f;
+                float maxSpreadPush = 0f;
+                float maxCrowdPush = 0f;
                 float closestBackGap = 360f;
                 float closestFrontGap = 360f;
                 int frontIdx = -1;
@@ -1037,17 +1050,35 @@ namespace CarpFlow.Gameplay
                 for (int j = 0; j < count; j++)
                 {
                     if (i == j) continue;
-                    // backDelta: góc từ cá j tới cá i theo chiều bơi hiện tại (cá i ở phía trước cá j)
-                    float backDelta = Mathf.Repeat((f.Angle - _fish[j].Angle) * _swimDirection, 360f);
+                    float rawDelta = Mathf.DeltaAngle(_fish[j].Angle, f.Angle);
+                    float backDelta;
+                    float frontDelta;
+                    if (Mathf.Abs(rawDelta) < 0.15f)
+                    {
+                        if (i < j)
+                        {
+                            backDelta = 0.01f;
+                            frontDelta = 359.99f;
+                        }
+                        else
+                        {
+                            backDelta = 359.99f;
+                            frontDelta = 0.01f;
+                        }
+                    }
+                    else
+                    {
+                        backDelta = Mathf.Repeat(rawDelta * _swimDirection, 360f);
+                        frontDelta = Mathf.Repeat(-rawDelta * _swimDirection, 360f);
+                    }
+
                     if (backDelta > 0f && backDelta < closestBackGap) closestBackGap = backDelta;
                     if (backDelta >= 0f && backDelta < minGap)
                     {
                         float p = (minGap - backDelta) / minGap;
-                        if (p > maxPush) maxPush = p;
+                        if (p > maxCrowdPush) maxCrowdPush = p;
                     }
 
-                    // frontDelta: góc từ cá i tới cá j ở phía trước theo chiều bơi hiện tại
-                    float frontDelta = Mathf.Repeat((_fish[j].Angle - f.Angle) * _swimDirection, 360f);
                     if (frontDelta > 0f && frontDelta < closestFrontGap)
                     {
                         closestFrontGap = frontDelta;
@@ -1061,12 +1092,15 @@ namespace CarpFlow.Gameplay
                 // Kiểm tra khoảng cách với cá đang bay tới hồ (incoming reservations)
                 for (int k = 0; k < _incomingAngles.Count; k++)
                 {
-                    float backDelta = Mathf.Repeat((f.Angle - _incomingAngles[k]) * _swimDirection, 360f);
+                    float rawDelta = Mathf.DeltaAngle(_incomingAngles[k], f.Angle);
+                    float backDelta = Mathf.Abs(rawDelta) < 6f
+                        ? 0f
+                        : Mathf.Repeat(rawDelta * _swimDirection, 360f);
                     if (backDelta > 0f && backDelta < closestBackGap) closestBackGap = backDelta;
                     if (backDelta >= 0f && backDelta < minGap)
                     {
                         float p = (minGap - backDelta) / minGap;
-                        if (p > maxPush) maxPush = p;
+                        if (p > maxCrowdPush) maxCrowdPush = p;
                     }
                 }
 
@@ -1074,40 +1108,55 @@ namespace CarpFlow.Gameplay
                 if (count > 1 && closestFrontGap > closestBackGap + 2f)
                 {
                     float spreadPush = Mathf.Clamp01((closestFrontGap - closestBackGap) / Mathf.Max(evenGap, minGap)) * 0.9f;
-                    if (spreadPush > maxPush) maxPush = spreadPush;
+                    if (spreadPush > maxSpreadPush) maxSpreadPush = spreadPush;
                 }
 
                 // Chống đè đầu lên đuôi cá phía trước khi phía sau vẫn còn chỗ trống
-                if (count > 1 && closestFrontGap < slotArcDeg * 0.88f && closestBackGap > closestFrontGap + 3f)
+                if (count > 1 && closestFrontGap < minGap * 0.55f && closestBackGap > closestFrontGap + 0.5f)
+                {
+                    brakes[i] = Mathf.Clamp01(1f - (closestFrontGap / (minGap * 0.55f))) * 0.85f;
+                }
+                else if (count > 1 && closestFrontGap < slotArcDeg * 0.88f && closestBackGap > closestFrontGap + 3f)
                 {
                     brakes[i] = Mathf.Clamp01(1f - (closestFrontGap / (slotArcDeg * 0.88f))) * 0.45f;
                 }
 
-                pushes[i] = maxPush;
+                crowdPushes[i] = maxCrowdPush;
+                pushes[i] = maxSpreadPush;
             }
 
-            // 2. Lan truyền sóng tăng tốc về phía trước (3 x O(N) nhờ cached frontIdxBuf/frontGapBuf từ Pass 1)
+            // 2. Lan truyền sóng tăng tốc về phía trước (early-out O(N) nhờ cached frontIdxBuf/frontGapBuf từ Pass 1)
             if (count > 1)
             {
                 float propRange = minGap * 1.8f;
-                for (int iter = 0; iter < 3; iter++)
+                int maxIters = Mathf.Min(count - 1, 12);
+                for (int iter = 0; iter < maxIters; iter++)
                 {
+                    bool changed = false;
                     for (int i = 0; i < count; i++)
                     {
-                        if (pushes[i] <= 0.001f) continue;
+                        if (pushes[i] <= 0.001f && crowdPushes[i] <= 0.001f) continue;
 
                         int frontIdx = frontIdxBuf[i];
                         float closestFrontGap = frontGapBuf[i];
                         if (frontIdx >= 0 && closestFrontGap < propRange)
                         {
                             float decay = Mathf.Clamp01(1f - (closestFrontGap / propRange));
-                            float propagatedPush = pushes[i] * decay * pushWaveDecay;
-                            if (propagatedPush > pushes[frontIdx])
+                            float propagatedSpread = pushes[i] * decay * pushWaveDecay;
+                            if (propagatedSpread > pushes[frontIdx])
                             {
-                                pushes[frontIdx] = propagatedPush;
+                                pushes[frontIdx] = propagatedSpread;
+                                changed = true;
+                            }
+                            float propagatedCrowd = crowdPushes[i] * decay * pushWaveDecay;
+                            if (propagatedCrowd > crowdPushes[frontIdx])
+                            {
+                                crowdPushes[frontIdx] = propagatedCrowd;
+                                changed = true;
                             }
                         }
                     }
+                    if (!changed) break;
                 }
             }
 
@@ -1126,7 +1175,10 @@ namespace CarpFlow.Gameplay
                         modMul *= _modifiers[m].EvaluateSpeedMultiplier(pondCtx, entity);
                 }
 
-                float currentSpeed = (baseSpeed * (1f - brakes[i]) + (baseSpeed * pushes[i] * pushBoostMultiplier)) * modMul;
+                float baseAndSpread = (baseSpeed * (1f - brakes[i]) + (baseSpeed * pushes[i] * pushBoostMultiplier)) * modMul;
+                float crowdModMul = modMul > 0.001f ? Mathf.Max(modMul, 0.72f) : 0f;
+                float overlapSpeed = baseSpeed * crowdPushes[i] * pushBoostMultiplier * crowdModMul;
+                float currentSpeed = baseAndSpread + overlapSpeed;
 
                 float prev = f.Angle;
                 float step = currentSpeed * dt;
@@ -1134,7 +1186,7 @@ namespace CarpFlow.Gameplay
                 if (!SuppressCheckpoint && Mathf.Repeat((cp - prev) * _swimDirection, 360f) <= step) _crossed.Add(f);
                 f.Angle = Mathf.Repeat(next, 360f);
                 var t = f.transform;
-                t.position = _layout.RingPoint(f.Angle);
+                t.position = PondRingPoint(f.Angle, i);
                 float targetHeading = _layout.RingHeading(f.Angle, _swimDirection);
                 float currHeading = t.eulerAngles.z;
                 float newHeading = Mathf.MoveTowardsAngle(currHeading, targetHeading, Mathf.Max(180f, fishTurnSpeed) * dt);

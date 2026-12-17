@@ -23,7 +23,7 @@ namespace CarpFlow.Data
             public Color rarityColor = new Color32(115, 160, 210, 255);
             [Min(1)] public int expPerFeed = 15;
             [Min(1)] public int packQuantity = 10;
-            [Min(1)] public int gemCost = 30;
+            [Min(1)] public int gemCost = 40;
             public Sprite icon;
             public Sprite dropSprite;
             [Min(1)] public int piecesPerTap = 5;
@@ -168,7 +168,7 @@ namespace CarpFlow.Data
                     expPerFeed = 15,
                     piecesPerTap = 5,
                     packQuantity = 10,
-                    gemCost = 30,
+                    gemCost = 40,
                     accentColor = new Color32(124, 232, 255, 255)
                 },
                 new KoiFoodDefinition
@@ -196,7 +196,7 @@ namespace CarpFlow.Data
                     expPerFeed = 65,
                     piecesPerTap = 5,
                     packQuantity = 10,
-                    gemCost = 150,
+                    gemCost = 140,
                     accentColor = new Color32(255, 213, 79, 255)
                 },
                 new KoiFoodDefinition
@@ -210,7 +210,7 @@ namespace CarpFlow.Data
                     expPerFeed = 120,
                     piecesPerTap = 5,
                     packQuantity = 10,
-                    gemCost = 280,
+                    gemCost = 240,
                     accentColor = new Color32(214, 130, 255, 255)
                 }
             };

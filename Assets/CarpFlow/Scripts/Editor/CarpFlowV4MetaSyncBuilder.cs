@@ -1582,7 +1582,7 @@ namespace CarpFlow.EditorTools
             Img(Place(Child(tpl, "Icon"), new Vector2(0f, 54f), new Vector2(180f, 180f)), "Food/v4_food_pellets.png", Color.white, false, true);
             Text(tpl, "Title", "Koi Pellets ×10", 28f, new Vector2(0f, -64f), new Vector2(350f, 38f), Color.white, TextAlignmentOptions.Center, false);
             Text(tpl, "ExpText", "+15 EXP / feed", 22f, new Vector2(0f, -100f), new Vector2(340f, 32f), new Color32(124, 232, 255, 255), TextAlignmentOptions.Center, false);
-            var fBuyBtn = Btn(tpl, "BuyBtn", "Meta/v4_meta_pillbtn_gold.png", new Vector2(0f, -168f), new Vector2(304f, 88f), "30 Gems", 26f);
+            var fBuyBtn = Btn(tpl, "BuyBtn", "Meta/v4_meta_pillbtn_gold.png", new Vector2(0f, -168f), new Vector2(304f, 88f), "40 Gems", 26f);
             ConfigureSimplePillButtonLabel(fBuyBtn.GetComponent<RectTransform>(), 12f, 13f, 2f);
             tpl.gameObject.SetActive(false);
 
