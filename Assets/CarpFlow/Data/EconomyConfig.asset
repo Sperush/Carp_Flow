@@ -15,9 +15,9 @@ MonoBehaviour:
   startGems: 80
   maxHearts: 5
   rewardNormal: 8
-  rewardHard: 14
+  rewardHard: 15
   rewardSuperHard: 25
-  rewardBonus: 15
+  rewardBonus: 14
   normalThreeStarSeconds: 60
   normalTwoStarSeconds: 120
   bonusThreeStarSeconds: 75

@@ -82,9 +82,9 @@ Material:
     - _TrailLifetime: 0.8
     - _TrailNodeSpacing: 0.094
     - _TrailRefraction: 0.048
-    - _TrailSpread: 4
-    - _TrailTroughIntensity: 0.45
-    - _TrailWidth: 1.2
+    - _TrailSpread: 0.8
+    - _TrailTroughIntensity: 3
+    - _TrailWidth: 2.91
     - _UseWorldSpace: 1
     - _WorldScale: 0.09
     - _XRMotionVectorsPass: 1

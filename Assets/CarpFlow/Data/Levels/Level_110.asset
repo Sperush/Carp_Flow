@@ -738,7 +738,7 @@ MonoBehaviour:
     caveCount: 5
     bambooTask: 2
     jadeSluiceState: 0
-  rewardGems: 25
+  rewardGems: 0
   designNote: Progression V5 SuperHard_Boss | Mono:7 BiKinds:19
   gen:
     seed: 222576

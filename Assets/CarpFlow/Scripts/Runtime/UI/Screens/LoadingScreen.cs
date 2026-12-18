@@ -73,7 +73,7 @@ namespace CarpFlow.UI
             {
                 versionText.text = koiWaveSlider != null
                     ? config.appVersion
-                    : $"{config.appVersion}  -  CARP FLOW STUDIO";
+                    : $"{config.appVersion}  -  KOI FLOW STUDIO";
             }
 
             ApplySafeArea();

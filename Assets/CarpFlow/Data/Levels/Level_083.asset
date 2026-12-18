@@ -716,7 +716,7 @@ MonoBehaviour:
     caveCount: 5
     bambooTask: 2
     jadeSluiceState: 0
-  rewardGems: 14
+  rewardGems: 0
   designNote: Progression V5 Hard | Mono:7 BiKinds:14
   gen:
     seed: 218221

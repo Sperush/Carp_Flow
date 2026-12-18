@@ -222,7 +222,7 @@ MonoBehaviour:
       cloud: 1
     caveCount: 0
     bambooTask: -1
-  rewardGems: 25
+  rewardGems: 0
   designNote: Progression V5 SuperHard_Boss | Mono:6 BiKinds:0
   gen:
     seed: 201970

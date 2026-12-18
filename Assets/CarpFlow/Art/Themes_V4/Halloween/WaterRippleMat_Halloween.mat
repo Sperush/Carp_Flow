@@ -58,10 +58,10 @@ Material:
     - _TapRippleRefraction: 0.0967
     - _TapRippleWidth: 8.5
     - _Thickness: 0.1
-    - _TrailCrestIntensity: 1.873
+    - _TrailCrestIntensity: 1
     - _TrailRefraction: 0.08
     - _TrailSpread: 2
-    - _TrailTroughIntensity: 0.5
+    - _TrailTroughIntensity: 1
     - _TrailWidth: 2
     - _UseUIAlphaClip: 0
     m_Colors:

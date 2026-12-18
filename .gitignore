@@ -109,3 +109,6 @@ InitTestScene*.unity*
 .firebase/
 functions/node_modules/
 functions/lib/
+
+# Local YouTube management dashboard & OAuth credentials
+/Tools/koi-flow-yt/

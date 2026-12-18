@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.Core.PlayerData
   saveType: 0
   version: 1
-  level: 1
-  levelCurve: 
-  gems: 80
+  level: 41
+  levelCurve: default
+  gems: 48649
   walletInitialized: 1
-  boosters: 000000000000000000000000
-  boosterUnlocked: 000000
+  boosters: 020000000400000001000000
+  boosterUnlocked: 010101
   music: 1
   sound: 1
   haptic: 1
@@ -30,8 +30,8 @@ MonoBehaviour:
   noAds: 0
   rated: 0
   languageCode: en
-  themeId: 
-  lastCatalogDefaultThemeId: 
+  themeId: christmas
+  lastCatalogDefaultThemeId: christmas
   soundPackId: cartoon_boing_comedy
   unlockedSoundPackIds:
   - samurai_taiko_epic
@@ -48,34 +48,49 @@ MonoBehaviour:
   - funky_disco_groove
   - lunar_festival
   - lofi_rain_garden
-  dailyDate: 
-  dailyTaskIds: 
-  dailyTaskRewards: []
-  dailyProgress: 
-  dailyClaimed: 
+  dailyDate: 2026-12-18
+  dailyTaskIds: 010000000200000004000000070000000c000000
+  dailyTaskRewards:
+  - type: 0
+    amount: 10
+    weight: 45
+  - type: 0
+    amount: 15
+    weight: 35
+  - type: 0
+    amount: 10
+    weight: 45
+  - type: 0
+    amount: 20
+    weight: 12
+  - type: 0
+    amount: 15
+    weight: 35
+  dailyProgress: b8010000a4010000040000000000000012000000
+  dailyClaimed: 0000000000
   dailyBonusClaimed: 0
-  dailyMilestonesClaimed: 
-  winStreak: 0
-  bestWinStreak: 0
+  dailyMilestonesClaimed: 0000000000
+  winStreak: 1
+  bestWinStreak: 2
   winStreakChestsClaimed: 0
   streakMilestone1Claimed: 0
   streakMilestone2Claimed: 0
-  spinDate: 
+  spinDate: 2026-12-18
   freeSpinsUsed: 0
   adSpinsUsed: 0
   gemSpinsUsed: 0
-  spinBonusProgress: 0
+  spinBonusProgress: 1
   spinBonusClaimedToday: 0
   rareRainbowFish: 0
   rareFishExpiryUtcTicks: 
   infiniteHeartsExpiryUtcTicks: 0
-  hearts: -1
+  hearts: 5
   lastHeartRegenUtcTicks: 0
   giftDate: 
-  chestDate: 
+  chestDate: 2026-12-18
   chestAdClaims: 0
-  hudBoosterAdDate: 
-  hudBoosterAdClaims: 0
+  hudBoosterAdDate: 2026-12-17
+  hudBoosterAdClaims: 1
   passActive: 0
   passExpiresUtcTicks: 0
   passDaysClaimed: 0
@@ -83,41 +98,57 @@ MonoBehaviour:
   passClaimDate: 
   starterPackPurchased: 0
   freeAdSkipsLeft: 0
-  levelsWon: 0
+  levelsWon: 4
   levelsPlayedSinceInterstitial: 0
-  levelBestStars: 
-  lastSeenFeatureUnlockLevel: 22
+  levelBestStars: 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000
+  lastSeenFeatureUnlockLevel: 41
   challengeStage: 1
   challengeBestStars: 0000000000000000000000000000000000000000
   challengeChestClaimed: 0
-  challengeBonusScore: 0
-  challengeSeasonId: 0
-  totalChallengeStars: 0
-  lastKnownLeagueRank: 0
+  challengeBonusScore: 2
+  challengeSeasonId: 50
+  totalChallengeStars: 7
+  lastKnownLeagueRank: 1
   pendingLeagueRewardGems: 0
   pendingLeagueRewardRank: 0
   pendingLeagueRewardSeason: 0
-  globalSeasonId: 0
-  monthlyChallengeStars: 0
-  lastKnownGlobalRank: 0
+  globalSeasonId: 202612
+  monthlyChallengeStars: 7
+  lastKnownGlobalRank: 1
   pendingGlobalRewardGems: 0
   pendingGlobalRewardRank: 0
   pendingGlobalRewardSeason: 0
   lastSettledWeeklyRewardSeason: 0
   lastSettledMonthlyRewardSeason: 0
-  tutorialsDone: []
-  fishClaimed: 0000000000000000000000000000000000000000000000000000000000
-  fishUnlockSeen: 0000000000000000000000000000000000000000000000000000000000
-  fishGrafted: 0000000000000000000000000000000000000000000000000000000000
-  fishBlessingSteps: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-  fishSummoned: 0000000000000000000000000000000000000000000000000000000000
+  tutorialsDone:
+  - mechanic_cloud
+  - mechanic_cave
+  - booster_dragon_storm
+  - booster_vortex
+  - challenge_evt_storm
+  - challenge_evt_frost
+  - challenge_evt_reverse
+  - challenge_evt_whirlpool
+  - pond_swipe
+  - booster_rainbow_fish
+  - mechanic_bamboo
+  - mechanic_magnetic_school
+  fishClaimed: 0101010000000000000000000000000000000000000000000000000000
+  fishUnlockSeen: 0101010101010101010101010000000000000000000000000000000000
+  fishGrafted: 0101010000000000000000000000000000000000000000000000000000
+  fishBlessingSteps: 0300000003000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  fishSummoned: 0101010000000000000000000000000000000000000000000000000000
   lastViewedFishIndex: 0
-  foodIds: []
-  foodCounts: 
-  selectedFoodId: pellets
-  dailyFreeFoodDate: 
+  foodIds:
+  - pellets
+  - spirulina
+  - shrimp
+  - silkworm
+  foodCounts: 0000000000000000000000000b000000
+  selectedFoodId: silkworm
+  dailyFreeFoodDate: 2026-12-18
   dailyFreeFoodClaims: 0
-  fishLevels: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  fishLevels: 0400000003000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   fishExp: 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   unlockedThemeIds: []
   equippedThemeOverrideId: 
@@ -125,7 +156,7 @@ MonoBehaviour:
   chapterOfferPurchased: 
   activeOfferChapter: 0
   activeOfferExpiryUtcTicks: 0
-  soundTrialDate: 
+  soundTrialDate: 2026-12-18
   soundTrialAdsUsed: 0
   activeTrialSoundPackId: 
   preTrialSoundPackId: 
@@ -135,5 +166,5 @@ MonoBehaviour:
   soundTrialHistoryCounts: 
   _vipReceiptOverride: 0
   _debugUnlimitedWallet: 0
-  _monotonicSaveSeq: 1
-  _lastTrustedUtcTicks: 639330975542831908
+  _monotonicSaveSeq: 1593
+  _lastTrustedUtcTicks: 639331594892000839

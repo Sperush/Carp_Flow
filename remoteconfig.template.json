@@ -1,34 +1,128 @@
 {
   "parameterGroups": {
-    "Weekly Challenge": {
-      "description": "Shared Weekly Challenge seeding and mechanic spotlight configuration.",
+    "Sperush SDK Ads": {
+      "description": "Core ad mediation and capping timers used by Sperush Ad SDK.",
       "parameters": {
-        "challenge_seed": {
+        "sperush_sdk_ad_mediation": {
           "defaultValue": {
-            "value": "0"
+            "value": "max"
           },
-          "description": "Shared seed (>0) for Weekly Challenge across all clients. 0 = fallback to deterministic weekly seasonNumber seed.",
-          "valueType": "NUMBER"
-        },
-        "challenge_stage_seeds": {
-          "defaultValue": {
-            "value": ""
-          },
-          "description": "Optional comma-separated per-stage seeds for Challenge stages 1..5 (e.g. 101,202,303,404,505). 0 or empty falls back to challenge_seed/season.",
+          "description": "Active ad mediation SDK ('max' or 'admob').",
           "valueType": "STRING"
         },
-        "challenge_spotlight": {
+        "sperush_sdk_ad_interval": {
           "defaultValue": {
-            "value": "-1"
+            "value": "30"
           },
-          "description": "Challenge mechanic spotlight override (-1 = auto by seed/season, 0 = Mist & Cavern, 1 = Lock & Sluice, 2 = Spirit School).",
+          "description": "Minimum interval in seconds between interstitial ads.",
           "valueType": "NUMBER"
         },
-        "challenge_level_codes": {
+        "sperush_sdk_ad_interval_mintegral": {
+          "defaultValue": {
+            "value": "20"
+          },
+          "description": "Minimum interstitial interval in seconds for Mintegral campaign traffic.",
+          "valueType": "NUMBER"
+        },
+        "sperush_sdk_ad_first_session": {
+          "defaultValue": {
+            "value": "60"
+          },
+          "description": "Delay in seconds before showing first interstitial in a session.",
+          "valueType": "NUMBER"
+        },
+        "sperush_sdk_ad_first_session_mintegral": {
+          "defaultValue": {
+            "value": "20"
+          },
+          "description": "Delay in seconds before first interstitial for Mintegral campaign traffic.",
+          "valueType": "NUMBER"
+        },
+        "sperush_sdk_ad_inter_reward": {
+          "defaultValue": {
+            "value": "false"
+          },
+          "description": "Enable ShowRewardedCompare waterfall behavior when showing rewarded video.",
+          "valueType": "BOOLEAN"
+        }
+      }
+    },
+    "Level Rewards": {
+      "description": "Base gem rewards by difficulty and global reward multiplier.",
+      "parameters": {
+        "reward_normal": {
+          "defaultValue": {
+            "value": "8"
+          },
+          "description": "Gem reward for Normal levels (when no per-level override is set).",
+          "valueType": "NUMBER"
+        },
+        "reward_hard": {
+          "defaultValue": {
+            "value": "15"
+          },
+          "description": "Gem reward for Hard levels.",
+          "valueType": "NUMBER"
+        },
+        "reward_super_hard": {
+          "defaultValue": {
+            "value": "25"
+          },
+          "description": "Gem reward for Super Hard levels.",
+          "valueType": "NUMBER"
+        },
+        "reward_bonus": {
+          "defaultValue": {
+            "value": "14"
+          },
+          "description": "Gem reward for Bonus levels.",
+          "valueType": "NUMBER"
+        },
+        "reward_multiplier": {
+          "defaultValue": {
+            "value": "1"
+          },
+          "description": "Global multiplier applied to all level gem rewards (1 = unchanged).",
+          "valueType": "NUMBER"
+        }
+      }
+    },
+    "Gameplay & A/B": {
+      "description": "Level curve A/B assignment, tutorials, and analytics flags.",
+      "parameters": {
+        "level_curve": {
+          "defaultValue": {
+            "value": "default"
+          },
+          "description": "Level curve ID ('default' or an ID configured in GameConfig > Level Curves).",
+          "valueType": "STRING"
+        },
+        "level_curve_sticky": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "description": "true = keep first assigned curve for player; false = always follow server value.",
+          "valueType": "BOOLEAN"
+        },
+        "tutorial_enabled": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "description": "Enable/disable all tutorials.",
+          "valueType": "BOOLEAN"
+        },
+        "action_log_enabled": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "description": "Send action_log analytics events for gameplay replay/analysis.",
+          "valueType": "BOOLEAN"
+        },
+        "level_code_overrides": {
           "defaultValue": {
             "value": ""
           },
-          "description": "Optional CF1 level codes per Challenge stage 1..5 (comma/newline-separated, empty = fallback to seed).",
+          "description": "Override main progression levels via CF1 Level Codes (e.g. 10:CF1...,60:CF1... or JSON {\"10\":\"CF1...\"}). Empty = use built-in assets.",
           "valueType": "STRING"
         }
       }
@@ -87,130 +181,36 @@
         }
       }
     },
-    "Level Rewards": {
-      "description": "Base gem rewards by difficulty and global reward multiplier.",
+    "Weekly Challenge": {
+      "description": "Shared Weekly Challenge seeding and mechanic spotlight configuration.",
       "parameters": {
-        "reward_normal": {
+        "challenge_seed": {
           "defaultValue": {
-            "value": "8"
+            "value": "0"
           },
-          "description": "Gem reward for Normal levels (when no per-level override is set).",
+          "description": "Shared seed (>0) for Weekly Challenge across all clients. 0 = fallback to deterministic weekly seasonNumber seed.",
           "valueType": "NUMBER"
         },
-        "reward_hard": {
-          "defaultValue": {
-            "value": "14"
-          },
-          "description": "Gem reward for Hard levels.",
-          "valueType": "NUMBER"
-        },
-        "reward_super_hard": {
-          "defaultValue": {
-            "value": "25"
-          },
-          "description": "Gem reward for Super Hard levels.",
-          "valueType": "NUMBER"
-        },
-        "reward_bonus": {
-          "defaultValue": {
-            "value": "15"
-          },
-          "description": "Gem reward for Bonus levels.",
-          "valueType": "NUMBER"
-        },
-        "reward_multiplier": {
-          "defaultValue": {
-            "value": "1"
-          },
-          "description": "Global multiplier applied to all level gem rewards (1 = unchanged).",
-          "valueType": "NUMBER"
-        }
-      }
-    },
-    "Gameplay & A/B": {
-      "description": "Level curve A/B assignment, tutorials, and analytics flags.",
-      "parameters": {
-        "level_curve": {
-          "defaultValue": {
-            "value": "default"
-          },
-          "description": "Level curve ID ('default' or an ID configured in GameConfig > Level Curves).",
-          "valueType": "STRING"
-        },
-        "level_curve_sticky": {
-          "defaultValue": {
-            "value": "true"
-          },
-          "description": "true = keep first assigned curve for player; false = always follow server value.",
-          "valueType": "BOOLEAN"
-        },
-        "tutorial_enabled": {
-          "defaultValue": {
-            "value": "true"
-          },
-          "description": "Enable/disable all tutorials.",
-          "valueType": "BOOLEAN"
-        },
-        "action_log_enabled": {
-          "defaultValue": {
-            "value": "true"
-          },
-          "description": "Send action_log analytics events for gameplay replay/analysis.",
-          "valueType": "BOOLEAN"
-        },
-        "level_code_overrides": {
+        "challenge_stage_seeds": {
           "defaultValue": {
             "value": ""
           },
-          "description": "Override main progression levels via CF1 Level Codes (e.g. 10:CF1...,60:CF1... or JSON {\"10\":\"CF1...\"}). Empty = use built-in assets.",
-          "valueType": "STRING"
-        }
-      }
-    },
-    "Sperush SDK Ads": {
-      "description": "Core ad mediation and capping timers used by Sperush Ad SDK.",
-      "parameters": {
-        "sperush_sdk_ad_mediation": {
-          "defaultValue": {
-            "value": "max"
-          },
-          "description": "Active ad mediation SDK ('max' or 'admob').",
+          "description": "Optional comma-separated per-stage seeds for Challenge stages 1..5 (e.g. 101,202,303,404,505). 0 or empty falls back to challenge_seed/season.",
           "valueType": "STRING"
         },
-        "sperush_sdk_ad_interval": {
+        "challenge_spotlight": {
           "defaultValue": {
-            "value": "30"
+            "value": "-1"
           },
-          "description": "Minimum interval in seconds between interstitial ads.",
+          "description": "Challenge mechanic spotlight override (-1 = auto by seed/season, 0 = Mist & Cavern, 1 = Lock & Sluice, 2 = Spirit School).",
           "valueType": "NUMBER"
         },
-        "sperush_sdk_ad_interval_mintegral": {
+        "challenge_level_codes": {
           "defaultValue": {
-            "value": "20"
+            "value": "{\"1\":\"CF1AQ3IKxKDMBAA0P1kw2TKsCYiddCIFIUgB-LPoDCIHqz3a3nyvaF_PMHv43nMy_TZzuPap3kdxmvw8ANv2qaJXXJOsMggCK0v7y9MNDZoii_ASvgOS8zpyzkzEYVKCIGCUwGsa1W17g_NFA\",\"2\":\"CF1ARXIuxKCMBAF0Lu7eUyGYpsUsRMzDlBRkA_ioTJUNBR-mP8nesrTYqguiOu0b8tjfr_27Vjn5TlOx6j4IpqurnPfhGDJw__Lm2xc0ibfYKmQWvmdY5Hu-pFShJmTWiZwCv0dFAFVdeEEPbA\"}"
           },
-          "description": "Minimum interstitial interval in seconds for Mintegral campaign traffic.",
-          "valueType": "NUMBER"
-        },
-        "sperush_sdk_ad_first_session": {
-          "defaultValue": {
-            "value": "60"
-          },
-          "description": "Delay in seconds before showing first interstitial in a session.",
-          "valueType": "NUMBER"
-        },
-        "sperush_sdk_ad_first_session_mintegral": {
-          "defaultValue": {
-            "value": "20"
-          },
-          "description": "Delay in seconds before first interstitial for Mintegral campaign traffic.",
-          "valueType": "NUMBER"
-        },
-        "sperush_sdk_ad_inter_reward": {
-          "defaultValue": {
-            "value": "false"
-          },
-          "description": "Enable ShowRewardedCompare waterfall behavior when showing rewarded video.",
-          "valueType": "BOOLEAN"
+          "description": "Optional CF1 level codes per Challenge stage 1..5 (comma/newline-separated, empty = fallback to seed).",
+          "valueType": "STRING"
         }
       }
     }

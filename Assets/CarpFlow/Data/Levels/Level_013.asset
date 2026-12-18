@@ -238,7 +238,7 @@ MonoBehaviour:
       cloud: 0
     caveCount: 0
     bambooTask: -1
-  rewardGems: 14
+  rewardGems: 0
   designNote: Progression V5 Hard | Mono:7 BiKinds:0
   gen:
     seed: 202590

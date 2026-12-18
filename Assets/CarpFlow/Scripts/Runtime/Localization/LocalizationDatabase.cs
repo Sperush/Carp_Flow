@@ -919,7 +919,7 @@ namespace CarpFlow.Localization
             AddTerm("ui.rate.title", "RATE US", "ĐÁNH GIÁ", "평가하기", "評価する", "评价我们");
             AddTerm("ui.rate.message", "Take a moment\nto rate the game!", "Hãy dành chút thời gian\nđánh giá trò chơi nhé!", "잠시 시간을 내어\n게임을 평가해 주세요!", "少しお時間をいただいて\nゲームを評価してください！", "请花一点时间\n为游戏评分吧！");
             AddTerm("ui.rate.submit", "Submit", "Gửi", "제출", "送信", "提交");
-            AddTerm("ui.rate.enjoy_title", "Enjoying Carp Flow?", "Bạn thích Carp Flow chứ?", "Carp Flow가 즐거우신가요?", "Carp Flowを楽しんでいますか？", "喜欢《Carp Flow》吗？");
+            AddTerm("ui.rate.enjoy_title", "Enjoying Koi Flow?", "Bạn thích Koi Flow chứ?", "Koi Flow가 즐거우신가요?", "Koi Flowを楽しんでいますか？", "喜欢《Koi Flow》吗？");
             AddTerm("ui.rate.subtitle", "Tap a star to rate your pond puzzle adventure!", "Chạm vào sao để đánh giá chuyến phiêu lưu hồ Koi!", "별을 눌러 연못 퍼즐 모험을 평가해 주세요!", "星をタップして冒険を評価してください！", "点击星星为你的锦鲤解谜之旅评分！");
             AddTerm("ui.rate.submit_rating", "SUBMIT RATING", "GỬI ĐÁNH GIÁ", "평가 제출", "評価を送信", "提交评分");
             AddTerm("ui.rate.maybe_later", "Maybe Later", "Để sau", "나중에", "あとで", "以后再说");
