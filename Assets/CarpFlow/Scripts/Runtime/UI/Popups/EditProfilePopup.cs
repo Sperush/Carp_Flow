@@ -797,8 +797,8 @@ namespace CarpFlow.UI
             {
                 var mgr = LocalizationManager.Instance;
                 frameLockLabels[index].enableAutoSizing = true;
-                frameLockLabels[index].fontSizeMin = 14f;
-                frameLockLabels[index].fontSizeMax = isPass ? 22f : 23f;
+                frameLockLabels[index].fontSizeMin = 18f;
+                frameLockLabels[index].fontSizeMax = isPass ? 25f : 26f;
                 frameLockLabels[index].text = meta.LockKind switch
                 {
                     FrameLockKind.Level => mgr != null ? mgr.GetWithFallback("ui.common.lv_short", $"Lv.{meta.UnlockParam}", meta.UnlockParam) : $"Lv.{meta.UnlockParam}",

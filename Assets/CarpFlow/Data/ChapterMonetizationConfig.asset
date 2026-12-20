@@ -114,7 +114,7 @@ MonoBehaviour:
     clearLevel: 60
     isDefaultFree: 0
     themeId: tet
-    themeName: "T\u1EBFt Lunar Year"
+    themeName: Lunar New Year
     themeSubtitle: Blossoms, lanterns & golden pond
     scopeTags:
     - Home
@@ -126,8 +126,8 @@ MonoBehaviour:
     unlockShowcaseSprite: {fileID: 21300000, guid: 98cbfe834d364e146b9bf99736eda27f, type: 3}
     themeAccentColor: {r: 1, g: 0.43137255, b: 0.28235295, a: 1}
     exclusiveSoundPackId: theme_tet_xuan
-    exclusiveSoundTitle: "T\u1EBFt Fireworks"
-    exclusiveSoundSubtitle: "\u0110\xE0n Tranh, lion drums & fireworks"
+    exclusiveSoundTitle: Lunar Fireworks
+    exclusiveSoundSubtitle: Guzheng, lion drums & fireworks
     offerDurationHours: 24
     basicGemCost: 650
     basicIapProductId: com.carpflow.theme_tet_basic

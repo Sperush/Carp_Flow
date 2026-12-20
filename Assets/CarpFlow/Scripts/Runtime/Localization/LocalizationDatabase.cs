@@ -190,7 +190,7 @@ namespace CarpFlow.Localization
             if (_entryLookup == null) RebuildLookup();
             AddMissingTerm("ui.settings.theme", "Theme", "Giao diện", "테마", "テーマ", "主题");
             AddMissingTerm("ui.theme.default", "Classic Zen", "Thiền Cổ Điển", "클래식 젠", "クラシック禅", "经典禅意");
-            AddMissingTerm("ui.theme.tet", "Lunar New Year", "Tết Nguyên Đán", "설날 테마", "お正月", "新春佳节");
+            AddMissingTerm("ui.theme.tet", "Lunar New Year", "Tết Nguyên Đán", "설날", "旧正月", "新春佳节");
             AddMissingTerm("ui.theme.christmas", "Christmas", "Giáng Sinh", "크리스마스", "クリスマス", "圣诞节");
             AddMissingTerm("ui.theme.halloween", "Halloween", "Halloween", "할로윈", "ハロウィン", "万圣节");
             AddMissingTerm("ui.theme.switched", "Theme: {0}", "Giao diện: {0}", "테마: {0}", "テーマ: {0}", "主题：{0}");
@@ -370,11 +370,11 @@ namespace CarpFlow.Localization
             add("ui.theme.full.default", "Classic Zen", "Thiền Cổ Điển", "클래식 젠", "クラシック禅", "经典禅意");
             add("ui.theme.full.halloween", "Halloween Harvest", "Đêm Hội Halloween", "할로윈 수확제", "ハロウィン収穫祭", "万圣节丰收夜");
             add("ui.theme.full.christmas", "Christmas Frost", "Giáng Sinh Băng Tuyết", "크리스마스 프로스트", "クリスマスフロスト", "圣诞冰雪季");
-            add("ui.theme.full.tet", "Tết Lunar Year", "Tết Nguyên Đán", "설날 축제", "旧正月のお祝い", "新春佳节");
+            add("ui.theme.full.tet", "Lunar New Year", "Tết Nguyên Đán", "설날 축제", "旧正月のお祝い", "新春佳节");
             add("ui.theme.short.default", "Classic Zen", "Thiền Cổ Điển", "클래식 젠", "クラシック禅", "经典禅意");
             add("ui.theme.short.halloween", "Halloween", "Halloween", "할로윈", "ハロウィン", "万圣节");
             add("ui.theme.short.christmas", "Christmas", "Giáng Sinh", "크리스마스", "クリスマス", "圣诞节");
-            add("ui.theme.short.tet", "Tết Lunar", "Tết Nguyên Đán", "설날 테마", "お正月", "新春佳节");
+            add("ui.theme.short.tet", "Lunar New Year", "Tết Nguyên Đán", "설날", "旧正月", "新春佳节");
             add("ui.theme.desc.default", "Peaceful stone pond & cherry blossoms", "Hồ đá yên bình & hoa anh đào rơi", "평화로운 돌 연못과 벚꽃", "穏やかな石の池と桜の花びら", "宁静石池与漫天樱花");
             add("ui.theme.desc.halloween", "Spooky pond, lanterns & mist", "Hồ ma mị, đèn bí ngô & sương đêm", "으스스한 연못, 등불과 안개", "幻想的な池、ランタンと霧", "幽秘池塘、南瓜灯与夜雾");
             add("ui.theme.desc.christmas", "Snowy pines, frost & glacier pond", "Rừng thông tuyết, sương giá & hồ băng", "눈 덮인 소나무, 서리와 빙하 연못", "雪の松林、霜と氷河の池", "雪松、寒霜与冰川之池");
@@ -621,10 +621,10 @@ namespace CarpFlow.Localization
                     "Halloween", "Halloween", "할로윈", "ハロウィン", "万圣节",
                     "Theremin & cauldron", "Đàn ma & vạc phép", "테레민과 마법 가마솥", "テルミンと魔法の大釜", "特雷门琴与魔法坩埚"),
                 ("theme_tet_xuan",
-                    "Tết Fireworks", "Tết Sum Vầy", "설날 불꽃놀이", "旧正月の花火", "新春烟火庆",
-                    "Tết Fireworks", "Tết Sum Vầy", "설날 불꽃놀이", "春節花火", "新春烟火",
-                    "Tết", "Tết", "설날", "春節", "新春",
-                    "Đàn Tranh, lion drums & fireworks", "Đàn Tranh, trống múa lân & pháo hoa", "전통 현악기, 사자춤 북과 폭죽", "伝統琴・獅子舞太鼓・花火", "古筝、醒狮锣鼓与烟花"),
+                    "Lunar Fireworks", "Tết Sum Vầy", "설날 불꽃놀이", "旧正月の花火", "新春烟火庆",
+                    "Lunar Fireworks", "Tết Sum Vầy", "설날 불꽃놀이", "春節花火", "新春烟火",
+                    "Lunar", "Tết", "설날", "春節", "新春",
+                    "Guzheng, lion drums & fireworks", "Đàn Tranh, trống múa lân & pháo hoa", "전통 현악기, 사자춤 북과 폭죽", "伝統琴・獅子舞太鼓・花火", "古筝、醒狮锣鼓与烟花"),
                 ("velvet_jazz_lounge",
                     "Velvet Midnight Jazz", "Jazz Nhung Nửa Đêm", "벨벳 미드나잇 재즈", "ベルベット・ジャズ", "丝绒午夜爵士",
                     "Velvet Jazz", "Jazz Nhung Êm", "벨벳 재즈", "ジャズ", "丝绒爵士",
@@ -760,7 +760,7 @@ namespace CarpFlow.Localization
             AddTerm("ui.settings.close", "Close", "Đóng", "닫기", "閉じる", "关闭");
             AddTerm("ui.settings.theme", "Theme", "Giao diện", "테마", "テーマ", "主题");
             AddTerm("ui.theme.default", "Classic Zen", "Thiền Cổ Điển", "클래식 젠", "クラシック禅", "经典禅意");
-            AddTerm("ui.theme.tet", "Lunar New Year", "Tết Nguyên Đán", "설날 테마", "お正月", "新春佳节");
+            AddTerm("ui.theme.tet", "Lunar New Year", "Tết Nguyên Đán", "설날", "旧正月", "新春佳节");
             AddTerm("ui.theme.christmas", "Christmas", "Giáng Sinh", "크리스마스", "クリスマス", "圣诞节");
             AddTerm("ui.theme.halloween", "Halloween", "Halloween", "할로윈", "ハロウィン", "万圣节");
             AddTerm("ui.theme.switched", "Theme: {0}", "Giao diện: {0}", "테마: {0}", "テーマ: {0}", "主题：{0}");

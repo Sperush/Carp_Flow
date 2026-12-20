@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.ThemeDefinition
   themeId: tet
   displayNameKey: ui.theme.tet
-  fallbackDisplayName: "T\u1EBFt (Lunar New Year)"
+  fallbackDisplayName: Lunar New Year
   previewIcon: {fileID: 21300000, guid: aee0215832f89514f88947ab96ee931e, type: 3}
   isDefaultTheme: 0
   hudBottomBarTint: {r: 1, g: 1, b: 1, a: 1}

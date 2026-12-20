@@ -1064,8 +1064,8 @@ namespace CarpFlow.UI
             if (pr.scoreTxt != null)
             {
                 pr.scoreTxt.text = FormatScore(r.score);
-                pr.scoreTxt.fontSize = r.isYou ? 27f : 26f;
-                pr.scoreTxt.fontSizeMax = r.isYou ? 27f : 26f;
+                pr.scoreTxt.fontSize = r.isYou ? 29f : 28f;
+                pr.scoreTxt.fontSizeMax = r.isYou ? 29f : 28f;
                 pr.scoreTxt.color = r.isYou ? ScoreYouColor : (isDim ? scoreDim : Color.white);
             }
         }

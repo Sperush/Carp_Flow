@@ -87,7 +87,7 @@ namespace CarpFlow.Core
             new AvatarFrameMeta(3, "Azure Wave", "Azure Wave", FrameLockKind.Gems, 250),
             new AvatarFrameMeta(4, "Spooky Harvest", "Halloween", FrameLockKind.Chapter, 2),
             new AvatarFrameMeta(5, "Winter Frost", "Winter Frost", FrameLockKind.Chapter, 3),
-            new AvatarFrameMeta(6, "Lunar Fortune", "Tết Fortune", FrameLockKind.Chapter, 4),
+            new AvatarFrameMeta(6, "Lunar Fortune", "Lunar Fortune", FrameLockKind.Chapter, 4),
             new AvatarFrameMeta(7, "Dragon Sovereign", "Dragon", FrameLockKind.DragonPass, 0),
         };
 

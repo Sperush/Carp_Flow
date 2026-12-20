@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.SoundPackDefinition
   packId: theme_tet_xuan
   displayNameKey: ui.soundpack.theme_tet_xuan
-  fallbackDisplayName: "T\u1EBFt Sum V\u1EA7y"
+  fallbackDisplayName: Lunar Fireworks
   moodTag: "Theme T\u1EBFt"
   moodDescription: "D\xE0nh ri\xEAng cho Theme T\u1EBFt: \u0110\xE0n Tranh t\u01B0\u01A1i
     vui, \u0110\xE0n B\u1EA7u luy\u1EBFn l\xE1y, Tr\u1ED1ng L\xE2n + Ch\u0169m Ch\u1ECDe
@@ -31,9 +31,9 @@ MonoBehaviour:
   isChapterExclusive: 1
   exclusiveChapterNumber: 4
   shopBadgeTag: CH.4 24H
-  shortCardName: "T\u1EBFt Fireworks"
-  shortSubtitle: "\u0110\xE0n Tranh, drums & fireworks"
-  collectionShortName: "T\u1EBFt"
+  shortCardName: Lunar Fireworks
+  shortSubtitle: Guzheng, lion drums & fireworks
+  collectionShortName: Lunar
   overrideScaleRatios: 0
   pentatonicScaleRatios:
   - 1

@@ -203,13 +203,13 @@ namespace CarpFlow.UI
             if (dropdown.captionText != null)
             {
                 dropdown.captionText.enableAutoSizing = true;
-                dropdown.captionText.fontSizeMin = 18f;
+                dropdown.captionText.fontSizeMin = 20f;
                 dropdown.captionText.fontSizeMax = 34f;
             }
             if (dropdown.itemText != null)
             {
                 dropdown.itemText.enableAutoSizing = true;
-                dropdown.itemText.fontSizeMin = 18f;
+                dropdown.itemText.fontSizeMin = 20f;
                 dropdown.itemText.fontSizeMax = 32f;
             }
         }

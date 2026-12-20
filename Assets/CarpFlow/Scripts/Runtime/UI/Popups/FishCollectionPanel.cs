@@ -1134,7 +1134,7 @@ namespace CarpFlow.UI
             clone.color = color;
             clone.fontStyle = FontStyles.Bold;
             clone.enableAutoSizing = true;
-            clone.fontSizeMin = 18f;
+            clone.fontSizeMin = 20f;
             clone.fontSizeMax = 30f;
             clone.fontSize = 30f;
             clone.alignment = TextAlignmentOptions.Center;

@@ -26,14 +26,14 @@ Material:
     - _BaseMap:
         m_Texture: {fileID: 2800000, guid: 06cddae1433dddd4399940db6ac87d48, type: 3}
         m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
+        m_Offset: {x: 0, y: 0.04}
     - _EmissionMap:
         m_Texture: {fileID: 2800000, guid: 5832ce9b19de92a4fa9b9be8d952e100, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Alpha: 1
+    - _Alpha: 0.064
     - _EmissionStrength: 1.15
     - _PulseAmount: 0.18
     - _PulseSpeed: 1.6

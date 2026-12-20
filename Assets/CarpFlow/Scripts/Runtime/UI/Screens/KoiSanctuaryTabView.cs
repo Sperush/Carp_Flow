@@ -1286,8 +1286,8 @@ namespace CarpFlow.UI
                 {
                     selectedShardText.text = isMaxLv ? "MAX" : $"{fishExp}/{fishExpReq} EXP";
                     selectedShardText.enableAutoSizing = true;
-                    selectedShardText.fontSizeMin = 14f;
-                    selectedShardText.fontSizeMax = 24f;
+                    selectedShardText.fontSizeMin = 18f;
+                    selectedShardText.fontSizeMax = 27f;
                 }
                 else
                 {
@@ -1361,8 +1361,8 @@ namespace CarpFlow.UI
                     blessCostText.rectTransform.anchoredPosition = new Vector2(inExpMode ? 0f : 22f, 0f);
                     blessCostText.rectTransform.sizeDelta = new Vector2(inExpMode ? 128f : 68f, 38f);
                     blessCostText.enableAutoSizing = true;
-                    blessCostText.fontSizeMin = 16f;
-                    blessCostText.fontSizeMax = 28f;
+                    blessCostText.fontSizeMin = 19f;
+                    blessCostText.fontSizeMax = 30f;
                 }
 
                 if (inExpMode)
@@ -2105,7 +2105,7 @@ namespace CarpFlow.UI
 
             var titleTxt = titleGo.GetComponent<TextMeshProUGUI>();
             CopyFontAndMaterial(titleTxt, selectedNameText);
-            titleTxt.fontSize = style.isMax ? 30f : 27f;
+            titleTxt.fontSize = style.isMax ? 34f : 30f;
             titleTxt.alignment = TextAlignmentOptions.Center;
             titleTxt.textWrappingMode = TextWrappingModes.NoWrap;
             titleTxt.raycastTarget = false;
@@ -2135,7 +2135,7 @@ namespace CarpFlow.UI
 
             var subTxt = subGo.GetComponent<TextMeshProUGUI>();
             CopyFontAndMaterial(subTxt, selectedNameText);
-            subTxt.fontSize = 21f;
+            subTxt.fontSize = 26f;
             subTxt.alignment = TextAlignmentOptions.Center;
             subTxt.textWrappingMode = TextWrappingModes.NoWrap;
             subTxt.raycastTarget = false;

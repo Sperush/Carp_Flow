@@ -348,7 +348,7 @@ namespace CarpFlow.UI
             _pillRoot.anchorMax = new Vector2(0.5f, 1f);
             _pillRoot.pivot = new Vector2(0.5f, 1f);
             _pillRoot.anchoredPosition = new Vector2(0f, -214f);
-            _pillRoot.sizeDelta = new Vector2(420f, 70f);
+            _pillRoot.sizeDelta = new Vector2(468f, 80f);
 
             _pillCg = pillGo.GetComponent<CanvasGroup>();
             _pillCg.blocksRaycasts = false;
@@ -363,11 +363,14 @@ namespace CarpFlow.UI
             titleRt.SetParent(_pillRoot, false);
             titleRt.anchorMin = Vector2.zero;
             titleRt.anchorMax = Vector2.one;
-            titleRt.offsetMin = new Vector2(70f, 6f);
-            titleRt.offsetMax = new Vector2(-94f, -4f);
+            titleRt.offsetMin = new Vector2(74f, 6f);
+            titleRt.offsetMax = new Vector2(-104f, -4f);
             _titleText = titleGo.GetComponent<TextMeshProUGUI>();
             _titleText.alignment = TextAlignmentOptions.Center;
-            _titleText.fontSize = 23f;
+            _titleText.fontSize = 28f;
+            _titleText.enableAutoSizing = true;
+            _titleText.fontSizeMin = 20f;
+            _titleText.fontSizeMax = 28f;
             _titleText.fontStyle = FontStyles.Bold;
             _titleText.color = Color.white;
             _titleText.textWrappingMode = TextWrappingModes.NoWrap;
@@ -382,10 +385,13 @@ namespace CarpFlow.UI
             timerRt.anchorMax = new Vector2(1f, 0.5f);
             timerRt.pivot = new Vector2(1f, 0.5f);
             timerRt.anchoredPosition = new Vector2(-14f, 1f);
-            timerRt.sizeDelta = new Vector2(74f, 38f);
+            timerRt.sizeDelta = new Vector2(88f, 46f);
             _timerText = timerGo.GetComponent<TextMeshProUGUI>();
             _timerText.alignment = TextAlignmentOptions.Center;
-            _timerText.fontSize = 19f;
+            _timerText.fontSize = 25f;
+            _timerText.enableAutoSizing = true;
+            _timerText.fontSizeMin = 18f;
+            _timerText.fontSizeMax = 25f;
             _timerText.fontStyle = FontStyles.Bold;
             _timerText.color = Color.white;
             _timerText.raycastTarget = false;
@@ -399,7 +405,7 @@ namespace CarpFlow.UI
             _microRoot.anchorMax = new Vector2(0.5f, 0.5f);
             _microRoot.pivot = new Vector2(0.5f, 0.5f);
             _microRoot.anchoredPosition = new Vector2(0f, -135f);
-            _microRoot.sizeDelta = new Vector2(188f, 44f);
+            _microRoot.sizeDelta = new Vector2(228f, 54f);
 
             _microBgImg = microGo.GetComponent<Image>();
             Sprite microBg = ChallengeEventAssetCache.LoadSprite("evt_micro_pill_bg", new Vector4(26f, 0f, 26f, 0f));
@@ -421,7 +427,7 @@ namespace CarpFlow.UI
             var hlg = microGo.GetComponent<HorizontalLayoutGroup>();
             hlg.childAlignment = TextAnchor.MiddleCenter;
             hlg.spacing = 6f;
-            hlg.padding = new RectOffset(16, 16, 6, 6);
+            hlg.padding = new RectOffset(18, 18, 6, 6);
             hlg.childControlWidth = false;
             hlg.childControlHeight = false;
             hlg.childForceExpandWidth = false;
@@ -430,7 +436,7 @@ namespace CarpFlow.UI
             var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
             var iconRt = (RectTransform)iconGo.transform;
             iconRt.SetParent(_microRoot, false);
-            iconRt.sizeDelta = new Vector2(24f, 24f);
+            iconRt.sizeDelta = new Vector2(28f, 28f);
             _microIconImg = iconGo.GetComponent<Image>();
             _microIconImg.preserveAspect = true;
             _microIconImg.raycastTarget = false;
@@ -440,7 +446,7 @@ namespace CarpFlow.UI
                 var pipGo = new GameObject($"Pip_{i}", typeof(RectTransform), typeof(Image));
                 var pipRt = (RectTransform)pipGo.transform;
                 pipRt.SetParent(_microRoot, false);
-                pipRt.sizeDelta = new Vector2(14f, 14f);
+                pipRt.sizeDelta = new Vector2(16f, 16f);
                 var pipImg = pipGo.GetComponent<Image>();
                 pipImg.preserveAspect = true;
                 pipImg.raycastTarget = false;
@@ -450,10 +456,10 @@ namespace CarpFlow.UI
             var cntGo = new GameObject("Count", typeof(RectTransform), typeof(TextMeshProUGUI));
             var cntRt = (RectTransform)cntGo.transform;
             cntRt.SetParent(_microRoot, false);
-            cntRt.sizeDelta = new Vector2(48f, 26f);
+            cntRt.sizeDelta = new Vector2(68f, 36f);
             _microCountText = cntGo.GetComponent<TextMeshProUGUI>();
             _microCountText.alignment = TextAlignmentOptions.Center;
-            _microCountText.fontSize = 16f;
+            _microCountText.fontSize = 24f;
             _microCountText.fontStyle = FontStyles.Bold;
             _microCountText.color = new Color32(180, 245, 255, 255);
             _microCountText.raycastTarget = false;

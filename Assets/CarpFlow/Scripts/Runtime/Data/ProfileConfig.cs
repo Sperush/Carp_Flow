@@ -61,7 +61,7 @@ namespace CarpFlow
                 new FrameEntry { index = 3, displayName = "Azure Wave", shortLabel = "Azure Wave", lockKind = FrameLockKind.Gems, unlockParam = 250 },
                 new FrameEntry { index = 4, displayName = "Spooky Harvest", shortLabel = "Halloween", lockKind = FrameLockKind.Chapter, unlockParam = 2 },
                 new FrameEntry { index = 5, displayName = "Winter Frost", shortLabel = "Winter Frost", lockKind = FrameLockKind.Chapter, unlockParam = 3 },
-                new FrameEntry { index = 6, displayName = "Lunar Fortune", shortLabel = "Tết Fortune", lockKind = FrameLockKind.Chapter, unlockParam = 4 },
+                new FrameEntry { index = 6, displayName = "Lunar Fortune", shortLabel = "Lunar Fortune", lockKind = FrameLockKind.Chapter, unlockParam = 4 },
                 new FrameEntry { index = 7, displayName = "Dragon Sovereign", shortLabel = "Dragon", lockKind = FrameLockKind.DragonPass, unlockParam = 0 },
             };
         }

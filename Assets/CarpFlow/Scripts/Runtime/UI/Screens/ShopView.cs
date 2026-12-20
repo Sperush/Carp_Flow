@@ -315,8 +315,8 @@ namespace CarpFlow.UI
             if (sellLabel != null && manager != null)
             {
                 sellLabel.enableAutoSizing = true;
-                sellLabel.fontSizeMin = 14;
-                sellLabel.fontSizeMax = 27;
+                sellLabel.fontSizeMin = 18;
+                sellLabel.fontSizeMax = 28;
                 sellLabel.text = manager.Get("ui.shop.sell", "SELL");
                 ApplyStyle(sellLabel);
             }

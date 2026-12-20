@@ -8814,7 +8814,7 @@ MonoBehaviour:
   - key: ui.sfx.col.theme_tet_xuan
     translations:
     - code: en
-      text: "T\u1EBFt"
+      text: Lunar
     - code: vi
       text: "T\u1EBFt"
     - code: ko
@@ -9042,7 +9042,7 @@ MonoBehaviour:
   - key: ui.sfx.full.theme_tet_xuan
     translations:
     - code: en
-      text: "T\u1EBFt Fireworks"
+      text: Lunar Fireworks
     - code: vi
       text: "T\u1EBFt Sum V\u1EA7y"
     - code: ko
@@ -9258,7 +9258,7 @@ MonoBehaviour:
   - key: ui.sfx.short.theme_tet_xuan
     translations:
     - code: en
-      text: "T\u1EBFt Fireworks"
+      text: Lunar Fireworks
     - code: vi
       text: "T\u1EBFt Sum V\u1EA7y"
     - code: ko
@@ -9474,7 +9474,7 @@ MonoBehaviour:
   - key: ui.sfx.sub.theme_tet_xuan
     translations:
     - code: en
-      text: "\u0110\xE0n Tranh, lion drums & fireworks"
+      text: Guzheng, lion drums & fireworks
     - code: vi
       text: "\u0110\xE0n Tranh, tr\u1ED1ng m\xFAa l\xE2n & ph\xE1o hoa"
     - code: ko
@@ -10795,7 +10795,7 @@ MonoBehaviour:
   - key: ui.theme.full.tet
     translations:
     - code: en
-      text: "T\u1EBFt Lunar Year"
+      text: Lunar New Year
     - code: vi
       text: "T\u1EBFt Nguy\xEAn \u0110\xE1n"
     - code: ko
@@ -10855,13 +10855,13 @@ MonoBehaviour:
   - key: ui.theme.short.tet
     translations:
     - code: en
-      text: "T\u1EBFt Lunar"
+      text: Lunar New Year
     - code: vi
       text: "T\u1EBFt Nguy\xEAn \u0110\xE1n"
     - code: ko
-      text: "\uC124\uB0A0 \uD14C\uB9C8"
+      text: "\uC124\uB0A0"
     - code: ja
-      text: "\u304A\u6B63\u6708"
+      text: "\u65E7\u6B63\u6708"
     - code: zh
       text: "\u65B0\u6625\u4F73\u8282"
   - key: ui.theme.switched
@@ -10883,9 +10883,9 @@ MonoBehaviour:
     - code: vi
       text: "T\u1EBFt Nguy\xEAn \u0110\xE1n"
     - code: ko
-      text: "\uC124\uB0A0 \uD14C\uB9C8"
+      text: "\uC124\uB0A0"
     - code: ja
-      text: "\u304A\u6B63\u6708"
+      text: "\u65E7\u6B63\u6708"
     - code: zh
       text: "\u65B0\u6625\u4F73\u8282"
   - key: ui.theme_unlock.applied_toast

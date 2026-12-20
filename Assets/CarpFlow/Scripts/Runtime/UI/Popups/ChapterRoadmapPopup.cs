@@ -650,19 +650,28 @@ namespace CarpFlow.UI
                 if (isCurrent)
                 {
                     LocalizationManager.SetText(r.ctaLabel, "ui.roadmap.play", "Play");
-                    r.ctaLabel.fontSize = 13.5f * Scale;
+                    r.ctaLabel.enableAutoSizing = true;
+                    r.ctaLabel.fontSizeMin = 20f;
+                    r.ctaLabel.fontSizeMax = 14.0f * Scale;
+                    r.ctaLabel.fontSize = 14.0f * Scale;
                     r.ctaLabel.color = Color.white;
                 }
                 else if (isCleared)
                 {
                     LocalizationManager.SetText(r.ctaLabel, "ui.roadmap.view", "View");
-                    r.ctaLabel.fontSize = 13.5f * Scale;
+                    r.ctaLabel.enableAutoSizing = true;
+                    r.ctaLabel.fontSizeMin = 20f;
+                    r.ctaLabel.fontSizeMax = 14.0f * Scale;
+                    r.ctaLabel.fontSize = 14.0f * Scale;
                     r.ctaLabel.color = Color.white;
                 }
                 else
                 {
                     LocalizationManager.SetText(r.ctaLabel, "ui.fish_collection.level_lock", $"Lv. {entry.startLevel}", entry.startLevel);
-                    r.ctaLabel.fontSize = 11.5f * Scale;
+                    r.ctaLabel.enableAutoSizing = true;
+                    r.ctaLabel.fontSizeMin = 19f;
+                    r.ctaLabel.fontSizeMax = 12.8f * Scale;
+                    r.ctaLabel.fontSize = 12.8f * Scale;
                     r.ctaLabel.color = new Color32(199, 217, 240, 255); // #C7D9F0
                 }
             }

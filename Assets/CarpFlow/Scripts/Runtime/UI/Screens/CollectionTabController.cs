@@ -195,12 +195,15 @@ namespace CarpFlow.UI
                     pillRt.anchorMax = new Vector2(0f, 0.5f);
                     pillRt.pivot = new Vector2(0.5f, 0.5f);
                     pillRt.anchoredPosition = new Vector2(360f, 0f);
-                    pillRt.sizeDelta = new Vector2(124f, 48f);
+                    pillRt.sizeDelta = new Vector2(142f, 54f);
                     if (pillSpr != null) V4ThemePaletteHelper.ApplySlicedFit(counterPillBg, pillSpr);
                     if (counterPillText != null)
                     {
                         counterPillText.color = Color.white;
-                        counterPillText.fontSize = 23f;
+                        counterPillText.enableAutoSizing = true;
+                        counterPillText.fontSizeMin = 19f;
+                        counterPillText.fontSizeMax = 27f;
+                        counterPillText.fontSize = 27f;
                     }
                 }
                 else if (_pillBaselineCaptured)

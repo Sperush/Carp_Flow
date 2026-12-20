@@ -77,7 +77,7 @@ Material:
     - _TapRippleRadius: 1.5
     - _TapRippleRefraction: 0.035
     - _TapRippleWidth: 7.6
-    - _TextureColorBlend: 1
+    - _TextureColorBlend: 1.01
     - _TrailCrestIntensity: 0.48
     - _TrailLifetime: 0.8
     - _TrailNodeSpacing: 0.094

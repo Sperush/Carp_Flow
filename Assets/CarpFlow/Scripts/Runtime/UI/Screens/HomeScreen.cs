@@ -2082,11 +2082,11 @@ namespace CarpFlow.UI
             rt.SetParent(winStreakChestButton.transform, false);
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = new Vector2(0f, -38f);
-            rt.sizeDelta = new Vector2(120f, 34f);
+            rt.sizeDelta = new Vector2(140f, 40f);
 
             var tmp = go.GetComponent<TextMeshProUGUI>();
             if (winStreakText != null && winStreakText.font != null) tmp.font = winStreakText.font;
-            tmp.fontSize = 24f;
+            tmp.fontSize = 28f;
             tmp.fontStyle = FontStyles.Bold;
             tmp.color = new Color(1f, 0.92f, 0.35f, 1f);
             tmp.alignment = TextAlignmentOptions.Center;

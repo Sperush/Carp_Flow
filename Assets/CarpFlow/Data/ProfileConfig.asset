@@ -81,7 +81,7 @@ MonoBehaviour:
     unlockParam: 3
   - index: 6
     displayName: Lunar Fortune
-    shortLabel: "T\u1EBFt Fortune"
+    shortLabel: Lunar Fortune
     lockKind: 3
     unlockParam: 4
   - index: 7
