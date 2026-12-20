@@ -379,11 +379,14 @@ def finalize_bgm_stereo(
     sig_lr: np.ndarray,
     target_rms_db: float = -18.2,
     slot_dip_db: float = 0.0,
+    lp_hz: Optional[float] = None,
 ) -> np.ndarray:
     sig_lr = sig_lr - np.mean(sig_lr, axis=0, keepdims=True)
     sig_lr = butter_filter(sig_lr, 30.0, btype="high", order=2)
     if abs(slot_dip_db) > 0.05:
         sig_lr = peaking_eq(sig_lr, 2500.0, 1.05, slot_dip_db)
+    if lp_hz is not None:
+        sig_lr = butter_filter(sig_lr, lp_hz, btype="low", order=2)
     rms = float(np.sqrt(np.mean(sig_lr ** 2)))
     if rms > 1e-8:
         desired = 10.0 ** (target_rms_db / 20.0)
@@ -405,16 +408,19 @@ def finalize_sfx_mono(
     target_peak: float = SFX_PEAK_CEILING,
     hp_hz: float = 90.0,
     presence_dip_db: float = -2.2,
+    lp_hz: Optional[float] = None,
+    lp_order: int = 1,
+    soft_drive: float = 1.08,
 ) -> np.ndarray:
     sig = sig - np.mean(sig)
     sig = butter_filter(sig, max(28.0, hp_hz), btype="high", order=2)
-    lp_hz = min(11500.0, SAMPLE_RATE * 0.42)
-    sig = butter_filter(sig, lp_hz, btype="low", order=1)
+    eff_lp = min(11500.0 if lp_hz is None else lp_hz, SAMPLE_RATE * 0.42)
+    sig = butter_filter(sig, eff_lp, btype="low", order=lp_order)
     if abs(presence_dip_db) > 0.05:
         sig = peaking_eq(sig, 3200.0, 1.15, presence_dip_db)
     peak = float(np.max(np.abs(sig)))
     if peak > 1e-8:
-        sig = np.tanh((sig / peak) * 1.08)
+        sig = np.tanh((sig / peak) * soft_drive)
         sig = sig / max(1e-8, float(np.max(np.abs(sig)))) * target_peak
     return to_pcm16(sig, target_peak)
 
@@ -767,7 +773,7 @@ def render_legato_phrase(
             "dizi": 0.0055, "ocarina": 0.0038, "strings": 0.0050, "epic_brass": 0.0028,
             "funk_horn": 0.0030, "bassoon": 0.0020, "organ": 0.0032, "slide_whistle": 0.0040,
             "hiphop_flute": 0.0045, "aurora_choir": 0.0042, "chiptune_lead": 0.0048,
-            "dan_bau": 0.0095, "theremin": 0.0300,
+            "dan_bau": 0.0062, "theremin": 0.0145,
         }.get(voice_type, 0.0035)
         vib_depth_arr[s0:s1] = vib_max * np.clip((t_local - 0.11) / 0.16, 0.0, 1.0)
 
@@ -782,7 +788,7 @@ def render_legato_phrase(
         return
     # Fill gaps cleanly with nearest freq so cumsum phase never jumps wildly
     t_all = np.arange(n_tot, dtype=np.float64) / SAMPLE_RATE
-    vib_hz = 6.4 if voice_type == "theremin" else (4.3 if voice_type == "aurora_choir" else 5.2)
+    vib_hz = 5.4 if voice_type == "theremin" else (4.3 if voice_type == "aurora_choir" else 5.2)
     f_mod = freqs * (1.0 + vib_depth_arr * np.sin(2.0 * math.pi * vib_hz * t_all))
     ph = 2.0 * math.pi * np.cumsum(f_mod) / SAMPLE_RATE
 
@@ -793,11 +799,11 @@ def render_legato_phrase(
         out = (raw * 0.78 + breath * b_amt) * amp
         out = butter_filter(out, 4200.0, "low", 2)
     elif voice_type == "dan_bau":
-        raw = 0.88 * np.sin(ph) + 0.36 * np.sin(2.0 * ph) + 0.12 * np.sin(3.0 * ph)
-        out = butter_filter(peaking_eq(raw, 620.0, 1.6, 3.5), 3200.0, "low", 2) * amp
+        raw = 0.90 * np.sin(ph) + 0.28 * np.sin(2.0 * ph) + 0.08 * np.sin(3.0 * ph)
+        out = butter_filter(peaking_eq(raw, 540.0, 1.5, 2.8), 2700.0, "low", 2) * amp
     elif voice_type == "theremin":
-        raw = 0.90 * np.sin(ph) + 0.20 * np.sin(2.0 * ph) + 0.06 * np.sin(3.0 * ph)
-        out = butter_filter(raw, 3600.0, "low", 2) * amp
+        raw = 0.92 * np.sin(ph) + 0.16 * np.sin(2.0 * ph) + 0.04 * np.sin(3.0 * ph)
+        out = butter_filter(raw, 2600.0, "low", 2) * amp
     elif voice_type in ("strings", "aurora_choir"):
         ph2 = 2.0 * math.pi * np.cumsum(f_mod * 1.0032) / SAMPLE_RATE
         ph3 = 2.0 * math.pi * np.cumsum(f_mod * 0.9968) / SAMPLE_RATE
@@ -957,126 +963,134 @@ def fx_water_bubble(f0: float, f1: float, dur: float = 0.13, seed: int = 7) -> n
     return drop * 0.72 + splash * 0.30
 
 
-def fx_tet_firecracker(dur: float = 0.55, pops: int = 9, seed: int = 41) -> np.ndarray:
-    """Festive Tet firecracker crackle bursts + celebratory deep final boom."""
+def fx_tet_firecracker(dur: float = 0.52, pops: int = 7, seed: int = 41) -> np.ndarray:
+    """Warm celebratory paper-cracker snaps + soft festive red-drum thump (no harsh static)."""
     n = max(256, int(round(dur * SAMPLE_RATE)))
     out = np.zeros(n, dtype=np.float64)
     rng = np.random.default_rng(seed)
-    step = (dur * 0.78) / max(1, pops)
+    step = (dur * 0.72) / max(1, pops)
     for i in range(pops):
         t_pop = i * step + rng.uniform(-0.008, 0.008)
-        ln = int(round(0.055 * SAMPLE_RATE))
-        pop_n = butter_filter(pink_noise(ln, seed + i * 3), (1200.0, 7800.0), "band", 2) * perc_env(ln, 0.3, 12.0)
-        snap = np.sin(2.0 * math.pi * rng.uniform(420.0, 760.0) * (np.arange(ln) / SAMPLE_RATE)) * perc_env(ln, 0.3, 9.0)
-        mix_at(out, np.tanh((pop_n * 0.88 + snap * 0.35) * 1.4), max(0.0, t_pop), gain=0.62)
-    # Final joyful big red banger thump
-    ln_b = int(round(0.24 * SAMPLE_RATE))
+        ln = int(round(0.045 * SAMPLE_RATE))
+        pop_n = butter_filter(pink_noise(ln, seed + i * 3), (1100.0, 4400.0), "band", 2) * perc_env(ln, 0.3, 8.0)
+        snap = np.sin(2.0 * math.pi * rng.uniform(460.0, 720.0) * (np.arange(ln) / SAMPLE_RATE)) * perc_env(ln, 0.2, 6.5)
+        mix_at(out, np.tanh((pop_n * 0.78 + snap * 0.42) * 1.05), max(0.0, t_pop), gain=0.56)
+    # Warm red-drum celebration thump at end
+    ln_b = int(round(0.22 * SAMPLE_RATE))
     t_b = np.arange(ln_b, dtype=np.float64) / SAMPLE_RATE
-    boom = sweep_sine(t_b, 145.0, 44.0) * perc_env(ln_b, 1.2, 120.0) + butter_filter(pink_noise(ln_b, seed + 99), (600.0, 4200.0), "band", 2) * perc_env(ln_b, 0.6, 48.0) * 0.65
-    mix_at(out, np.tanh(boom * 1.35), max(0.0, dur - 0.24), gain=0.90)
-    return out
+    boom = (
+        sweep_sine(t_b, 128.0, 46.0) * perc_env(ln_b, 1.8, 95.0)
+        + butter_filter(pink_noise(ln_b, seed + 99), (700.0, 3200.0), "band", 2) * perc_env(ln_b, 0.8, 36.0) * 0.36
+    )
+    mix_at(out, np.tanh(boom * 1.08), max(0.0, dur - 0.22), gain=0.78)
+    return butter_filter(out, 5200.0, "low", 2)
 
 
-def drum_lion_cymbal(vel: float = 0.85, seed: int = 43) -> np.ndarray:
-    """Vietnamese Mua Lan brass chum choe clash ('xeng!')."""
-    n = int(round(0.32 * SAMPLE_RATE))
+def drum_lion_cymbal(vel: float = 0.80, seed: int = 43) -> np.ndarray:
+    """Warm opera brass chime / soft gong shimmer (smooth attack, no clipping)."""
+    n = int(round(0.24 * SAMPLE_RATE))
     t = np.arange(n, dtype=np.float64) / SAMPLE_RATE
-    noise = butter_filter(pink_noise(n, seed), (2200.0, 9800.0), "band", 2) * perc_env(n, 0.8, 125.0)
+    noise = butter_filter(pink_noise(n, seed), (1900.0, 5200.0), "band", 2) * perc_env(n, 2.2, 72.0)
     rings = np.zeros(n, dtype=np.float64)
-    for f_ring, g_r in ((2480.0, 0.25), (3310.0, 0.22), (4670.0, 0.18), (6120.0, 0.12)):
-        rings += g_r * np.sin(2.0 * math.pi * f_ring * t) * perc_env(n, 0.8, 95.0)
-    return butter_filter(np.tanh((noise * 0.78 + rings * 0.42) * vel * 1.25), 9800.0, "low", 2)
+    for f_ring, g_r in ((1480.0, 0.28), (2240.0, 0.22), (3180.0, 0.14), (4120.0, 0.07)):
+        rings += g_r * np.sin(2.0 * math.pi * f_ring * t) * perc_env(n, 1.5, 65.0)
+    return butter_filter((noise * 0.56 + rings * 0.48) * vel, 5400.0, "low", 2)
 
 
-def fx_sleigh_bells(dur: float = 0.14, vel: float = 0.80, seed: int = 51) -> np.ndarray:
-    """Sparkling Christmas sleigh / jingle bell shimmer cluster."""
+def fx_sleigh_bells(dur: float = 0.12, vel: float = 0.72, seed: int = 51) -> np.ndarray:
+    """Velvet silver sleigh bells with smooth onset and pleasant warm shimmer."""
     n = max(128, int(round(dur * SAMPLE_RATE)))
     t = np.arange(n, dtype=np.float64) / SAMPLE_RATE
     out = np.zeros(n, dtype=np.float64)
     rng = np.random.default_rng(seed)
-    for bf in (3100.0, 3680.0, 4420.0, 5190.0, 6250.0, 7420.0):
-        f_jit = bf * rng.uniform(0.97, 1.03)
-        out += np.sin(2.0 * math.pi * f_jit * t) * perc_env(n, 0.8, dur * 380.0)
-    shk = butter_filter(pink_noise(n, seed + 2), (4200.0, 9600.0), "band", 2) * perc_env(n, 1.5, dur * 300.0)
-    return (out * 0.22 + shk * 0.42) * vel
+    for bf in (2180.0, 2640.0, 3210.0, 3890.0, 4680.0):
+        f_jit = bf * rng.uniform(0.985, 1.015)
+        out += np.sin(2.0 * math.pi * f_jit * t) * perc_env(n, 3.0, dur * 310.0)
+    shk = butter_filter(pink_noise(n, seed + 2), (2800.0, 5600.0), "band", 2) * perc_env(n, 3.5, dur * 240.0)
+    sig = (out * 0.22 + shk * 0.22) * vel
+    return butter_filter(peaking_eq(sig, 3600.0, 1.3, -2.5), 5800.0, "low", 2)
 
 
-def inst_glockenspiel_noel(freq: float, dur: float, vel: float = 0.82) -> np.ndarray:
-    """Bright sparkling holiday steel glockenspiel chimes."""
+def inst_glockenspiel_noel(freq: float, dur: float, vel: float = 0.80) -> np.ndarray:
+    """Warm holiday music-box celesta / felt glockenspiel (crystalline yet gentle on ears)."""
     n = max(96, int(round(dur * SAMPLE_RATE)))
     t = np.arange(n, dtype=np.float64) / SAMPLE_RATE
     tone = (
-        1.00 * np.sin(2.0 * math.pi * freq * t) * perc_env(n, 0.7, dur * 460.0)
-        + 0.34 * np.sin(2.0 * math.pi * freq * 2.756 * t) * perc_env(n, 0.5, dur * 220.0)
-        + 0.14 * np.sin(2.0 * math.pi * freq * 5.404 * t) * perc_env(n, 0.4, 42.0)
+        1.00 * np.sin(2.0 * math.pi * freq * t) * perc_env(n, 2.0, dur * 440.0)
+        + 0.24 * np.sin(2.0 * math.pi * freq * 2.001 * t) * perc_env(n, 1.8, dur * 240.0)
     )
-    return butter_filter(tone * 0.65 * (0.68 + 0.32 * vel), 9200.0, "low", 2)
+    if freq * 2.756 < 5200.0:
+        tone += 0.11 * np.sin(2.0 * math.pi * freq * 2.756 * t) * perc_env(n, 1.2, min(dur * 130.0, 75.0))
+    mallet = butter_filter(pink_noise(n, 100 + int(freq)), (900.0, 2600.0), "band", 2) * perc_env(n, 0.8, 6.0)
+    sig = (tone * 0.68 + mallet * 0.06) * (0.68 + 0.32 * vel)
+    return butter_filter(peaking_eq(sig, 480.0, 1.4, 2.5), 5200.0, "low", 2)
 
 
-def inst_tubular_bell(freq: float, dur: float, vel: float = 0.80) -> np.ndarray:
+def inst_tubular_bell(freq: float, dur: float, vel: float = 0.78) -> np.ndarray:
     """Warm resonant cathedral tubular holiday church chimes."""
     n = max(128, int(round(dur * SAMPLE_RATE)))
     t = np.arange(n, dtype=np.float64) / SAMPLE_RATE
     out = np.zeros(n, dtype=np.float64)
-    for m, a, ds in ((0.5, 0.42, 0.9), (1.0, 1.0, 1.0), (1.5, 0.38, 0.75), (2.0, 0.48, 0.65), (2.76, 0.22, 0.40)):
+    for m, a, ds in ((0.5, 0.44, 0.92), (1.0, 1.0, 1.0), (1.5, 0.34, 0.72), (2.0, 0.38, 0.58), (2.76, 0.10, 0.32)):
         if freq * m < SAMPLE_RATE * 0.42:
-            out += a * np.sin(2.0 * math.pi * freq * m * t) * perc_env(n, 1.8, dur * 520.0 * ds)
-    return butter_filter(out * 0.54 * (0.65 + 0.35 * vel), 5400.0, "low", 2)
+            out += a * np.sin(2.0 * math.pi * freq * m * t) * perc_env(n, 3.0, dur * 520.0 * ds)
+    sig = out * 0.54 * (0.65 + 0.35 * vel)
+    return butter_filter(peaking_eq(sig, 320.0, 1.4, 2.0), 3800.0, "low", 2)
 
 
-def fx_spooky_theremin(f0: float, f1: float, dur: float = 0.38, vel: float = 0.80) -> np.ndarray:
-    """Ghostly wobbling theremin glide for Halloween mischief."""
+def fx_spooky_theremin(f0: float, f1: float, dur: float = 0.34, vel: float = 0.76) -> np.ndarray:
+    """Silky cartoon-ghost whistle glide for playful Halloween charm."""
     n = max(128, int(round(dur * SAMPLE_RATE)))
     t = np.arange(n, dtype=np.float64) / SAMPLE_RATE
     u = np.linspace(0.0, 1.0, n)
     glide = f0 + (f1 - f0) * 0.5 * (1.0 - np.cos(math.pi * u))
-    vib = 1.0 + 0.032 * np.sin(2.0 * math.pi * 6.5 * t) * np.minimum(1.0, t / 0.07)
+    vib = 1.0 + 0.014 * np.sin(2.0 * math.pi * 5.2 * t) * np.minimum(1.0, t / 0.07)
     ph = 2.0 * math.pi * np.cumsum(glide * vib) / SAMPLE_RATE
-    out = (0.90 * np.sin(ph) + 0.22 * np.sin(2.0 * ph)) * pad_env(n, min(0.04, dur * 0.22), min(0.09, dur * 0.32))
-    return out * vel * 0.72
+    out = (0.92 * np.sin(ph) + 0.14 * np.sin(2.0 * ph) + 0.03 * np.sin(3.0 * ph)) * pad_env(n, min(0.04, dur * 0.22), min(0.09, dur * 0.32))
+    return butter_filter(out * vel * 0.72, 2600.0, "low", 2)
 
 
-def fx_skeleton_rattle(dur: float = 0.20, seed: int = 61) -> np.ndarray:
-    """5 micro-staggered dry wooden skeleton bone clacks."""
+def fx_skeleton_rattle(dur: float = 0.16, seed: int = 61) -> np.ndarray:
+    """Clean 3-tap hollow wooden marimba-bone click."""
     n = max(128, int(round(dur * SAMPLE_RATE)))
     out = np.zeros(n, dtype=np.float64)
     rng = np.random.default_rng(seed)
-    for i in range(5):
-        f_clack = rng.uniform(760.0, 1900.0)
-        ln = int(round(0.042 * SAMPLE_RATE))
+    for i in range(3):
+        f_clack = rng.uniform(580.0, 1280.0)
+        ln = int(round(0.040 * SAMPLE_RATE))
         t_c = np.arange(ln, dtype=np.float64) / SAMPLE_RATE
-        bone = (np.sin(2.0 * math.pi * f_clack * t_c) + 0.5 * np.sin(2.0 * math.pi * f_clack * 1.68 * t_c)) * perc_env(ln, 0.4, 9.0)
-        tap = butter_filter(pink_noise(ln, seed + i), (1300.0, 4800.0), "band", 2) * perc_env(ln, 0.3, 6.0)
-        mix_at(out, (bone * 0.72 + tap * 0.32), i * 0.032 + rng.uniform(-0.004, 0.004), gain=0.72 * (0.92 ** i))
-    return butter_filter(out, 5800.0, "low", 2)
+        bone = (np.sin(2.0 * math.pi * f_clack * t_c) + 0.30 * np.sin(2.0 * math.pi * f_clack * 2.45 * t_c)) * perc_env(ln, 0.7, 11.0)
+        tap = butter_filter(pink_noise(ln, seed + i), (900.0, 2600.0), "band", 2) * perc_env(ln, 0.5, 6.0)
+        mix_at(out, (bone * 0.78 + tap * 0.18), i * 0.038 + rng.uniform(-0.003, 0.003), gain=0.72 * (0.90 ** i))
+    return butter_filter(out, 3600.0, "low", 2)
 
 
-def fx_cauldron_bubble(dur: float = 0.16, seed: int = 71) -> np.ndarray:
-    """Deep resonant double witch-cauldron potion bubble pop."""
+def fx_cauldron_bubble(dur: float = 0.15, seed: int = 71) -> np.ndarray:
+    """Smooth warm witch-cauldron potion bloop."""
     n = max(96, int(round(dur * SAMPLE_RATE)))
     out = np.zeros(n, dtype=np.float64)
-    ln1 = int(round(0.075 * SAMPLE_RATE))
+    ln1 = int(round(0.072 * SAMPLE_RATE))
     t1 = np.arange(ln1, dtype=np.float64) / SAMPLE_RATE
-    b1 = sweep_sine(t1, 175.0, 580.0) * perc_env(ln1, 1.2, 24.0)
-    b2 = sweep_sine(t1, 260.0, 740.0) * perc_env(ln1, 1.2, 26.0)
-    mix_at(out, b1, 0.0, gain=0.72)
-    mix_at(out, b2, 0.055, gain=0.82)
-    mist = butter_filter(pink_noise(n, seed), (450.0, 2200.0), "band", 2) * perc_env(n, 3.0, 45.0)
-    return out + mist * 0.22
+    b1 = sweep_sine(t1, 220.0, 540.0) * perc_env(ln1, 2.0, 22.0)
+    b2 = sweep_sine(t1, 310.0, 720.0) * perc_env(ln1, 2.0, 22.0)
+    mix_at(out, b1, 0.0, gain=0.68)
+    mix_at(out, b2, 0.052, gain=0.78)
+    mist = butter_filter(pink_noise(n, seed), (500.0, 1700.0), "band", 2) * perc_env(n, 3.0, 40.0)
+    return butter_filter(out + mist * 0.09, 2400.0, "low", 2)
 
 
-def fx_owl_hoot(dur: float = 0.48) -> np.ndarray:
-    """Nocturnal haunted forest owl double 'hoo... hoooo!'."""
+def fx_owl_hoot(dur: float = 0.46) -> np.ndarray:
+    """Velvety nocturnal forest owl double 'hoo... hoooo!'."""
     n = max(256, int(round(dur * SAMPLE_RATE)))
     out = np.zeros(n, dtype=np.float64)
-    for t0, ln_s, f0, f1 in ((0.00, 0.13, 460.0, 430.0), (0.18, 0.28, 445.0, 355.0)):
+    for t0, ln_s, f0, f1 in ((0.00, 0.13, 460.0, 430.0), (0.18, 0.26, 445.0, 355.0)):
         ln = int(round(ln_s * SAMPLE_RATE))
         t = np.arange(ln, dtype=np.float64) / SAMPLE_RATE
         f_cur = f0 + (f1 - f0) * (t / max(0.01, ln_s)) ** 1.6
         ph = 2.0 * math.pi * np.cumsum(f_cur) / SAMPLE_RATE
-        hoot = (np.sin(ph) + 0.12 * np.sin(2.0 * ph)) * pad_env(ln, 0.025, ln_s * 0.45)
+        hoot = (np.sin(ph) + 0.08 * np.sin(2.0 * ph)) * pad_env(ln, 0.032, ln_s * 0.45)
         mix_at(out, hoot, t0, gain=0.72)
-    return butter_filter(out, 1600.0, "low", 2)
+    return butter_filter(out, 1500.0, "low", 2)
 
 
 # =============================================================================
@@ -1907,165 +1921,166 @@ PACKS: List[PackProfile] = [
         description="Infectious disco funk bounce: Karplus-Strong slap bass, chicka-wah clavinet strums & party horn punches.",
     ),
 
-    # 15. THEME TET — Tết Sum Vầy (D Major Xuân Pentatonic)
+    # 15. THEME TET — Lunar Fireworks / Tết Sum Vầy (D Major Xuân Pentatonic)
     PackProfile(
         pack_id="theme_tet_xuan",
         title="Tết Sum Vầy",
         key_name="D Major Xuân Pentatonic",
-        menu_bpm=96.0, menu_bars=8, beats_per_bar=4,
-        game_bpm=116.0, game_bars=8, lose_sec=9.5,
-        scale_notes=("D5", "E5", "F#5", "A5", "B5", "D6", "E6", "F#6"),
-        low_scale=("D3", "E3", "F#3", "A3", "B3", "D4"),
+        menu_bpm=92.0, menu_bars=8, beats_per_bar=4,
+        game_bpm=108.0, game_bars=8, lose_sec=9.5,
+        scale_notes=("D4", "E4", "F#4", "A4", "B4", "D5", "E5", "F#5"),
+        low_scale=("D3", "B2", "G2", "A2", "D3", "G2", "E2", "A2"),
         chords_8bar=(
-            ("D3", "A3", "F#4"), ("B2", "F#3", "D4"), ("G2", "D3", "B3"), ("A2", "E3", "A3"),
-            ("D3", "A3", "E4"), ("F#2", "C#3", "A3"), ("G2", "D3", "B3"), ("A2", "E3", "D4"),
+            ("D3", "A3", "F#4"), ("B2", "F#3", "D4"), ("G2", "D3", "B3"), ("A2", "E3", "C#4"),
+            ("D3", "A3", "F#4"), ("G2", "D3", "B3"), ("E3", "B3", "G4"), ("A2", "E3", "A3"),
         ),
         game_chords_8bar=(
-            ("D3", "A3", "D4"), ("B2", "F#3", "B3"), ("G2", "D3", "G3"), ("A2", "E3", "A3"),
-            ("D3", "A3", "D4"), ("G2", "D3", "B3"), ("E2", "B2", "G3"), ("A2", "E3", "A3"),
+            ("D3", "A3", "D4"), ("B2", "F#3", "D4"), ("G2", "D3", "B3"), ("A2", "E3", "A3"),
+            ("D3", "A3", "D4"), ("G2", "D3", "B3"), ("E3", "B3", "G4"), ("A2", "E3", "A3"),
         ),
         menu_motif=_make_standard_8bar_events([
-            [(0.0, "D5", 0.9, 0.84), (1.0, "F#5", 0.8, 0.80), (2.0, "A5", 1.0, 0.88), (3.0, "B5", 0.8, 0.82)],
-            [(0.0, "A5", 1.2, 0.86), (1.5, "F#5", 0.9, 0.78), (2.5, "E5", 1.1, 0.76)],
-            [(0.0, "D5", 0.9, 0.82), (1.0, "E5", 0.8, 0.78), (2.0, "F#5", 1.0, 0.84), (3.0, "A5", 0.9, 0.86)],
-            [(0.0, "E5", 1.4, 0.82), (2.0, "A4", 1.2, 0.74), (3.25, "D5", 0.8, 0.78)],
-            [(0.0, "A5", 0.9, 0.88), (1.0, "B5", 0.8, 0.86), (2.0, "D6", 1.1, 0.92), (3.0, "B5", 0.8, 0.84)],
-            [(0.0, "A5", 1.0, 0.86), (1.5, "F#5", 0.9, 0.80), (3.0, "D5", 1.0, 0.78)],
-            [(0.0, "E5", 0.9, 0.82), (1.0, "F#5", 0.8, 0.84), (2.0, "A5", 1.0, 0.88), (3.0, "F#5", 0.9, 0.82)],
-            [(0.0, "D5", 1.8, 0.88), (2.5, "A4", 0.9, 0.76)],
+            [(0.0, "F#4", 0.75, 0.80), (0.75, "A4", 0.75, 0.78), (1.5, "B4", 1.0, 0.84), (2.5, "A4", 1.0, 0.78)],
+            [(0.0, "F#4", 1.0, 0.80), (1.0, "E4", 0.75, 0.74), (2.0, "D4", 1.5, 0.82)],
+            [(0.0, "E4", 0.75, 0.78), (0.75, "F#4", 0.75, 0.80), (1.5, "A4", 1.0, 0.84), (2.5, "B4", 1.0, 0.82)],
+            [(0.0, "A4", 1.5, 0.82), (2.0, "E4", 1.25, 0.72)],
+            [(0.0, "A4", 0.75, 0.82), (0.75, "B4", 0.75, 0.84), (1.5, "D5", 1.0, 0.88), (2.5, "B4", 0.75, 0.82), (3.25, "A4", 0.75, 0.78)],
+            [(0.0, "B4", 1.0, 0.84), (1.0, "A4", 0.75, 0.78), (2.0, "F#4", 1.4, 0.80)],
+            [(0.0, "E4", 0.75, 0.78), (1.0, "F#4", 0.75, 0.80), (2.0, "A4", 1.0, 0.84), (3.0, "E4", 0.8, 0.76)],
+            [(0.0, "F#4", 1.0, 0.82), (1.0, "E4", 0.8, 0.76), (2.0, "D4", 1.8, 0.86)],
         ]),
         menu_lead=(
-            (0, 1.5, "A5", 1.8, 0.74), (1, 0.0, "B5", 1.4, 0.78), (1, 1.5, "A5", 1.8, 0.74),
-            (3, 0.5, "F#5", 1.5, 0.72), (3, 2.0, "E5", 1.6, 0.70),
-            (5, 0.0, "D6", 1.6, 0.80), (5, 2.0, "A5", 1.6, 0.74),
-            (7, 0.0, "F#5", 1.4, 0.74), (7, 1.5, "D5", 2.0, 0.78),
+            (1, 2.0, "A4", 1.6, 0.68),
+            (3, 1.5, "B4", 1.0, 0.70), (3, 2.5, "A4", 1.3, 0.68),
+            (5, 2.0, "D5", 1.6, 0.72),
+            (7, 1.5, "F#4", 0.9, 0.68), (7, 2.5, "D4", 1.4, 0.72),
         ),
         menu_lead_voice="dan_bau",
         game_melody=_make_standard_8bar_events([
-            [(0.0, "A5", 0.7, 0.88), (0.5, "B5", 0.6, 0.82), (1.0, "D6", 0.8, 0.92), (2.0, "B5", 0.7, 0.84), (2.5, "A5", 0.6, 0.80), (3.0, "F#5", 0.8, 0.84)],
-            [(0.0, "E5", 0.8, 0.82), (1.0, "F#5", 0.7, 0.80), (2.0, "A5", 1.1, 0.88)],
-            [(0.0, "B5", 0.7, 0.86), (0.5, "D6", 0.6, 0.84), (1.0, "E6", 0.8, 0.92), (2.0, "D6", 0.7, 0.86), (3.0, "B5", 0.8, 0.82)],
-            [(0.0, "A5", 1.0, 0.86), (1.5, "F#5", 0.8, 0.80), (2.5, "E5", 0.9, 0.78)],
-            [(0.0, "D5", 0.7, 0.84), (0.5, "E5", 0.6, 0.80), (1.0, "F#5", 0.8, 0.86), (2.0, "A5", 0.8, 0.88), (3.0, "B5", 0.8, 0.86)],
-            [(0.0, "D6", 0.9, 0.92), (1.0, "B5", 0.7, 0.84), (2.0, "A5", 0.9, 0.86), (3.0, "F#5", 0.8, 0.80)],
-            [(0.0, "E5", 0.7, 0.82), (1.0, "F#5", 0.7, 0.84), (2.0, "A5", 0.8, 0.88), (3.0, "B5", 0.8, 0.86)],
-            [(0.0, "A5", 0.8, 0.86), (1.0, "E5", 0.7, 0.80), (2.0, "D5", 1.3, 0.90)],
+            [(0.0, "A4", 0.6, 0.82), (0.5, "A4", 0.5, 0.76), (1.0, "B4", 0.8, 0.84), (2.0, "A4", 0.7, 0.80), (3.0, "F#4", 0.8, 0.78)],
+            [(0.0, "E4", 0.7, 0.78), (1.0, "F#4", 0.7, 0.80), (2.0, "D4", 1.2, 0.82)],
+            [(0.0, "B4", 0.6, 0.84), (0.5, "B4", 0.5, 0.78), (1.0, "D5", 0.8, 0.86), (2.0, "B4", 0.7, 0.80), (3.0, "A4", 0.8, 0.80)],
+            [(0.0, "F#4", 0.8, 0.80), (1.0, "A4", 0.8, 0.82), (2.0, "E4", 1.2, 0.78)],
+            [(0.0, "D4", 0.6, 0.78), (0.5, "E4", 0.5, 0.76), (1.0, "F#4", 0.8, 0.82), (2.0, "A4", 0.8, 0.84), (3.0, "B4", 0.8, 0.84)],
+            [(0.0, "D5", 0.9, 0.86), (1.0, "B4", 0.7, 0.80), (2.0, "A4", 1.2, 0.82)],
+            [(0.0, "E4", 0.7, 0.78), (1.0, "F#4", 0.7, 0.80), (2.0, "A4", 0.8, 0.84), (3.0, "F#4", 0.7, 0.78)],
+            [(0.0, "E4", 0.8, 0.78), (1.0, "F#4", 0.7, 0.80), (2.0, "D4", 1.4, 0.86)],
         ]),
         climax_lead=(
-            (0, 0.0, "D6", 1.4, 0.84), (0, 1.5, "E6", 1.2, 0.86), (0, 3.0, "F#6", 1.1, 0.88),
-            (2, 0.0, "E6", 1.4, 0.86), (2, 1.5, "D6", 1.2, 0.82), (2, 3.0, "B5", 1.0, 0.78),
-            (4, 0.0, "A5", 1.3, 0.82), (4, 1.5, "B5", 1.2, 0.84), (4, 3.0, "D6", 1.2, 0.88),
-            (6, 0.0, "E6", 1.4, 0.88), (6, 1.5, "D6", 1.2, 0.84), (6, 3.0, "A5", 1.2, 0.80),
+            (0, 1.0, "D5", 1.4, 0.74), (1, 1.0, "B4", 1.5, 0.72),
+            (2, 1.0, "E5", 1.4, 0.76), (3, 1.0, "A4", 1.5, 0.70),
+            (4, 1.0, "D5", 1.4, 0.76), (5, 1.0, "E5", 1.5, 0.78),
+            (6, 1.0, "D5", 1.2, 0.74), (7, 0.0, "B4", 1.0, 0.72), (7, 1.5, "D5", 1.6, 0.78),
         ),
-        climax_voice="dan_bau", groove_style="tet_xuan", sfx_family="tet_xuan",
-        base_freq_hz=note_hz("D5"), swing=0.0, humanize_ms=7.0, reverb_wet=0.22, reverb_room=0.70,
-        description="Vietnamese Lunar New Year: Đàn Tranh, singing Đàn Bầu pitch bends, Múa Lân drum, Chũm Chọe & red firecrackers!",
+        climax_voice="dizi", groove_style="tet_xuan", sfx_family="tet_xuan",
+        base_freq_hz=note_hz("D4"), swing=0.0, humanize_ms=7.0, reverb_wet=0.20, reverb_room=0.66,
+        description="Warm Lunar New Year festival: silk Guzheng/Đàn Tranh, singing Đàn Bầu, airy bamboo flute, warm festival drums & crisp paper firecrackers.",
     ),
 
-    # 16. THEME CHRISTMAS — Giáng Sinh An Lành (F Major Festive)
+    # 16. THEME CHRISTMAS — Christmas Jingle / Giáng Sinh An Lành (F Major Cozy Holiday)
     PackProfile(
         pack_id="theme_christmas_noel",
         title="Giáng Sinh An Lành",
         key_name="F Major Festive",
-        menu_bpm=104.0, menu_bars=8, beats_per_bar=4,
-        game_bpm=122.0, game_bars=8, lose_sec=9.5,
-        scale_notes=("F5", "G5", "A5", "Bb5", "C6", "D6", "E6", "F6"),
-        low_scale=("F3", "G3", "A3", "Bb3", "C4", "D4"),
+        menu_bpm=96.0, menu_bars=8, beats_per_bar=4,
+        game_bpm=112.0, game_bars=8, lose_sec=9.5,
+        scale_notes=("F4", "G4", "A4", "Bb4", "C5", "D5", "E5", "F5"),
+        low_scale=("F2", "F2", "F2", "F2", "Bb2", "F2", "G2", "C3"),
         chords_8bar=(
-            ("F3", "A3", "C4", "E4"), ("C3", "G3", "Bb3", "E4"), ("D3", "A3", "C4", "F4"), ("Bb2", "F3", "A3", "D4"),
-            ("F3", "A3", "C4"), ("G2", "D3", "Bb3", "D4"), ("C3", "G3", "C4", "E4"), ("F3", "C4", "F4"),
+            ("F3", "A3", "C4"), ("F3", "A3", "C4"), ("F3", "A3", "C4"), ("F3", "A3", "C4"),
+            ("Bb2", "F3", "D4"), ("F3", "A3", "C4"), ("G2", "D3", "F3", "B3"), ("C3", "G3", "Bb3", "E4"),
         ),
         game_chords_8bar=(
-            ("F3", "A3", "C4"), ("C3", "G3", "Bb3"), ("D3", "A3", "F4"), ("Bb2", "F3", "D4"),
-            ("F3", "C4", "A4"), ("Bb2", "F3", "D4"), ("C3", "G3", "E4"), ("F3", "A3", "C4"),
+            ("F3", "A3", "C4"), ("F3", "A3", "C4"), ("G2", "D3", "Bb3"), ("F3", "A3", "C4"),
+            ("C3", "G3", "Bb3"), ("F3", "A3", "C4"), ("Bb2", "F3", "D4"), ("C3", "G3", "E4"),
         ),
         menu_motif=_make_standard_8bar_events([
-            [(0.0, "A5", 0.9, 0.82), (1.0, "A5", 0.9, 0.80), (2.0, "A5", 1.4, 0.86)],
-            [(0.0, "G5", 0.9, 0.80), (1.0, "A5", 0.9, 0.82), (2.0, "C6", 1.2, 0.88), (3.0, "Bb5", 0.9, 0.80)],
-            [(0.0, "A5", 1.1, 0.84), (1.5, "F5", 0.9, 0.78), (2.5, "G5", 1.1, 0.82)],
-            [(0.0, "D5", 1.2, 0.80), (1.5, "F5", 1.0, 0.82), (3.0, "G5", 1.0, 0.78)],
-            [(0.0, "C6", 1.0, 0.88), (1.0, "D6", 0.9, 0.86), (2.0, "C6", 1.0, 0.84), (3.0, "A5", 0.9, 0.80)],
-            [(0.0, "Bb5", 1.0, 0.84), (1.5, "G5", 1.0, 0.80), (3.0, "D5", 0.9, 0.76)],
-            [(0.0, "E5", 0.9, 0.80), (1.0, "G5", 0.9, 0.82), (2.0, "C6", 1.1, 0.86), (3.0, "E6", 0.9, 0.84)],
-            [(0.0, "F6", 1.6, 0.90), (2.5, "C6", 1.0, 0.78)],
+            [(0.0, "A4", 0.85, 0.80), (1.0, "A4", 0.85, 0.78), (2.0, "A4", 1.65, 0.84)],
+            [(0.0, "A4", 0.85, 0.80), (1.0, "A4", 0.85, 0.78), (2.0, "A4", 1.65, 0.84)],
+            [(0.0, "A4", 0.85, 0.82), (1.0, "C5", 0.85, 0.86), (2.0, "F4", 1.15, 0.80), (3.25, "G4", 0.65, 0.78)],
+            [(0.0, "A4", 2.6, 0.86)],
+            [(0.0, "Bb4", 0.85, 0.84), (1.0, "Bb4", 0.85, 0.82), (2.0, "Bb4", 1.15, 0.84), (3.25, "Bb4", 0.65, 0.80)],
+            [(0.0, "Bb4", 0.85, 0.82), (1.0, "A4", 0.85, 0.80), (2.0, "A4", 0.85, 0.80), (3.0, "A4", 0.85, 0.78)],
+            [(0.0, "A4", 0.85, 0.82), (1.0, "G4", 0.85, 0.80), (2.0, "G4", 0.85, 0.78), (3.0, "A4", 0.85, 0.82)],
+            [(0.0, "G4", 1.7, 0.82), (2.0, "C5", 1.6, 0.86)],
         ]),
         menu_lead=(
-            (0, 2.0, "C5", 2.0, 0.68), (2, 0.0, "D5", 2.2, 0.70),
-            (4, 0.0, "F5", 2.4, 0.74), (6, 0.0, "G5", 2.0, 0.72), (7, 0.0, "F5", 2.2, 0.76),
+            (1, 2.0, "C5", 1.8, 0.60), (3, 1.0, "C5", 2.4, 0.64),
+            (5, 2.0, "C5", 1.8, 0.62), (7, 2.0, "G4", 1.6, 0.64),
         ),
         menu_lead_voice="strings",
         game_melody=_make_standard_8bar_events([
-            [(0.0, "F5", 0.7, 0.84), (0.75, "G5", 0.6, 0.80), (1.5, "A5", 0.8, 0.88), (2.5, "C6", 0.9, 0.90), (3.5, "A5", 0.6, 0.82)],
-            [(0.0, "G5", 0.8, 0.82), (1.0, "E5", 0.7, 0.78), (2.0, "C6", 0.9, 0.86), (3.0, "Bb5", 0.8, 0.82)],
-            [(0.0, "A5", 0.8, 0.86), (1.0, "F5", 0.7, 0.80), (2.0, "D5", 0.8, 0.78), (3.0, "F5", 0.8, 0.82)],
-            [(0.0, "Bb5", 1.0, 0.86), (1.5, "A5", 0.8, 0.82), (2.5, "G5", 1.0, 0.80)],
-            [(0.0, "C6", 0.7, 0.88), (0.75, "D6", 0.6, 0.84), (1.5, "F6", 0.9, 0.92), (2.5, "D6", 0.8, 0.86), (3.5, "C6", 0.6, 0.82)],
-            [(0.0, "Bb5", 0.8, 0.86), (1.0, "G5", 0.7, 0.80), (2.0, "D6", 0.9, 0.88), (3.0, "Bb5", 0.8, 0.82)],
-            [(0.0, "A5", 0.7, 0.84), (1.0, "C6", 0.7, 0.86), (2.0, "E6", 0.9, 0.90), (3.0, "G6", 0.8, 0.90)],
-            [(0.0, "F6", 1.4, 0.92), (2.0, "C6", 1.0, 0.80)],
+            [(0.0, "C5", 1.2, 0.84), (1.5, "Bb4", 0.45, 0.78), (2.0, "A4", 0.85, 0.82), (3.0, "G4", 0.85, 0.78)],
+            [(0.0, "F4", 0.85, 0.80), (1.0, "G4", 0.85, 0.80), (2.0, "A4", 0.85, 0.82), (3.0, "F4", 0.85, 0.78)],
+            [(0.0, "G4", 0.42, 0.78), (0.5, "A4", 0.42, 0.80), (1.0, "Bb4", 0.42, 0.82), (1.5, "G4", 0.42, 0.78), (2.0, "A4", 1.15, 0.84), (3.5, "G4", 0.45, 0.78)],
+            [(0.0, "F4", 0.85, 0.80), (1.0, "E4", 0.85, 0.76), (2.0, "F4", 1.5, 0.84)],
+            [(0.0, "G4", 1.2, 0.82), (1.5, "A4", 0.45, 0.78), (2.0, "Bb4", 0.85, 0.84), (3.0, "G4", 0.85, 0.78)],
+            [(0.0, "A4", 1.2, 0.84), (1.5, "Bb4", 0.45, 0.80), (2.0, "C5", 0.85, 0.86), (3.0, "G4", 0.85, 0.78)],
+            [(0.0, "A4", 0.45, 0.80), (0.5, "Bb4", 0.45, 0.82), (1.0, "C5", 0.85, 0.86), (2.0, "D5", 0.85, 0.88), (3.0, "C5", 0.85, 0.82)],
+            [(0.0, "Bb4", 0.85, 0.82), (1.0, "A4", 0.85, 0.80), (2.0, "G4", 1.3, 0.82)],
         ]),
         climax_lead=(
-            (0, 0.0, "C6", 1.6, 0.82), (0, 2.0, "A5", 1.6, 0.78),
-            (2, 0.0, "D6", 1.6, 0.84), (2, 2.0, "Bb5", 1.6, 0.80),
-            (4, 0.0, "F6", 1.6, 0.86), (4, 2.0, "D6", 1.6, 0.82),
-            (6, 0.0, "E6", 1.6, 0.84), (6, 2.0, "F6", 1.8, 0.88),
+            (0, 0.0, "F5", 1.8, 0.72), (1, 0.0, "C5", 1.8, 0.70),
+            (2, 0.0, "D5", 1.8, 0.74), (3, 0.0, "C5", 1.8, 0.72),
+            (4, 0.0, "E5", 1.8, 0.74), (5, 0.0, "F5", 1.8, 0.76),
+            (6, 0.0, "D5", 1.8, 0.74), (7, 0.0, "E5", 1.8, 0.76),
         ),
         climax_voice="strings", groove_style="christmas_noel", sfx_family="christmas_noel",
-        base_freq_hz=note_hz("F5"), swing=0.05, humanize_ms=7.0, reverb_wet=0.28, reverb_room=0.78,
-        description="Joyful Nordic Christmas: twinkling sleigh bells, Glockenspiel chimes, cathedral tubular bells & festive strings.",
+        base_freq_hz=note_hz("F4"), swing=0.03, humanize_ms=7.0, reverb_wet=0.22, reverb_room=0.70,
+        description="Cozy classic Christmas: warm celesta Jingle Bells & Deck the Halls motifs, felt piano, velvet sleigh bells & cathedral chimes.",
     ),
 
-    # 17. THEME HALLOWEEN — Đêm Hội Ma Quái (D Harmonic / Diminished Minor 4/4 Trick-or-Treat)
+    # 17. THEME HALLOWEEN — Halloween Spooky / Đêm Hội Ma Quái (D Harmonic Minor Whimsical Cartoon)
     PackProfile(
         pack_id="theme_halloween_party",
         title="Đêm Hội Ma Quái",
         key_name="D Harmonic Minor",
-        menu_bpm=100.0, menu_bars=8, beats_per_bar=4,
-        game_bpm=116.0, game_bars=8, lose_sec=9.5,
+        menu_bpm=94.0, menu_bars=8, beats_per_bar=4,
+        game_bpm=108.0, game_bars=8, lose_sec=9.5,
         scale_notes=("D4", "E4", "F4", "G#4", "A4", "Bb4", "C#5", "D5"),
-        low_scale=("D2", "E2", "F2", "G#2", "A2", "C#3"),
+        low_scale=("D2", "A2", "G2", "A2", "D2", "Bb2", "E2", "A2"),
         chords_8bar=(
+            ("D3", "F3", "A3"), ("A2", "E3", "C#4"), ("G2", "D3", "Bb3"), ("A2", "E3", "C#4"),
             ("D3", "F3", "A3"), ("Bb2", "F3", "D4"), ("G2", "D3", "Bb3"), ("A2", "E3", "C#4"),
-            ("D3", "F3", "A3"), ("F3", "A3", "C#4"), ("E3", "G#3", "D4"), ("A2", "E3", "C#4"),
         ),
         game_chords_8bar=(
-            ("D3", "F3", "A3"), ("G2", "D3", "Bb3"), ("E3", "G#3", "B3"), ("A2", "E3", "C#4"),
-            ("D3", "F3", "A3"), ("Bb2", "F3", "D4"), ("G#2", "D3", "F3"), ("A2", "E3", "C#4"),
+            ("D3", "F3", "A3"), ("A2", "E3", "C#4"), ("D3", "F3", "A3"), ("A2", "E3", "C#4"),
+            ("G2", "D3", "Bb3"), ("D3", "F3", "A3"), ("E3", "G3", "Bb3"), ("A2", "E3", "C#4"),
         ),
         menu_motif=_make_standard_8bar_events([
-            [(0.0, "D5", 0.6, 0.84), (1.0, "A4", 0.6, 0.78), (2.0, "Bb4", 0.7, 0.82), (3.0, "A4", 0.7, 0.78)],
-            [(0.0, "F4", 0.7, 0.80), (1.0, "G#4", 0.6, 0.78), (2.0, "A4", 1.1, 0.84)],
-            [(0.0, "D5", 0.6, 0.84), (0.75, "C#5", 0.5, 0.78), (1.5, "D5", 0.7, 0.86), (2.5, "F5", 0.8, 0.86)],
-            [(0.0, "E5", 0.8, 0.82), (1.5, "C#5", 0.7, 0.78), (2.5, "A4", 0.9, 0.76)],
-            [(0.0, "Bb4", 0.7, 0.84), (1.0, "A4", 0.6, 0.80), (2.0, "G#4", 0.7, 0.82), (3.0, "F4", 0.7, 0.78)],
-            [(0.0, "E4", 0.8, 0.80), (1.0, "F4", 0.7, 0.80), (2.0, "G#4", 0.9, 0.84)],
-            [(0.0, "A4", 0.6, 0.84), (1.0, "C#5", 0.7, 0.86), (2.0, "E5", 0.8, 0.88), (3.0, "C#5", 0.7, 0.80)],
-            [(0.0, "D5", 1.4, 0.88), (2.5, "A4", 0.8, 0.76)],
+            [(0.0, "D4", 0.7, 0.80), (1.0, "F4", 0.7, 0.78), (2.0, "A4", 0.8, 0.84), (3.0, "Bb4", 0.7, 0.82)],
+            [(0.0, "A4", 1.2, 0.82), (1.5, "G#4", 0.6, 0.76), (2.25, "A4", 1.1, 0.80)],
+            [(0.0, "Bb4", 0.7, 0.82), (1.0, "A4", 0.7, 0.78), (2.0, "G4", 0.8, 0.80), (3.0, "F4", 0.7, 0.78)],
+            [(0.0, "E4", 1.0, 0.78), (1.0, "G4", 0.8, 0.76), (2.0, "A4", 1.3, 0.82)],
+            [(0.0, "D5", 0.7, 0.84), (0.75, "C#5", 0.5, 0.76), (1.5, "D5", 0.7, 0.84), (2.5, "A4", 0.9, 0.80)],
+            [(0.0, "Bb4", 0.9, 0.84), (1.0, "A4", 0.7, 0.78), (2.0, "F4", 1.3, 0.80)],
+            [(0.0, "G4", 0.7, 0.80), (1.0, "F4", 0.7, 0.78), (2.0, "E4", 0.8, 0.80), (3.0, "C#4", 0.8, 0.76)],
+            [(0.0, "E4", 0.7, 0.78), (1.0, "A4", 0.7, 0.82), (2.0, "D4", 1.6, 0.86)],
         ]),
         menu_lead=(
-            (1, 2.0, "A5", 1.3, 0.70), (1, 3.25, "F5", 1.0, 0.68),
-            (5, 1.5, "C#5", 1.4, 0.72), (5, 3.0, "E5", 1.3, 0.74),
+            (1, 2.25, "E5", 1.2, 0.58),
+            (3, 2.0, "C#5", 1.3, 0.58),
+            (5, 2.0, "D5", 1.4, 0.60),
         ),
         menu_lead_voice="theremin",
         game_melody=_make_standard_8bar_events([
-            [(0.0, "D5", 0.6, 0.86), (0.5, "F5", 0.5, 0.82), (1.0, "E5", 0.6, 0.84), (2.0, "C#5", 0.7, 0.86), (3.0, "A4", 0.7, 0.80)],
-            [(0.0, "Bb4", 0.7, 0.84), (1.0, "G#4", 0.6, 0.80), (2.0, "A4", 0.9, 0.84), (3.0, "D5", 0.7, 0.82)],
-            [(0.0, "F5", 0.7, 0.88), (1.0, "D5", 0.6, 0.82), (2.0, "G#4", 0.7, 0.82), (3.0, "B4", 0.7, 0.82)],
-            [(0.0, "C#5", 0.8, 0.86), (1.0, "E5", 0.7, 0.86), (2.0, "A4", 1.1, 0.84)],
-            [(0.0, "D5", 0.6, 0.88), (0.5, "C#5", 0.5, 0.80), (1.0, "D5", 0.6, 0.88), (2.0, "F5", 0.7, 0.90), (3.0, "G#5", 0.7, 0.88)],
-            [(0.0, "A5", 0.8, 0.92), (1.0, "F5", 0.7, 0.84), (2.0, "D5", 0.8, 0.82), (3.0, "Bb4", 0.7, 0.80)],
-            [(0.0, "G#4", 0.7, 0.84), (1.0, "B4", 0.6, 0.82), (2.0, "D5", 0.7, 0.86), (3.0, "C#5", 0.7, 0.84)],
-            [(0.0, "E5", 0.8, 0.86), (1.0, "C#5", 0.7, 0.82), (2.0, "D5", 1.2, 0.90)],
+            [(0.0, "D4", 0.45, 0.80), (0.5, "E4", 0.45, 0.76), (1.0, "F4", 0.45, 0.82), (1.5, "G4", 0.45, 0.78), (2.0, "A4", 0.45, 0.84), (2.5, "F4", 0.45, 0.78), (3.0, "A4", 0.85, 0.86)],
+            [(0.0, "G#4", 0.45, 0.80), (0.5, "E4", 0.45, 0.76), (1.0, "G#4", 0.80, 0.82), (2.0, "G4", 0.45, 0.78), (2.5, "E4", 0.45, 0.74), (3.0, "G4", 0.80, 0.80)],
+            [(0.0, "D4", 0.45, 0.80), (0.5, "E4", 0.45, 0.76), (1.0, "F4", 0.45, 0.82), (1.5, "G4", 0.45, 0.78), (2.0, "A4", 0.45, 0.84), (2.5, "F4", 0.45, 0.78), (3.0, "A4", 0.85, 0.86)],
+            [(0.0, "D5", 0.5, 0.86), (0.5, "C#5", 0.45, 0.78), (1.0, "A4", 0.85, 0.82), (2.0, "E4", 1.2, 0.78)],
+            [(0.0, "G4", 0.5, 0.82), (0.5, "A4", 0.45, 0.78), (1.0, "Bb4", 0.8, 0.86), (2.0, "A4", 0.7, 0.80), (3.0, "G4", 0.8, 0.78)],
+            [(0.0, "F4", 0.5, 0.82), (0.5, "G4", 0.45, 0.78), (1.0, "A4", 0.85, 0.86), (2.0, "F4", 1.2, 0.80)],
+            [(0.0, "E4", 0.5, 0.80), (0.5, "F4", 0.45, 0.78), (1.0, "G4", 0.7, 0.82), (2.0, "A4", 0.7, 0.84), (3.0, "C#5", 0.8, 0.84)],
+            [(0.0, "A4", 0.7, 0.82), (1.0, "E4", 0.7, 0.76), (2.0, "D4", 1.4, 0.86)],
         ]),
         climax_lead=(
-            (0, 0.0, "D5", 1.5, 0.78), (0, 2.0, "C#5", 1.5, 0.78),
-            (2, 0.0, "Bb4", 1.5, 0.80), (2, 2.0, "A4", 1.5, 0.78),
-            (4, 0.0, "F5", 1.5, 0.82), (4, 2.0, "E5", 1.5, 0.80),
-            (6, 0.0, "G#5", 1.5, 0.84), (6, 2.0, "A5", 1.8, 0.86),
+            (0, 0.0, "D5", 1.6, 0.70), (1, 0.0, "C#5", 1.6, 0.68),
+            (2, 0.0, "D5", 1.6, 0.72), (3, 0.0, "E5", 1.6, 0.72),
+            (4, 0.0, "Bb4", 1.6, 0.70), (5, 0.0, "A4", 1.6, 0.70),
+            (6, 0.0, "G4", 1.6, 0.70), (7, 0.0, "A4", 1.8, 0.74),
         ),
-        climax_voice="theremin", groove_style="halloween_party", sfx_family="halloween_party",
-        base_freq_hz=note_hz("D4"), swing=0.06, humanize_ms=9.0, reverb_wet=0.28, reverb_room=0.78,
-        description="Trick-or-treat Halloween party: rattling skeleton bones, wobbling theremin, bubbling cauldron, owl hoot & gothic organ!",
+        climax_voice="organ", groove_style="halloween_party", sfx_family="halloween_party",
+        base_freq_hz=note_hz("D4"), swing=0.04, humanize_ms=9.0, reverb_wet=0.22, reverb_room=0.70,
+        description="Whimsical cartoon Halloween: warm haunted music-box celesta & marimba, sneaking minor bounce, muted pizzicato, gothic organ & silky ghost whistle.",
     ),
 ]
 
@@ -2076,19 +2091,23 @@ PACKS: List[PackProfile] = [
 
 def chord_voice_for(pk: PackProfile) -> Callable[[float, float, float, int], np.ndarray]:
     g = pk.groove_style
-    if g in ("festival", "epic", "tet_xuan"):
+    if g == "tet_xuan":
+        return lambda f, d, v, sd: ks_string(f, d, brightness=0.62, damping=0.993, pluck_pos=0.30, body_hz=260.0, body_db=4.2, vel=v, seed=sd)
+    if g in ("festival", "epic"):
         return lambda f, d, v, sd: ks_string(f, d, brightness=0.82, damping=0.994, pluck_pos=0.22, body_hz=280.0, body_db=3.5, vel=v, seed=sd)
     if g in ("lofi", "jazz", "hiphop"):
         return lambda f, d, v, sd: inst_rhodes_lush(f, d, vel=v, trem_hz=2.4 if g != "hiphop" else 0.0, seed=sd)
-    if g in ("waltz", "halloween_party"):
+    if g == "halloween_party":
+        return lambda f, d, v, sd: ks_string(f, d, brightness=0.58, damping=0.986, pluck_pos=0.28, body_hz=310.0, body_db=3.2, vel=v, seed=sd)
+    if g == "waltz":
         return lambda f, d, v, sd: ks_string(f, d, brightness=0.88, damping=0.990, pluck_pos=0.17, body_hz=350.0, body_db=2.2, vel=v, seed=sd)
     if g == "aurora":
         return lambda f, d, v, sd: ks_string(f, d, brightness=0.68, damping=0.996, pluck_pos=0.35, body_hz=260.0, body_db=3.0, vel=v, seed=sd)
-    if g == "healing":
+    if g in ("healing", "christmas_noel"):
         return lambda f, d, v, sd: inst_piano_rich(f, d, vel=v * 0.85, felt=True, seed=sd)
     if g == "bossa":
         return lambda f, d, v, sd: ks_string(f, d, brightness=0.62, damping=0.993, pluck_pos=0.33, body_hz=210.0, body_db=4.5, vel=v, seed=sd)
-    if g in ("ballad", "comedy", "christmas_noel"):
+    if g in ("ballad", "comedy"):
         return lambda f, d, v, sd: inst_piano_rich(f, d, vel=v, felt=False, seed=sd)
     if g == "caper":
         return lambda f, d, v, sd: ks_string(f, d, brightness=0.55, damping=0.980, pluck_pos=0.30, body_hz=240.0, body_db=3.5, vel=v, seed=sd)
@@ -2099,12 +2118,18 @@ def chord_voice_for(pk: PackProfile) -> Callable[[float, float, float, int], np.
 
 def motif_voice_for(pk: PackProfile) -> Callable[[float, float, float, int], np.ndarray]:
     g = pk.groove_style
-    if g in ("festival", "tet_xuan"):
+    if g == "tet_xuan":
+        return lambda f, d, v, sd: ks_string(f, d, brightness=0.70, damping=0.994, pluck_pos=0.26, body_hz=300.0, body_db=4.5, vel=v, seed=sd)
+    if g == "festival":
         return lambda f, d, v, sd: ks_string(f, d, brightness=0.88, damping=0.995, pluck_pos=0.20, body_hz=310.0, body_db=4.0, vel=v, seed=sd)
     if g == "christmas_noel":
         return lambda f, d, v, sd: inst_glockenspiel_noel(f, d, vel=v)
     if g == "halloween_party":
-        return lambda f, d, v, sd: inst_marimba_xylo(f, d, vel=v, bright=0.88, seed=sd)
+        return lambda f, d, v, sd: butter_filter(
+            0.62 * inst_marimba_xylo(f, d, vel=v, bright=0.42, seed=sd)
+            + 0.42 * inst_celesta_bell(f, d, vel=v * 0.85, spooky=True),
+            4600.0, "low", 2,
+        )
     if g == "epic":
         return lambda f, d, v, sd: ks_string(f, d, brightness=0.92, damping=0.993, pluck_pos=0.16, body_hz=290.0, body_db=4.2, vel=v, seed=sd)
     if g == "lofi":
@@ -2157,6 +2182,7 @@ def synth_pack_bgm_tracks(pk: PackProfile) -> Dict[str, Tuple[np.ndarray, float,
     results: Dict[str, Tuple[np.ndarray, float, float]] = {}
     chord_v = chord_voice_for(pk)
     motif_v = motif_voice_for(pk)
+    is_festive_3 = pk.groove_style in ("tet_xuan", "christmas_noel", "halloween_party")
     tail_sec = 2.8
 
     def swing_offset(beat_off: float, beat_sec: float) -> float:
@@ -2202,7 +2228,12 @@ def synth_pack_bgm_tracks(pk: PackProfile) -> Dict[str, Tuple[np.ndarray, float,
                 )
 
             # Warm root anchor in menu
-            mix_at_stereo(canvas, bass_voice_for(pk, note_hz(pk.low_scale[b % len(pk.low_scale)]), m_bar * 0.72, vel=0.68, seed=b + 10), tb, gain=0.28 if is_codex else 0.34, pan=0.0)
+            if is_festive_3:
+                f0_m = note_hz(ch[0])
+                m_root_hz = f0_m * 0.5 if f0_m > 145.0 else f0_m
+            else:
+                m_root_hz = note_hz(pk.low_scale[b % len(pk.low_scale)])
+            mix_at_stereo(canvas, bass_voice_for(pk, m_root_hz, m_bar * 0.72, vel=0.68, seed=b + 10), tb, gain=0.28 if is_codex else 0.34, pan=0.0)
 
             # Genre pocket percussion on Menu (skip in Codex so Sanctuary feels calm)
             if not is_codex:
@@ -2241,24 +2272,24 @@ def synth_pack_bgm_tracks(pk: PackProfile) -> Dict[str, Tuple[np.ndarray, float,
                     for cl in (0.0, 1.5, 3.0):
                         mix_at_stereo(canvas, drum_snare("rim", b + int(cl * 2)), tb + cl * m_beat, gain=0.15, pan=0.18)
                 elif g == "tet_xuan":
-                    mix_at_stereo(canvas, drum_kick("taiko"), tb, gain=0.38)
-                    mix_at_stereo(canvas, drum_kick("taiko"), tb + 2.5 * m_beat, gain=0.30)
-                    if b % 2 == 0:
-                        mix_at_stereo(canvas, drum_lion_cymbal(0.70, b + 5), tb + 2.0 * m_beat, gain=0.22, pan=0.25)
+                    mix_at_stereo(canvas, drum_kick("warm"), tb, gain=0.26)
+                    mix_at_stereo(canvas, drum_snare("rim", b), tb + 2.0 * m_beat, gain=0.14, pan=0.16)
+                    if b == 4:
+                        mix_at_stereo(canvas, drum_lion_cymbal(0.45, b + 5), tb, gain=0.11, pan=0.22)
                     if b == 7:
-                        mix_at_stereo(canvas, fx_tet_firecracker(0.45, pops=7, seed=b + 80), tb + 3.0 * m_beat, gain=0.28, pan=-0.20)
+                        mix_at_stereo(canvas, fx_tet_firecracker(0.36, pops=5, seed=b + 80), tb + 3.0 * m_beat, gain=0.14, pan=-0.18)
                 elif g == "christmas_noel":
-                    for sb in range(4):
-                        mix_at_stereo(canvas, fx_sleigh_bells(0.14, 0.75, b * 4 + sb), tb + sb * m_beat, gain=0.22, pan=0.26 if sb % 2 == 0 else -0.26)
+                    for sb in (1, 3):
+                        mix_at_stereo(canvas, fx_sleigh_bells(0.11, 0.58, b * 4 + sb), tb + sb * m_beat, gain=0.11, pan=0.22 if sb == 1 else -0.22)
                     if b in (0, 4):
-                        mix_at_stereo(canvas, inst_tubular_bell(note_hz("F4"), 2.4, 0.78), tb, gain=0.28, pan=-0.22)
+                        mix_at_stereo(canvas, inst_tubular_bell(note_hz("F4"), 2.2, 0.72), tb, gain=0.18, pan=-0.22)
                 elif g == "halloween_party":
-                    mix_at_stereo(canvas, drum_kick("taiko"), tb, gain=0.36)
-                    mix_at_stereo(canvas, drum_kick("taiko"), tb + 2.0 * m_beat, gain=0.28)
+                    mix_at_stereo(canvas, drum_kick("lofi"), tb, gain=0.28)
+                    mix_at_stereo(canvas, drum_snare("rim", b), tb + 2.0 * m_beat, gain=0.14, pan=0.16)
                     if b == 3:
-                        mix_at_stereo(canvas, fx_skeleton_rattle(0.20, b + 9), tb + 3.0 * m_beat, gain=0.26, pan=0.28)
-                    if b in (3, 7):
-                        mix_at_stereo(canvas, fx_owl_hoot(0.45), tb + 2.25 * m_beat, gain=0.26, pan=-0.30 if b == 3 else 0.30)
+                        mix_at_stereo(canvas, fx_skeleton_rattle(0.16, b + 9), tb + 3.0 * m_beat, gain=0.14, pan=0.24)
+                    if b == 7:
+                        mix_at_stereo(canvas, fx_owl_hoot(0.45), tb + 2.5 * m_beat, gain=0.16, pan=0.24)
 
         # Menu melodic motif with micro-timing & velocity humanization
         for b_i, off_b, nm, d_b, vel in pk.menu_motif:
@@ -2276,13 +2307,20 @@ def synth_pack_bgm_tracks(pk: PackProfile) -> Dict[str, Tuple[np.ndarray, float,
                 (b_i * m_bar + swing_offset(off_b, m_beat), d_b * m_beat, nm, vel)
                 for (b_i, off_b, nm, d_b, vel) in pk.menu_lead
             ]
-            render_legato_phrase(canvas, lead_events, pk.menu_lead_voice, gain=0.25, pan=0.18, seed=404)
+            render_legato_phrase(canvas, lead_events, pk.menu_lead_voice, gain=0.20 if is_festive_3 else 0.25, pan=0.18, seed=404)
 
         if kicks and pk.sidechain > 0.01:
             canvas = apply_sidechain_pump(canvas, kicks, depth=pk.sidechain * 0.65, release_sec=0.16)
         canvas = apply_stereo_chorus(canvas, depth_ms=2.2, rate_hz=0.35, mix=0.16 if pk.groove_style != "chiptune" else 0.0)
         canvas = apply_stereo_reverb(canvas, wet=pk.reverb_wet * (1.15 if is_codex else 1.0), room=pk.reverb_room, damp=0.40)
         looped = wrap_seamless_loop_stereo(canvas, m_loop_smp)
+        if is_festive_3:
+            return finalize_bgm_stereo(
+                looped,
+                target_rms_db=-23.0 if is_codex else -19.2,
+                slot_dip_db=0.0 if is_codex else -1.5,
+                lp_hz=6200.0 if is_codex else 7400.0,
+            )
         return finalize_bgm_stereo(looped, target_rms_db=-22.5 if is_codex else -18.5, slot_dip_db=0.0)
 
     results["BGM_MENU_ZEN"] = (render_menu(False), pk.menu_bpm, m_dur)
@@ -2310,7 +2348,11 @@ def synth_pack_bgm_tracks(pk: PackProfile) -> Dict[str, Tuple[np.ndarray, float,
     for b in range(pk.game_bars):
         tb = b * g_bar
         ch = list(pk.game_chords_8bar[b % len(pk.game_chords_8bar)])
-        root_hz = note_hz(pk.low_scale[b % len(pk.low_scale)])
+        if is_festive_3:
+            f0_g = note_hz(ch[0])
+            root_hz = f0_g * 0.5 if f0_g > 145.0 else f0_g
+        else:
+            root_hz = note_hz(pk.low_scale[b % len(pk.low_scale)])
         fifth_hz = root_hz * 1.498
         third_hz = note_hz(ch[1]) * 0.5 if len(ch) > 1 else root_hz * 1.25
 
@@ -2401,30 +2443,27 @@ def synth_pack_bgm_tracks(pk: PackProfile) -> Dict[str, Tuple[np.ndarray, float,
                 mix_at_stereo(flow, drum_hat(False, True, b * 4 + beat), t_b + (0.5 + pk.swing) * g_beat, gain=0.14, pan=-0.20)
             elif g == "tet_xuan":
                 if beat == 0:
-                    mix_at_stereo(flow, drum_kick("taiko"), t_b, gain=0.50)
-                    mix_at_stereo(flow, bass_voice_for(pk, root_hz, g_beat * 0.90, vel=0.84, seed=b), t_b, gain=0.36)
+                    mix_at_stereo(flow, drum_kick("warm"), t_b, gain=0.34)
+                    mix_at_stereo(flow, bass_voice_for(pk, root_hz, g_beat * 0.88, vel=0.82, seed=b), t_b, gain=0.32)
                 elif beat == 2:
-                    mix_at_stereo(flow, drum_kick("taiko"), t_b, gain=0.42)
-                    mix_at_stereo(flow, drum_kick("taiko"), t_b + 0.5 * g_beat, gain=0.34)
-                    mix_at_stereo(flow, bass_voice_for(pk, fifth_hz, g_beat * 0.80, vel=0.80, seed=b + 4), t_b, gain=0.34)
+                    mix_at_stereo(flow, drum_kick("warm"), t_b, gain=0.28)
+                    mix_at_stereo(flow, bass_voice_for(pk, fifth_hz, g_beat * 0.78, vel=0.78, seed=b + 4), t_b, gain=0.30)
                 else:
-                    mix_at_stereo(flow, drum_conga(high=(beat == 1), seed=b * 4 + beat), t_b, gain=0.26, pan=0.20 if beat == 1 else -0.20)
-                    mix_at_stereo(flow, drum_snare("rim", b + beat), t_b + 0.5 * g_beat, gain=0.18, pan=-0.18 if beat == 1 else 0.18)
+                    mix_at_stereo(flow, drum_snare("rim", b * 4 + beat), t_b, gain=0.17, pan=0.18 if beat == 1 else -0.18)
             elif g == "christmas_noel":
                 if beat in (0, 2):
-                    mix_at_stereo(flow, drum_kick("warm"), t_b, gain=0.40)
-                    mix_at_stereo(flow, bass_voice_for(pk, root_hz if beat == 0 else fifth_hz, g_beat * 0.85, vel=0.82, seed=b + beat), t_b, gain=0.36)
+                    mix_at_stereo(flow, drum_kick("warm"), t_b, gain=0.30)
+                    mix_at_stereo(flow, bass_voice_for(pk, root_hz if beat == 0 else fifth_hz, g_beat * 0.85, vel=0.80, seed=b + beat), t_b, gain=0.34)
                 else:
-                    mix_at_stereo(flow, drum_snare("rim", b * 4 + beat), t_b, gain=0.22, pan=0.18 if beat == 1 else -0.18)
-                mix_at_stereo(flow, fx_sleigh_bells(0.11, 0.78, b * 8 + beat), t_b, gain=0.22, pan=0.24 if beat % 2 == 0 else -0.24)
-                mix_at_stereo(flow, fx_sleigh_bells(0.09, 0.62, 50 + b * 8 + beat), t_b + (0.5 + pk.swing) * g_beat, gain=0.16, pan=-0.24 if beat % 2 == 0 else 0.24)
+                    mix_at_stereo(flow, drum_snare("brush", b * 4 + beat), t_b, gain=0.15, pan=0.16 if beat == 1 else -0.16)
+                    mix_at_stereo(flow, fx_sleigh_bells(0.10, 0.55, b * 8 + beat), t_b, gain=0.10, pan=0.22 if beat == 1 else -0.22)
             elif g == "halloween_party":
                 if beat in (0, 2):
-                    mix_at_stereo(flow, drum_kick("taiko"), t_b, gain=0.46)
-                    mix_at_stereo(flow, bass_voice_for(pk, root_hz if beat == 0 else fifth_hz, g_beat * 0.82, vel=0.84, seed=b + beat), t_b, gain=0.40)
+                    mix_at_stereo(flow, drum_kick("lofi"), t_b, gain=0.34 if beat == 0 else 0.28)
+                    mix_at_stereo(flow, bass_voice_for(pk, root_hz if beat == 0 else fifth_hz, g_beat * 0.80, vel=0.82, seed=b + beat), t_b, gain=0.38)
                 else:
-                    mix_at_stereo(flow, fx_skeleton_rattle(0.11, b * 4 + beat), t_b, gain=0.24, pan=0.26 if beat == 1 else -0.26)
-                mix_at_stereo(flow, drum_hat(False, True, 90 + b * 4 + beat), t_b + (0.5 + pk.swing) * g_beat, gain=0.13, pan=0.18)
+                    mix_at_stereo(flow, drum_snare("rim", b * 4 + beat), t_b, gain=0.18, pan=0.20 if beat == 1 else -0.20)
+                mix_at_stereo(flow, drum_hat(False, True, 90 + b * 4 + beat), t_b + (0.5 + pk.swing) * g_beat, gain=0.09, pan=0.16)
             else:
                 if beat in (0, 2) and pk.beats_per_bar == 4:
                     mix_at_stereo(flow, drum_kick("warm"), t_b, gain=0.36 if g != "healing" else 0.24)
@@ -2438,17 +2477,17 @@ def synth_pack_bgm_tracks(pk: PackProfile) -> Dict[str, Tuple[np.ndarray, float,
         elif g == "comedy" and b in (3, 7):
             mix_at_stereo(flow, fx_rubber_boing(245.0, 0.22), tb + 3.5 * g_beat, gain=0.14, pan=-0.26)
         elif g == "tet_xuan":
-            if b % 2 == 1:
-                mix_at_stereo(flow, drum_lion_cymbal(0.65, 410 + b), tb, gain=0.12, pan=0.26)
-            if b == 7:
-                mix_at_stereo(flow, fx_tet_firecracker(0.42, pops=6, seed=420 + b), tb + 3.0 * g_beat, gain=0.14, pan=-0.22)
+            if b in (3, 7):
+                mix_at_stereo(flow, drum_conga(high=(b == 3), seed=405 + b), tb + 3.5 * g_beat, gain=0.14, pan=0.22)
+            if b == 4:
+                mix_at_stereo(flow, drum_lion_cymbal(0.42, 410 + b), tb, gain=0.09, pan=0.24)
         elif g == "christmas_noel" and b in (0, 4):
-            mix_at_stereo(flow, inst_tubular_bell(note_hz("F4" if b == 0 else "C5"), 1.8, 0.78), tb, gain=0.15, pan=-0.24 if b == 0 else 0.24)
+            mix_at_stereo(flow, inst_tubular_bell(note_hz("F4" if b == 0 else "C4"), 1.8, 0.72), tb, gain=0.11, pan=-0.22 if b == 0 else 0.22)
         elif g == "halloween_party":
             if b == 3:
-                mix_at_stereo(flow, fx_cauldron_bubble(0.18, 430 + b), tb + 3.0 * g_beat, gain=0.15, pan=-0.24)
+                mix_at_stereo(flow, fx_cauldron_bubble(0.15, 430 + b), tb + 3.0 * g_beat, gain=0.12, pan=-0.22)
             elif b == 7:
-                mix_at_stereo(flow, fx_owl_hoot(0.42), tb + 2.5 * g_beat, gain=0.14, pan=0.26)
+                mix_at_stereo(flow, fx_skeleton_rattle(0.14, 440 + b), tb + 3.25 * g_beat, gain=0.13, pan=0.24)
 
     # Hand-composed Game Flow melody with micro-timing & velocity humanization
     for b_i, off_b, nm, d_b, vel in pk.game_melody:
@@ -2463,7 +2502,12 @@ def synth_pack_bgm_tracks(pk: PackProfile) -> Dict[str, Tuple[np.ndarray, float,
     flow = apply_stereo_chorus(flow, depth_ms=2.0, rate_hz=0.45, mix=0.14 if g != "chiptune" else 0.0)
     flow = apply_stereo_reverb(flow, wet=pk.reverb_wet * 0.85, room=pk.reverb_room * 0.92, damp=0.42)
     results["BGM_GAME_FLOW"] = (
-        finalize_bgm_stereo(wrap_seamless_loop_stereo(flow, g_loop_smp), target_rms_db=-19.8, slot_dip_db=-4.5),
+        finalize_bgm_stereo(
+            wrap_seamless_loop_stereo(flow, g_loop_smp),
+            target_rms_db=-20.8 if is_festive_3 else -19.8,
+            slot_dip_db=-5.5 if is_festive_3 else -4.5,
+            lp_hz=6800.0 if is_festive_3 else None,
+        ),
         pk.game_bpm,
         g_dur,
     )
@@ -2474,24 +2518,27 @@ def synth_pack_bgm_tracks(pk: PackProfile) -> Dict[str, Tuple[np.ndarray, float,
         tb = b * g_bar
         for sub in range(pk.beats_per_bar * 2):
             ts = tb + swing_offset(sub * 0.5, g_beat)
-            mix_at_stereo(climax, drum_hat(False, g == "lofi", 400 + b * 8 + sub), ts, gain=0.16 if sub % 2 == 0 else 0.09, pan=0.24 if sub % 2 == 0 else -0.24)
+            hat_gain = (0.10 if sub % 2 == 0 else 0.05) if is_festive_3 else (0.16 if sub % 2 == 0 else 0.09)
+            mix_at_stereo(climax, drum_hat(False, is_festive_3 or g == "lofi", 400 + b * 8 + sub), ts, gain=hat_gain, pan=0.24 if sub % 2 == 0 else -0.24)
         if g == "hiphop" and b in (3, 7):
             mix_at_stereo(climax, fx_vinyl_scratch(0.18, up=False, seed=570 + b), tb + 3.25 * g_beat, gain=0.15, pan=-0.28)
-        elif g == "tet_xuan" and b in (0, 4):
-            mix_at_stereo(climax, drum_lion_cymbal(0.75, 590 + b), tb, gain=0.14, pan=-0.26)
-        elif g == "christmas_noel":
-            for sb in range(4):
-                mix_at_stereo(climax, fx_sleigh_bells(0.09, 0.80, 600 + b * 4 + sb), tb + sb * g_beat, gain=0.11, pan=0.28 if sb % 2 == 0 else -0.28)
-        elif g == "halloween_party" and b in (3, 7):
-            mix_at_stereo(climax, fx_spooky_theremin(440.0, 740.0, 0.34, 0.75), tb + 3.0 * g_beat, gain=0.14, pan=-0.28)
+        elif g == "tet_xuan" and b == 0:
+            mix_at_stereo(climax, drum_lion_cymbal(0.45, 590 + b), tb, gain=0.08, pan=-0.24)
+        elif g == "halloween_party" and b == 7:
+            mix_at_stereo(climax, fx_spooky_theremin(440.0, 587.3, 0.32, 0.65), tb + 3.0 * g_beat, gain=0.10, pan=-0.24)
     climax_events = [
         (b_i * g_bar + swing_offset(off_b, g_beat), d_b * g_beat, nm, vel)
         for (b_i, off_b, nm, d_b, vel) in pk.climax_lead
     ]
-    render_legato_phrase(climax, climax_events, pk.climax_voice, gain=0.30, pan=0.15, seed=606)
+    render_legato_phrase(climax, climax_events, pk.climax_voice, gain=0.24 if is_festive_3 else 0.30, pan=0.15, seed=606)
     climax = apply_stereo_reverb(climax, wet=pk.reverb_wet * 0.85, room=0.70, damp=0.42)
     results["BGM_STEM_CLIMAX"] = (
-        finalize_bgm_stereo(wrap_seamless_loop_stereo(climax, g_loop_smp), target_rms_db=-20.5, slot_dip_db=-3.5),
+        finalize_bgm_stereo(
+            wrap_seamless_loop_stereo(climax, g_loop_smp),
+            target_rms_db=-21.8 if is_festive_3 else -20.5,
+            slot_dip_db=-4.5 if is_festive_3 else -3.5,
+            lp_hz=6400.0 if is_festive_3 else None,
+        ),
         pk.game_bpm,
         g_dur,
     )
@@ -2532,7 +2579,11 @@ def synth_pack_bgm_tracks(pk: PackProfile) -> Dict[str, Tuple[np.ndarray, float,
             mix_at_stereo(win, motif_v(note_hz(nm), g_beat * 1.1, 0.80, 900 + b * 4 + s), tb + s * g_beat, gain=0.30, pan=0.22 * math.sin(s))
     win = apply_stereo_reverb(win, wet=pk.reverb_wet * 1.15, room=0.76, damp=0.38)
     results["BGM_RESULT_WIN_LOOP"] = (
-        finalize_bgm_stereo(wrap_seamless_loop_stereo(win, win_loop_smp), target_rms_db=-19.2),
+        finalize_bgm_stereo(
+            wrap_seamless_loop_stereo(win, win_loop_smp),
+            target_rms_db=-19.6 if is_festive_3 else -19.2,
+            lp_hz=7200.0 if is_festive_3 else None,
+        ),
         pk.game_bpm,
         win_dur,
     )
@@ -2738,38 +2789,164 @@ def synth_pack_sfx_matrix(pk: PackProfile) -> Dict[str, np.ndarray]:
         sfx["SFX_COMBO_FEVER_IGNITE"] = finalize_sfx_mono(mix_two(make_arp([0, 2, 3, 5], 40.0, 0.36, True), inst_slap_bass_ks(f_low, 0.24, 0.88, True, 333), 0.86, 0.50))
 
     elif fam == "tet_xuan":
-        sfx["UI_BTN_TAP"] = finalize_sfx_mono(mix_two(play_n(2, 0.085, 0.86, 340), drum_conga(True, 340), 0.74, 0.34), 0.74)
-        sfx["SFX_CORE_FISH_TAP"] = finalize_sfx_mono(mix_two(drum_kick("taiko")[: int(0.11 * SAMPLE_RATE)], play_n(1, 0.115, 0.88, 341), 0.38, 0.82))
-        sfx["SFX_CORE_DRAGON_ASCEND"] = finalize_sfx_mono(mix_two(make_arp([0, 2, 3, 5], 38.0, 0.22, True), drum_lion_cymbal(0.32, 342), 0.88, 0.22))
-        sfx["SFX_COMBO_FEVER_IGNITE"] = finalize_sfx_mono(mix_two(fx_tet_firecracker(0.45, pops=7, seed=343), drum_lion_cymbal(0.70, 343), 0.78, 0.46))
-        sfx["SFX_RESULT_WIN_FANFARE"] = finalize_sfx_mono(mix_two(make_arp([0, 2, 3, 5, 7], 70.0, 0.44, True), mix_two(fx_tet_firecracker(0.50, pops=8, seed=344), drum_lion_cymbal(0.75, 344), 0.68, 0.44), 0.84, 0.52))
-        sfx["SFX_META_COIN_FLY_LAND"] = finalize_sfx_mono(inst_glockenspiel_noel(sc_hz[5], 0.11, 0.86), 0.78)
+        def fin_tet(sig: np.ndarray, peak: float = 0.74, hp: float = 100.0, lp: float = 5200.0, dip: float = -3.0) -> np.ndarray:
+            return finalize_sfx_mono(sig, target_peak=peak, hp_hz=hp, presence_dip_db=dip, lp_hz=lp, lp_order=2, soft_drive=1.03)
+
+        def clean_arp_tet(indices: List[int], step_ms: float, note_dur_s: float, lead_tail: bool = False, wet: float = 0.05) -> np.ndarray:
+            dur = (len(indices) - 1) * step_ms * 0.001 + note_dur_s + 0.06
+            buf = np.zeros(int(round(dur * SAMPLE_RATE)), dtype=np.float64)
+            for k, idx in enumerate(indices):
+                clip = play_n(idx, note_dur_s, vel=0.78 + 0.03 * k, seed=100 + k)
+                mix_at(buf, clip, k * step_ms * 0.001, gain=0.58)
+            if lead_tail:
+                mix_at(buf, cv(sc_hz[indices[-1] % len(sc_hz)], note_dur_s * 1.15, 0.80, 202), (len(indices) - 1) * step_ms * 0.001, gain=0.34)
+            return apply_mono_reverb(buf, wet=wet, room=0.44)
+
+        sfx["UI_BTN_TAP"] = fin_tet(mix_two(play_n(2, 0.080, 0.82, 340), drum_snare("rim", 340), 0.80, 0.16), peak=0.68, lp=4900.0)
+        sfx["SFX_CORE_FISH_TAP"] = fin_tet(mix_two(play_n(1, 0.100, 0.84, 341), drum_snare("rim", 341), 0.86, 0.14), peak=0.74, lp=4900.0)
+        for v in (1, 2, 3):
+            sfx[f"SFX_CORE_POND_SPLASH_{v}"] = fin_tet(unpitched_water_splash(v), peak=0.72, hp=120.0, lp=4600.0)
+        sfx["SFX_CORE_POND_SPLASH"] = sfx["SFX_CORE_POND_SPLASH_1"]
+        sfx["SFX_CORE_FISH_TO_GATE"] = fin_tet(mix_two(play_n(3, 0.135, 0.84, 342), fx_water_bubble(520.0, 1080.0, 0.095, 342), 0.82, 0.20), peak=0.74, lp=4900.0)
+        sfx["SFX_CORE_DRAGON_ASCEND"] = fin_tet(clean_arp_tet([0, 2, 3, 5], 34.0, 0.19, True, wet=0.06), peak=0.76, lp=5200.0)
+        sfx["SFX_CORE_TASK_COMPLETE"] = fin_tet(clean_arp_tet([2, 3, 5], 48.0, 0.21, True, wet=0.06), peak=0.76, lp=5200.0)
+        sfx["SFX_MECH_SCHOOL_CHAIN"] = fin_tet(play_n(2, 0.115, 0.82, 55), peak=0.72, lp=5000.0)
+        for tier in range(1, 7):
+            sfx[f"SFX_COMBO_ASCEND_CHAIN_X{tier}"] = fin_tet(
+                mix_two(play_n(min(tier - 1, 5), 0.175, 0.84, 65 + tier), drum_snare("rim", 70 + tier), 0.95, 0.05),
+                peak=0.75, lp=5000.0,
+            )
+        sfx["SFX_COMBO_ASCEND_CHAIN"] = fin_tet(
+            mix_two(play_n(0, 0.175, 0.84, 77), drum_snare("rim", 77), 0.95, 0.05),
+            peak=0.75, lp=5000.0,
+        )
+        sfx["SFX_CORE_LEVEL_START"] = fin_tet(
+            mix_two(clean_arp_tet([0, 2, 3, 5], 60.0, 0.28, True, wet=0.08), mix_two(drum_kick("warm"), drum_lion_cymbal(0.45, 345), 0.26, 0.18), 0.86, 0.42),
+            peak=0.80, lp=5600.0,
+        )
+        sfx["SFX_COMBO_FEVER_IGNITE"] = fin_tet(
+            mix_two(clean_arp_tet([0, 2, 3, 5], 38.0, 0.30, True, wet=0.08), mix_two(fx_tet_firecracker(0.42, pops=6, seed=343), drum_lion_cymbal(0.55, 343), 0.48, 0.24), 0.84, 0.56),
+            peak=0.80, lp=5600.0,
+        )
+        sfx["SFX_RESULT_WIN_FANFARE"] = fin_tet(
+            mix_two(clean_arp_tet([0, 2, 3, 5, 7], 66.0, 0.40, True, wet=0.10), mix_two(fx_tet_firecracker(0.48, pops=7, seed=344), drum_lion_cymbal(0.60, 344), 0.46, 0.26), 0.84, 0.56),
+            peak=0.82, lp=5800.0,
+        )
+        sfx["SFX_RESULT_LOSE_SIGH"] = fin_tet(clean_arp_tet([4, 2, 1, 0], 96.0, 0.28, True, wet=0.10), peak=0.72, lp=4600.0)
+        sfx["SFX_META_COIN_FLY_LAND"] = fin_tet(inst_glockenspiel_noel(sc_hz[5], 0.095, 0.78), peak=0.70, lp=5000.0)
 
     elif fam == "christmas_noel":
-        sfx["UI_BTN_TAP"] = finalize_sfx_mono(mix_two(inst_glockenspiel_noel(sc_hz[5], 0.085, 0.86), fx_sleigh_bells(0.075, 0.55, 350), 0.76, 0.32), 0.74)
-        sfx["UI_TAB_SWITCH"] = finalize_sfx_mono(mix_two(inst_glockenspiel_noel(sc_hz[3], 0.095, 0.82), fx_sleigh_bells(0.09, 0.52, 351), 0.72, 0.36), 0.72)
-        sfx["SFX_CORE_FISH_TAP"] = finalize_sfx_mono(mix_two(inst_glockenspiel_noel(sc_hz[1], 0.11, 0.88), fx_sleigh_bells(0.075, 0.45, 352), 0.82, 0.26))
+        def fin_noel(sig: np.ndarray, peak: float = 0.74, hp: float = 100.0, lp: float = 5200.0, dip: float = -3.0) -> np.ndarray:
+            return finalize_sfx_mono(sig, target_peak=peak, hp_hz=hp, presence_dip_db=dip, lp_hz=lp, lp_order=2, soft_drive=1.03)
+
+        def clean_arp_noel(indices: List[int], step_ms: float, note_dur_s: float, lead_tail: bool = False, wet: float = 0.05) -> np.ndarray:
+            dur = (len(indices) - 1) * step_ms * 0.001 + note_dur_s + 0.06
+            buf = np.zeros(int(round(dur * SAMPLE_RATE)), dtype=np.float64)
+            for k, idx in enumerate(indices):
+                clip = play_n(idx, note_dur_s, vel=0.78 + 0.03 * k, seed=100 + k)
+                mix_at(buf, clip, k * step_ms * 0.001, gain=0.58)
+            if lead_tail:
+                mix_at(buf, cv(sc_hz[indices[-1] % len(sc_hz)], note_dur_s * 1.15, 0.80, 202), (len(indices) - 1) * step_ms * 0.001, gain=0.34)
+            return apply_mono_reverb(buf, wet=wet, room=0.44)
+
+        sfx["UI_BTN_TAP"] = fin_noel(mix_two(inst_glockenspiel_noel(sc_hz[4], 0.080, 0.80), drum_snare("rim", 350), 0.82, 0.14), peak=0.68, lp=4900.0)
+        sfx["UI_TAB_SWITCH"] = fin_noel(mix_two(inst_glockenspiel_noel(sc_hz[3], 0.090, 0.78), fx_sleigh_bells(0.08, 0.35, 351), 0.84, 0.14), peak=0.68, lp=5000.0)
+        sfx["SFX_CORE_FISH_TAP"] = fin_noel(mix_two(inst_glockenspiel_noel(sc_hz[1], 0.100, 0.82), drum_snare("rim", 352), 0.86, 0.12), peak=0.74, lp=4900.0)
         for v in (1, 2, 3):
-            sfx[f"SFX_CORE_POND_SPLASH_{v}"] = finalize_sfx_mono(mix_two(unpitched_water_splash(v), fx_sleigh_bells(0.09, 0.45, 353 + v), 0.86, 0.16), 0.78, hp_hz=120.0)
+            sfx[f"SFX_CORE_POND_SPLASH_{v}"] = fin_noel(
+                mix_two(unpitched_water_splash(v), inst_glockenspiel_noel(sc_hz[3 + (v % 3)], 0.085, 0.55), 0.88, 0.10),
+                peak=0.72, hp=120.0, lp=4800.0,
+            )
         sfx["SFX_CORE_POND_SPLASH"] = sfx["SFX_CORE_POND_SPLASH_1"]
-        sfx["SFX_CORE_DRAGON_ASCEND"] = finalize_sfx_mono(mix_two(make_arp([0, 2, 3, 5], 38.0, 0.22, True), mix_two(inst_tubular_bell(sc_hz[0], 0.34, 0.82), fx_sleigh_bells(0.16, 0.65, 356), 0.60, 0.38), 0.88, 0.32))
-        sfx["SFX_COMBO_FEVER_IGNITE"] = finalize_sfx_mono(mix_two(make_arp([0, 2, 3, 5], 42.0, 0.38, True), fx_sleigh_bells(0.24, 0.78, 357), 0.86, 0.48))
-        sfx["SFX_RESULT_WIN_FANFARE"] = finalize_sfx_mono(mix_two(make_arp([0, 2, 3, 5, 7], 74.0, 0.46, True), mix_two(inst_tubular_bell(sc_hz[0], 0.75, 0.84), fx_sleigh_bells(0.28, 0.78, 358), 0.70, 0.44), 0.86, 0.52))
-        sfx["SFX_RESULT_LOSE_SIGH"] = finalize_sfx_mono(mix_two(inst_tubular_bell(note_hz("D4"), 0.64, 0.76), inst_piano_rich(note_hz("F4"), 0.50, 0.66, felt=True, seed=359), 0.65, 0.55), 0.78)
+        sfx["SFX_CORE_FISH_TO_GATE"] = fin_noel(mix_two(play_n(3, 0.135, 0.84, 353), fx_water_bubble(520.0, 1080.0, 0.095, 353), 0.82, 0.20), peak=0.74, lp=5000.0)
+        sfx["SFX_CORE_DRAGON_ASCEND"] = fin_noel(
+            mix_two(clean_arp_noel([0, 2, 3, 5], 34.0, 0.19, True, wet=0.06), inst_tubular_bell(sc_hz[0], 0.26, 0.65), 0.88, 0.20),
+            peak=0.76, lp=5200.0,
+        )
+        sfx["SFX_CORE_TASK_COMPLETE"] = fin_noel(clean_arp_noel([2, 3, 5], 48.0, 0.21, True, wet=0.06), peak=0.76, lp=5200.0)
+        sfx["SFX_MECH_SCHOOL_CHAIN"] = fin_noel(play_n(2, 0.115, 0.82, 55), peak=0.72, lp=5000.0)
+        for tier in range(1, 7):
+            sfx[f"SFX_COMBO_ASCEND_CHAIN_X{tier}"] = fin_noel(
+                mix_two(play_n(min(tier - 1, 5), 0.175, 0.84, 65 + tier), drum_snare("rim", 70 + tier), 0.95, 0.05),
+                peak=0.75, lp=5200.0,
+            )
+        sfx["SFX_COMBO_ASCEND_CHAIN"] = fin_noel(
+            mix_two(play_n(0, 0.175, 0.84, 77), drum_snare("rim", 77), 0.95, 0.05),
+            peak=0.75, lp=5200.0,
+        )
+        sfx["SFX_CORE_LEVEL_START"] = fin_noel(
+            mix_two(clean_arp_noel([2, 2, 3], 76.0, 0.24, True, wet=0.08), mix_two(inst_tubular_bell(sc_hz[0], 0.42, 0.72), fx_sleigh_bells(0.16, 0.55, 355), 0.24, 0.24), 0.86, 0.46),
+            peak=0.80, lp=5600.0,
+        )
+        sfx["SFX_COMBO_FEVER_IGNITE"] = fin_noel(
+            mix_two(clean_arp_noel([0, 2, 3, 5], 40.0, 0.34, True, wet=0.08), fx_sleigh_bells(0.20, 0.65, 357), 0.86, 0.36),
+            peak=0.80, lp=5600.0,
+        )
+        sfx["SFX_RESULT_WIN_FANFARE"] = fin_noel(
+            mix_two(clean_arp_noel([0, 2, 3, 5, 7], 70.0, 0.42, True, wet=0.10), mix_two(inst_tubular_bell(sc_hz[0], 0.72, 0.78), fx_sleigh_bells(0.24, 0.68, 358), 0.34, 0.30), 0.86, 0.50),
+            peak=0.82, lp=5800.0,
+        )
+        sfx["SFX_RESULT_LOSE_SIGH"] = fin_noel(
+            mix_two(inst_tubular_bell(note_hz("D4"), 0.58, 0.70), inst_piano_rich(note_hz("F4"), 0.48, 0.64, felt=True, seed=359), 0.62, 0.55),
+            peak=0.72, lp=4400.0,
+        )
+        sfx["SFX_META_COIN_FLY_LAND"] = fin_noel(inst_glockenspiel_noel(sc_hz[4], 0.095, 0.78), peak=0.70, lp=5000.0)
 
     elif fam == "halloween_party":
-        sfx["UI_BTN_TAP"] = finalize_sfx_mono(mix_two(play_n(2, 0.08, 0.84, 360), fx_skeleton_rattle(0.075, 360), 0.72, 0.44), 0.74)
-        sfx["UI_TAB_LOCKED"] = finalize_sfx_mono(fx_skeleton_rattle(0.16, 361), 0.78)
-        sfx["SFX_CORE_FISH_TAP"] = finalize_sfx_mono(mix_two(fx_cauldron_bubble(0.11, 362), play_n(1, 0.11, 0.86, 362), 0.48, 0.74))
+        def fin_spooky(sig: np.ndarray, peak: float = 0.74, hp: float = 100.0, lp: float = 4800.0, dip: float = -3.0) -> np.ndarray:
+            return finalize_sfx_mono(sig, target_peak=peak, hp_hz=hp, presence_dip_db=dip, lp_hz=lp, lp_order=2, soft_drive=1.03)
+
+        def clean_arp_spooky(indices: List[int], step_ms: float, note_dur_s: float, lead_tail: bool = False, wet: float = 0.05) -> np.ndarray:
+            dur = (len(indices) - 1) * step_ms * 0.001 + note_dur_s + 0.06
+            buf = np.zeros(int(round(dur * SAMPLE_RATE)), dtype=np.float64)
+            for k, idx in enumerate(indices):
+                clip = play_n(idx, note_dur_s, vel=0.78 + 0.03 * k, seed=100 + k)
+                mix_at(buf, clip, k * step_ms * 0.001, gain=0.58)
+            if lead_tail:
+                mix_at(buf, cv(sc_hz[indices[-1] % len(sc_hz)], note_dur_s * 1.15, 0.80, 202), (len(indices) - 1) * step_ms * 0.001, gain=0.34)
+            return apply_mono_reverb(buf, wet=wet, room=0.44)
+
+        sfx["UI_BTN_TAP"] = fin_spooky(mix_two(play_n(2, 0.080, 0.80, 360), drum_snare("rim", 360), 0.80, 0.16), peak=0.68, lp=4600.0)
+        sfx["UI_TAB_LOCKED"] = fin_spooky(fx_skeleton_rattle(0.14, 361), peak=0.74, lp=3800.0)
+        sfx["SFX_CORE_FISH_TAP"] = fin_spooky(mix_two(play_n(1, 0.100, 0.84, 362), drum_snare("rim", 362), 0.86, 0.14), peak=0.74, lp=4600.0)
         for v in (1, 2, 3):
-            sfx[f"SFX_CORE_POND_SPLASH_{v}"] = finalize_sfx_mono(unpitched_water_splash(v), 0.78, hp_hz=120.0)
+            sfx[f"SFX_CORE_POND_SPLASH_{v}"] = fin_spooky(unpitched_water_splash(v), peak=0.72, hp=120.0, lp=4600.0)
         sfx["SFX_CORE_POND_SPLASH"] = sfx["SFX_CORE_POND_SPLASH_1"]
-        sfx["SFX_CORE_POND_REVERSE"] = finalize_sfx_mono(fx_spooky_theremin(sc_hz[5], sc_hz[0] * 0.5, 0.25, 0.82))
-        sfx["SFX_MECH_LANE_LOCKED"] = finalize_sfx_mono(mix_two(fx_skeleton_rattle(0.18, 367), inst_tuba_warm(note_hz("D2"), 0.16, 0.84), 0.72, 0.50), 0.82)
-        sfx["SFX_BOOST_VORTEX_SWIRL"] = finalize_sfx_mono(mix_two(fx_spooky_theremin(sc_hz[0], sc_hz[5], 0.36, 0.82), fx_cauldron_bubble(0.20, 368), 0.72, 0.44))
-        sfx["SFX_COMBO_FEVER_IGNITE"] = finalize_sfx_mono(mix_two(fx_spooky_theremin(sc_hz[1], sc_hz[5], 0.32, 0.80), make_arp([0, 2, 3, 5], 40.0, 0.30, True), 0.56, 0.78))
-        sfx["SFX_RESULT_WIN_FANFARE"] = finalize_sfx_mono(mix_two(make_arp([0, 2, 3, 5, 7], 68.0, 0.38, True), fx_spooky_theremin(sc_hz[0], sc_hz[5], 0.36, 0.78), 0.86, 0.38))
-        sfx["SFX_RESULT_LOSE_SIGH"] = finalize_sfx_mono(mix_two(fx_owl_hoot(0.52), fx_spooky_theremin(sc_hz[3], sc_hz[0] * 0.5, 0.48, 0.74), 0.68, 0.54), 0.78)
+        sfx["SFX_CORE_FISH_TO_GATE"] = fin_spooky(mix_two(play_n(3, 0.135, 0.84, 363), fx_water_bubble(480.0, 980.0, 0.095, 363), 0.82, 0.20), peak=0.74, lp=4800.0)
+        sfx["SFX_CORE_DRAGON_ASCEND"] = fin_spooky(clean_arp_spooky([0, 2, 3, 5], 34.0, 0.19, True, wet=0.06), peak=0.76, lp=5000.0)
+        sfx["SFX_CORE_TASK_COMPLETE"] = fin_spooky(clean_arp_spooky([2, 3, 5], 48.0, 0.21, True, wet=0.06), peak=0.76, lp=5000.0)
+        sfx["SFX_MECH_SCHOOL_CHAIN"] = fin_spooky(play_n(2, 0.115, 0.82, 55), peak=0.72, lp=4800.0)
+        sfx["SFX_MECH_BUBBLE_POP"] = fin_spooky(fx_cauldron_bubble(0.11, 363), peak=0.76, lp=3600.0)
+        sfx["SFX_MECH_CAVE_EMIT"] = fin_spooky(mix_two(fx_cauldron_bubble(0.14, 364), play_n(0, 0.11, 0.78, 364), 0.62, 0.42), peak=0.74, lp=4200.0)
+        sfx["SFX_MECH_LANE_LOCKED"] = fin_spooky(mix_two(fx_skeleton_rattle(0.15, 367), inst_tuba_warm(note_hz("D2"), 0.14, 0.80), 0.68, 0.46), peak=0.78, lp=3800.0)
+        sfx["SFX_CORE_POND_REVERSE"] = fin_spooky(fx_spooky_theremin(sc_hz[5], sc_hz[0] * 0.75, 0.24, 0.74), peak=0.76, lp=3400.0)
+        sfx["SFX_BOOST_VORTEX_SWIRL"] = fin_spooky(mix_two(fx_spooky_theremin(sc_hz[0], sc_hz[5], 0.34, 0.74), fx_cauldron_bubble(0.16, 368), 0.68, 0.38), peak=0.78, lp=4200.0)
+        for tier in range(1, 7):
+            sfx[f"SFX_COMBO_ASCEND_CHAIN_X{tier}"] = fin_spooky(
+                mix_two(play_n(min(tier - 1, 5), 0.175, 0.84, 65 + tier), drum_snare("rim", 70 + tier), 0.95, 0.05),
+                peak=0.75, lp=4800.0,
+            )
+        sfx["SFX_COMBO_ASCEND_CHAIN"] = fin_spooky(
+            mix_two(play_n(0, 0.175, 0.84, 77), drum_snare("rim", 77), 0.95, 0.05),
+            peak=0.75, lp=4800.0,
+        )
+        sfx["SFX_CORE_LEVEL_START"] = fin_spooky(
+            mix_two(clean_arp_spooky([0, 1, 3, 5], 64.0, 0.26, True, wet=0.08), mix_two(inst_tuba_warm(note_hz("D2"), 0.20, 0.78), fx_spooky_theremin(sc_hz[2], sc_hz[5], 0.26, 0.60), 0.28, 0.18), 0.86, 0.56),
+            peak=0.80, lp=5000.0,
+        )
+        sfx["SFX_COMBO_FEVER_IGNITE"] = fin_spooky(
+            mix_two(clean_arp_spooky([0, 2, 3, 5], 38.0, 0.28, True, wet=0.08), fx_spooky_theremin(sc_hz[1], sc_hz[5], 0.28, 0.72), 0.80, 0.34),
+            peak=0.80, lp=5000.0,
+        )
+        sfx["SFX_RESULT_WIN_FANFARE"] = fin_spooky(
+            mix_two(clean_arp_spooky([0, 2, 3, 5, 7], 64.0, 0.36, True, wet=0.10), mix_two(fx_spooky_theremin(sc_hz[0], sc_hz[5], 0.32, 0.70), inst_tuba_warm(note_hz("D2"), 0.28, 0.80), 0.56, 0.52), 0.84, 0.36),
+            peak=0.82, lp=5200.0,
+        )
+        sfx["SFX_RESULT_LOSE_SIGH"] = fin_spooky(
+            mix_two(fx_owl_hoot(0.46), fx_spooky_theremin(sc_hz[3], sc_hz[0] * 0.65, 0.42, 0.68), 0.68, 0.40),
+            peak=0.74, lp=3400.0,
+        )
+        sfx["SFX_META_COIN_FLY_LAND"] = fin_spooky(play_n(5, 0.095, 0.78, 90), peak=0.70, lp=4800.0)
 
     return sfx
 

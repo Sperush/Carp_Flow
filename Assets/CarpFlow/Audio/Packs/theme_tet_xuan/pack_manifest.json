@@ -4,11 +4,11 @@
   "title": "Tết Sum Vầy",
   "key": "D Major Xuân Pentatonic",
   "meter": "4/4",
-  "menu_bpm": 96.0,
-  "game_bpm": 116.0,
+  "menu_bpm": 92.0,
+  "game_bpm": 108.0,
   "groove_style": "tet_xuan",
   "sfx_family": "tet_xuan",
-  "description": "Vietnamese Lunar New Year: Đàn Tranh, singing Đàn Bầu pitch bends, Múa Lân drum, Chũm Chọe & red firecrackers!",
+  "description": "Warm Lunar New Year festival: silk Guzheng/Đàn Tranh, singing Đàn Bầu, airy bamboo flute, warm festival drums & crisp paper firecrackers.",
   "bgm_count": 7,
   "sfx_count": 63,
   "bgm_tracks": [
@@ -16,61 +16,61 @@
       "track_id": "BGM_MENU_ZEN",
       "file": "BGM_MENU_ZEN.wav",
       "channels": 2,
-      "bpm": 96.0,
-      "num_samples": 882000,
-      "duration_sec": 20.0,
-      "peak_dbfs": -2.02,
-      "rms_dbfs": -18.5
+      "bpm": 92.0,
+      "num_samples": 920348,
+      "duration_sec": 20.8696,
+      "peak_dbfs": -2.7,
+      "rms_dbfs": -19.2
     },
     {
       "track_id": "BGM_CODEX_SANCTUARY",
       "file": "BGM_CODEX_SANCTUARY.wav",
       "channels": 2,
-      "bpm": 96.0,
-      "num_samples": 882000,
-      "duration_sec": 20.0,
-      "peak_dbfs": -4.26,
-      "rms_dbfs": -22.5
+      "bpm": 92.0,
+      "num_samples": 920348,
+      "duration_sec": 20.8696,
+      "peak_dbfs": -5.89,
+      "rms_dbfs": -23.0
     },
     {
       "track_id": "BGM_GAME_FLOW",
       "file": "BGM_GAME_FLOW.wav",
       "channels": 2,
-      "bpm": 116.0,
-      "num_samples": 729931,
-      "duration_sec": 16.5517,
-      "peak_dbfs": -3.06,
-      "rms_dbfs": -19.8
+      "bpm": 108.0,
+      "num_samples": 784000,
+      "duration_sec": 17.7778,
+      "peak_dbfs": -2.98,
+      "rms_dbfs": -20.8
     },
     {
       "track_id": "BGM_STEM_CLIMAX",
       "file": "BGM_STEM_CLIMAX.wav",
       "channels": 2,
-      "bpm": 116.0,
-      "num_samples": 729931,
-      "duration_sec": 16.5517,
-      "peak_dbfs": -8.39,
-      "rms_dbfs": -20.5
+      "bpm": 108.0,
+      "num_samples": 784000,
+      "duration_sec": 17.7778,
+      "peak_dbfs": -10.69,
+      "rms_dbfs": -21.8
     },
     {
       "track_id": "BGM_STEM_DANGER",
       "file": "BGM_STEM_DANGER.wav",
       "channels": 2,
-      "bpm": 116.0,
-      "num_samples": 729931,
-      "duration_sec": 16.5517,
-      "peak_dbfs": -4.81,
+      "bpm": 108.0,
+      "num_samples": 784000,
+      "duration_sec": 17.7778,
+      "peak_dbfs": -4.5,
       "rms_dbfs": -20.0
     },
     {
       "track_id": "BGM_RESULT_WIN_LOOP",
       "file": "BGM_RESULT_WIN_LOOP.wav",
       "channels": 2,
-      "bpm": 116.0,
-      "num_samples": 364966,
-      "duration_sec": 8.2759,
-      "peak_dbfs": -1.82,
-      "rms_dbfs": -19.2
+      "bpm": 108.0,
+      "num_samples": 392000,
+      "duration_sec": 8.8889,
+      "peak_dbfs": -3.42,
+      "rms_dbfs": -19.6
     },
     {
       "track_id": "BGM_RESULT_LOSE_AMBIENCE",
@@ -79,7 +79,7 @@
       "bpm": 0.0,
       "num_samples": 418950,
       "duration_sec": 9.5,
-      "peak_dbfs": -2.63,
+      "peak_dbfs": -4.29,
       "rms_dbfs": -22.5
     }
   ],
@@ -88,9 +88,9 @@
       "event_id": "UI_BTN_TAP",
       "file": "UI_BTN_TAP.wav",
       "channels": 1,
-      "num_samples": 7056,
-      "duration_ms": 160.0,
-      "peak_dbfs": -2.62
+      "num_samples": 6174,
+      "duration_ms": 140.0,
+      "peak_dbfs": -3.35
     },
     {
       "event_id": "UI_BTN_PLAY_START",
@@ -130,7 +130,7 @@
       "channels": 1,
       "num_samples": 8555,
       "duration_ms": 193.99,
-      "peak_dbfs": -4.84
+      "peak_dbfs": -3.35
     },
     {
       "event_id": "UI_TOGGLE_SWITCH",
@@ -138,7 +138,7 @@
       "channels": 1,
       "num_samples": 3969,
       "duration_ms": 90.0,
-      "peak_dbfs": -3.85
+      "peak_dbfs": -2.85
     },
     {
       "event_id": "UI_SPEED_TOGGLE",
@@ -154,7 +154,7 @@
       "channels": 1,
       "num_samples": 3969,
       "duration_ms": 90.0,
-      "peak_dbfs": -3.61
+      "peak_dbfs": -3.66
     },
     {
       "event_id": "UI_TUTORIAL_PROMPT",
@@ -168,9 +168,9 @@
       "event_id": "SFX_CORE_LEVEL_START",
       "file": "SFX_CORE_LEVEL_START.wav",
       "channels": 1,
-      "num_samples": 24872,
-      "duration_ms": 563.99,
-      "peak_dbfs": -1.72
+      "num_samples": 22932,
+      "duration_ms": 520.0,
+      "peak_dbfs": -1.94
     },
     {
       "event_id": "SFX_CORE_DIFFICULTY_ALERT",
@@ -184,9 +184,9 @@
       "event_id": "SFX_CORE_FISH_TAP",
       "file": "SFX_CORE_FISH_TAP.wav",
       "channels": 1,
-      "num_samples": 5072,
-      "duration_ms": 115.01,
-      "peak_dbfs": -1.72
+      "num_samples": 6174,
+      "duration_ms": 140.0,
+      "peak_dbfs": -2.62
     },
     {
       "event_id": "SFX_CORE_PRECLAIM_SPARK",
@@ -194,7 +194,7 @@
       "channels": 1,
       "num_samples": 4630,
       "duration_ms": 104.99,
-      "peak_dbfs": -4.49
+      "peak_dbfs": -3.73
     },
     {
       "event_id": "SFX_CORE_POND_SPLASH_1",
@@ -202,7 +202,7 @@
       "channels": 1,
       "num_samples": 6174,
       "duration_ms": 140.0,
-      "peak_dbfs": -2.16
+      "peak_dbfs": -2.85
     },
     {
       "event_id": "SFX_CORE_POND_SPLASH_2",
@@ -210,7 +210,7 @@
       "channels": 1,
       "num_samples": 6615,
       "duration_ms": 150.0,
-      "peak_dbfs": -2.16
+      "peak_dbfs": -2.85
     },
     {
       "event_id": "SFX_CORE_POND_SPLASH_3",
@@ -218,7 +218,7 @@
       "channels": 1,
       "num_samples": 7056,
       "duration_ms": 160.0,
-      "peak_dbfs": -2.16
+      "peak_dbfs": -2.85
     },
     {
       "event_id": "SFX_CORE_POND_SPLASH",
@@ -226,7 +226,7 @@
       "channels": 1,
       "num_samples": 6174,
       "duration_ms": 140.0,
-      "peak_dbfs": -2.16
+      "peak_dbfs": -2.85
     },
     {
       "event_id": "SFX_CORE_POND_SWIPE_TICK",
@@ -248,25 +248,25 @@
       "event_id": "SFX_CORE_FISH_TO_GATE",
       "file": "SFX_CORE_FISH_TO_GATE.wav",
       "channels": 1,
-      "num_samples": 6394,
-      "duration_ms": 144.99,
-      "peak_dbfs": -2.03
+      "num_samples": 5954,
+      "duration_ms": 135.01,
+      "peak_dbfs": -2.62
     },
     {
       "event_id": "SFX_CORE_DRAGON_ASCEND",
       "file": "SFX_CORE_DRAGON_ASCEND.wav",
       "channels": 1,
-      "num_samples": 17375,
-      "duration_ms": 393.99,
-      "peak_dbfs": -1.72
+      "num_samples": 15523,
+      "duration_ms": 352.0,
+      "peak_dbfs": -2.38
     },
     {
       "event_id": "SFX_CORE_TASK_COMPLETE",
       "file": "SFX_CORE_TASK_COMPLETE.wav",
       "channels": 1,
-      "num_samples": 18169,
-      "duration_ms": 412.0,
-      "peak_dbfs": -1.83
+      "num_samples": 16141,
+      "duration_ms": 366.01,
+      "peak_dbfs": -2.38
     },
     {
       "event_id": "SFX_CORE_HINT_NUDGE",
@@ -274,7 +274,7 @@
       "channels": 1,
       "num_samples": 6174,
       "duration_ms": 140.0,
-      "peak_dbfs": -4.25
+      "peak_dbfs": -4.64
     },
     {
       "event_id": "SFX_MECH_LANE_LOCKED",
@@ -298,7 +298,7 @@
       "channels": 1,
       "num_samples": 9702,
       "duration_ms": 220.0,
-      "peak_dbfs": -3.78
+      "peak_dbfs": -3.24
     },
     {
       "event_id": "SFX_MECH_CAVE_EMIT",
@@ -320,9 +320,9 @@
       "event_id": "SFX_MECH_SCHOOL_CHAIN",
       "file": "SFX_MECH_SCHOOL_CHAIN.wav",
       "channels": 1,
-      "num_samples": 5733,
-      "duration_ms": 130.0,
-      "peak_dbfs": -2.94
+      "num_samples": 5072,
+      "duration_ms": 115.01,
+      "peak_dbfs": -2.85
     },
     {
       "event_id": "SFX_MECH_JADE_SLUICE",
@@ -354,7 +354,7 @@
       "channels": 1,
       "num_samples": 13054,
       "duration_ms": 296.01,
-      "peak_dbfs": -1.83
+      "peak_dbfs": -1.72
     },
     {
       "event_id": "SFX_BOOST_DRAGON_STORM",
@@ -384,57 +384,57 @@
       "event_id": "SFX_COMBO_ASCEND_CHAIN_X1",
       "file": "SFX_COMBO_ASCEND_CHAIN_X1.wav",
       "channels": 1,
-      "num_samples": 8820,
-      "duration_ms": 200.0,
-      "peak_dbfs": -2.41
+      "num_samples": 7717,
+      "duration_ms": 174.99,
+      "peak_dbfs": -2.5
     },
     {
       "event_id": "SFX_COMBO_ASCEND_CHAIN_X2",
       "file": "SFX_COMBO_ASCEND_CHAIN_X2.wav",
       "channels": 1,
-      "num_samples": 8820,
-      "duration_ms": 200.0,
-      "peak_dbfs": -1.72
+      "num_samples": 7717,
+      "duration_ms": 174.99,
+      "peak_dbfs": -2.82
     },
     {
       "event_id": "SFX_COMBO_ASCEND_CHAIN_X3",
       "file": "SFX_COMBO_ASCEND_CHAIN_X3.wav",
       "channels": 1,
-      "num_samples": 8820,
-      "duration_ms": 200.0,
-      "peak_dbfs": -3.06
+      "num_samples": 7717,
+      "duration_ms": 174.99,
+      "peak_dbfs": -2.5
     },
     {
       "event_id": "SFX_COMBO_ASCEND_CHAIN_X4",
       "file": "SFX_COMBO_ASCEND_CHAIN_X4.wav",
       "channels": 1,
-      "num_samples": 8820,
-      "duration_ms": 200.0,
-      "peak_dbfs": -2.67
+      "num_samples": 7717,
+      "duration_ms": 174.99,
+      "peak_dbfs": -2.5
     },
     {
       "event_id": "SFX_COMBO_ASCEND_CHAIN_X5",
       "file": "SFX_COMBO_ASCEND_CHAIN_X5.wav",
       "channels": 1,
-      "num_samples": 8820,
-      "duration_ms": 200.0,
-      "peak_dbfs": -2.64
+      "num_samples": 7717,
+      "duration_ms": 174.99,
+      "peak_dbfs": -3.35
     },
     {
       "event_id": "SFX_COMBO_ASCEND_CHAIN_X6",
       "file": "SFX_COMBO_ASCEND_CHAIN_X6.wav",
       "channels": 1,
-      "num_samples": 8820,
-      "duration_ms": 200.0,
-      "peak_dbfs": -3.01
+      "num_samples": 7717,
+      "duration_ms": 174.99,
+      "peak_dbfs": -2.58
     },
     {
       "event_id": "SFX_COMBO_ASCEND_CHAIN",
       "file": "SFX_COMBO_ASCEND_CHAIN.wav",
       "channels": 1,
-      "num_samples": 8820,
-      "duration_ms": 200.0,
-      "peak_dbfs": -1.92
+      "num_samples": 7717,
+      "duration_ms": 174.99,
+      "peak_dbfs": -2.5
     },
     {
       "event_id": "SFX_COMBO_PEARL_CHARGE",
@@ -442,15 +442,15 @@
       "channels": 1,
       "num_samples": 5512,
       "duration_ms": 124.99,
-      "peak_dbfs": -3.92
+      "peak_dbfs": -3.17
     },
     {
       "event_id": "SFX_COMBO_FEVER_IGNITE",
       "file": "SFX_COMBO_FEVER_IGNITE.wav",
       "channels": 1,
-      "num_samples": 19845,
-      "duration_ms": 450.0,
-      "peak_dbfs": -1.72
+      "num_samples": 20903,
+      "duration_ms": 473.99,
+      "peak_dbfs": -1.94
     },
     {
       "event_id": "SFX_COMBO_FEVER_END",
@@ -458,7 +458,7 @@
       "channels": 1,
       "num_samples": 16405,
       "duration_ms": 372.0,
-      "peak_dbfs": -2.85
+      "peak_dbfs": -2.92
     },
     {
       "event_id": "SFX_DANGER_LAST_SLOT",
@@ -488,8 +488,8 @@
       "event_id": "SFX_RESULT_WIN_FANFARE",
       "file": "SFX_RESULT_WIN_FANFARE.wav",
       "channels": 1,
-      "num_samples": 34398,
-      "duration_ms": 780.0,
+      "num_samples": 31928,
+      "duration_ms": 723.99,
       "peak_dbfs": -1.72
     },
     {
@@ -506,15 +506,15 @@
       "channels": 1,
       "num_samples": 9702,
       "duration_ms": 220.0,
-      "peak_dbfs": -2.47
+      "peak_dbfs": -1.72
     },
     {
       "event_id": "SFX_RESULT_LOSE_SIGH",
       "file": "SFX_RESULT_LOSE_SIGH.wav",
       "channels": 1,
-      "num_samples": 29635,
-      "duration_ms": 672.0,
-      "peak_dbfs": -2.16
+      "num_samples": 27695,
+      "duration_ms": 628.0,
+      "peak_dbfs": -2.85
     },
     {
       "event_id": "SFX_RESULT_REVIVE_BLESS",
@@ -528,9 +528,9 @@
       "event_id": "SFX_META_COIN_FLY_LAND",
       "file": "SFX_META_COIN_FLY_LAND.wav",
       "channels": 1,
-      "num_samples": 4851,
-      "duration_ms": 110.0,
-      "peak_dbfs": -2.23
+      "num_samples": 4190,
+      "duration_ms": 95.01,
+      "peak_dbfs": -3.1
     },
     {
       "event_id": "SFX_META_REWARD_POPUP",
