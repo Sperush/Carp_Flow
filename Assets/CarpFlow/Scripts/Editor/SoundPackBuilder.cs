@@ -642,20 +642,62 @@ namespace CarpFlow.EditorTools
                     var imp = AssetImporter.GetAtPath(path) as AudioImporter;
                     if (imp == null) continue;
 
-                    bool isBgm = Path.GetFileName(path).StartsWith("BGM_", StringComparison.OrdinalIgnoreCase);
-                    bool targetMono = !isBgm;
-                    var settings = imp.defaultSampleSettings;
-                    var targetLoad = isBgm ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
-                    var targetFormat = AudioCompressionFormat.Vorbis;
-                    float targetQuality = isBgm ? 0.78f : 0.82f;
+                    string fileName = Path.GetFileName(path);
+                    bool isBgm = fileName.StartsWith("BGM_", StringComparison.OrdinalIgnoreCase);
+                    bool isSyncedBgmStem =
+                        fileName.Equals("BGM_GAME_FLOW.wav", StringComparison.OrdinalIgnoreCase) ||
+                        fileName.StartsWith("BGM_STEM_", StringComparison.OrdinalIgnoreCase);
 
-                    if (imp.forceToMono != targetMono || settings.loadType != targetLoad || settings.compressionFormat != targetFormat || Mathf.Abs(settings.quality - targetQuality) > 0.02f)
+                    bool targetMono = !isBgm;
+                    var defaultLoad = isBgm
+                        ? (isSyncedBgmStem ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.Streaming)
+                        : AudioClipLoadType.DecompressOnLoad;
+                    var defaultSettings = imp.defaultSampleSettings;
+                    const float defaultQuality = 0.45f;
+
+                    bool dirty = false;
+                    if (imp.forceToMono != targetMono ||
+                        defaultSettings.loadType != defaultLoad ||
+                        defaultSettings.compressionFormat != AudioCompressionFormat.Vorbis ||
+                        Mathf.Abs(defaultSettings.quality - defaultQuality) > 0.02f)
                     {
                         imp.forceToMono = targetMono;
-                        settings.loadType = targetLoad;
-                        settings.compressionFormat = targetFormat;
-                        settings.quality = targetQuality;
-                        imp.defaultSampleSettings = settings;
+                        defaultSettings.loadType = defaultLoad;
+                        defaultSettings.compressionFormat = AudioCompressionFormat.Vorbis;
+                        defaultSettings.quality = defaultQuality;
+                        imp.defaultSampleSettings = defaultSettings;
+                        dirty = true;
+                    }
+
+                    bool hasAndroidOverride = imp.ContainsSampleSettingsOverride("Android");
+                    var androidSettings = hasAndroidOverride
+                        ? imp.GetOverrideSampleSettings("Android")
+                        : defaultSettings;
+
+                    var targetAndroidLoad = isBgm
+                        ? (isSyncedBgmStem ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.Streaming)
+                        : AudioClipLoadType.DecompressOnLoad;
+                    uint targetSampleRate = isBgm ? 32000u : 22050u;
+                    const float targetAndroidQuality = 0.35f;
+
+                    if (!hasAndroidOverride ||
+                        androidSettings.loadType != targetAndroidLoad ||
+                        androidSettings.compressionFormat != AudioCompressionFormat.Vorbis ||
+                        Mathf.Abs(androidSettings.quality - targetAndroidQuality) > 0.02f ||
+                        androidSettings.sampleRateSetting != AudioSampleRateSetting.OverrideSampleRate ||
+                        androidSettings.sampleRateOverride != targetSampleRate)
+                    {
+                        androidSettings.loadType = targetAndroidLoad;
+                        androidSettings.compressionFormat = AudioCompressionFormat.Vorbis;
+                        androidSettings.quality = targetAndroidQuality;
+                        androidSettings.sampleRateSetting = AudioSampleRateSetting.OverrideSampleRate;
+                        androidSettings.sampleRateOverride = targetSampleRate;
+                        imp.SetOverrideSampleSettings("Android", androidSettings);
+                        dirty = true;
+                    }
+
+                    if (dirty)
+                    {
                         imp.SaveAndReimport();
                     }
                 }

@@ -617,23 +617,84 @@ namespace CarpFlow.SecurityTools
 
         private static readonly Regex GuidPattern = new Regex(@"guid:\s*([0-9a-fA-F]{32})", RegexOptions.Compiled);
 
+        private static HashSet<string> CollectReachableAssetPaths()
+        {
+            var roots = new List<string>(64);
+
+            EditorBuildSettingsScene[] buildScenes = EditorBuildSettings.scenes;
+            if (buildScenes != null)
+            {
+                for (int i = 0; i < buildScenes.Length; i++)
+                {
+                    if (buildScenes[i] != null && buildScenes[i].enabled && !string.IsNullOrEmpty(buildScenes[i].path))
+                    {
+                        roots.Add(buildScenes[i].path);
+                    }
+                }
+            }
+
+            if (AssetDatabase.IsValidFolder("Assets/CarpFlow/Resources"))
+            {
+                string[] resGuids = AssetDatabase.FindAssets(string.Empty, new[] { "Assets/CarpFlow/Resources" });
+                for (int i = 0; i < resGuids.Length; i++)
+                {
+                    string p = AssetDatabase.GUIDToAssetPath(resGuids[i]);
+                    if (!string.IsNullOrEmpty(p) && !AssetDatabase.IsValidFolder(p))
+                        roots.Add(p);
+                }
+            }
+
+            string[] configPaths =
+            {
+                GameConfigAssetPath,
+                "Assets/CarpFlow/Data/ThemeCatalog.asset",
+                "Assets/CarpFlow/Data/ThemeCatalog_V4.asset",
+                "Assets/CarpFlow/Data/ChapterMonetizationConfig.asset"
+            };
+            for (int i = 0; i < configPaths.Length; i++)
+            {
+                if (File.Exists(configPaths[i]))
+                    roots.Add(configPaths[i]);
+            }
+
+            var reachable = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (roots.Count == 0) return reachable;
+
+            string[] deps = AssetDatabase.GetDependencies(roots.ToArray(), true);
+            for (int i = 0; i < deps.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(deps[i]))
+                    reachable.Add(deps[i].Replace('\\', '/'));
+            }
+            return reachable;
+        }
+
         internal static SpriteVaultPlan CollectSpriteVaultPlan()
         {
             var plan = new SpriteVaultPlan();
             plan.Excluded.UnionWith(CollectExcludedSpritePaths());
+
+            HashSet<string> reachablePaths = CollectReachableAssetPaths();
+            int skippedUnreferenced = 0;
 
             string[] texGuids = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/CarpFlow/Art" });
             var seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var candidates = new List<(string path, string spriteName)>(texGuids.Length);
             var nonThemeNameToPaths = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 
-            // Pass 1: Discover all Sprite PNGs and detect any non-theme sprite.name collisions
+            // Pass 1: Discover only reachable Sprite PNGs and detect any non-theme sprite.name collisions
             for (int i = 0; i < texGuids.Length; i++)
             {
                 string rawPath = AssetDatabase.GUIDToAssetPath(texGuids[i]);
                 if (string.IsNullOrEmpty(rawPath) || !rawPath.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) continue;
                 string norm = rawPath.Replace('\\', '/');
                 if (!seenPaths.Add(norm)) continue;
+
+                if (reachablePaths.Count > 0 && !reachablePaths.Contains(norm))
+                {
+                    skippedUnreferenced++;
+                    continue;
+                }
 
                 var importer = AssetImporter.GetAtPath(norm) as TextureImporter;
                 if (importer == null || importer.textureType != TextureImporterType.Sprite) continue;
@@ -656,6 +717,11 @@ namespace CarpFlow.SecurityTools
                     }
                     pathsForName.Add(norm);
                 }
+            }
+
+            if (skippedUnreferenced > 0)
+            {
+                Debug.Log($"[CarpFlow Security] Sprite Vault skipped {skippedUnreferenced} unreferenced PNGs outside build dependency graph.");
             }
 
             var collidingNames = new HashSet<string>(StringComparer.Ordinal);
