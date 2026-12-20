@@ -12,10 +12,17 @@ namespace CarpFlow.Gameplay
 
         public IReadOnlyList<Fish> Active => _active;
 
+        private void Awake() => Fish.SyncDefaultZ(transform);
+
         public Fish Get(KoiColor color, bool hidden, KoiPalette palette, Vector3 position)
         {
+            Fish.SyncDefaultZ(transform);
             var f = _free.Count > 0 ? _free.Pop() : Instantiate(prefab, transform);
+            position.z = Fish.DefaultZ;
             f.transform.position = position;
+            var lp = f.transform.localPosition;
+            lp.z = Fish.DefaultLocalZ;
+            f.transform.localPosition = lp;
             f.gameObject.SetActive(true);
             f.Setup(color, hidden, palette);
             _active.Add(f);

@@ -3557,20 +3557,21 @@ namespace CarpFlow.EditorTools
             tplBtn.targetGraphic = tplBg;
             Get<UIButtonFx>(tpl.gameObject);
 
-            var selRing = Stretch(Child(tpl, "SelectedRing"), -4f, -4f, -4f, -4f);
-            Img(selRing, "Sanctuary/v4_sanctuary_gold_ring.png", new Color(1f, 0.88f, 0.25f, 0.9f), false, false);
-            selRing.gameObject.SetActive(false);
-
-            var cAura = Place(Child(tpl, "BlessingAura"), new Vector2(0f, 56f), new Vector2(124f, 124f));
+            var cAura = Place(Child(tpl, "BlessingAura"), new Vector2(0f, 43f), new Vector2(163.88f, 163.88f));
             Img(Stretch(Child(cAura, "Glow")), "Sanctuary/v4_sanctuary_aura_glow.png", new Color(1f, 0.45f, 0.25f, 0.55f), false, true);
             Img(Stretch(Child(cAura, "Ring")), "Sanctuary/v4_sanctuary_aura_ring.png", Color.white, false, true);
 
-            var cFishRt = Place(Child(tpl, "FishVisual"), new Vector2(0f, 54f), new Vector2(126f, 126f));
+            var cFishRt = Place(Child(tpl, "FishVisual"), new Vector2(0f, 40.36f), new Vector2(166.53f, 166.53f));
             CreateFishVisual(cFishRt, animated: false, rotationAngle: 76f);
 
-            var cPuzzle = Place(Child(tpl, "PuzzleRoot"), new Vector2(0f, 56f), new Vector2(122f, 143f));
+            var cPuzzle = Place(Child(tpl, "PuzzleRoot"), new Vector2(7.99f, 40.36f), new Vector2(158.02f, 194.5f));
+            cPuzzle.localRotation = Quaternion.Euler(0f, 0f, 13f);
             Img(Stretch(Child(cPuzzle, "PuzzleTile")), "Sanctuary/v4_sanctuary_puzzle_tile.png", Color.white, false, true);
-            Img(Place(Child(cPuzzle, "ShardKoi"), new Vector2(5f, -9f), new Vector2(95f, 120f)), "Sanctuary/v4_sanctuary_shard_koi.png", new Color32(28, 212, 255, 255), false, true);
+            var koiCartoonIconSpr = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/CarpFlow/Art/Gameplay/KoiCartoon3D_UI/KoiCartoon_Icon.png");
+            var cardShardKoiRt = Place(Child(cPuzzle, "ShardKoi"), new Vector2(-10f, -8f), new Vector2(130f, 130f));
+            cardShardKoiRt.localRotation = Quaternion.Euler(0f, 0f, 70f);
+            var cardShardKoiImg = Img(cardShardKoiRt, koiCartoonIconSpr != null ? null : "Sanctuary/v4_sanctuary_shard_koi.png", new Color32(28, 212, 255, 255), false, true);
+            if (koiCartoonIconSpr != null) cardShardKoiImg.sprite = koiCartoonIconSpr;
             cPuzzle.gameObject.SetActive(false);
 
             var cSil = Place(Child(tpl, "LockedSilhouette"), new Vector2(0f, 56f), new Vector2(101f, 119f));
@@ -3630,27 +3631,34 @@ namespace CarpFlow.EditorTools
             // Left MysteryPedestal (228 x 426)
             var pedestal = PlaceTopLeft(Child(infoPanel, "MysteryPedestal"), new Vector2(140f, -239f), new Vector2(228f, 426f));
             Img(pedestal, "Sanctuary/v4_sanctuary_pedestal_box.png", Color.white, false, false);
-            Img(Place(Child(pedestal, "ShrineDisc"), new Vector2(0f, -52f), new Vector2(150f, 35f)), "Sanctuary/v4_sanctuary_pedestal_disc.png", Color.white, false, true);
+            Img(Place(Child(pedestal, "ShrineDisc"), new Vector2(0f, -67f), new Vector2(150f, 35f)), "Sanctuary/v4_sanctuary_pedestal_disc.png", Color.white, false, true);
 
-            var selAura = Place(Child(pedestal, "BlessingAura"), new Vector2(0f, 52f), new Vector2(176f, 176f));
+            var selAura = Place(Child(pedestal, "BlessingAura"), new Vector2(0f, 44f), new Vector2(245.39f, 245.39f));
             var selAuraGlow = Img(Stretch(Child(selAura, "Glow")), "Sanctuary/v4_sanctuary_aura_glow.png", new Color(0.11f, 0.83f, 1f, 0.55f), false, true);
             Img(Stretch(Child(selAura, "Ring")), "Sanctuary/v4_sanctuary_aura_ring.png", Color.white, false, true);
             selAura.gameObject.SetActive(false);
 
-            var selFishRt = Place(Child(pedestal, "SelectedFish"), new Vector2(0f, 52f), new Vector2(172f, 172f));
+            var selFishRt = Place(Child(pedestal, "SelectedFish"), new Vector2(0f, 44f), new Vector2(239.81f, 239.81f));
             var selFishVis = CreateFishVisual(selFishRt, animated: true, rotationAngle: 74f);
             selFishRt.gameObject.SetActive(false);
 
-            var selPuzzle = Place(Child(pedestal, "PuzzleRoot"), new Vector2(0f, 52f), new Vector2(171f, 200f));
-            Img(Stretch(Child(selPuzzle, "PuzzleTile")), "Sanctuary/v4_sanctuary_puzzle_tile.png", Color.white, false, true);
-            var selShardKoiImg = Img(Place(Child(selPuzzle, "ShardKoi"), new Vector2(8f, -12f), new Vector2(134f, 169f)), "Sanctuary/v4_sanctuary_shard_koi.png", new Color32(28, 212, 255, 255), false, true);
+            var selPuzzle = Place(Child(pedestal, "PuzzleRoot"), new Vector2(0f, 42f), new Vector2(171f, 200f));
+            selPuzzle.localRotation = Quaternion.Euler(0f, 0f, 13f);
+            var selTileRt = Stretch(Child(selPuzzle, "PuzzleTile"));
+            selTileRt.anchoredPosition = new Vector2(0f, 3.42f);
+            selTileRt.sizeDelta = new Vector2(43.07f, 50.37f);
+            Img(selTileRt, "Sanctuary/v4_sanctuary_puzzle_tile.png", Color.white, false, true);
+            var selShardKoiRt = Place(Child(selPuzzle, "ShardKoi"), new Vector2(-10f, -8f), new Vector2(180f, 180f));
+            selShardKoiRt.localRotation = Quaternion.Euler(0f, 0f, 70f);
+            var selShardKoiImg = Img(selShardKoiRt, koiCartoonIconSpr != null ? null : "Sanctuary/v4_sanctuary_shard_koi.png", new Color32(28, 212, 255, 255), false, true);
+            if (koiCartoonIconSpr != null) selShardKoiImg.sprite = koiCartoonIconSpr;
 
-            var selLocked = Place(Child(pedestal, "LockedSilhouette"), new Vector2(0f, 52f), new Vector2(140f, 164f));
+            var selLocked = Place(Child(pedestal, "LockedSilhouette"), new Vector2(0f, 42f), new Vector2(140f, 164f));
             Img(Stretch(Child(selLocked, "Silhouette")), "Sanctuary/v4_sanctuary_locked_koi.png", Color.white, false, true);
             Img(Place(Child(selLocked, "LockIcon"), new Vector2(0f, -2f), new Vector2(54f, 62f)), "Icons/v4_icon_lock.png", Color.white, false, true);
             selLocked.gameObject.SetActive(false);
 
-            var selTrack = Place(Child(pedestal, "ShardBar"), new Vector2(0f, -150f), new Vector2(184f, 40f));
+            var selTrack = Place(Child(pedestal, "ShardBar"), new Vector2(0f, -146f), new Vector2(184f, 40f));
             Img(selTrack, "Sanctuary/v4_sanctuary_prog_track.png", Color.white, false, false).pixelsPerUnitMultiplier = 1.6f;
             var selFillRt = Stretch(Child(selTrack, "Fill"), 2f, 2f, 2f, 2f);
             var selFill = Get<SlicedFilledImage>(selFillRt.gameObject);
@@ -10919,9 +10927,14 @@ namespace CarpFlow.EditorTools
                 var subTmp = go.transform.Find("SubLabel")?.GetComponent<TMP_Text>();
                 if (subTmp != null)
                 {
-                    subTmp.text = subs[i % subs.Length];
-                    subTmp.color = i == 7 ? new Color32(255, 194, 255, 255) : new Color32(115, 247, 181, 255);
+                    bool isRainbowSample = i == 7;
+                    subTmp.text = isRainbowSample ? subs[i % subs.Length] : "";
+                    subTmp.color = isRainbowSample ? new Color32(255, 194, 255, 255) : new Color32(115, 247, 181, 255);
+                    subTmp.gameObject.SetActive(isRainbowSample);
                 }
+
+                var expMiniSample = go.transform.Find("ExpBarMini")?.gameObject;
+                if (expMiniSample != null) expMiniSample.SetActive(i < 4);
 
                 var aura = go.transform.Find("BlessingAura")?.gameObject;
                 if (aura != null) aura.SetActive(i < 4 || i == 7);

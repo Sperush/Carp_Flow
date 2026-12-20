@@ -22,6 +22,7 @@ Shader "CarpFlow/KoiTint"
         _SpineB ("Spine Stations 4..7", Vector) = (0,0,0,0)
         _PathBend ("Path Curvature Bend", Float) = 0.0
         _AscendGlow ("Ascension Celestial Glow", Range(0,1)) = 0.0
+        _Cartoon3D ("3D Cartoon Koi Mode", Float) = 1
     }
 
     SubShader
@@ -60,6 +61,7 @@ Shader "CarpFlow/KoiTint"
             float4 _SpineB;
             float _PathBend;
             float _AscendGlow;
+            float _Cartoon3D;
 
             // Evaluates the C2-smooth spine vertical displacement y_s(u) in fishUV.y space
             // across 8 stations u = 0.10, 0.22, 0.34, 0.46, 0.58, 0.70, 0.82, 0.94.
@@ -145,50 +147,84 @@ Shader "CarpFlow/KoiTint"
                 // so the spotted pattern moves, bends, and tilts like a skin tattoo across all 100 swim frames.
                 bool isBiColor = any(abs(_ColorA.rgb - _ColorB.rgb) > 0.01);
                 bool needGlyphs = (_ColorblindGlyphs > 0.5 && _Rainbow < 0.5);
-                half3 baseCol = (half3)_ColorA.rgb;
-                float uRest = 0.0;
-                float vRest = 0.0;
+                bool useCartoon3D = (_Cartoon3D > 0.5 && _AscendGlow < 0.001);
+                half3 col;
+                float uRest = fishUV.x;
+                float vRest = fishUV.y - 0.5;
 
-                if (isBiColor || needGlyphs)
+                if (useCartoon3D)
                 {
-                    float u = fishUV.x;
-                    float v = fishUV.y - 0.5;
-                    float ys = sampleSpineY(u);
-                    float dydU = (sampleSpineY(u + 0.07) - sampleSpineY(u - 0.07)) * 7.1428;
-                    float dv = v - ys;
-                    float dvRot = clamp(dv, -0.14, 0.14);
-                    float slopeSq = 0.2265 * dydU * dydU;
-                    uRest = u + (0.35 * dvRot * dydU) / (1.0 + slopeSq);
-                    vRest = dv * rsqrt(1.0 + slopeSq);
-
-                    if (isBiColor)
+                    bool isEye = (tex.b - tex.r > 0.022h) || (lum < 0.34h && (tex.r - tex.b) < 0.12h);
+                    if (isEye)
                     {
-                        float s = _Seed * 6.2831;
-                        float2 p = float2((uRest - 0.5) * 1.65, vRest * 0.95 * smoothstep(0.08, 0.26, uRest));
-                        float n = sin(p.x * 11.0 + s) * sin(p.y * 9.0 + s * 1.7) + 0.6 * sin((p.x + p.y) * 7.0 - s * 0.6);
-                        half mask = (half)smoothstep(0.02, 0.18, n);
-                        baseCol = lerp((half3)_ColorA.rgb, (half3)_ColorB.rgb, mask);
+                        col = half3(saturate(tex.r * 1.09h), saturate(tex.g * 1.03h), tex.b);
+                    }
+                    else
+                    {
+                        half spotMask = smoothstep(0.14h, 0.38h, tex.r - tex.b);
+                        half shade = saturate(max(tex.r, max(tex.g, tex.b)) * 1.05h);
+                        half3 bodyCol = isBiColor
+                            ? lerp((half3)_ColorA.rgb, (half3)_ColorB.rgb, spotMask)
+                            : lerp((half3)_ColorA.rgb, saturate((half3)_ColorA.rgb * 0.80h + 0.04h), spotMask * 0.50h);
+
+                        if (_Rainbow > 0.001)
+                        {
+                            half3 rainbow = (half3)hue2rgb(sampleUV.x * 1.25 - _Time.y * 0.75);
+                            bodyCol = lerp(bodyCol, rainbow, (half)_Rainbow);
+                        }
+
+                        half s2 = shade * shade;
+                        half s6 = s2 * s2 * s2;
+                        col = bodyCol * (shade * 0.88h + 0.16h) + s6 * 0.16h;
                     }
                 }
-
-                if (_Rainbow > 0.001)
+                else
                 {
-                    half3 rainbow = (half3)hue2rgb(fishUV.x * 1.2 + _Time.y * 0.8);
-                    baseCol = lerp(baseCol, rainbow, (half)_Rainbow);
-                }
+                    half3 baseCol = (half3)_ColorA.rgb;
+                    uRest = 0.0;
+                    vRest = 0.0;
 
-                // keep the sprite shading: dark lines stay dark, highlights go towards white
-                half satLum = saturate(lum);
-                half l2 = satLum * satLum;
-                half l4 = l2 * l2;
-                half l8 = l4 * l4;
-                half3 col = baseCol * saturate(lum * 1.35h) + l8 * 0.45h;
-                if (_AscendGlow > 0.001)
-                {
-                    // Enhance scale contrast and rich color saturation for the Dragon without washing out into white
-                    half dragonContrast = smoothstep(0.12h, 0.92h, satLum);
-                    half3 richDragon = baseCol * (0.22h + 0.98h * dragonContrast) + half3(1.0h, 0.92h, 0.55h) * (l8 * l4 * 0.38h);
-                    col = lerp(col, richDragon, (half)saturate(_AscendGlow));
+                    if (isBiColor || needGlyphs)
+                    {
+                        float u = fishUV.x;
+                        float v = fishUV.y - 0.5;
+                        float ys = sampleSpineY(u);
+                        float dydU = (sampleSpineY(u + 0.07) - sampleSpineY(u - 0.07)) * 7.1428;
+                        float dv = v - ys;
+                        float dvRot = clamp(dv, -0.14, 0.14);
+                        float slopeSq = 0.2265 * dydU * dydU;
+                        uRest = u + (0.35 * dvRot * dydU) / (1.0 + slopeSq);
+                        vRest = dv * rsqrt(1.0 + slopeSq);
+
+                        if (isBiColor)
+                        {
+                            float s = _Seed * 6.2831;
+                            float2 p = float2((uRest - 0.5) * 1.65, vRest * 0.95 * smoothstep(0.08, 0.26, uRest));
+                            float n = sin(p.x * 11.0 + s) * sin(p.y * 9.0 + s * 1.7) + 0.6 * sin((p.x + p.y) * 7.0 - s * 0.6);
+                            half mask = (half)smoothstep(0.02, 0.18, n);
+                            baseCol = lerp((half3)_ColorA.rgb, (half3)_ColorB.rgb, mask);
+                        }
+                    }
+
+                    if (_Rainbow > 0.001)
+                    {
+                        half3 rainbow = (half3)hue2rgb(fishUV.x * 1.2 + _Time.y * 0.8);
+                        baseCol = lerp(baseCol, rainbow, (half)_Rainbow);
+                    }
+
+                    // keep the sprite shading: dark lines stay dark, highlights go towards white
+                    half satLum = saturate(lum);
+                    half l2 = satLum * satLum;
+                    half l4 = l2 * l2;
+                    half l8 = l4 * l4;
+                    col = baseCol * saturate(lum * 1.35h) + l8 * 0.45h;
+                    if (_AscendGlow > 0.001)
+                    {
+                        // Enhance scale contrast and rich color saturation for the Dragon without washing out into white
+                        half dragonContrast = smoothstep(0.12h, 0.92h, satLum);
+                        half3 richDragon = baseCol * (0.22h + 0.98h * dragonContrast) + half3(1.0h, 0.92h, 0.55h) * (l8 * l4 * 0.38h);
+                        col = lerp(col, richDragon, (half)saturate(_AscendGlow));
+                    }
                 }
 
                 if (needGlyphs)

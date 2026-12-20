@@ -49,7 +49,7 @@ Shader "CarpFlow/Water2D_Mobile"
     {
         Tags
         {
-            "Queue"="Transparent"
+            "Queue"="Transparent-10"
             "RenderType"="Transparent"
             "IgnoreProjector"="True"
             "PreviewType"="Plane"
@@ -84,6 +84,7 @@ Shader "CarpFlow/Water2D_Mobile"
                 float2 uv        : TEXCOORD0;
                 half4 color      : COLOR;
                 float4 causticUV : TEXCOORD1;
+                float4 warpPhase : TEXCOORD3;
                 #if defined(_WATER_TAP_ON) || defined(_WATER_TRAIL_ON)
                 float2 worldPos  : TEXCOORD2;
                 #endif
@@ -165,6 +166,14 @@ Shader "CarpFlow/Water2D_Mobile"
                 o.causticUV = float4(
                     scaledUV * 0.25 + shift1,
                     (scaledUV * 1.7 + float2(5.2, 1.3)) * 0.25 + shift2);
+
+                float wt = t * _DistortionSpeed;
+                float2 wCoord = baseP * (_DistortionScale * 0.55);
+                o.warpPhase = float4(
+                    wCoord.x + wCoord.y * 0.42 + wt * 1.15,
+                    wCoord.y - wCoord.x * 0.38 - wt * 0.95,
+                    wCoord.x * 0.72 - wCoord.y * 0.85 - wt * 1.30,
+                    wCoord.y * 0.80 + wCoord.x * 0.65 + wt * 1.05);
 
                 return o;
             }
@@ -317,6 +326,14 @@ Shader "CarpFlow/Water2D_Mobile"
                 }
                 #endif
 
+                // Dynamic analytic organic wave bend (0 extra tex2D fetches, half ALU only)
+                half warpAmt = clamp(_DistortionStrength, 0.0h, 0.5h) * 0.14h;
+                half2 ws1, wc1;
+                sincos((half2)i.warpPhase.xy, ws1, wc1);
+                half2 ws2 = sin((half2)i.warpPhase.zw);
+                cUV.xy += (float2)((half2(ws1.y, wc1.x) * 0.72h + ws2 * 0.42h) * warpAmt);
+                cUV.zw += (float2)((half2(-ws2.y, ws2.x) * 0.68h + half2(wc1.y, -ws1.x) * 0.45h) * (warpAmt * 1.25h));
+
                 // 3. Two independent LUT caustic fetches (also supply base noise G and variation A)
                 half4 lut1 = (half4)tex2D(_Water2DLutTex, cUV.xy);
                 half4 lut2 = (half4)tex2D(_Water2DLutTex, cUV.zw);
@@ -338,7 +355,7 @@ Shader "CarpFlow/Water2D_Mobile"
                     half fade2 = lerp(1.0h, saturate((0.70h - vn) * 2.22h), _LineVariation);
                     line2 = saturate((th * 0.7h - d2) * (invTh * 1.45h)) * _SecondLayerStrength * fade2;
                 }
-                half caustic = saturate(max(line1, line2)) * _CausticIntensity * _CausticColor.a;
+                half caustic = saturate(max(line1, line2) + line1 * line2 * 0.45h) * _CausticIntensity * _CausticColor.a;
 
                 // 4. Water gradient & caustics
                 half g = ((half)i.uv.y - 0.5h + _GradientOffset) / max(_GradientSoftness, 0.001h) + 0.5h;

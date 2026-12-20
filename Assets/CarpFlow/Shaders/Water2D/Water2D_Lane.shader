@@ -26,7 +26,7 @@ Shader "CarpFlow/Water2D_Lane"
     {
         Tags
         {
-            "Queue"="Transparent"
+            "Queue"="Transparent-20"
             "RenderType"="Transparent"
             "IgnoreProjector"="True"
             "PreviewType"="Plane"
@@ -58,6 +58,7 @@ Shader "CarpFlow/Water2D_Lane"
                 float2 uv    : TEXCOORD0;
                 half4 color  : COLOR;
                 float2 cUV   : TEXCOORD1;
+                float2 warpPhase : TEXCOORD2;
             };
 
             sampler2D _MainTex;
@@ -91,6 +92,7 @@ Shader "CarpFlow/Water2D_Lane"
                 float cSpeed = _CausticSpeed;
                 float2 shift = _FlowDirection * (t * cSpeed * 0.0625) + float2(t * cSpeed * 0.04, -t * cSpeed * 0.03);
                 o.cUV = (baseP * _CausticScale) * 0.25 + shift;
+                o.warpPhase = baseP * 4.8 + float2(t * cSpeed * 2.1, -t * cSpeed * 1.7);
                 return o;
             }
 
@@ -99,7 +101,10 @@ Shader "CarpFlow/Water2D_Lane"
                 half4 tex = (half4)tex2D(_MainTex, i.uv);
                 if (tex.a <= 0.001h) return half4(0.0h, 0.0h, 0.0h, 0.0h);
 
-                half4 lut = (half4)tex2D(_Water2DLutTex, i.cUV);
+                half2 ws, wc;
+                sincos((half2)i.warpPhase, ws, wc);
+                float2 cUV = i.cUV + (float2)(half2(ws.y + wc.x * 0.45h, wc.y - ws.x * 0.45h) * 0.015h);
+                half4 lut = (half4)tex2D(_Water2DLutTex, cUV);
                 half d1 = lut.r * 0.25h;
                 half baseN1 = lut.g - 0.5h;
 

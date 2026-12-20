@@ -1948,14 +1948,21 @@ namespace CarpFlow.EditorTools
                 DestroyImmediateIfExists(cardTpl.Find("UpgradeArrowBadge"));
                 DestroyImmediateIfExists(cardTpl.Find("ExpBarMini"));
 
-                var lvBadge = PlaceTopLeft(Child(cardTpl, "LevelBadge"), new Vector2(40f, -20f), new Vector2(64f, 30f));
-                Img(lvBadge, "Meta/v4_meta_koi_lv_pill.png", Color.white, false, false);
-                TextStretch(lvBadge, "Label", "Lv.1", 16f, new Color32(148, 232, 255, 255), TextAlignmentOptions.Center, false);
+                var lvBadge = PlaceTopLeft(Child(cardTpl, "LevelBadge"), new Vector2(40f, -37f), new Vector2(64f, 64f));
+                var lvBadgeImg = Img(lvBadge, "Icons/v4_star_gold.png", Color.white, false, false);
+                lvBadgeImg.type = Image.Type.Simple;
+                var lvBadgeTxt = TextStretch(lvBadge, "Label", "1", 25f, Color.black, TextAlignmentOptions.Center, false);
+                if (lvBadgeTxt != null)
+                {
+                    lvBadgeTxt.enableAutoSizing = false;
+                    lvBadgeTxt.rectTransform.offsetMin = new Vector2(6f, 2f);
+                    lvBadgeTxt.rectTransform.offsetMax = new Vector2(-6f, -2f);
+                }
                 lvBadge.gameObject.SetActive(false);
 
                 var arrBadge = PlaceTopRight(Child(cardTpl, "UpgradeArrowBadge"), new Vector2(-22f, -22f), new Vector2(32f, 32f));
-                Img(arrBadge, "Meta/v4_meta_dot_green.png", Color.white, false, true);
-                TextStretch(arrBadge, "Label", "↑", 20f, Color.white, TextAlignmentOptions.Center, true);
+                var arrImg = Img(arrBadge, "Common/v4_league_up_arrow.png", new Color32(31, 255, 0, 255), false, true);
+                arrImg.type = Image.Type.Simple;
                 arrBadge.gameObject.SetActive(false);
 
                 var expMini = PlaceBottom(Child(cardTpl, "ExpBarMini"), new Vector2(0f, 64f), new Vector2(146f, 12f));
@@ -1985,30 +1992,36 @@ namespace CarpFlow.EditorTools
                 if (pedestal != null)
                 {
                     selLvRt = Child(pedestal, "SelectedLevelBadge");
-                    selLvRt.anchorMin = new Vector2(0.5f, 1f);
-                    selLvRt.anchorMax = new Vector2(0.5f, 1f);
+                    selLvRt.anchorMin = new Vector2(0f, 1f);
+                    selLvRt.anchorMax = new Vector2(0f, 1f);
                     selLvRt.pivot = new Vector2(0.5f, 1f);
-                    selLvRt.anchoredPosition = new Vector2(0f, -18f);
-                    selLvRt.sizeDelta = new Vector2(118f, 36f);
-                    Img(selLvRt, "Meta/v4_meta_koi_lv_pill.png", Color.white, false, false);
-                    selLvTxt = TextStretch(selLvRt, "Label", "LV.1", 20f, new Color32(148, 232, 255, 255), TextAlignmentOptions.Center, false);
+                    selLvRt.anchoredPosition = new Vector2(40f, -7f);
+                    selLvRt.sizeDelta = new Vector2(64f, 64f);
+                    var selLvImg = Img(selLvRt, "Icons/v4_star_gold.png", Color.white, false, false);
+                    selLvImg.type = Image.Type.Simple;
+                    selLvTxt = TextStretch(selLvRt, "Label", "1", 25f, Color.black, TextAlignmentOptions.Center, false);
                     if (selLvTxt != null)
                     {
                         selLvTxt.enableAutoSizing = true;
                         selLvTxt.fontSizeMin = 15f;
-                        selLvTxt.fontSizeMax = 21f;
+                        selLvTxt.fontSizeMax = 25f;
                         selLvTxt.rectTransform.offsetMin = new Vector2(8f, 2f);
                         selLvTxt.rectTransform.offsetMax = new Vector2(-8f, -2f);
                     }
                     selLvRt.gameObject.SetActive(false);
 
-                    foreach (string topShiftName in new[] { "BlessingAura", "SelectedFish", "MagicDust", "PuzzleRoot", "LockedSilhouette" })
+                    foreach (string topShiftName in new[] { "BlessingAura", "SelectedFish" })
+                    {
+                        var childRt = pedestal.Find(topShiftName) as RectTransform;
+                        if (childRt != null) childRt.anchoredPosition = new Vector2(0f, 44f);
+                    }
+                    foreach (string topShiftName in new[] { "MagicDust", "PuzzleRoot", "LockedSilhouette" })
                     {
                         var childRt = pedestal.Find(topShiftName) as RectTransform;
                         if (childRt != null) childRt.anchoredPosition = new Vector2(0f, 42f);
                     }
                     if (pedestal.Find("ShrineDisc") is RectTransform discRt)
-                        discRt.anchoredPosition = new Vector2(0f, -60f);
+                        discRt.anchoredPosition = new Vector2(0f, -67f);
 
                     var pTrack = (pedestal.Find("ShardBar") ?? pedestal.Find("ProgressTrack")) as RectTransform;
                     if (pTrack != null) pTrack.anchoredPosition = new Vector2(0f, -146f);

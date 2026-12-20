@@ -85,7 +85,7 @@ namespace CarpFlow.Gameplay
         public Vector3 RingPoint(float deg)
         {
             float r = deg * Mathf.Deg2Rad;
-            return new Vector3(pondCenter.x + Mathf.Cos(r) * ringRadius.x, pondCenter.y + Mathf.Sin(r) * ringRadius.y, 0f);
+            return new Vector3(pondCenter.x + Mathf.Cos(r) * ringRadius.x, pondCenter.y + Mathf.Sin(r) * ringRadius.y, Fish.DefaultZ);
         }
 
         /// <summary>Heading (z rotation) of a fish swimming on the ring at the given angle (direction: +1 = CCW, -1 = CW).</summary>
@@ -104,7 +104,7 @@ namespace CarpFlow.Gameplay
         }
 
         public Vector3 LanePos(int lane, int laneCount, int index) =>
-            new(LaneX(lane, laneCount), laneHeadY - index * laneSpacing, 0f);
+            new(LaneX(lane, laneCount), laneHeadY - index * laneSpacing, Fish.DefaultZ);
 
         /// <summary>Ring angle (bottom half) right above a lane, where released fish land.</summary>
         public float EntryAngle(int lane, int laneCount)

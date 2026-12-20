@@ -117,6 +117,7 @@ Shader "CarpFlow/S_Pond_ZenWater"
                 #if defined(_WATER_TAP_ON) || defined(_WATER_TRAIL_ON)
                 float2 worldPos     : TEXCOORD4;
                 #endif
+                float4 warpPhase    : TEXCOORD5;
             };
 
             sampler2D _MainTex;
@@ -193,6 +194,14 @@ Shader "CarpFlow/S_Pond_ZenWater"
                 o.causticUV = float4(
                     aspectUV * scale1 + _CausticsFlowDir.xy * tSpeed,
                     aspectUV * scale2 + _CausticsFlowDir.zw * tSpeed);
+
+                float wt = _Time.y * _CausticsSpeed * 1.15;
+                float2 wCoord = aspectUV * (_CausticsScale * 0.85);
+                o.warpPhase = float4(
+                    wCoord.x + wCoord.y * 0.40 + wt,
+                    wCoord.y - wCoord.x * 0.35 - wt * 0.85,
+                    wCoord.x * 0.70 - wCoord.y * 0.85 - wt * 1.10,
+                    wCoord.y * 0.80 + wCoord.x * 0.65 + wt * 0.90);
 
                 half edgeLo = (half)_CausticsSoftness;
                 half invRange = (half)(1.0 / max(0.02, _CausticsThickness - _CausticsSoftness));
@@ -356,6 +365,15 @@ Shader "CarpFlow/S_Pond_ZenWater"
                 half caustics = 0.0h;
                 if (i.causticParams.z > 0.001h)
                 {
+                    half warpAmt = (half)_CausticsWarp;
+                    if (warpAmt > 0.0005h)
+                    {
+                        half2 ws1, wc1;
+                        sincos((half2)i.warpPhase.xy, ws1, wc1);
+                        half2 ws2 = sin((half2)i.warpPhase.zw);
+                        cUv.xy += (float2)((half2(ws1.y, wc1.x) * 0.70h + ws2 * 0.40h) * warpAmt);
+                        cUv.zw += (float2)((half2(-ws2.y, ws2.x) * 0.65h + half2(wc1.y, -ws1.x) * 0.45h) * (warpAmt * 1.2h));
+                    }
                     half d1 = (half)tex2D(_CausticsTex, cUv.xy).r;
                     half d2 = (half)tex2D(_CausticsTex, cUv.zw).g;
                     half edgeLo = i.causticParams.x;

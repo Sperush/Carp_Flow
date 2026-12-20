@@ -16,6 +16,16 @@ namespace CarpFlow.Gameplay
     /// <summary>Koi view + state. Visual identity comes from the KoiTint shader via a MaterialPropertyBlock.</summary>
     public class Fish : MonoBehaviour
     {
+        public const float DefaultLocalZ = 0.65f;
+        public static float DefaultZ { get; private set; } = DefaultLocalZ;
+
+        public static void SyncDefaultZ(Transform poolTransform)
+        {
+            DefaultZ = poolTransform != null
+                ? poolTransform.TransformPoint(new Vector3(0f, 0f, DefaultLocalZ)).z
+                : DefaultLocalZ;
+        }
+
         private static readonly int ColorAId = Shader.PropertyToID("_ColorA");
         private static readonly int ColorBId = Shader.PropertyToID("_ColorB");
         private static readonly int SeedId = Shader.PropertyToID("_Seed");
@@ -27,6 +37,12 @@ namespace CarpFlow.Gameplay
         private static readonly int ColorblindGlyphsId = Shader.PropertyToID("_ColorblindGlyphs");
         private static readonly int SpineAId = Shader.PropertyToID("_SpineA");
         private static readonly int SpineBId = Shader.PropertyToID("_SpineB");
+        private static readonly int AlphaId = Shader.PropertyToID("_Alpha");
+        private static readonly int IsSwimmingHash = Animator.StringToHash("isSwimming");
+        private static readonly int IsJumbHash = Animator.StringToHash("isJumb");
+        private static readonly int IdleStateHash = Animator.StringToHash("idle");
+        private static readonly int SwimStateHash = Animator.StringToHash("swim");
+        private static readonly int JumbStateHash = Animator.StringToHash("jumb");
 
         private static readonly Dictionary<int, int> SpriteFrameCache = new Dictionary<int, int>(128);
 
@@ -180,14 +196,29 @@ namespace CarpFlow.Gameplay
         [SerializeField] private GameObject model3D;
         [SerializeField] private Animator animator3D;
         [SerializeField] private Renderer meshRenderer3D;
+        [SerializeField] private float waterBobAmplitude = 0.12f;
+        [SerializeField] private float waterBobFrequency = 2.0f;
+        [SerializeField] private float waterBobScaleAmount = 0.038f;
 
         private MaterialPropertyBlock _mpb;
         private KoiPalette _palette;
         private float _wigglePhase;
         private float _wiggleBoostUntil;
         private float _seed;
+        private float _jumpEndTime;
+        private float _jumpAnimSpeed = 2.4f;
+        private bool _isJumping;
+        private bool _lastSwimParam;
+        private Vector3 _model3DBaseLocalPos;
+        private Vector3 _model3DBaseLocalScale = Vector3.one;
+        private bool _model3DBaseCaptured;
+        private float _bobWeight = 1f;
+        private Tween _flashTween;
+        private Tween _selectableTween;
         private SpriteRenderer _bubbleOverlay;
         private SpriteRenderer _schoolBadge;
+
+        public bool IsUsing3D => model3D != null && meshRenderer3D != null;
 
         public static float PondDangerAgitation { get; set; } = 1f;
 
@@ -225,9 +256,28 @@ namespace CarpFlow.Gameplay
             return _sharedSwimFrames;
         }
 
+        private void CaptureModel3DBase()
+        {
+            if (_model3DBaseCaptured || model3D == null) return;
+            var lp = model3D.transform.localPosition;
+            _model3DBaseLocalPos = new Vector3(lp.x, lp.y, 0f);
+            _model3DBaseLocalScale = model3D.transform.localScale;
+            _model3DBaseCaptured = true;
+        }
+
         private void Awake()
         {
             if (body != null) _bodyTransform = body.transform;
+            if (IsUsing3D)
+            {
+                if (body != null) body.gameObject.SetActive(false);
+                if (model3D != null)
+                {
+                    CaptureModel3DBase();
+                    model3D.transform.localPosition = _model3DBaseLocalPos;
+                    model3D.SetActive(true);
+                }
+            }
         }
 
         public void Setup(KoiColor color, bool hidden, KoiPalette palette)
@@ -236,6 +286,14 @@ namespace CarpFlow.Gameplay
             _mpb ??= new MaterialPropertyBlock();
             _seed = color.PatternSeed;
             _wigglePhase = Random.value * 10f;
+            _jumpEndTime = 0f;
+            _isJumping = false;
+            _lastSwimParam = false;
+            _bobWeight = 1f;
+            _flashTween?.Kill();
+            _flashTween = null;
+            _selectableTween?.Kill();
+            _selectableTween = null;
             Color = color;
             Hidden = hidden;
             IsRainbow = false;
@@ -247,29 +305,60 @@ namespace CarpFlow.Gameplay
             State = FishState.Lane;
             transform.DOKill();
             transform.localScale = Vector3.one;
-            body.color = UnityEngine.Color.white;
-            cloud.gameObject.SetActive(hidden);
-            cloud.transform.localScale = new Vector3(0.7f, 0.7f, 0.7f);
-            cloud.color = UnityEngine.Color.white;
-            SetSorting(SortOrder.LaneFish);
 
-            var frames = ResolveSwimFrames();
-            if (frames != null && frames.Length > 0)
+            if (IsUsing3D)
             {
-                if (frames.Length >= SeamlessLoopStart + SeamlessLoopLength)
-                    _frameIndex = SeamlessLoopStart + Random.Range(0, SeamlessLoopLength);
-                else
-                    _frameIndex = Random.Range(0, frames.Length);
-                _animTimer = Random.value * SwimFrameDuration;
-                if (body != null && frames[_frameIndex] != null)
+                if (body != null) body.gameObject.SetActive(false);
+                if (model3D != null)
                 {
-                    body.sprite = frames[_frameIndex];
+                    CaptureModel3DBase();
+                    model3D.transform.localPosition = _model3DBaseLocalPos;
+                    model3D.transform.localScale = _model3DBaseLocalScale;
+                    model3D.SetActive(true);
+                }
+                if (animator3D != null && animator3D.gameObject.activeInHierarchy)
+                {
+                    animator3D.speed = 1f;
+                    animator3D.ResetTrigger(IsJumbHash);
+                    animator3D.SetBool(IsSwimmingHash, false);
+                    animator3D.Play(IdleStateHash, 0, Random.value);
                 }
             }
-            else
+            else if (body != null)
             {
-                _frameIndex = 0;
-                _animTimer = 0f;
+                body.color = UnityEngine.Color.white;
+            }
+
+            if (cloud != null)
+            {
+                cloud.gameObject.SetActive(hidden);
+                var cp = cloud.transform.localPosition;
+                cloud.transform.localPosition = new Vector3(cp.x, cp.y, -1.8f);
+                cloud.transform.localScale = new Vector3(0.7f, 0.7f, 0.7f);
+                cloud.color = UnityEngine.Color.white;
+            }
+            SetSorting(SortOrder.LaneFish);
+
+            if (!IsUsing3D)
+            {
+                var frames = ResolveSwimFrames();
+                if (frames != null && frames.Length > 0)
+                {
+                    if (frames.Length >= SeamlessLoopStart + SeamlessLoopLength)
+                        _frameIndex = SeamlessLoopStart + Random.Range(0, SeamlessLoopLength);
+                    else
+                        _frameIndex = Random.Range(0, frames.Length);
+                    _animTimer = Random.value * SwimFrameDuration;
+                    if (body != null && frames[_frameIndex] != null)
+                    {
+                        body.sprite = frames[_frameIndex];
+                    }
+                }
+                else
+                {
+                    _frameIndex = 0;
+                    _animTimer = 0f;
+                }
             }
 
             ApplyVisual();
@@ -290,7 +379,7 @@ namespace CarpFlow.Gameplay
             bool glyphsOn = !Hidden && CarpFlow.Core.Services.Get<CarpFlow.Core.SaveService>()?.Data?.colorblindGlyphs == true;
             _needsSpineUpdate = (Color.a != Color.b) || glyphsOn;
 
-            if (body != null)
+            if (body != null && body.gameObject.activeInHierarchy)
             {
                 body.GetPropertyBlock(_mpb);
                 _mpb.SetColor(ColorAId, a);
@@ -318,29 +407,57 @@ namespace CarpFlow.Gameplay
                 _mpb.SetColor(ColorAId, a);
                 _mpb.SetColor(ColorBId, b);
                 _mpb.SetColor("_Color", a);
+                _mpb.SetFloat(SeedId, _seed);
+                _mpb.SetFloat(RainbowId, IsRainbow ? 1f : 0f);
+                _mpb.SetFloat(FlashId, 0f);
+                _mpb.SetFloat(HitFlashId, 0f);
+                _mpb.SetFloat(AlphaId, 1f);
+                _mpb.SetFloat(ColorIndexAId, Color.a);
+                _mpb.SetFloat(ColorIndexBId, Color.b);
+                _mpb.SetFloat(ColorblindGlyphsId, glyphsOn ? 1f : 0f);
                 meshRenderer3D.SetPropertyBlock(_mpb);
             }
         }
 
         public void Flash(float duration = 0.25f)
         {
-            DOVirtual.Float(1f, 0f, duration, v =>
+            _flashTween?.Kill();
+            _flashTween = DOVirtual.Float(1f, 0f, duration, v =>
             {
-                if (body == null) return;
-                body.GetPropertyBlock(_mpb);
-                _mpb.SetFloat(FlashId, v);
-                _mpb.SetFloat(HitFlashId, v);
-                body.SetPropertyBlock(_mpb);
+                _mpb ??= new MaterialPropertyBlock();
+                if (body != null && body.gameObject.activeInHierarchy)
+                {
+                    body.GetPropertyBlock(_mpb);
+                    _mpb.SetFloat(FlashId, v);
+                    _mpb.SetFloat(HitFlashId, v);
+                    body.SetPropertyBlock(_mpb);
+                }
+                if (meshRenderer3D != null && meshRenderer3D.gameObject.activeInHierarchy)
+                {
+                    meshRenderer3D.GetPropertyBlock(_mpb);
+                    _mpb.SetFloat(FlashId, v);
+                    _mpb.SetFloat(HitFlashId, v);
+                    meshRenderer3D.SetPropertyBlock(_mpb);
+                }
             }).SetTarget(this);
         }
 
         public void SetFlash(float v)
         {
-            if (body == null) return;
             _mpb ??= new MaterialPropertyBlock();
-            body.GetPropertyBlock(_mpb);
-            _mpb.SetFloat(FlashId, v);
-            body.SetPropertyBlock(_mpb);
+            if (body != null && body.gameObject.activeInHierarchy)
+            {
+                body.GetPropertyBlock(_mpb);
+                _mpb.SetFloat(FlashId, v);
+                body.SetPropertyBlock(_mpb);
+            }
+            if (meshRenderer3D != null && meshRenderer3D.gameObject.activeInHierarchy)
+            {
+                meshRenderer3D.GetPropertyBlock(_mpb);
+                _mpb.SetFloat(FlashId, v);
+                _mpb.SetFloat(HitFlashId, v);
+                meshRenderer3D.SetPropertyBlock(_mpb);
+            }
         }
 
         /// <summary>Cloud Trap: dissolve the cloud and show the real color.</summary>
@@ -350,8 +467,11 @@ namespace CarpFlow.Gameplay
             Hidden = false;
             ApplyVisual();
             Flash();
-            cloud.transform.DOScale(1.6f, 0.35f).SetEase(Ease.OutQuad);
-            cloud.DOFade(0f, 0.35f).OnComplete(() => cloud.gameObject.SetActive(false));
+            if (cloud != null)
+            {
+                cloud.transform.DOScale(1.6f, 0.35f).SetEase(Ease.OutQuad);
+                cloud.DOFade(0f, 0.35f).OnComplete(() => cloud.gameObject.SetActive(false));
+            }
         }
 
         public void MakeRainbow()
@@ -371,6 +491,9 @@ namespace CarpFlow.Gameplay
             _isSelectable = on;
 
             transform.DOKill();
+            _selectableTween?.Kill();
+            _selectableTween = null;
+
             if (on)
             {
                 transform.DOScale(Vector3.one * 1.25f, 0.4f)
@@ -382,27 +505,38 @@ namespace CarpFlow.Gameplay
                 transform.localScale = Vector3.one;
             }
 
-            //if (highlight != null)
-            //{
-            //    highlight.gameObject.SetActive(on);
-            //    highlight.DOKill();
+            if (IsUsing3D)
+            {
                 if (on)
                 {
-                //if (highlight.sharedMaterial == null || highlight.sharedMaterial.shader == null || highlight.sharedMaterial.shader.name.Contains("Error"))
-                //{
-                //    highlight.sharedMaterial = null;
-                //}
                     SetSorting(SortOrder.Highlight);
-                    body.DOFade(0.4f, 0.4f).SetLoops(-1, LoopType.Yoyo);
-                //highlight.color = new Color(1f, 0.95f, 0.3f, 0.95f);
-                } else
+                    _selectableTween = DOVirtual.Float(0f, 0.42f, 0.4f, v => SetFlash(v))
+                        .SetLoops(-1, LoopType.Yoyo)
+                        .SetEase(Ease.InOutSine)
+                        .SetTarget(this);
+                }
+                else
                 {
-
                     SetSorting(SortOrder.PondFish);
+                    SetFlash(0f);
+                }
+                return;
+            }
+
+            if (on)
+            {
+                SetSorting(SortOrder.Highlight);
+                if (body != null) body.DOFade(0.4f, 0.4f).SetLoops(-1, LoopType.Yoyo);
+            }
+            else
+            {
+                SetSorting(SortOrder.PondFish);
+                if (body != null)
+                {
                     body.DOKill();
                     body.color = UnityEngine.Color.white;
                 }
-            //}
+            }
         }
 
         public void SetSorting(int order)
@@ -410,6 +544,20 @@ namespace CarpFlow.Gameplay
             if (body != null) body.sortingOrder = order;
             if (cloud != null) cloud.sortingOrder = order + 10;
             if (meshRenderer3D != null) meshRenderer3D.sortingOrder = order;
+        }
+
+        public void TriggerJump(float duration = 0.45f)
+        {
+            if (!IsUsing3D || animator3D == null || !animator3D.gameObject.activeInHierarchy) return;
+            _jumpAnimSpeed = Mathf.Clamp(1.0f / Mathf.Max(duration, 0.18f), 1.2f, 3.8f);
+            _jumpEndTime = Time.time + duration;
+            _isJumping = true;
+            bool wantSwimAfter = State != FishState.Lane && State != FishState.Gone;
+            _lastSwimParam = wantSwimAfter;
+            animator3D.SetBool(IsSwimmingHash, wantSwimAfter);
+            animator3D.ResetTrigger(IsJumbHash);
+            animator3D.speed = _jumpAnimSpeed;
+            animator3D.CrossFadeInFixedTime(JumbStateHash, 0.03f, 0, 0f);
         }
 
         public bool HitTest(Vector2 world)
@@ -429,15 +577,16 @@ namespace CarpFlow.Gameplay
         {
             if (_hasResonanceBubble)
             {
-                if (_bubbleOverlay == null && body != null)
+                if (_bubbleOverlay == null && (body != null || cloud != null))
                 {
                     var go = new GameObject("ResonanceBubble");
                     go.transform.SetParent(transform, false);
-                    go.transform.localPosition = Vector3.zero;
+                    go.transform.localPosition = new Vector3(0f, 0f, -1.8f);
                     go.transform.localScale = new Vector3(0.95f, 0.95f, 1f);
                     _bubbleOverlay = go.AddComponent<SpriteRenderer>();
                     _bubbleOverlay.sprite = cloud != null ? cloud.sprite : body.sprite;
-                    _bubbleOverlay.sortingOrder = body.sortingOrder + 12;
+                    int baseOrder = IsUsing3D ? meshRenderer3D.sortingOrder : (body != null ? body.sortingOrder : 0);
+                    _bubbleOverlay.sortingOrder = baseOrder + 12;
                 }
                 if (_bubbleOverlay != null)
                 {
@@ -468,9 +617,60 @@ namespace CarpFlow.Gameplay
 
         private void Update()
         {
-            // idle swim wiggle on the body only (root rotation = heading)
             float agitation = State == FishState.Pond ? PondDangerAgitation : 1f;
             float staggeredBoost = Time.time < _wiggleBoostUntil ? 1.5f : 1f;
+
+            if (IsUsing3D)
+            {
+                if (animator3D != null && animator3D.gameObject.activeInHierarchy)
+                {
+                    if (_isJumping && Time.time >= _jumpEndTime)
+                    {
+                        _isJumping = false;
+                        bool wantSwim = State != FishState.Lane && State != FishState.Gone;
+                        _lastSwimParam = wantSwim;
+                        animator3D.SetBool(IsSwimmingHash, wantSwim);
+                        animator3D.CrossFadeInFixedTime(wantSwim ? SwimStateHash : IdleStateHash, 0.08f, 0);
+                    }
+                    else if (!_isJumping)
+                    {
+                        bool wantSwim = State != FishState.Lane && State != FishState.Gone;
+                        if (wantSwim != _lastSwimParam || animator3D.GetBool(IsSwimmingHash) != wantSwim)
+                        {
+                            _lastSwimParam = wantSwim;
+                            animator3D.SetBool(IsSwimmingHash, wantSwim);
+                            animator3D.CrossFadeInFixedTime(wantSwim ? SwimStateHash : IdleStateHash, 0.10f, 0);
+                        }
+                    }
+
+                    float desiredSpeed = _isJumping
+                        ? _jumpAnimSpeed
+                        : (State == FishState.Pond
+                            ? Mathf.Clamp(agitation * staggeredBoost, 0.75f, 2.8f)
+                            : Mathf.Clamp(staggeredBoost, 0.75f, 1.8f));
+                    if (!Mathf.Approximately(animator3D.speed, desiredSpeed))
+                        animator3D.speed = desiredSpeed;
+                }
+
+                CaptureModel3DBase();
+                _bobWeight = Mathf.MoveTowards(_bobWeight, _isJumping ? 0f : 1f, Time.deltaTime * 6f);
+                if (model3D != null)
+                {
+                    bool inPond = State == FishState.Pond;
+                    float bobFreq = waterBobFrequency * (inPond ? 1.0f : 0.75f);
+                    float bobAmp = waterBobAmplitude * (inPond ? 1.0f : 0.75f);
+                    float phase = Time.time * bobFreq + _wigglePhase;
+                    float wave = Mathf.Sin(phase) * 0.78f + Mathf.Sin(phase * 1.73f + 0.9f) * 0.22f;
+                    float bobZ = wave * bobAmp * _bobWeight;
+                    model3D.transform.localPosition = new Vector3(_model3DBaseLocalPos.x, _model3DBaseLocalPos.y, bobZ);
+
+                    float scaleMul = 1f - wave * waterBobScaleAmount * _bobWeight;
+                    model3D.transform.localScale = _model3DBaseLocalScale * scaleMul;
+                }
+                return;
+            }
+
+            // idle swim wiggle on the body only (root rotation = heading)
             float speed = (State == FishState.Pond ? 9f : 4f) * agitation * staggeredBoost;
             float amp = (State == FishState.Pond ? 7f : 3f) * Mathf.Lerp(1f, 1.35f, Mathf.Clamp01(agitation - 1f)) * staggeredBoost;
             Transform bt = _bodyTransform != null ? _bodyTransform : (body != null ? (_bodyTransform = body.transform) : null);
@@ -547,10 +747,14 @@ namespace CarpFlow.Gameplay
 
         private void OnDisable()
         {
+            _flashTween?.Kill();
+            _flashTween = null;
+            _selectableTween?.Kill();
+            _selectableTween = null;
             transform.DOKill();
             DOTween.Kill(this);
-            cloud.DOKill();
-            body.DOKill();
+            if (cloud != null) cloud.DOKill();
+            if (body != null) body.DOKill();
         }
     }
 }

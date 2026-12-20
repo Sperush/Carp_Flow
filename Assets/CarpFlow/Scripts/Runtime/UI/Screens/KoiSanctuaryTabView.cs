@@ -801,22 +801,17 @@ namespace CarpFlow.UI
                 {
                     _rainbowSubLabel = subTxt;
                     string rem = svc.FormatRareFishRemainingTime();
-                    subTxt.text = !string.IsNullOrEmpty(rem) ? $"({rem})" : "";
+                    bool hasRem = !string.IsNullOrEmpty(rem);
+                    subTxt.text = hasRem ? $"({rem})" : "";
                     subTxt.color = new Color(1f, 0.761f, 1f, 1f);
-                }
-                else if (!isRainbow && unlocked && grafted)
-                {
-                    int pct = svc.GetSingleFishGemBonusPercent(def.id);
-                    subTxt.text = cardLoc != null
-                        ? cardLoc.GetWithFallback("ui.sanctuary.card_gems_fmt", $"+{pct}% Gems", pct)
-                        : $"+{pct}% Gems";
-                    subTxt.color = new Color(0.451f, 0.969f, 0.710f, 1f);
+                    subTxt.gameObject.SetActive(hasRem);
+                    cardLoc?.ApplyFontAndMaterial(subTxt);
                 }
                 else
                 {
                     subTxt.text = "";
+                    subTxt.gameObject.SetActive(false);
                 }
-                cardLoc?.ApplyFontAndMaterial(subTxt);
             }
 
             var barRoot = t.Find("ProgressTrack")?.gameObject;
@@ -837,36 +832,19 @@ namespace CarpFlow.UI
 
             var feedSvc = Services.Get<KoiFeedService>();
             var lvBadgeObj = t.Find("LevelBadge")?.gameObject;
-            var lvBadgeBg = t.Find("LevelBadge")?.GetComponent<Image>();
             var lvBadgeTxt = t.Find("LevelBadge/Label")?.GetComponent<TMP_Text>();
             var upgArrowObj = t.Find("UpgradeArrowBadge")?.gameObject;
             var expMiniRoot = t.Find("ExpBarMini")?.gameObject;
             var expMiniFill = t.Find("ExpBarMini/Fill")?.GetComponent<SlicedFilledImage>();
-            bool showLevel = !isRainbow && unlocked && grafted && claimed;
+            bool showLevel = !isRainbow && unlocked && grafted;
             bool isReadyUpg = showLevel && feedSvc != null && feedSvc.IsFishReadyToUpgrade(def.id);
             int cardLv = feedSvc != null ? feedSvc.GetFishLevel(def.id) : 1;
 
-            if (subTxt != null && showLevel && feedSvc != null)
-            {
-                subTxt.text = "";
-            }
             if (lvBadgeObj != null) lvBadgeObj.SetActive(showLevel);
-            if (showLevel)
+            if (showLevel && lvBadgeTxt != null)
             {
-                bool goldBadge = isReadyUpg || cardLv >= 2;
-                if (lvBadgeBg != null && (lvPillNormalSprite != null || lvPillGoldSprite != null))
-                {
-                    V4ThemePaletteHelper.ApplyThemedSprite(
-                        lvBadgeBg,
-                        cardTheme,
-                        goldBadge ? "v4_meta_koi_lv_pill_gold" : "v4_meta_koi_lv_pill",
-                        goldBadge ? lvPillGoldSprite : lvPillNormalSprite);
-                }
-                if (lvBadgeTxt != null)
-                {
-                    lvBadgeTxt.text = $"Lv.{cardLv}";
-                    lvBadgeTxt.color = earlyCardStyle.badgeTextColor;
-                }
+                lvBadgeTxt.text = cardLv.ToString();
+                cardLoc?.ApplyFontAndMaterial(lvBadgeTxt, useOutline: false);
             }
             if (upgArrowObj != null)
             {
@@ -874,17 +852,24 @@ namespace CarpFlow.UI
             }
             if (expMiniRoot != null)
             {
-                expMiniRoot.SetActive(showLevel && feedSvc != null);
-                if (showLevel && expMiniFill != null && feedSvc != null)
+                expMiniRoot.SetActive(showLevel);
+                if (showLevel && expMiniFill != null)
                 {
-                    int curExp = feedSvc.GetFishExp(def.id);
-                    int reqExp = feedSvc.GetFishExpRequired(def.id);
-                    bool maxLv = feedSvc.IsFishMaxLevel(def.id);
-                    expMiniFill.fillAmount = maxLv ? 1f : (reqExp > 0 ? Mathf.Clamp01((float)curExp / reqExp) : 1f);
-                    Sprite fillSpr = (isReadyUpg || maxLv)
-                        ? (expFillGoldSprite != null ? expFillGoldSprite : progressFillOrangeSprite)
-                        : (expFillTealSprite != null ? expFillTealSprite : progressFillCyanSprite);
-                    if (fillSpr != null) expMiniFill.sprite = fillSpr;
+                    if (feedSvc != null)
+                    {
+                        int curExp = feedSvc.GetFishExp(def.id);
+                        int reqExp = feedSvc.GetFishExpRequired(def.id);
+                        bool maxLv = feedSvc.IsFishMaxLevel(def.id);
+                        expMiniFill.fillAmount = maxLv ? 1f : (reqExp > 0 ? Mathf.Clamp01((float)curExp / reqExp) : 1f);
+                        Sprite fillSpr = (isReadyUpg || maxLv)
+                            ? (expFillGoldSprite != null ? expFillGoldSprite : progressFillOrangeSprite)
+                            : (expFillTealSprite != null ? expFillTealSprite : progressFillCyanSprite);
+                        if (fillSpr != null) expMiniFill.sprite = fillSpr;
+                    }
+                    else
+                    {
+                        expMiniFill.fillAmount = 0f;
+                    }
                 }
             }
 
@@ -1049,28 +1034,10 @@ namespace CarpFlow.UI
             if (selectedLevelBadgeRoot != null)
             {
                 selectedLevelBadgeRoot.SetActive(inExpMode);
-                if (inExpMode)
+                if (inExpMode && selectedLevelBadgeText != null)
                 {
-                    bool goldBadge = expUpgradeReady || isMaxLv || fishLevel >= 2;
-                    var badgeTheme = GetActiveV4Theme();
-                    if (selectedLevelBadgeBg != null && (lvPillNormalSprite != null || lvPillGoldSprite != null))
-                    {
-                        V4ThemePaletteHelper.ApplyThemedSprite(
-                            selectedLevelBadgeBg,
-                            badgeTheme,
-                            goldBadge ? "v4_meta_koi_lv_pill_gold" : "v4_meta_koi_lv_pill",
-                            goldBadge ? lvPillGoldSprite : lvPillNormalSprite);
-                    }
-                    if (selectedLevelBadgeText != null)
-                    {
-                        if (isMaxLv)
-                            LocalizationManager.SetText(selectedLevelBadgeText, "ui.sanctuary.lv_max_fmt", $"LV.{fishLevel} MAX", fishLevel);
-                        else
-                            LocalizationManager.SetText(selectedLevelBadgeText, "ui.common.lv_short", $"LV.{fishLevel}", fishLevel);
-                        var lvBadgeStyle = KoiLevelTierVisuals.GetStyle(fishLevel, feedSvc?.Config, isMaxLv);
-                        selectedLevelBadgeText.color = lvBadgeStyle.badgeTextColor;
-                        loc?.ApplyFontAndMaterial(selectedLevelBadgeText, useOutline: false);
-                    }
+                    selectedLevelBadgeText.text = fishLevel.ToString();
+                    loc?.ApplyFontAndMaterial(selectedLevelBadgeText, useOutline: false);
                 }
             }
 
@@ -1437,6 +1404,7 @@ namespace CarpFlow.UI
                 Sprite disSpr = btnDisabledSprite != null ? btnDisabledSprite : btnBlueSprite;
                 Sprite sumSpr = btnSummonLargeSprite != null ? btnSummonLargeSprite : btnGreenSprite;
                 Sprite recSpr = btnRecallLargeSprite != null ? btnRecallLargeSprite : btnBlueSprite;
+                Sprite spinSpr = btnBlessLargeSprite != null ? btnBlessLargeSprite : btnPurpleSprite;
                 var infoTheme = GetActiveV4Theme();
                 Color disTxtCol = btnDisabledSprite != null
                     ? ((infoTheme != null && infoTheme.isV4Theme && !infoTheme.isDefaultTheme)
@@ -1453,9 +1421,9 @@ namespace CarpFlow.UI
                 {
                     summonRecallButton.interactable = true;
                     if (summonLockIcon != null) summonLockIcon.SetActive(false);
-                    isPurpleGlossy = true;
-                    fallbackLabelPos = new Vector2(0f, 6f);
-                    SetSlicedSpriteFit(summonRecallBg, btnPurpleSprite);
+                    isPurpleGlossy = btnBlessLargeSprite == null;
+                    fallbackLabelPos = isPurpleGlossy ? new Vector2(0f, 6f) : Vector2.zero;
+                    SetSlicedSpriteFit(summonRecallBg, spinSpr);
                     if (summonRecallLabel != null)
                     {
                         summonRecallLabel.text = loc != null ? loc.GetWithFallback("ui.spin.title", "LUCKY SPIN") : "LUCKY SPIN";
@@ -1694,7 +1662,7 @@ namespace CarpFlow.UI
 
             Vector2 centerPos = selectedFishVisual != null
                 ? ((RectTransform)selectedFishVisual.transform).anchoredPosition
-                : new Vector2(0f, 52f);
+                : new Vector2(0f, 44f);
 
             // Phase 1 (0.00s..0.16s): Anticipation gather
             float preScale = selectedFishVisual != null ? selectedFishVisual.transform.localScale.x : 1f;
@@ -2330,16 +2298,15 @@ namespace CarpFlow.UI
         private void ApplyShardKoiVisual(Image shardKoiImg, FishDefinition def, GameConfig cfg)
         {
             if (shardKoiImg == null || def == null) return;
+
+            if (cfg?.koiSprite != null && shardKoiImg.sprite != cfg.koiSprite)
+                shardKoiImg.sprite = cfg.koiSprite;
+            shardKoiImg.preserveAspect = true;
+
             Color colA = cfg?.palette != null ? cfg.palette.Get(def.koiColor.a) : new Color(0.11f, 0.83f, 1f, 1f);
             Color colB = cfg?.palette != null ? cfg.palette.Get(def.koiColor.b) : colA;
 
-            if (def.IsMono || def.koiColor.a == def.koiColor.b)
-            {
-                shardKoiImg.material = null;
-                shardKoiImg.color = colA;
-                return;
-            }
-
+            // Always route through KoiTintUI so our 3D koi keeps crisp glossy eyes & Kohaku markings even for mono-color fish.
             if (!_shardMaterials.TryGetValue(shardKoiImg, out var mat) || mat == null)
             {
                 var baseMat = selectedFishVisual != null ? selectedFishVisual.BaseKoiUIMaterial : null;

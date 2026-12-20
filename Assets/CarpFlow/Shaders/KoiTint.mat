@@ -24,12 +24,13 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 5d8a2ade5fc4ea540964addefb768e00, type: 3}
+        m_Texture: {fileID: 2800000, guid: 236e28c55266f8e4f95fb86f8a1da4b8, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _AscendGlow: 0
+    - _Cartoon3D: 1
     - _ColorIndexA: 0
     - _ColorIndexB: 0
     - _ColorblindGlyphs: 0

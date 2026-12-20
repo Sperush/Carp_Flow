@@ -62,7 +62,7 @@ namespace CarpFlow.Core
             }
 
             var tr = item.Go.transform;
-            tr.position = new Vector3(position.x, position.y, position.z);
+            tr.position = new Vector3(position.x, position.y, Mathf.Min(position.z, -1.8f));
             tr.localScale = Vector3.one * (e.scale * scaleMul);
             item.Go.SetActive(true);
 

@@ -14,6 +14,8 @@ namespace CarpFlow.Gameplay
     /// </summary>
     public abstract class LaneMechanic : ILaneMechanic
     {
+        protected const float OverlayZ = -1.8f;
+
         protected Lane Lane;
         protected BoardContext Ctx => Lane != null ? Lane.Ctx : null;
 
@@ -65,7 +67,7 @@ namespace CarpFlow.Gameplay
                 return null;
             }
             var view = Object.Instantiate(prefab, Lane.transform, false);
-            view.transform.position = worldPos;
+            view.transform.position = new Vector3(worldPos.x, worldPos.y, OverlayZ);
             Core.Services.Get<Core.ThemeService>()?.ApplyToGameObject(view.gameObject);
             return view;
         }
@@ -170,6 +172,7 @@ namespace CarpFlow.Gameplay
             var spec = Lane.Hidden[0];
             Lane.Hidden.RemoveAt(0);
             var pos = _view != null ? _view.SpawnPosition : Lane.SlotPos(1);
+            pos.z = Fish.DefaultZ;
             var f = Ctx.Pool.Get(spec.color, spec.cloud, Ctx.Palette, pos);
             f.LinkedSchoolCount = spec.magneticSchoolCount;
             // f.HasResonanceBubble = spec.resonanceBubble;
@@ -201,10 +204,13 @@ namespace CarpFlow.Gameplay
             }
 
             Vector3 targetPos = Lane.SlotPos(slot);
+            targetPos.z = OverlayZ;
             if (!_view.gameObject.activeSelf)
             {
                 _view.gameObject.SetActive(true);
-                _view.transform.position = Lane.SlotPos(Lane.MaxVisibleFish);
+                var spawnPos = Lane.SlotPos(Lane.MaxVisibleFish);
+                spawnPos.z = OverlayZ;
+                _view.transform.position = spawnPos;
             }
 
             _view.transform.DOKill();
@@ -498,8 +504,8 @@ namespace CarpFlow.Gameplay
             {
                 Vector3 a = members[seg].transform.position;
                 Vector3 b = members[seg + 1].transform.position;
-                a.z = 0f;
-                b.z = 0f;
+                a.z = -1.8f;
+                b.z = -1.8f;
 
                 int steps = (seg == members.Count - 2) ? subSteps : (subSteps - 1);
                 for (int s = 0; s <= steps; s++)
@@ -550,7 +556,7 @@ namespace CarpFlow.Gameplay
             if (Lane == null || Ctx == null) return;
             _gateVisual = new GameObject("JadeSluiceGate");
             _gateVisual.transform.SetParent(Lane.transform, false);
-            _gateVisual.transform.position = Lane.SlotPos(0) + new Vector3(0f, 0.42f, 0f);
+            _gateVisual.transform.position = Lane.SlotPos(0) + new Vector3(0f, 0.42f, OverlayZ);
             _barRenderer = _gateVisual.AddComponent<SpriteRenderer>();
             _barRenderer.sprite = Ctx.Config.cloudSprite != null ? Ctx.Config.cloudSprite : Ctx.Config.koiSprite;
             _barRenderer.sortingOrder = SortOrder.LaneMechanic + 15;

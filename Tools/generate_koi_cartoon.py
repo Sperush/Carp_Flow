@@ -1,8 +1,8 @@
 """
 Generate a cute cartoon 3D Kohaku Koi fish model with skeletal rig and 3 animations:
   - idle (60 frames, 30 fps, 2.0s loop)
-  - swim (30 frames, 30 fps, 1.0s loop)
-  - jumb (45 frames, 30 fps, 1.5s one-shot leap)
+  - swim (16 frames, 30 fps, 0.533s loop)
+  - jumb (30 frames, 30 fps, 1.0s one-shot leap)
 
 Exports:
   - Assets/CarpFlow/Models/KoiCartoon/KoiCartoon_Albedo.png
@@ -1158,6 +1158,7 @@ def key_all_bones(arm, frame):
         pb.keyframe_insert(data_path="rotation_euler", frame=frame)
         if pb.name == "Root":
             pb.keyframe_insert(data_path="location", frame=frame)
+            pb.keyframe_insert(data_path="scale", frame=frame)
 
 
 def smooth_action_curves(act):
@@ -1192,140 +1193,141 @@ def build_animations(arm):
     """Build idle, swim, and jumb animations at 30 FPS and push each to its own NLA track."""
     bpy.context.scene.render.fps = 30
 
-    # --- 1) IDLE (Frames 1..61 -> 2.0s seamless gentle floating loop) ---
+    # --- 1) IDLE (Frames 1..61 -> 2.0s calm gentle floating loop) ---
     act_idle = create_action_for_armature(arm, "idle")
     for frame in range(1, 62, 3):
         t = (frame - 1) / 60.0  # 0..1
         w = 2.0 * math.pi * t
         reset_pose(arm)
 
-        # Gentle vertical bob and tiny peaceful pitch breathing
+        # Gentle vertical bob, tiny lateral drift, peaceful pitch breathing
         root = arm.pose.bones["Root"]
-        root.location = Vector((0.0, 0.0, 0.038 * math.sin(w)))
-        set_bone_rot_deg(arm, "Root", rx=2.6 * math.cos(w), ry=1.4 * math.sin(w), rz=0.0)
+        root.location = Vector((0.010 * math.sin(w), 0.0, 0.030 * math.sin(w)))
+        root.scale = Vector((1.0, 1.0, 1.0))
+        set_bone_rot_deg(arm, "Root", rx=2.2 * math.cos(w), ry=1.5 * math.sin(w), rz=0.0)
 
         # Soft lazy underwater ripple down the spine (phase lagged)
-        set_bone_rot_deg(arm, "Spine_Head", rz=2.5 * math.sin(w + 0.35))
-        set_bone_rot_deg(arm, "Spine_01",   rz=4.2 * math.sin(w - 0.30))
-        set_bone_rot_deg(arm, "Spine_02",   rz=7.0 * math.sin(w - 0.85))
-        set_bone_rot_deg(arm, "Spine_03",   rz=10.0 * math.sin(w - 1.40))
-        set_bone_rot_deg(arm, "Tail_Root",  rz=13.5 * math.sin(w - 1.95))
-        set_bone_rot_deg(arm, "Tail_Tip",   rz=18.0 * math.sin(w - 2.50))
+        set_bone_rot_deg(arm, "Spine_Head", rz=1.5 * math.sin(w + 0.35))
+        set_bone_rot_deg(arm, "Spine_01",   rz=2.8 * math.sin(w - 0.30))
+        set_bone_rot_deg(arm, "Spine_02",   rz=4.5 * math.sin(w - 0.85))
+        set_bone_rot_deg(arm, "Spine_03",   rz=6.8 * math.sin(w - 1.40))
+        set_bone_rot_deg(arm, "Tail_Root",  rz=9.5 * math.sin(w - 1.95))
+        set_bone_rot_deg(arm, "Tail_Tip",   rz=13.0 * math.sin(w - 2.50))
 
         # Cute gentle alternating pectoral sculling (2 cycles per 2s loop)
         pw = 2.0 * w
-        set_bone_rot_deg(arm, "Fin_Pec_L", rx=10.0 * math.sin(pw), ry=6.0 * math.cos(pw), rz=-13.0 * math.sin(pw))
-        set_bone_rot_deg(arm, "Fin_Pec_R", rx=10.0 * math.sin(pw + 0.45), ry=-6.0 * math.cos(pw + 0.45), rz=13.0 * math.sin(pw + 0.45))
+        set_bone_rot_deg(arm, "Fin_Pec_L", rx=8.0 * math.sin(pw), ry=5.0 * math.cos(pw), rz=-12.0 * math.sin(pw))
+        set_bone_rot_deg(arm, "Fin_Pec_R", rx=8.0 * math.sin(pw + 0.45), ry=-5.0 * math.cos(pw + 0.45), rz=12.0 * math.sin(pw + 0.45))
 
-        set_bone_rot_deg(arm, "Fin_Dorsal", rz=7.0 * math.sin(w - 1.0))
-        set_bone_rot_deg(arm, "Barbel_L",   rx=6.0 * math.sin(w + 0.5), rz=6.0 * math.cos(w))
-        set_bone_rot_deg(arm, "Barbel_R",   rx=6.0 * math.sin(w + 0.7), rz=-6.0 * math.cos(w))
+        set_bone_rot_deg(arm, "Fin_Dorsal", rz=5.0 * math.sin(w - 1.0))
+        set_bone_rot_deg(arm, "Barbel_L",   rx=5.0 * math.sin(w + 0.5), rz=5.0 * math.cos(w))
+        set_bone_rot_deg(arm, "Barbel_R",   rx=5.0 * math.sin(w + 0.7), rz=-5.0 * math.cos(w))
 
         key_all_bones(arm, frame)
     smooth_action_curves(act_idle)
 
-    # --- 2) SWIM (Frames 1..31 -> 1.0s seamless energetic S-curve loop) ---
+    # --- 2) SWIM (Frames 1..17 -> 0.533s / 1.875 Hz energetic S-curve loop, keyed every frame) ---
     act_swim = create_action_for_armature(arm, "swim")
-    for frame in range(1, 32, 2):
-        t = (frame - 1) / 30.0  # 0..1
+    for frame in range(1, 18):
+        t = (frame - 1) / 16.0  # 0..1
         w = 2.0 * math.pi * t
         reset_pose(arm)
 
-        # Tiny rhythmic surge/bob + cute joyful banking roll
+        # Lateral propulsion weave, tiny vertical bob, joyful banking roll
         root = arm.pose.bones["Root"]
-        root.location = Vector((0.0, 0.0, 0.018 * math.sin(2.0 * w)))
-        set_bone_rot_deg(arm, "Root", rx=1.8 * math.sin(2.0 * w), ry=4.5 * math.sin(w), rz=0.0)
+        root.location = Vector((-0.055 * math.sin(w), 0.0, 0.015 * math.sin(2.0 * w)))
+        root.scale = Vector((1.0, 1.0, 1.0))
+        set_bone_rot_deg(arm, "Root", rx=2.0 * math.sin(2.0 * w), ry=11.0 * math.sin(w), rz=-5.5 * math.sin(w + 0.35))
 
-        # Expressive fluid S-wave down spine
-        set_bone_rot_deg(arm, "Spine_Head", rz=6.5 * math.sin(w + 0.55))
-        set_bone_rot_deg(arm, "Spine_01",   rz=10.5 * math.sin(w - 0.15))
-        set_bone_rot_deg(arm, "Spine_02",   rz=16.0 * math.sin(w - 0.75))
-        set_bone_rot_deg(arm, "Spine_03",   rz=22.0 * math.sin(w - 1.35))
-        set_bone_rot_deg(arm, "Tail_Root",  rz=28.0 * math.sin(w - 1.95))
-        set_bone_rot_deg(arm, "Tail_Tip",   rz=35.0 * math.sin(w - 2.55))
+        # Bold energetic full-body S-curve wave down spine
+        set_bone_rot_deg(arm, "Spine_Head", rz=10.5 * math.sin(w + 0.65))
+        set_bone_rot_deg(arm, "Spine_01",   rz=15.0 * math.sin(w - 0.05))
+        set_bone_rot_deg(arm, "Spine_02",   rz=23.0 * math.sin(w - 0.70))
+        set_bone_rot_deg(arm, "Spine_03",   rz=31.0 * math.sin(w - 1.35))
+        set_bone_rot_deg(arm, "Tail_Root",  rz=39.0 * math.sin(w - 2.00))
+        set_bone_rot_deg(arm, "Tail_Tip",   rz=48.0 * math.sin(w - 2.65))
 
-        # Swept-back fluttering pectorals
-        set_bone_rot_deg(arm, "Fin_Pec_L", rx=14.0 * math.sin(w + 0.2), ry=8.0 * math.cos(w), rz=12.0 + 16.0 * math.sin(w))
-        set_bone_rot_deg(arm, "Fin_Pec_R", rx=14.0 * math.sin(w + 0.2), ry=-8.0 * math.cos(w), rz=-12.0 - 16.0 * math.sin(w))
+        # Energetic paddling pectorals
+        set_bone_rot_deg(arm, "Fin_Pec_L", rx=18.0 * math.sin(w + 0.2), ry=12.0 * math.cos(w), rz=16.0 + 24.0 * math.sin(w))
+        set_bone_rot_deg(arm, "Fin_Pec_R", rx=18.0 * math.sin(w + 0.2), ry=-12.0 * math.cos(w), rz=-16.0 - 24.0 * math.sin(w))
 
-        set_bone_rot_deg(arm, "Fin_Dorsal", rz=14.0 * math.sin(w - 1.0))
-        set_bone_rot_deg(arm, "Barbel_L",   rx=-5.0 + 9.0 * math.sin(w - 0.3), rz=10.0 * math.sin(w - 0.4))
-        set_bone_rot_deg(arm, "Barbel_R",   rx=-5.0 + 9.0 * math.sin(w - 0.3), rz=10.0 * math.sin(w - 0.4))
+        set_bone_rot_deg(arm, "Fin_Dorsal", rz=22.0 * math.sin(w - 1.1))
+        set_bone_rot_deg(arm, "Barbel_L",   rx=-8.0 + 12.0 * math.sin(w - 0.3), rz=15.0 * math.sin(w - 0.4))
+        set_bone_rot_deg(arm, "Barbel_R",   rx=-8.0 + 12.0 * math.sin(w - 0.3), rz=-15.0 * math.sin(w - 0.4))
 
         key_all_bones(arm, frame)
     smooth_action_curves(act_swim)
 
-    # --- 3) JUMB (Frames 1..46 -> 1.5s expressive playful leap out of water!) ---
+    # --- 3) JUMB (Frames 1..31 -> 1.000s expressive leap readable in BOTH top-down Ortho & 3D!) ---
     act_jumb = create_action_for_armature(arm, "jumb")
 
-    # Keyframe table: (frame, z_pos, root_pitch, root_roll, spine_yaw_amp, spine_arch_pitch, pec_flare)
-    # Note: bone Root points toward +Y; positive X rotation raises nose (-Y) upward in Blender!
-    # Wait: verify right-hand rule around +X axis: thumb along +X, fingers curl +Y -> +Z, so -Y -> -Z!
-    # Therefore: NEGATIVE rx tilts nose (-Y) UP (+Z); POSITIVE rx tilts nose (-Y) DOWN (-Z)!
-    for frame in range(1, 47):
-        t = (frame - 1) / 45.0  # 0..1
+    # Right-hand rule around +X axis: NEGATIVE rx tilts nose (-Y) UP (+Z); POSITIVE rx tilts nose (-Y) DOWN (-Z).
+    for frame in range(1, 32):
         reset_pose(arm)
 
-        # Piece-wise smooth jump arc & attitude
-        if frame <= 9:
-            # Anticipation dip & coil
-            k = (frame - 1) / 8.0
+        if frame <= 3:
+            # Snappy spring takeoff coil (frames 1..3)
+            k = (frame - 1) / 2.0
             s = math.sin(k * math.pi * 0.5)
-            z_pos = -0.20 * s
-            pitch = 16.0 * s        # nose dips down slightly (+rx -> -Y dips to -Z)
-            roll = 6.0 * s
-            coil = math.sin(k * math.pi * 0.85)
-            arch = -5.0 * s         # slight upward head lift coil
-            pec_flare = -16.0 * s   # tuck back preparing to burst
-            yaw_wave = 22.0 * coil
+            z_pos = -0.14 * s
+            scale_pop = 1.0 - 0.06 * s
+            pitch = 14.0 * s
+            roll = 0.0
+            arch = -6.0 * s
+            pec_flare = -20.0 * s
             wig_phase = 0.0
-        elif frame <= 37:
-            # Parabolic airborne leap (peak z = +1.12 at frame 23!)
-            k = (frame - 9) / 28.0  # 0..1
+            yaw_wave = 26.0 * s
+        elif frame <= 27:
+            # Explosive airborne arc (frames 4..27)
+            k = (frame - 3) / 24.0  # 0..1
             arc = 4.0 * k * (1.0 - k)  # 0 -> 1.0 -> 0
-            z_pos = -0.20 * (1.0 - k) + 1.15 * arc - 0.12 * (k ** 2)
-            # Pitch: steep nose-up launch (-46 deg) -> level (0 at apex) -> nose-down dive (+42 deg)
-            pitch = -48.0 * math.cos(k * math.pi)
-            # Graceful playful twist roll over the top
-            roll = 10.0 * math.sin(k * 2.0 * math.pi)
-            # Cute dorsal-belly rainbow arch matching the jump parabola!
-            arch = 16.0 * arc
-            # Joyful flared pectoral wings mid-air!
-            pec_flare = 24.0 * arc - 14.0 * (1.0 - arc)
-            # Energetic joyful mid-air tail whip-wiggle
-            wig_phase = k * 3.2 * math.pi
-            yaw_wave = (26.0 * (1.0 - 0.35 * arc)) * math.sin(wig_phase)
+            z_pos = -0.14 * (1.0 - k) + 1.24 * arc - 0.08 * (k ** 2)
+            # Unmistakable top-down Orthographic leap-toward-camera scale pop up to 1.25x
+            scale_pop = 1.0 + 0.25 * (arc ** 0.85)
+            # Steep nose-up launch -> level apex -> clean dive
+            pitch = -44.0 * math.cos(k * math.pi)
+            # Joyful side-bank flash showing cute side profile, glossy eye & rainbow spine arch from top-down Ortho!
+            roll = 72.0 * (math.sin(k * math.pi) ** 0.85)
+            # Cute dorsal-belly rainbow arch matching the jump parabola
+            arch = 24.0 * arc
+            # Pectorals flare wide like cute wings mid-air
+            pec_flare = 36.0 * arc - 14.0 * (1.0 - arc)
+            # Rapid celebratory mid-air tail whip
+            wig_phase = k * 3.5 * math.pi
+            yaw_wave = 34.0 * math.sin(wig_phase)
         else:
-            # Splashdown recovery settle back to rest pose at frame 46
-            k = (frame - 37) / 9.0  # 0..1
+            # Clean splashdown settle back to exact rest pose at frame 31 (frames 28..31)
+            k = (frame - 27) / 4.0  # 0..1
             rem = (1.0 - k) ** 2
-            z_pos = -0.12 * rem
-            pitch = 22.0 * rem * math.cos(k * math.pi * 0.8)
-            roll = -3.0 * rem
-            arch = -3.0 * rem
-            pec_flare = -8.0 * rem
-            wig_phase = 3.2 * math.pi + k * 1.4 * math.pi
-            yaw_wave = 16.0 * rem * math.sin(wig_phase)
+            z_pos = -0.08 * rem
+            scale_pop = 1.0 - 0.03 * rem
+            pitch = 22.0 * rem
+            roll = 0.0
+            arch = -4.0 * rem
+            pec_flare = -10.0 * rem
+            wig_phase = 3.5 * math.pi + k * math.pi
+            yaw_wave = 14.0 * rem * math.sin(wig_phase)
 
         root = arm.pose.bones["Root"]
         root.location = Vector((0.0, 0.0, z_pos))
+        root.scale = Vector((scale_pop, scale_pop, scale_pop))
         set_bone_rot_deg(arm, "Root", rx=pitch, ry=roll, rz=0.0)
 
-        # Follow-through arch down spine (smooth gentle rainbow curve along jump arc!)
-        set_bone_rot_deg(arm, "Spine_Head", rx=-0.30 * arch, rz=-0.18 * yaw_wave)
-        set_bone_rot_deg(arm, "Spine_01",   rx=0.20 * arch,  rz=0.35 * yaw_wave)
-        set_bone_rot_deg(arm, "Spine_02",   rx=0.26 * arch,  rz=0.65 * yaw_wave)
-        set_bone_rot_deg(arm, "Spine_03",   rx=0.28 * arch,  rz=0.95 * yaw_wave)
-        set_bone_rot_deg(arm, "Tail_Root",  rx=0.26 * arch,  rz=1.22 * yaw_wave)
-        set_bone_rot_deg(arm, "Tail_Tip",   rx=0.20 * arch,  rz=1.45 * yaw_wave)
+        # Follow-through arch down spine
+        set_bone_rot_deg(arm, "Spine_Head", rx=-0.35 * arch, rz=-0.18 * yaw_wave)
+        set_bone_rot_deg(arm, "Spine_01",   rx=0.22 * arch,  rz=0.38 * yaw_wave)
+        set_bone_rot_deg(arm, "Spine_02",   rx=0.28 * arch,  rz=0.70 * yaw_wave)
+        set_bone_rot_deg(arm, "Spine_03",   rx=0.30 * arch,  rz=1.00 * yaw_wave)
+        set_bone_rot_deg(arm, "Tail_Root",  rx=0.28 * arch,  rz=1.25 * yaw_wave)
+        set_bone_rot_deg(arm, "Tail_Tip",   rx=0.22 * arch,  rz=1.42 * yaw_wave)
 
         # Pectorals tuck on launch/dive and flare wide happily at apex
-        set_bone_rot_deg(arm, "Fin_Pec_L", rx=10.0 * math.sin(wig_phase), rz=pec_flare)
-        set_bone_rot_deg(arm, "Fin_Pec_R", rx=10.0 * math.sin(wig_phase), rz=-pec_flare)
+        set_bone_rot_deg(arm, "Fin_Pec_L", rx=12.0 * math.sin(wig_phase), rz=pec_flare)
+        set_bone_rot_deg(arm, "Fin_Pec_R", rx=12.0 * math.sin(wig_phase), rz=-pec_flare)
 
-        set_bone_rot_deg(arm, "Fin_Dorsal", rz=0.55 * yaw_wave)
-        set_bone_rot_deg(arm, "Barbel_L",   rx=-12.0 * (z_pos > 0.1) + 8.0 * math.sin(wig_phase), rz=8.0 * math.sin(wig_phase))
-        set_bone_rot_deg(arm, "Barbel_R",   rx=-12.0 * (z_pos > 0.1) + 8.0 * math.sin(wig_phase), rz=-8.0 * math.sin(wig_phase))
+        set_bone_rot_deg(arm, "Fin_Dorsal", rz=0.60 * yaw_wave)
+        set_bone_rot_deg(arm, "Barbel_L",   rx=-14.0 * (z_pos > 0.1) + 9.0 * math.sin(wig_phase), rz=9.0 * math.sin(wig_phase))
+        set_bone_rot_deg(arm, "Barbel_R",   rx=-14.0 * (z_pos > 0.1) + 9.0 * math.sin(wig_phase), rz=-9.0 * math.sin(wig_phase))
 
         key_all_bones(arm, frame)
     smooth_action_curves(act_jumb)
@@ -1579,12 +1581,12 @@ def main():
         return _fn
 
     anim_shots = [
-        ("IDLE (F16)",         (2.15, -1.75, 0.62), (0.0, 0.08, 0.04), 48.0, pose_action(act_idle, 16)),
-        ("SWIM LEFT-S (F08)",  (0.00, 0.08, 3.15),  (0.0, 0.08, 0.00), 44.0, pose_action(act_swim, 8)),
-        ("SWIM RIGHT-S (F23)", (0.00, 0.08, 3.15),  (0.0, 0.08, 0.00), 44.0, pose_action(act_swim, 23)),
-        ("JUMB COIL (F07)",    (2.85, -0.45, 0.45), (0.0, 0.08, 0.02), 40.0, pose_action(act_jumb, 7)),
-        ("JUMB APEX (F23)",    (3.65, -0.25, 0.90), (0.0, 0.10, 0.85), 34.0, pose_action(act_jumb, 23)),
-        ("JUMB DIVE (F33)",    (3.35, -0.25, 0.55), (0.0, 0.08, 0.35), 36.0, pose_action(act_jumb, 33)),
+        ("IDLE (F16)",          (2.15, -1.75, 0.62), (0.0, 0.08, 0.04), 48.0, pose_action(act_idle, 16)),
+        ("SWIM LEFT-S (F05)",   (0.00, 0.08, 3.15),  (0.0, 0.08, 0.00), 44.0, pose_action(act_swim, 5)),
+        ("SWIM RIGHT-S (F13)",  (0.00, 0.08, 3.15),  (0.0, 0.08, 0.00), 44.0, pose_action(act_swim, 13)),
+        ("JUMB SIDE (F15)",     (3.65, -0.25, 0.90), (0.0, 0.10, 0.85), 34.0, pose_action(act_jumb, 15)),
+        ("JUMB TOP-DOWN (F15)", (0.00, 0.08, 4.20),  (0.0, 0.08, 0.85), 44.0, pose_action(act_jumb, 15)),
+        ("JUMB DIVE (F24)",     (3.35, -0.25, 0.55), (0.0, 0.08, 0.35), 36.0, pose_action(act_jumb, 24)),
     ]
     render_sheet(scene, cam_obj, anim_shots, cols=3, rows=2, out_path=ANIM_SHEET_PATH)
 

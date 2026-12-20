@@ -30,6 +30,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _AscendGlow: 0.694
+    - _Cartoon3D: 0
     - _ColorIndexA: 0
     - _ColorIndexB: 0
     - _ColorblindGlyphs: 0

@@ -26,6 +26,7 @@ Shader "CarpFlow/UI/KoiTintUI"
         _TierPrismatic ("Tier Prismatic Max", Range(0, 1)) = 0
         _SpineA ("Spine Stations 0..3", Vector) = (0, 0, 0, 0)
         _SpineB ("Spine Stations 4..7", Vector) = (0, 0, 0, 0)
+        _Cartoon3D ("3D Cartoon Koi Mode", Float) = 1
 
         // UI Stencil & Masking Properties
         _StencilComp ("Stencil Comparison", Float) = 8
@@ -120,6 +121,7 @@ Shader "CarpFlow/UI/KoiTintUI"
             float _TierPrismatic;
             float4 _SpineA;
             float4 _SpineB;
+            float _Cartoon3D;
 
             float3 hue2rgb(float h)
             {
@@ -176,45 +178,77 @@ Shader "CarpFlow/UI/KoiTintUI"
                     return fixed4(lum * _GrayscaleTint.rgb, tex.a) * IN.color;
                 }
 
-                // 2. Đồng bộ UV giữa koi_body.png (320x157) và Koi_Frame/frame_*.png (1280x720 / 512x288)
-                float isPaddedFrame = step(400.0, _MainTex_TexelSize.z);
-                float2 fishUV = lerp(IN.texcoord, (IN.texcoord - float2(0.202, 0.253)) / float2(0.578, 0.489), isPaddedFrame);
-
-                // Đơn sắc (Mono-color) dùng trực tiếp ColorA; Nhị sắc (Bi-color) dùng hoa văn đốm Kohaku truyền thống khớp 100% với KoiTint.shader
-                half3 baseCol = (half3)_ColorA.rgb;
-                if (any(abs(_ColorA.rgb - _ColorB.rgb) > 0.01))
+                half3 col;
+                if (_Cartoon3D > 0.5)
                 {
-                    float u = fishUV.x;
-                    float v = fishUV.y - 0.5;
+                    // Eye pixels carry a subtle cool-white tag (B - R > 0.022) or dark neutral pupil
+                    bool isEye = (tex.b - tex.r > 0.022h) || (lum < 0.34h && (tex.r - tex.b) < 0.12h);
+                    if (isEye)
+                    {
+                        col = half3(saturate(tex.r * 1.09h), saturate(tex.g * 1.03h), tex.b);
+                    }
+                    else
+                    {
+                        half spotMask = smoothstep(0.14h, 0.38h, tex.r - tex.b);
+                        half shade = saturate(max(tex.r, max(tex.g, tex.b)) * 1.05h);
+                        bool isBi = any(abs(_ColorA.rgb - _ColorB.rgb) > 0.01h);
+                        half3 bodyCol = isBi
+                            ? lerp((half3)_ColorA.rgb, (half3)_ColorB.rgb, spotMask)
+                            : lerp((half3)_ColorA.rgb, saturate((half3)_ColorA.rgb * 0.80h + 0.04h), spotMask * 0.50h);
 
-                    float ys = sampleSpineY(u);
-                    float dydU = (sampleSpineY(u + 0.07) - sampleSpineY(u - 0.07)) * 7.1428;
+                        if (_Rainbow > 0.001)
+                        {
+                            half3 rainbow = (half3)hue2rgb(IN.texcoord.x * 1.25 - _Time.y * 0.75);
+                            bodyCol = lerp(bodyCol, rainbow, (half)_Rainbow);
+                        }
 
-                    float dv = v - ys;
-                    float dvRot = clamp(dv, -0.14, 0.14);
-                    float slopeSq = 0.2265 * dydU * dydU;
-                    float uRest = u + (0.35 * dvRot * dydU) / (1.0 + slopeSq);
-                    float vRest = dv * rsqrt(1.0 + slopeSq);
-
-                    float s = _Seed * 6.2831;
-                    float2 p = float2((uRest - 0.5) * 1.65, vRest * 0.95 * smoothstep(0.08, 0.26, uRest));
-                    float n = sin(p.x * 11.0 + s) * sin(p.y * 9.0 + s * 1.7) + 0.6 * sin((p.x + p.y) * 7.0 - s * 0.6);
-                    half mask = (half)smoothstep(0.02, 0.18, n);
-                    baseCol = lerp((half3)_ColorA.rgb, (half3)_ColorB.rgb, mask);
+                        half s2 = shade * shade;
+                        half s6 = s2 * s2 * s2;
+                        col = bodyCol * (shade * 0.88h + 0.16h) + s6 * 0.16h;
+                    }
                 }
-
-                if (_Rainbow > 0.001)
+                else
                 {
-                    half3 rainbow = (half3)hue2rgb(fishUV.x * 1.2 + _Time.y * 0.8);
-                    baseCol = lerp(baseCol, rainbow, (half)_Rainbow);
-                }
+                    // 2. Đồng bộ UV giữa koi_body.png (320x157) và Koi_Frame/frame_*.png (1280x720 / 512x288)
+                    float isPaddedFrame = step(400.0, _MainTex_TexelSize.z);
+                    float2 fishUV = lerp(IN.texcoord, (IN.texcoord - float2(0.202, 0.253)) / float2(0.578, 0.489), isPaddedFrame);
 
-                // 3. Tối ưu: Thay thế pow(x, 8) nặng nề bằng 3 phép nhân ALU phần cứng siêu nhanh (x^8 = ((x^2)^2)^2)
-                half satLum = saturate(lum);
-                half l2 = satLum * satLum;
-                half l4 = l2 * l2;
-                half l8 = l4 * l4;
-                half3 col = baseCol * saturate(lum * _LumBoost) + l8 * _SpecularStrength;
+                    // Đơn sắc (Mono-color) dùng trực tiếp ColorA; Nhị sắc (Bi-color) dùng hoa văn đốm Kohaku truyền thống khớp 100% với KoiTint.shader
+                    half3 baseCol = (half3)_ColorA.rgb;
+                    if (any(abs(_ColorA.rgb - _ColorB.rgb) > 0.01))
+                    {
+                        float u = fishUV.x;
+                        float v = fishUV.y - 0.5;
+
+                        float ys = sampleSpineY(u);
+                        float dydU = (sampleSpineY(u + 0.07) - sampleSpineY(u - 0.07)) * 7.1428;
+
+                        float dv = v - ys;
+                        float dvRot = clamp(dv, -0.14, 0.14);
+                        float slopeSq = 0.2265 * dydU * dydU;
+                        float uRest = u + (0.35 * dvRot * dydU) / (1.0 + slopeSq);
+                        float vRest = dv * rsqrt(1.0 + slopeSq);
+
+                        float s = _Seed * 6.2831;
+                        float2 p = float2((uRest - 0.5) * 1.65, vRest * 0.95 * smoothstep(0.08, 0.26, uRest));
+                        float n = sin(p.x * 11.0 + s) * sin(p.y * 9.0 + s * 1.7) + 0.6 * sin((p.x + p.y) * 7.0 - s * 0.6);
+                        half mask = (half)smoothstep(0.02, 0.18, n);
+                        baseCol = lerp((half3)_ColorA.rgb, (half3)_ColorB.rgb, mask);
+                    }
+
+                    if (_Rainbow > 0.001)
+                    {
+                        half3 rainbow = (half3)hue2rgb(fishUV.x * 1.2 + _Time.y * 0.8);
+                        baseCol = lerp(baseCol, rainbow, (half)_Rainbow);
+                    }
+
+                    // 3. Tối ưu: Thay thế pow(x, 8) nặng nề bằng 3 phép nhân ALU phần cứng siêu nhanh (x^8 = ((x^2)^2)^2)
+                    half satLum = saturate(lum);
+                    half l2 = satLum * satLum;
+                    half l4 = l2 * l2;
+                    half l8 = l4 * l4;
+                    col = baseCol * saturate(lum * _LumBoost) + l8 * _SpecularStrength;
+                }
 
                 // 4. Hiệu ứng chúc phúc thần quang (Divine Blessing & Celestial Aura FX)
                 if (_BlessingIntensity > 0.001 || _BlessingFlash > 0.001)

@@ -713,6 +713,7 @@ namespace CarpFlow.Gameplay
             float landing = pond.Reserve(entry, jumpToPondDuration);
             fish.State = FishState.ToPond;
             fish.SetSorting(SortOrder.FlyingFish);
+            fish.TriggerJump(jumpToPondDuration);
             var target = layout.RingPoint(landing);
             var t = fish.transform;
             t.DOKill();
@@ -860,6 +861,12 @@ namespace CarpFlow.Gameplay
             pond.Remove(f);
             f.State = FishState.ToGate;
             f.SetSorting(SortOrder.FlyingFish);
+            bool jumpTriggered = false;
+            if (delay <= 0.001f && f != null)
+            {
+                f.TriggerJump(JumpToGateTime);
+                jumpTriggered = true;
+            }
             _toGate++;
             slot.Reserve();
             var color = slot.Color;
@@ -896,6 +903,11 @@ namespace CarpFlow.Gameplay
             .SetEase(Ease.InSine)
             .OnStart(() =>
             {
+                if (!jumpTriggered && f != null)
+                {
+                    f.TriggerJump(JumpToGateTime);
+                    jumpTriggered = true;
+                }
                 Vfx.Spawn(VfxId.Splash, t.position, 0.5f);
                 EventBus<FishLandedInPondEvent>.Raise(new FishLandedInPondEvent { laneIndex = -1 });
                 p0 = t.position; 
