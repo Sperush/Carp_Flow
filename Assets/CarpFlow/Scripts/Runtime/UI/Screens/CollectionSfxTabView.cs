@@ -323,6 +323,21 @@ namespace CarpFlow.UI
                     LocalizationManager.SetText(badgeTxt, "ui.cosmetic.equipped", "EQUIPPED");
                     badgeTxt.color = Color.white;
                 }
+                else if (state == SoundPackOwnershipState.TrialActive)
+                {
+                    bool isActive = string.Equals(Services.Get<IFeedbackService>()?.ActiveSoundPackId, pack.packId, System.StringComparison.OrdinalIgnoreCase);
+                    if (isActive)
+                    {
+                        V4ThemePaletteHelper.ApplyThemedSprite(badgeBg, theme, "v4_meta_pillbtn_green", null);
+                        LocalizationManager.SetText(badgeTxt, "ui.cosmetic.trial", "TRIAL");
+                    }
+                    else
+                    {
+                        V4ThemePaletteHelper.ApplyThemedSprite(badgeBg, theme, "v4_meta_pillbtn_blue", null);
+                        LocalizationManager.SetText(badgeTxt, "ui.cosmetic.equip", "EQUIP");
+                    }
+                    badgeTxt.color = Color.white;
+                }
                 else if (state == SoundPackOwnershipState.Owned)
                 {
                     V4ThemePaletteHelper.ApplyThemedSprite(badgeBg, theme, "v4_meta_pillbtn_blue", null);
@@ -361,7 +376,7 @@ namespace CarpFlow.UI
                 cardBtn.onClick.AddListener(() =>
                 {
                     cos.PreviewSoundPack(capturedId);
-                    if (state == SoundPackOwnershipState.Owned)
+                    if (state == SoundPackOwnershipState.Owned || state == SoundPackOwnershipState.TrialActive)
                     {
                         cos.TryEquipSoundPack(capturedId);
                     }

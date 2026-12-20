@@ -161,6 +161,43 @@ namespace CarpFlow.Meta
             return ThemeOwnershipState.LockedByLevel;
         }
 
+        public bool IsChapterTrialSoundPack(string packId)
+        {
+            if (string.IsNullOrEmpty(packId) || _config == null) return false;
+            if (_feedback != null && _feedback.IsSoundPackUnlocked(packId)) return false;
+            var ch = _config.GetBySoundPackId(packId);
+            if (ch == null || ch.isDefaultFree) return false;
+            int lv = CurrentPlayerLevel;
+            return lv >= ch.startLevel && lv <= ch.clearLevel;
+        }
+
+        private void SyncChapterTrialSoundPack(
+            ChapterMonetizationConfig.ChapterOfferDefinition chapter,
+            bool activateTrialSfx,
+            bool immediateBgmSwap)
+        {
+            if (_feedback == null || D == null) return;
+            if (!string.IsNullOrEmpty(D.activeTrialSoundPackId)) return;
+
+            if (activateTrialSfx && chapter != null && !string.IsNullOrEmpty(chapter.exclusiveSoundPackId))
+            {
+                _feedback.SwitchSoundPack(chapter.exclusiveSoundPackId, persistToSave: false, immediateBgmSwap: immediateBgmSwap);
+            }
+            else
+            {
+                string activeId = _feedback.ActiveSoundPackId;
+                if (!string.IsNullOrEmpty(activeId) && !_feedback.IsSoundPackUnlocked(activeId))
+                {
+                    string fallbackId = !string.IsNullOrEmpty(D.soundPackId)
+                        ? D.soundPackId
+                        : (SoundCatalog != null && !string.IsNullOrEmpty(SoundCatalog.defaultPackId)
+                            ? SoundCatalog.defaultPackId
+                            : "zen_classic");
+                    _feedback.SwitchSoundPack(fallbackId, persistToSave: false, immediateBgmSwap: immediateBgmSwap);
+                }
+            }
+        }
+
         public bool TryEquipTheme(string themeId)
         {
             if (D == null || string.IsNullOrEmpty(themeId)) return false;
@@ -170,6 +207,7 @@ namespace CarpFlow.Meta
                 D.equippedThemeOverrideId = themeId;
                 _save.Save();
                 _theme?.SetV4Theme(themeId, save: true);
+                SyncChapterTrialSoundPack(null, activateTrialSfx: false, immediateBgmSwap: true);
                 EventBus<CosmeticCollectionChangedEvent>.Raise(new CosmeticCollectionChangedEvent());
                 EventBus<CosmeticTrackedEvent>.Raise(new CosmeticTrackedEvent { type = "theme", action = "equip", itemId = themeId });
                 return true;
@@ -181,6 +219,7 @@ namespace CarpFlow.Meta
                 D.equippedThemeOverrideId = "";
                 _save.Save();
                 SyncActiveThemeForProgress();
+                SyncChapterTrialSoundPack(ch, activateTrialSfx: true, immediateBgmSwap: true);
                 EventBus<CosmeticCollectionChangedEvent>.Raise(new CosmeticCollectionChangedEvent());
                 EventBus<CosmeticTrackedEvent>.Raise(new CosmeticTrackedEvent { type = "theme", action = "equip", itemId = themeId });
                 return true;
@@ -212,17 +251,25 @@ namespace CarpFlow.Meta
                     _theme.SetV4Theme(D.equippedThemeOverrideId, save: true);
                     EventBus<CosmeticCollectionChangedEvent>.Raise(new CosmeticCollectionChangedEvent());
                 }
+                SyncChapterTrialSoundPack(null, activateTrialSfx: false, immediateBgmSwap: false);
                 return;
             }
 
             var chapter = _config.GetChapterForLevel(CurrentPlayerLevel);
             if (chapter != null && !string.IsNullOrEmpty(chapter.themeId))
             {
-                if (!string.Equals(_theme.CurrentV4ThemeId, chapter.themeId, StringComparison.OrdinalIgnoreCase))
+                bool themeChanged = !string.Equals(_theme.CurrentV4ThemeId, chapter.themeId, StringComparison.OrdinalIgnoreCase);
+                if (themeChanged)
                 {
                     _theme.SetV4Theme(chapter.themeId, save: false);
                     EventBus<CosmeticCollectionChangedEvent>.Raise(new CosmeticCollectionChangedEvent());
                 }
+
+                bool isTrialChapter = !chapter.isDefaultFree
+                    && !IsThemeUnlocked(chapter.themeId)
+                    && CurrentPlayerLevel >= chapter.startLevel
+                    && CurrentPlayerLevel <= chapter.clearLevel;
+                SyncChapterTrialSoundPack(chapter, activateTrialSfx: isTrialChapter, immediateBgmSwap: themeChanged);
             }
         }
 
@@ -486,13 +533,17 @@ namespace CarpFlow.Meta
         {
             if (pack == null) return SoundPackOwnershipState.Purchasable;
             string activeId = _feedback?.ActiveSoundPackId ?? "";
-            bool isTrial = D != null && string.Equals(D.activeTrialSoundPackId, pack.packId, StringComparison.OrdinalIgnoreCase);
+            bool isDailyTrial = D != null && string.Equals(D.activeTrialSoundPackId, pack.packId, StringComparison.OrdinalIgnoreCase);
+            bool isChapterTrial = IsChapterTrialSoundPack(pack.packId);
 
             if (string.Equals(activeId, pack.packId, StringComparison.OrdinalIgnoreCase))
-                return isTrial ? SoundPackOwnershipState.TrialActive : SoundPackOwnershipState.Equipped;
+                return (isDailyTrial || isChapterTrial) ? SoundPackOwnershipState.TrialActive : SoundPackOwnershipState.Equipped;
 
             if (_feedback != null && _feedback.IsSoundPackUnlocked(pack.packId))
                 return SoundPackOwnershipState.Owned;
+
+            if (isChapterTrial)
+                return SoundPackOwnershipState.TrialActive;
 
             if (pack.isChapterExclusive)
             {
@@ -539,9 +590,11 @@ namespace CarpFlow.Meta
         public bool TryEquipSoundPack(string packId)
         {
             if (_feedback == null || string.IsNullOrEmpty(packId)) return false;
-            bool isTrial = D != null && string.Equals(D.activeTrialSoundPackId, packId, StringComparison.OrdinalIgnoreCase);
+            bool isDailyTrial = D != null && string.Equals(D.activeTrialSoundPackId, packId, StringComparison.OrdinalIgnoreCase);
+            bool isChapterTrial = IsChapterTrialSoundPack(packId);
+            bool isTrial = isDailyTrial || isChapterTrial;
             if (!_feedback.IsSoundPackUnlocked(packId) && !isTrial) return false;
-            _feedback.SwitchSoundPack(packId, persistToSave: !isTrial, immediateBgmSwap: false);
+            _feedback.SwitchSoundPack(packId, persistToSave: !isTrial, immediateBgmSwap: isChapterTrial);
             EventBus<CosmeticCollectionChangedEvent>.Raise(new CosmeticCollectionChangedEvent());
             EventBus<CosmeticTrackedEvent>.Raise(new CosmeticTrackedEvent { type = "sfx", action = "equip", itemId = packId });
             return true;
@@ -753,6 +806,7 @@ namespace CarpFlow.Meta
             if (ch != null && CurrentPlayerLevel < ch.startLevel)
             {
                 _theme.SetV4Theme(ch.themeId, save: false);
+                SyncChapterTrialSoundPack(ch, activateTrialSfx: true, immediateBgmSwap: true);
                 EventBus<CosmeticCollectionChangedEvent>.Raise(new CosmeticCollectionChangedEvent());
                 return;
             }
@@ -764,6 +818,10 @@ namespace CarpFlow.Meta
             }
 
             SyncActiveThemeForProgress();
+            if (ch != null && !ch.isDefaultFree && !string.IsNullOrEmpty(ch.exclusiveSoundPackId))
+            {
+                SyncChapterTrialSoundPack(ch, activateTrialSfx: true, immediateBgmSwap: true);
+            }
             EventBus<CosmeticCollectionChangedEvent>.Raise(new CosmeticCollectionChangedEvent());
         }
 

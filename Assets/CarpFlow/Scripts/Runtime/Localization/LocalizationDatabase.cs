@@ -264,6 +264,81 @@ namespace CarpFlow.Localization
                 "먹이를 주려면 컬렉션에서 코이를 소환하세요!",
                 "エサをあげるにはコレクションからコイを召喚してね！",
                 "请先在收藏中召唤锦鲤入池！");
+            SetAllLanguages("ui.sanctuary.toast_summon_before_feed",
+                "Summon this Koi first to feed!",
+                "Hãy triệu hồi cá Koi này trước khi cho ăn!",
+                "먹이를 주려면 먼저 이 코이를 소환하세요!",
+                "エサをあげるには先にこのコイを召喚してください！",
+                "请先召唤这条锦鲤再喂食！");
+
+            SetAllLanguages("ui.challenge.evt_reverse", "REVERSE GATE", "NGHỊCH LƯU", "역류 관문", "逆流の門", "逆流龙门");
+            SetAllLanguages("ui.challenge.evt_frost", "FROST CURRENT", "HÀN BĂNG", "빙결 한류", "寒氷流", "寒冰流");
+            SetAllLanguages("ui.challenge.evt_whirlpool", "LANE SEAL", "PHONG ẤN", "레인 봉인", "レーン封印", "泳道封印");
+            SetAllLanguages("ui.challenge.evt_storm", "WIND STORM", "MẮT BÃO", "태풍의 눈", "嵐の目", "风暴之眼");
+
+            SetAllLanguages("tut.challenge.evt_reverse",
+                "Dragon Gate reversed! Swipe the pond in the opposite direction to break the seal and boost speed!",
+                "Cổng Rồng đảo chiều! Vuốt mặt hồ ngược chiều bơi để phá phong ấn và tăng tốc!",
+                "용문이 역류했습니다! 연못을 반대 방향으로 스와이프해 봉인을 깨고 속도를 높이세요!",
+                "龍門が逆流しています！水面を逆向きにスワイプして封印を破り、加速しましょう！",
+                "龙门逆流了！反向滑动水面打破封印并加速！");
+            SetAllLanguages("tut.challenge.evt_frost",
+                "The pond is frozen! Swipe 360° around the water to shatter the ice!",
+                "Hồ đã đóng băng! Vuốt vòng quanh mặt nước 360° để đập tan băng!",
+                "연못이 얼어붙었습니다! 수면을 360° 둥글게 스와이프해 얼음을 깨뜨리세요!",
+                "池が凍りつきました！水面を360°ぐるっとスワイプして氷を砕きましょう！",
+                "池塘结冰了！围绕水面滑动360°击碎冰层！");
+            SetAllLanguages("tut.challenge.evt_whirlpool",
+                "A lane is sealed by a whirlpool! Tap the whirlpool 3 times to break it!",
+                "Làn cá bị xoáy nước phong ấn! Chạm 3 lần vào xoáy nước để phá vỡ!",
+                "소용돌이가 레인을 봉인했습니다! 소용돌이를 3번 터치해 깨뜨리세요!",
+                "渦巻きがレーンを封印しました！渦巻きを3回タップして破壊しましょう！",
+                "泳道被漩涡封印了！点击漩涡3次即可击破！");
+            SetAllLanguages("tut.challenge.evt_storm",
+                "Wind Storm slows fish way down! Swipe 3 times along the arrow to speed up and earn +2 Dragon Pearls!",
+                "Mắt Bão làm cá bơi rất chậm! Vuốt 3 lần theo chiều mũi tên để tăng tốc và nhận +2 Ngọc Rồng!",
+                "태풍의 눈이 물고기를 매우 느리게 만듭니다! 화살표 방향으로 3번 스와이프해 속도를 높이고 용주 +2개를 받으세요!",
+                "嵐の目で魚がとても遅くなります！矢印の向きに3回スワイプして加速し、龍珠+2を獲得しましょう！",
+                "风暴之眼使锦鲤变得很慢！沿箭头方向滑动3次即可加速并获得+2龙珠！");
+
+            SetAllLanguages("Cá cùng màu với nhiệm vụ sẽ tự bơi vào cổng Rồng.",
+                "Fish matching the task will automatically swim into the Dragon Gate.",
+                "Cá cùng màu với nhiệm vụ sẽ tự bơi vào cổng Rồng.",
+                "과제와 같은 색의 물고기는 자동으로 용문으로 헤엄쳐 들어갑니다.",
+                "任務と同じ色の魚は自動的に龍門をくぐっていきます。",
+                "与任务同色的锦鲤会自动游入龙门。");
+            SetAllLanguages("Fish matching the task will swim through the Dragon Gate.",
+                "Fish matching the task will automatically swim into the Dragon Gate.",
+                "Cá cùng màu với nhiệm vụ sẽ tự bơi vào cổng Rồng.",
+                "과제와 같은 색의 물고기는 자동으로 용문으로 헤엄쳐 들어갑니다.",
+                "任務と同じ色の魚は自動的に龍門をくぐっていきます。",
+                "与任务同色的锦鲤会自动游入龙门。");
+
+            SetAllLanguages("Cá trong mây sẽ lộ màu khi lên đầu hàng.",
+                "Fish hidden in clouds reveal their color at the front.",
+                "Cá trong mây sẽ lộ màu khi lên đầu hàng.",
+                "구름 속 물고기는 줄의 맨 앞에 오면 색깔이 드러납니다.",
+                "雲に隠れた魚は先頭に来ると色が現れます。",
+                "云雾中的锦鲤游到最前排时会显露颜色。");
+            SetAllLanguages("Fish hidden in mist reveal their color at the front.",
+                "Fish hidden in clouds reveal their color at the front.",
+                "Cá trong mây sẽ lộ màu khi lên đầu hàng.",
+                "구름 속 물고기는 줄의 맨 앞에 오면 색깔이 드러납니다.",
+                "雲に隠れた魚は先頭に来ると色が現れます。",
+                "云雾中的锦鲤游到最前排时会显露颜色。");
+
+            SetAllLanguages("Hang nước ngầm: mỗi khi con cá phía trước rời đi, hang sẽ đẩy ra một con mới cho đến khi hết.",
+                "Underground cave: spawns a new fish each time the fish in front leaves, until empty.",
+                "Hang nước ngầm: mỗi khi con cá phía trước rời đi, hang sẽ đẩy ra một con mới cho đến khi hết.",
+                "지하 수로 동굴: 앞의 물고기가 떠날 때마다 빌 때까지 새 물고기를 내보냅니다.",
+                "地下水洞：前の魚が離れるたび、空になるまで新しい魚を送り出します。",
+                "地下暗洞：每当前面的鱼离开，洞口就会送出一条新鱼，直到清空为止。");
+            SetAllLanguages("Underground cave: spawns a new fish each time one leaves until empty.",
+                "Underground cave: spawns a new fish each time the fish in front leaves, until empty.",
+                "Hang nước ngầm: mỗi khi con cá phía trước rời đi, hang sẽ đẩy ra một con mới cho đến khi hết.",
+                "지하 수로 동굴: 앞의 물고기가 떠날 때마다 빌 때까지 새 물고기를 내보냅니다.",
+                "地下水洞：前の魚が離れるたび、空になるまで新しい魚を送り出します。",
+                "地下暗洞：每当前面的鱼离开，洞口就会送出一条新鱼，直到清空为止。");
 
             RegisterExtendedUiTerms(AddMissingTerm);
         }
@@ -594,6 +669,12 @@ namespace CarpFlow.Localization
             add("ui.sanctuary.max_level_upper", "MAX LEVEL", "CẤP TỐI ĐA", "최대 레벨", "最大レベル", "已满级");
             add("ui.sanctuary.maxed_upper", "MAXED", "TỐI ĐA", "최대", "MAX", "满级");
             add("ui.sanctuary.feed_upper", "FEED", "CHO ĂN", "먹이주기", "エサやり", "喂食");
+            add("ui.sanctuary.toast_summon_before_feed",
+                "Summon this Koi first to feed!",
+                "Hãy triệu hồi cá Koi này trước khi cho ăn!",
+                "먹이를 주려면 먼저 이 코이를 소환하세요!",
+                "エサをあげるには先にこのコイを召喚してください！",
+                "请先召唤这条锦鲤再喂食！");
             add("ui.sanctuary.lvup_max_fmt", "★ LV.{0} MAX! ★", "★ CẤP {0} TỐI ĐA! ★", "★ LV.{0} 최대! ★", "★ LV.{0} MAX！ ★", "★ LV.{0} 满级！ ★");
             add("ui.sanctuary.lvup_bonus_fmt", "+{0}% GEMS ON WIN", "+{0}% NGỌC KHI THẮNG", "승리 시 보석 +{0}%", "勝利時ジェム +{0}%", "通关宝石 +{0}%");
             add("ui.koi_tier.1", "AWAKENED", "KHAI LINH", "각성", "覚醒", "觉醒");
@@ -604,6 +685,37 @@ namespace CarpFlow.Localization
 
             // --- HUD Booster Unlock Toast Fallback ---
             add("ui.hud.booster_unlock_lv_fmt", "Unlocks at Level {0}!", "Mở khóa ở Màn {0}!", "레벨 {0}에 해금!", "レベル{0}で解放！", "第 {0} 关解锁！");
+
+            // --- Challenge Events HUD & Tutorials ---
+            add("ui.challenge.evt_reverse", "REVERSE GATE", "NGHỊCH LƯU", "역류 관문", "逆流の門", "逆流龙门");
+            add("ui.challenge.evt_frost", "FROST CURRENT", "HÀN BĂNG", "빙결 한류", "寒氷流", "寒冰流");
+            add("ui.challenge.evt_whirlpool", "LANE SEAL", "PHONG ẤN", "레인 봉인", "レーン封印", "泳道封印");
+            add("ui.challenge.evt_storm", "WIND STORM", "MẮT BÃO", "태풍의 눈", "嵐の目", "风暴之眼");
+
+            add("tut.challenge.evt_reverse",
+                "Dragon Gate reversed! Swipe the pond in the opposite direction to break the seal and boost speed!",
+                "Cổng Rồng đảo chiều! Vuốt mặt hồ ngược chiều bơi để phá phong ấn và tăng tốc!",
+                "용문이 역류했습니다! 연못을 반대 방향으로 스와이프해 봉인을 깨고 속도를 높이세요!",
+                "龍門が逆流しています！水面を逆向きにスワイプして封印を破り、加速しましょう！",
+                "龙门逆流了！反向滑动水面打破封印并加速！");
+            add("tut.challenge.evt_frost",
+                "The pond is frozen! Swipe 360° around the water to shatter the ice!",
+                "Hồ đã đóng băng! Vuốt vòng quanh mặt nước 360° để đập tan băng!",
+                "연못이 얼어붙었습니다! 수면을 360° 둥글게 스와이프해 얼음을 깨뜨리세요!",
+                "池が凍りつきました！水面を360°ぐるっとスワイプして氷を砕きましょう！",
+                "池塘结冰了！围绕水面滑动360°击碎冰层！");
+            add("tut.challenge.evt_whirlpool",
+                "A lane is sealed by a whirlpool! Tap the whirlpool 3 times to break it!",
+                "Làn cá bị xoáy nước phong ấn! Chạm 3 lần vào xoáy nước để phá vỡ!",
+                "소용돌이가 레인을 봉인했습니다! 소용돌이를 3번 터치해 깨뜨리세요!",
+                "渦巻きがレーンを封印しました！渦巻きを3回タップして破壊しましょう！",
+                "泳道被漩涡封印了！点击漩涡3次即可击破！");
+            add("tut.challenge.evt_storm",
+                "Wind Storm slows fish way down! Swipe 3 times along the arrow to speed up and earn +2 Dragon Pearls!",
+                "Mắt Bão làm cá bơi rất chậm! Vuốt 3 lần theo chiều mũi tên để tăng tốc và nhận +2 Ngọc Rồng!",
+                "태풍의 눈이 물고기를 매우 느리게 만듭니다! 화살표 방향으로 3번 스와이프해 속도를 높이고 용주 +2개를 받으세요!",
+                "嵐の目で魚がとても遅くなります！矢印の向きに3回スワイプして加速し、龍珠+2を獲得しましょう！",
+                "风暴之眼使锦鲤变得很慢！沿箭头方向滑动3次即可加速并获得+2龙珠！");
         }
 
         private void AddMissingTerm(string key, string enText, string viText, string koText, string jaText, string zhText)
@@ -819,7 +931,7 @@ namespace CarpFlow.Localization
             AddTerm("ui.rate.title", "RATE US", "ĐÁNH GIÁ", "평가하기", "評価する", "评价我们");
             AddTerm("ui.rate.message", "Take a moment\nto rate the game!", "Hãy dành chút thời gian\nđánh giá trò chơi nhé!", "잠시 시간을 내어\n게임을 평가해 주세요!", "少しお時間をいただいて\nゲームを評価してください！", "请花一点时间\n为游戏评分吧！");
             AddTerm("ui.rate.submit", "Submit", "Gửi", "제출", "送信", "提交");
-            AddTerm("ui.rate.enjoy_title", "Enjoying Carp Flow?", "Bạn thích Carp Flow chứ?", "Carp Flow가 즐거우신가요?", "Carp Flowを楽しんでいますか？", "喜欢《Carp Flow》吗？");
+            AddTerm("ui.rate.enjoy_title", "Enjoying Koi Flow?", "Bạn thích Koi Flow chứ?", "Koi Flow가 즐거우신가요?", "Koi Flowを楽しんでいますか？", "喜欢《Koi Flow》吗？");
             AddTerm("ui.rate.subtitle", "Tap a star to rate your pond puzzle adventure!", "Chạm vào sao để đánh giá chuyến phiêu lưu hồ Koi!", "별을 눌러 연못 퍼즐 모험을 평가해 주세요!", "星をタップして冒険を評価してください！", "点击星星为你的锦鲤解谜之旅评分！");
             AddTerm("ui.rate.submit_rating", "SUBMIT RATING", "GỬI ĐÁNH GIÁ", "평가 제출", "評価を送信", "提交评分");
             AddTerm("ui.rate.maybe_later", "Maybe Later", "Để sau", "나중에", "あとで", "以后再说");
@@ -1222,13 +1334,13 @@ namespace CarpFlow.Localization
                 "再来放流一条吧！");
 
             AddTerm("Cá cùng màu với nhiệm vụ sẽ tự bơi vào cổng Rồng.",
-                "Fish matching the task will swim through the Dragon Gate.",
+                "Fish matching the task will automatically swim into the Dragon Gate.",
                 "Cá cùng màu với nhiệm vụ sẽ tự bơi vào cổng Rồng.",
                 "과제와 같은 색의 물고기는 자동으로 용문으로 헤엄쳐 들어갑니다.",
                 "任務と同じ色の魚は自動的に龍門をくぐっていきます。",
                 "与任务同色的锦鲤会自动游入龙门。");
             AddTerm("Fish matching the task will swim through the Dragon Gate.",
-                "Fish matching the task will swim through the Dragon Gate.",
+                "Fish matching the task will automatically swim into the Dragon Gate.",
                 "Cá cùng màu với nhiệm vụ sẽ tự bơi vào cổng Rồng.",
                 "과제와 같은 색의 물고기는 자동으로 용문으로 헤엄쳐 들어갑니다.",
                 "任務と同じ色の魚は自動的に龍門をくぐっていきます。",
@@ -1248,30 +1360,30 @@ namespace CarpFlow.Localization
                 "池塘容量有限——小心别让池塘装满溢出了！");
 
             AddTerm("Cá trong mây sẽ lộ màu khi lên đầu hàng.",
-                "Fish hidden in mist reveal their color at the front.",
+                "Fish hidden in clouds reveal their color at the front.",
                 "Cá trong mây sẽ lộ màu khi lên đầu hàng.",
                 "구름 속 물고기는 줄의 맨 앞에 오면 색깔이 드러납니다.",
-                "霧に隠れた魚は先頭に来ると色が現れます。",
+                "雲に隠れた魚は先頭に来ると色が現れます。",
                 "云雾中的锦鲤游到最前排时会显露颜色。");
             AddTerm("Fish hidden in mist reveal their color at the front.",
-                "Fish hidden in mist reveal their color at the front.",
+                "Fish hidden in clouds reveal their color at the front.",
                 "Cá trong mây sẽ lộ màu khi lên đầu hàng.",
                 "구름 속 물고기는 줄의 맨 앞에 오면 색깔이 드러납니다.",
-                "霧に隠れた魚は先頭に来ると色が現れます。",
+                "雲に隠れた魚は先頭に来ると色が現れます。",
                 "云雾中的锦鲤游到最前排时会显露颜色。");
 
             AddTerm("Hang nước ngầm: mỗi khi con cá phía trước rời đi, hang sẽ đẩy ra một con mới cho đến khi hết.",
-                "Underground cave: spawns a new fish each time one leaves until empty.",
+                "Underground cave: spawns a new fish each time the fish in front leaves, until empty.",
                 "Hang nước ngầm: mỗi khi con cá phía trước rời đi, hang sẽ đẩy ra một con mới cho đến khi hết.",
                 "지하 수로 동굴: 앞의 물고기가 떠날 때마다 빌 때까지 새 물고기를 내보냅니다.",
                 "地下水洞：前の魚が離れるたび、空になるまで新しい魚を送り出します。",
-                "地下暗洞：每当有一条鱼离开，就会补出一条新鱼，直到洞内清空为止。");
+                "地下暗洞：每当前面的鱼离开，洞口就会送出一条新鱼，直到清空为止。");
             AddTerm("Underground cave: spawns a new fish each time one leaves until empty.",
-                "Underground cave: spawns a new fish each time one leaves until empty.",
+                "Underground cave: spawns a new fish each time the fish in front leaves, until empty.",
                 "Hang nước ngầm: mỗi khi con cá phía trước rời đi, hang sẽ đẩy ra một con mới cho đến khi hết.",
                 "지하 수로 동굴: 앞의 물고기가 떠날 때마다 빌 때까지 새 물고기를 내보냅니다.",
                 "地下水洞：前の魚が離れるたび、空になるまで新しい魚を送り出します。",
-                "地下暗洞：每当有一条鱼离开，就会补出一条新鱼，直到洞内清空为止。");
+                "地下暗洞：每当前面的鱼离开，洞口就会送出一条新鱼，直到清空为止。");
 
             AddTerm("Cọc trúc phong thuỷ chặn làn này. Hoàn thành ô nhiệm vụ được nối dây để mở khoá!",
                 "Bamboo fence blocks this lane. Complete the linked task to unlock!",

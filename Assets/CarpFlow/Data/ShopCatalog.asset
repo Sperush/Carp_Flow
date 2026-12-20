@@ -94,7 +94,7 @@ MonoBehaviour:
   dragonPassFreeAds: 30
   dragonPassInstantGems: 450
   dragonPassMaxHeartsBonus: 2
-  hudBoosterAdsPerDay: 2
+  hudBoosterAdsPerDay: 0
   dailyGiftRewards:
   - type: 0
     amount: 8

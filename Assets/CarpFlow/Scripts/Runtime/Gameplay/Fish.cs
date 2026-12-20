@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace CarpFlow.Gameplay
 {
@@ -38,6 +39,7 @@ namespace CarpFlow.Gameplay
         private static readonly int SpineAId = Shader.PropertyToID("_SpineA");
         private static readonly int SpineBId = Shader.PropertyToID("_SpineB");
         private static readonly int AlphaId = Shader.PropertyToID("_Alpha");
+        private static readonly int BlinkPhaseId = Shader.PropertyToID("_BlinkPhase");
         private static readonly int IsSwimmingHash = Animator.StringToHash("isSwimming");
         private static readonly int IsJumbHash = Animator.StringToHash("isJumb");
         private static readonly int IdleStateHash = Animator.StringToHash("idle");
@@ -194,6 +196,7 @@ namespace CarpFlow.Gameplay
 
         [Header("3D Model (Optional)")]
         [SerializeField] private GameObject model3D;
+        public GameObject Model3DObject => model3D;
         [SerializeField] private Animator animator3D;
         [SerializeField] private Renderer meshRenderer3D;
         [SerializeField] private float waterBobAmplitude = 0.12f;
@@ -217,10 +220,14 @@ namespace CarpFlow.Gameplay
         private Tween _selectableTween;
         private SpriteRenderer _bubbleOverlay;
         private SpriteRenderer _schoolBadge;
+        private SortingGroup _model3DSortingGroup;
+        private int _sortingOrder = SortOrder.LaneFish;
 
         public bool IsUsing3D => model3D != null && meshRenderer3D != null;
 
         public static float PondDangerAgitation { get; set; } = 1f;
+        public static bool PondFrozen { get; set; }
+        public static float PondSwimAnimScale { get; set; } = 1f;
 
         public KoiColor Color { get; private set; }
         public bool Hidden { get; private set; }
@@ -265,8 +272,21 @@ namespace CarpFlow.Gameplay
             _model3DBaseCaptured = true;
         }
 
+        private SortingGroup EnsureModel3DSortingGroup()
+        {
+            if (model3D == null) return null;
+            if (_model3DSortingGroup == null)
+            {
+                _model3DSortingGroup = model3D.GetComponent<SortingGroup>();
+                if (_model3DSortingGroup == null)
+                    _model3DSortingGroup = model3D.AddComponent<SortingGroup>();
+            }
+            return _model3DSortingGroup;
+        }
+
         private void Awake()
         {
+            if (IsUsing3D) EnsureModel3DSortingGroup();
             if (body != null) _bodyTransform = body.transform;
             if (IsUsing3D)
             {
@@ -415,6 +435,7 @@ namespace CarpFlow.Gameplay
                 _mpb.SetFloat(ColorIndexAId, Color.a);
                 _mpb.SetFloat(ColorIndexBId, Color.b);
                 _mpb.SetFloat(ColorblindGlyphsId, glyphsOn ? 1f : 0f);
+                _mpb.SetFloat(BlinkPhaseId, _wigglePhase);
                 meshRenderer3D.SetPropertyBlock(_mpb);
             }
         }
@@ -541,9 +562,13 @@ namespace CarpFlow.Gameplay
 
         public void SetSorting(int order)
         {
+            _sortingOrder = order;
             if (body != null) body.sortingOrder = order;
             if (cloud != null) cloud.sortingOrder = order + 10;
-            if (meshRenderer3D != null) meshRenderer3D.sortingOrder = order;
+            if (_bubbleOverlay != null) _bubbleOverlay.sortingOrder = order + 12;
+            var sg = EnsureModel3DSortingGroup();
+            if (sg != null) sg.sortingOrder = order;
+            if (meshRenderer3D != null) meshRenderer3D.sortingOrder = 0;
         }
 
         public void TriggerJump(float duration = 0.45f)
@@ -585,8 +610,7 @@ namespace CarpFlow.Gameplay
                     go.transform.localScale = new Vector3(0.95f, 0.95f, 1f);
                     _bubbleOverlay = go.AddComponent<SpriteRenderer>();
                     _bubbleOverlay.sprite = cloud != null ? cloud.sprite : body.sprite;
-                    int baseOrder = IsUsing3D ? meshRenderer3D.sortingOrder : (body != null ? body.sortingOrder : 0);
-                    _bubbleOverlay.sortingOrder = baseOrder + 12;
+                    _bubbleOverlay.sortingOrder = _sortingOrder + 12;
                 }
                 if (_bubbleOverlay != null)
                 {
@@ -617,6 +641,8 @@ namespace CarpFlow.Gameplay
 
         private void Update()
         {
+            bool frozen = PondFrozen && State == FishState.Pond;
+            float pondAnimScale = State == FishState.Pond ? Mathf.Clamp(PondSwimAnimScale, 0.1f, 2f) : 1f;
             float agitation = State == FishState.Pond ? PondDangerAgitation : 1f;
             float staggeredBoost = Time.time < _wiggleBoostUntil ? 1.5f : 1f;
 
@@ -624,6 +650,13 @@ namespace CarpFlow.Gameplay
             {
                 if (animator3D != null && animator3D.gameObject.activeInHierarchy)
                 {
+                    if (frozen)
+                    {
+                        if (!Mathf.Approximately(animator3D.speed, 0f))
+                            animator3D.speed = 0f;
+                        return;
+                    }
+
                     if (_isJumping && Time.time >= _jumpEndTime)
                     {
                         _isJumping = false;
@@ -646,10 +679,14 @@ namespace CarpFlow.Gameplay
                     float desiredSpeed = _isJumping
                         ? _jumpAnimSpeed
                         : (State == FishState.Pond
-                            ? Mathf.Clamp(agitation * staggeredBoost, 0.75f, 2.8f)
+                            ? Mathf.Clamp(agitation * staggeredBoost * pondAnimScale, 0.15f, 3.0f)
                             : Mathf.Clamp(staggeredBoost, 0.75f, 1.8f));
                     if (!Mathf.Approximately(animator3D.speed, desiredSpeed))
                         animator3D.speed = desiredSpeed;
+                }
+                else if (frozen)
+                {
+                    return;
                 }
 
                 CaptureModel3DBase();
@@ -670,8 +707,10 @@ namespace CarpFlow.Gameplay
                 return;
             }
 
+            if (frozen) return;
+
             // idle swim wiggle on the body only (root rotation = heading)
-            float speed = (State == FishState.Pond ? 9f : 4f) * agitation * staggeredBoost;
+            float speed = (State == FishState.Pond ? 9f : 4f) * agitation * staggeredBoost * pondAnimScale;
             float amp = (State == FishState.Pond ? 7f : 3f) * Mathf.Lerp(1f, 1.35f, Mathf.Clamp01(agitation - 1f)) * staggeredBoost;
             Transform bt = _bodyTransform != null ? _bodyTransform : (body != null ? (_bodyTransform = body.transform) : null);
             if (bt != null)
@@ -683,7 +722,7 @@ namespace CarpFlow.Gameplay
             if (frames != null && frames.Length > 0 && body != null)
             {
                 float animScale = State == FishState.Pond ? agitation : 1f;
-                _animTimer += Time.deltaTime * animScale * staggeredBoost;
+                _animTimer += Time.deltaTime * animScale * staggeredBoost * pondAnimScale;
                 if (_animTimer >= SwimFrameDuration)
                 {
                     int steps = (int)(_animTimer / SwimFrameDuration);

@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4054470dc6d4554a9f373befef47384, type: 3}
+  m_Name: Evt_WhirlpoolSeal
+  m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.Data.WhirlpoolSealEventConfig
+  enabled: 1
+  weight: 1
+  duration: 10
+  hud:
+    titleLocKey: ui.challenge.evt_whirlpool
+    fallbackTitleVi: "PHONG \u1EA4N"
+    fallbackTitleEn: LANE SEAL
+    pillSpriteName: evt_pill_whirlpool
+    fallbackPillColor:
+      serializedVersion: 2
+      rgba: 4279800048
+    showMicroPill: 0
+    microIconSpriteName: 
+    microPipOnSpriteName: 
+    microPipOffSpriteName: 
+    microPipCount: 0
+    showMicroCountText: 0
+    fallbackPipOnColor:
+      serializedVersion: 2
+      rgba: 0
+  tutorial:
+    enabled: 1
+    tutorialId: challenge_evt_whirlpool
+    messageLocKey: tut.challenge.evt_whirlpool
+    fallbackMessageVi: "L\xE0n c\xE1 b\u1ECB xo\xE1y n\u01B0\u1EDBc phong \u1EA5n!
+      Ch\u1EA1m 3 l\u1EA7n v\xE0o xo\xE1y n\u01B0\u1EDBc \u0111\u1EC3 ph\xE1 v\u1EE1!"
+    fallbackMessageEn: A lane is sealed by a whirlpool! Tap the whirlpool 3 times to
+      break it!
+    targetKind: 1
+    handMode: 1
+    pauseEventTimer: 1
+    dimBackground: 1
+    padding: 28
+  sfxStart: 356
+  sfxProgress: 357
+  sfxResolve: 358
+  sfxBlocked: 0
+  tapTarget: 3
+  dragonBreakTarget: 2
+  minUnlockedLanesRequired: 2
+  vortexTapRadius: 1.25

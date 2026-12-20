@@ -24,15 +24,17 @@ namespace CarpFlow.Gameplay
         private static readonly int PathBendId = Shader.PropertyToID("_PathBend");
         private static readonly int AscendGlowId = Shader.PropertyToID("_AscendGlow");
 
-        private const int SpineSegments = 64;
+        private const int SpineSegments = 36;
         private const int SpineStations = SpineSegments + 1;
-        private const int SamplesPerSplineSeg = 32;
+        private const int SamplesPerSplineSeg = 16;
+        private const float PulseThrottleSec = 0.10f;
 
         [Header("2D Visuals")]
         [SerializeField] private SpriteRenderer gate;
         [SerializeField] private SpriteRenderer guardianDragon;
         [SerializeField] private Transform portal;
-        [SerializeField] private int maxConcurrentDragons = 4;
+        [SerializeField] private int maxConcurrentDragons = 3;
+        [SerializeField] private bool drawDebugSpline;
 
         [Header("Dragon Visuals & Prefab")]
         [SerializeField] private GameObject guardianDragon3D;
@@ -54,6 +56,7 @@ namespace CarpFlow.Gameplay
         private int _active;
         private int _lastPatternIndex = -1;
         private bool _hasBaseColors;
+        private float _lastPulseTime = -10f;
         private Color _gateBaseColor = Color.white;
         private Color _guardianBaseColor = Color.white;
 
@@ -82,6 +85,7 @@ namespace CarpFlow.Gameplay
             public Vector3[] SplineSamplePts;
             public Vector3[] SplineSampleTans;
             public float[] SplineArcLengths;
+            public float[] SplineCurvatures;
             public AscensionPattern Pattern;
             public float WaveFreq;
             public float WaveSpeed;
@@ -89,6 +93,7 @@ namespace CarpFlow.Gameplay
             public float CoilAnchorArcLength;
             public float LastT;
             public float AccumulatedWaveTime;
+            public float LastFlash = -1f;
         }
 
         private readonly Queue<RibbonDragonInstance> _dragonPool = new();
@@ -129,6 +134,16 @@ namespace CarpFlow.Gameplay
                 t3.DOKill();
                 t3.DOLocalMoveY(t3.localPosition.y + 0.15f, 2.0f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo);
             }
+
+            // Prewarm serpentine dragon ribbon pool to avoid Instantiate hitch on first combo
+            int prewarmTarget = Mathf.Clamp(maxConcurrentDragons, 1, 3);
+            while (_dragonPool.Count < prewarmTarget)
+            {
+                var inst = CreateRibbonDragonInstance();
+                if (inst == null || inst.Root == null) break;
+                inst.Root.SetActive(false);
+                _dragonPool.Enqueue(inst);
+            }
         }
 
         private void CacheBaseColors()
@@ -141,6 +156,10 @@ namespace CarpFlow.Gameplay
 
         public void PulsePortal(int comboCount = 1)
         {
+            float now = Time.unscaledTime;
+            if (now - _lastPulseTime < PulseThrottleSec) return;
+            _lastPulseTime = now;
+
             CacheBaseColors();
             float amp = Mathf.Min(0.055f + Mathf.Max(0, comboCount - 1) * 0.012f, 0.13f);
 
@@ -215,6 +234,7 @@ namespace CarpFlow.Gameplay
             inst.Pattern = pattern;
             inst.LastT = 0f;
             inst.AccumulatedWaveTime = 0f;
+            inst.LastFlash = 0.75f;
 
             float side;
             Vector3 initDir;
@@ -320,9 +340,12 @@ namespace CarpFlow.Gameplay
             BuildArcLengthSpline(inst, waypoints, out float maxArcLength);
 
 #if UNITY_EDITOR
-            for (int i = 1; i < inst.SplineSamplePts.Length; i++)
+            if (drawDebugSpline)
             {
-                Debug.DrawLine(inst.SplineSamplePts[i - 1], inst.SplineSamplePts[i], Color.cyan, 2.5f);
+                for (int i = 1; i < inst.SplineSamplePts.Length; i++)
+                {
+                    Debug.DrawLine(inst.SplineSamplePts[i - 1], inst.SplineSamplePts[i], Color.cyan, 2.5f);
+                }
             }
 #endif
 
@@ -330,7 +353,7 @@ namespace CarpFlow.Gameplay
             float duration = Mathf.Max(1.0f, baseDur * durationMul);
             float waveSeed = Random.value * 3.14f;
 
-            // Cập nhật hình dáng dải lưới 64 đốt sống ở frame đầu tiên (t = 0)
+            // Cập nhật hình dáng dải lưới đốt sống ở frame đầu tiên (t = 0)
             UpdateRibbonMesh(inst, mpb, 0f, duration, maxArcLength, waveSeed);
 
             DOVirtual.Float(0f, 1f, duration, t =>
@@ -365,6 +388,11 @@ namespace CarpFlow.Gameplay
                 if (pooled != null && pooled.Root != null)
                     return pooled;
             }
+            return CreateRibbonDragonInstance();
+        }
+
+        private RibbonDragonInstance CreateRibbonDragonInstance()
+        {
 
             // Trích xuất Material (DragonTint) và Texture (Dragon.png) ưu tiên từ ascendingDragonPrefab trước
             GameObject go;
@@ -475,6 +503,7 @@ namespace CarpFlow.Gameplay
                 SplineSamplePts = new Vector3[totalSplineSamples],
                 SplineSampleTans = new Vector3[totalSplineSamples],
                 SplineArcLengths = new float[totalSplineSamples],
+                SplineCurvatures = new float[totalSplineSamples],
             };
         }
 
@@ -642,20 +671,17 @@ namespace CarpFlow.Gameplay
             float waveK = Mathf.PI * 2f * waveFreq / Mathf.Max(1.0f, dragonLen);
             float safeWaveAmpCap = (maxSafeKappa * 0.65f) / Mathf.Max(0.25f, waveK * waveK);
 
-            // Bước 1: Tính vị trí 65 đốt sống (i = 0 là chóp đuôi, i = 64 là đầu rồng) dọc theo đường cong + sóng bơi giảm chấn theo độ cong spline
+            // Bước 1: Tính vị trí các đốt sống dọc theo đường cong + sóng bơi giảm chấn theo độ cong spline
             for (int i = 0; i < SpineStations; i++)
             {
                 float u = i / (float)SpineSegments; // 0 (tail) -> 1 (head)
                 float sStation = sHead - dragonLen * (1f - u);
 
-                SampleSplineAtArcLength(inst, sStation, out Vector3 basePos, out Vector3 baseTan);
+                SampleSplineAtArcLength(inst, sStation, out Vector3 basePos, out Vector3 baseTan, out float absSplineKappa);
                 Vector3 baseNorm = new Vector3(-baseTan.y, baseTan.x, 0f);
                 if (baseNorm.sqrMagnitude > 0.00001f) baseNorm.Normalize();
                 else baseNorm = Vector3.left;
 
-                SampleSplineAtArcLength(inst, sStation - 0.25f, out _, out Vector3 tanPrev);
-                SampleSplineAtArcLength(inst, sStation + 0.25f, out _, out Vector3 tanNext);
-                float absSplineKappa = (Vector3.Angle(tanPrev, tanNext) * Mathf.Deg2Rad) / 0.50f;
                 float splineLoad = Mathf.Clamp01(absSplineKappa / maxSafeKappa);
                 float curvatureWaveMask = Mathf.Lerp(1.0f, 0.22f, splineLoad * splineLoad);
 
@@ -689,18 +715,15 @@ namespace CarpFlow.Gameplay
             float ds = dragonLen / SpineSegments;
             float maxStepRad = maxSafeKappa * ds;
 
-            for (int p = 0; p < 2; p++)
+            angleScratch[0] = angles[0];
+            angleScratch[SpineSegments - 1] = angles[SpineSegments - 1];
+            for (int i = 1; i < SpineSegments - 1; i++)
             {
-                angleScratch[0] = angles[0];
-                angleScratch[SpineSegments - 1] = angles[SpineSegments - 1];
-                for (int i = 1; i < SpineSegments - 1; i++)
-                {
-                    angleScratch[i] = 0.25f * (angles[i - 1] + 2f * angles[i] + angles[i + 1]);
-                }
-                for (int i = 0; i < SpineSegments; i++) angles[i] = angleScratch[i];
+                angleScratch[i] = 0.25f * (angles[i - 1] + 2f * angles[i] + angles[i + 1]);
             }
+            for (int i = 0; i < SpineSegments; i++) angles[i] = angleScratch[i];
 
-            for (int p = 0; p < 6; p++)
+            for (int p = 0; p < 3; p++)
             {
                 for (int i = 0; i < SpineSegments; i++) angleScratch[i] = angles[i];
                 for (int i = 1; i < SpineSegments; i++)
@@ -732,7 +755,7 @@ namespace CarpFlow.Gameplay
             }
 
             // Bước 2: Dựng cặp đỉnh Trái/Phải vuông góc tuyệt đối 100% bề rộng (loại bỏ gấp khúc/móp lưới)
-            Transform rootTr = inst.Root.transform;
+            Matrix4x4 worldToLocal = inst.Root.transform.worldToLocalMatrix;
             Vector3[] verts = inst.Vertices;
             Color32[] cols = inst.Colors;
             float skyFade = t > 0.88f ? Mathf.Clamp01((1f - t) / 0.12f) : 1f;
@@ -755,8 +778,8 @@ namespace CarpFlow.Gameplay
                 Vector3 wBottom = spinePts[i] - spineNorm * hw;
                 Vector3 wTop    = spinePts[i] + spineNorm * hw;
 
-                verts[2 * i]     = rootTr.InverseTransformPoint(wBottom);
-                verts[2 * i + 1] = rootTr.InverseTransformPoint(wTop);
+                verts[2 * i]     = worldToLocal.MultiplyPoint3x4(wBottom);
+                verts[2 * i + 1] = worldToLocal.MultiplyPoint3x4(wTop);
 
                 // Phần thân rồng còn nằm trong cổng (sStation < -0.18) có alpha = 0, hiện mượt 100% (alpha = 255) khi phóng ra khỏi cổng (sStation >= 0.22)
                 float portalAlpha = Smoothstep01(-0.18f, 0.22f, sStation);
@@ -775,9 +798,12 @@ namespace CarpFlow.Gameplay
             {
                 float entryFlash = t < 0.14f ? Mathf.Pow(1f - (t / 0.14f), 1.6f) * 0.75f : 0f;
                 float flash = Mathf.Max(entryFlash, chargeGlow);
-                mr.GetPropertyBlock(mpb);
-                mpb.SetFloat(FlashId, flash);
-                mr.SetPropertyBlock(mpb);
+                if (Mathf.Abs(flash - inst.LastFlash) > 0.01f)
+                {
+                    inst.LastFlash = flash;
+                    mpb.SetFloat(FlashId, flash);
+                    mr.SetPropertyBlock(mpb);
+                }
             }
         }
 
@@ -786,6 +812,7 @@ namespace CarpFlow.Gameplay
             Vector3[] pts = inst.SplineSamplePts;
             Vector3[] tans = inst.SplineSampleTans;
             float[] arcs = inst.SplineArcLengths;
+            float[] curvs = inst.SplineCurvatures ??= new float[pts.Length];
 
             const int numSegs = 9; // wp[1]..wp[10]
             int idx = 0;
@@ -819,6 +846,16 @@ namespace CarpFlow.Gameplay
                 arcs[i] = arcs[i + 1] - Vector3.Distance(pts[i], pts[i + 1]);
             }
 
+            // Precompute curvature along spline samples once per flight
+            int lastIdx = pts.Length - 1;
+            for (int i = 0; i <= lastIdx; i++)
+            {
+                int iPrev = i > 0 ? i - 1 : 0;
+                int iNext = i < lastIdx ? i + 1 : lastIdx;
+                float ds = Mathf.Max(0.02f, arcs[iNext] - arcs[iPrev]);
+                curvs[i] = (Vector3.Angle(tans[iPrev], tans[iNext]) * Mathf.Deg2Rad) / ds;
+            }
+
             // Điểm neo kết thúc vòng cuộn quanh cổng (wp[7], ứng với đầu Segment 6 = 6 * SamplesPerSplineSeg)
             int coilAnchorIdx = Mathf.Clamp(6 * SamplesPerSplineSeg, portalIdx + 1, pts.Length - 2);
             inst.CoilAnchorArcLength = arcs[coilAnchorIdx];
@@ -826,23 +863,26 @@ namespace CarpFlow.Gameplay
             maxArcLen = arcs[pts.Length - 1];
         }
 
-        private static void SampleSplineAtArcLength(RibbonDragonInstance inst, float s, out Vector3 pos, out Vector3 tan)
+        private static void SampleSplineAtArcLength(RibbonDragonInstance inst, float s, out Vector3 pos, out Vector3 tan, out float curvature)
         {
             float[] arcs = inst.SplineArcLengths;
             Vector3[] pts = inst.SplineSamplePts;
             Vector3[] tans = inst.SplineSampleTans;
+            float[] curvs = inst.SplineCurvatures;
             int n = arcs.Length;
 
             if (s <= arcs[0])
             {
                 pos = pts[0] + tans[0] * (s - arcs[0]);
                 tan = tans[0];
+                curvature = curvs != null ? curvs[0] : 0f;
                 return;
             }
             if (s >= arcs[n - 1])
             {
                 pos = pts[n - 1] + tans[n - 1] * (s - arcs[n - 1]);
                 tan = tans[n - 1];
+                curvature = curvs != null ? curvs[n - 1] : 0f;
                 return;
             }
 
@@ -860,6 +900,7 @@ namespace CarpFlow.Gameplay
             pos = Vector3.Lerp(pts[lo], pts[hi], t);
             Vector3 lerpedTan = Vector3.Lerp(tans[lo], tans[hi], t);
             tan = lerpedTan.sqrMagnitude > 0.0001f ? lerpedTan.normalized : tans[lo];
+            curvature = curvs != null ? Mathf.Lerp(curvs[lo], curvs[hi], t) : 0f;
         }
 
         private static void EvalCatmullRom(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t, out Vector3 pos, out Vector3 tan)

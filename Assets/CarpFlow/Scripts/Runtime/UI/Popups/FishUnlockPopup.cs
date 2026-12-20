@@ -22,6 +22,7 @@ namespace CarpFlow.UI
         [Header("Fish Visual")]
         [SerializeField] private FishVisualUI fishVisual;
         [SerializeField] private RectTransform fishContainer;
+        [SerializeField] private float iconRotationZ = 70f;
 
         [Header("Description Box (Khung mô tả)")]
         [SerializeField] private RectTransform descBoxRt;
@@ -73,6 +74,7 @@ namespace CarpFlow.UI
             if (fishVisual != null)
             {
                 _canAnimate = fishVisual.IsAnimated;
+                fishVisual.RotationAngle = iconRotationZ;
             }
         }
 
@@ -132,7 +134,9 @@ namespace CarpFlow.UI
 
             if (fishVisual != null && def != null)
             {
+                fishVisual.RotationAngle = iconRotationZ;
                 fishVisual.Setup(def, _palette, previewLocked, fallbackSprite, swimFrames);
+                fishVisual.RotationAngle = iconRotationZ;
             }
         }
 

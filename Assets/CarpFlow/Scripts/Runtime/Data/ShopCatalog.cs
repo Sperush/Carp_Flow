@@ -49,7 +49,7 @@ namespace CarpFlow
         public int dragonPassFreeAds = 30;
         public int dragonPassInstantGems = 450;
         public int dragonPassMaxHeartsBonus = 2;
-        public int hudBoosterAdsPerDay = 2;
+        public int hudBoosterAdsPerDay = 0;
         public Reward[] dailyGiftRewards = Array.Empty<Reward>();
         public Reward dailyFreeGift = new Reward(RewardType.Gems, 8);
 

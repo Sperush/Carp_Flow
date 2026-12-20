@@ -151,6 +151,9 @@ namespace CarpFlow.UI
         private bool _selectedHasLivingAura;
         private Vector2 _pedestalBasePos;
         private bool _pedestalBaseCaptured;
+        private bool _actionBtnLayoutCaptured;
+        private Vector2 _blessBaseAnchorMin, _blessBaseAnchorMax, _blessBaseAnchoredPos, _blessBaseSizeDelta;
+        private Vector2 _summonBaseAnchorMin, _summonBaseAnchorMax, _summonBaseAnchoredPos, _summonBaseSizeDelta;
 
         private void Awake()
         {
@@ -161,6 +164,8 @@ namespace CarpFlow.UI
             if (biColorTabBtn != null) biColorTabBtn.onClick.AddListener(() => SetCategory(true));
             if (blessButton != null) blessButton.onClick.AddListener(OnBlessClicked);
             if (summonRecallButton != null) summonRecallButton.onClick.AddListener(OnSummonRecallClicked);
+            CaptureActionButtonLayouts();
+            if (selectedExpLabelPillRoot != null) selectedExpLabelPillRoot.SetActive(false);
             if (gemPlusButton == null) gemPlusButton = transform.Find("HeaderBar/GemChip/PlusBtn")?.GetComponent<Button>();
             if (gemPlusButton != null)
             {
@@ -1004,8 +1009,8 @@ namespace CarpFlow.UI
             int fishExp = feedSvc != null ? feedSvc.GetFishExp(def.id) : 0;
             int fishExpReq = feedSvc != null ? feedSvc.GetFishExpRequired(def.id) : 100;
             bool isMaxLv = feedSvc != null && feedSvc.IsFishMaxLevel(def.id);
-            bool expUpgradeReady = !isRainbow && unlocked && grafted && feedSvc != null && feedSvc.IsFishReadyToUpgrade(def.id);
-            bool inExpMode = !isRainbow && unlocked && grafted && feedSvc != null;
+            bool inExpMode = !isRainbow && unlocked && grafted && claimed && feedSvc != null;
+            bool expUpgradeReady = inExpMode && feedSvc.IsFishReadyToUpgrade(def.id);
 
             if (selectedNameText != null)
             {
@@ -1117,7 +1122,7 @@ namespace CarpFlow.UI
             }
             if (selectedExpLabelPillRoot != null)
             {
-                selectedExpLabelPillRoot.SetActive(inExpMode);
+                selectedExpLabelPillRoot.SetActive(false);
             }
             if (selectedUpgradeSectionHeaderText != null)
             {
@@ -1279,7 +1284,10 @@ namespace CarpFlow.UI
             {
                 if (inExpMode)
                 {
-                    selectedShardText.text = isMaxLv ? "MAX" : $"{fishExp}/{fishExpReq}";
+                    selectedShardText.text = isMaxLv ? "MAX" : $"{fishExp}/{fishExpReq} EXP";
+                    selectedShardText.enableAutoSizing = true;
+                    selectedShardText.fontSizeMin = 14f;
+                    selectedShardText.fontSizeMax = 24f;
                 }
                 else
                 {
@@ -1330,17 +1338,23 @@ namespace CarpFlow.UI
                 loc?.ApplyFontAndMaterial(selectedPassiveBonusText);
             }
 
+            bool isShardStage = !isRainbow && unlocked && !grafted;
+            bool isClaimStage = !isRainbow && unlocked && grafted && !claimed;
+            bool hideBlessBtn = isClaimStage || (inExpMode && isMaxLv);
+            ApplyActionButtonLayout(showBless: !hideBlessBtn, showSummon: !isShardStage, equalSplit: inExpMode);
+
             if (blessButton != null)
             {
                 var blessImg = blessButtonBg != null ? blessButtonBg : blessButton.GetComponent<Image>();
                 var costPillObj = blessButton.transform.Find("CostPill")?.gameObject;
                 var costGemIcon = blessButton.transform.Find("CostPill/GemIcon")?.gameObject;
-                if (costPillObj != null) costPillObj.SetActive(!inExpMode || !expUpgradeReady);
+                bool hideCostPill = inExpMode && !isMaxLv;
+                if (costPillObj != null) costPillObj.SetActive(!hideCostPill);
                 if (costGemIcon != null) costGemIcon.SetActive(!inExpMode);
                 if (blessButtonLabel != null)
                 {
                     var lRt = blessButtonLabel.rectTransform;
-                    lRt.anchoredPosition = (inExpMode && expUpgradeReady) ? Vector2.zero : new Vector2(0f, 10f);
+                    lRt.anchoredPosition = hideCostPill ? Vector2.zero : new Vector2(0f, 10f);
                 }
                 if (blessCostText != null)
                 {
@@ -1371,7 +1385,7 @@ namespace CarpFlow.UI
                     {
                         blessButton.interactable = true;
                         if (blessImg != null) SetSlicedSpriteFit(blessImg, btnBlessLargeSprite);
-                        if (blessCostText != null) blessCostText.text = $"{fishExp}/{fishExpReq} EXP";
+                        if (blessCostText != null) blessCostText.text = "";
                         LocalizationManager.SetText(blessButtonLabel, "ui.sanctuary.feed_upper", "FEED");
                     }
                     loc?.ApplyFontAndMaterial(blessCostText);
@@ -1493,6 +1507,90 @@ namespace CarpFlow.UI
             }
         }
 
+        private void CaptureActionButtonLayouts()
+        {
+            if (_actionBtnLayoutCaptured) return;
+            if (blessButton != null && blessButton.transform is RectTransform bRt)
+            {
+                _blessBaseAnchorMin = bRt.anchorMin;
+                _blessBaseAnchorMax = bRt.anchorMax;
+                _blessBaseAnchoredPos = bRt.anchoredPosition;
+                _blessBaseSizeDelta = bRt.sizeDelta;
+            }
+            if (summonRecallButton != null && summonRecallButton.transform is RectTransform sRt)
+            {
+                _summonBaseAnchorMin = sRt.anchorMin;
+                _summonBaseAnchorMax = sRt.anchorMax;
+                _summonBaseAnchoredPos = sRt.anchoredPosition;
+                _summonBaseSizeDelta = sRt.sizeDelta;
+            }
+            if (blessButton != null && summonRecallButton != null)
+                _actionBtnLayoutCaptured = true;
+        }
+
+        private void ApplyActionButtonLayout(bool showBless, bool showSummon, bool equalSplit = false)
+        {
+            CaptureActionButtonLayouts();
+
+            if (blessButton != null) blessButton.gameObject.SetActive(showBless);
+            if (summonRecallButton != null) summonRecallButton.gameObject.SetActive(showSummon);
+
+            if (showBless && !showSummon && blessButton != null && blessButton.transform is RectTransform bSolo)
+            {
+                bSolo.anchorMin = new Vector2(0.20f, _blessBaseAnchorMin.y);
+                bSolo.anchorMax = new Vector2(0.80f, _blessBaseAnchorMax.y);
+                bSolo.anchoredPosition = new Vector2(0f, _blessBaseAnchoredPos.y);
+                bSolo.sizeDelta = new Vector2(0f, _blessBaseSizeDelta.y);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(bSolo);
+            }
+            else if (!showBless && showSummon && summonRecallButton != null && summonRecallButton.transform is RectTransform sSolo)
+            {
+                sSolo.anchorMin = new Vector2(0.20f, _summonBaseAnchorMin.y);
+                sSolo.anchorMax = new Vector2(0.80f, _summonBaseAnchorMax.y);
+                sSolo.anchoredPosition = new Vector2(0f, _summonBaseAnchoredPos.y);
+                sSolo.sizeDelta = new Vector2(0f, _summonBaseSizeDelta.y);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(sSolo);
+            }
+            else if (showBless && showSummon && equalSplit)
+            {
+                if (blessButton != null && blessButton.transform is RectTransform bEq)
+                {
+                    bEq.anchorMin = new Vector2(0f, _blessBaseAnchorMin.y);
+                    bEq.anchorMax = new Vector2(0.5f, _blessBaseAnchorMax.y);
+                    bEq.anchoredPosition = new Vector2(8.5f, _blessBaseAnchoredPos.y);
+                    bEq.sizeDelta = new Vector2(-35f, _blessBaseSizeDelta.y);
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(bEq);
+                }
+                if (summonRecallButton != null && summonRecallButton.transform is RectTransform sEq)
+                {
+                    sEq.anchorMin = new Vector2(0.5f, _summonBaseAnchorMin.y);
+                    sEq.anchorMax = new Vector2(1f, _summonBaseAnchorMax.y);
+                    sEq.anchoredPosition = new Vector2(-8.5f, _summonBaseAnchoredPos.y);
+                    sEq.sizeDelta = new Vector2(-35f, _summonBaseSizeDelta.y);
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(sEq);
+                }
+            }
+            else
+            {
+                if (blessButton != null && blessButton.transform is RectTransform bRt)
+                {
+                    bRt.anchorMin = _blessBaseAnchorMin;
+                    bRt.anchorMax = _blessBaseAnchorMax;
+                    bRt.anchoredPosition = _blessBaseAnchoredPos;
+                    bRt.sizeDelta = _blessBaseSizeDelta;
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(bRt);
+                }
+                if (summonRecallButton != null && summonRecallButton.transform is RectTransform sRt)
+                {
+                    sRt.anchorMin = _summonBaseAnchorMin;
+                    sRt.anchorMax = _summonBaseAnchorMax;
+                    sRt.anchoredPosition = _summonBaseAnchoredPos;
+                    sRt.sizeDelta = _summonBaseSizeDelta;
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(sRt);
+                }
+            }
+        }
+
         private static void SetSlicedSpriteFit(Image img, Sprite sprite)
         {
             if (img == null || sprite == null) return;
@@ -1530,7 +1628,7 @@ namespace CarpFlow.UI
             if (svc == null || _selectedFishId < 0) return;
 
             var feedSvc = Services.Get<KoiFeedService>();
-            if (svc.IsGrafted(_selectedFishId) && feedSvc != null && feedSvc.IsFishEligibleForExp(_selectedFishId))
+            if (svc.IsGrafted(_selectedFishId) && svc.IsClaimed(_selectedFishId) && feedSvc != null && feedSvc.IsFishEligibleForExp(_selectedFishId))
             {
                 if (feedSvc.IsFishReadyToUpgrade(_selectedFishId))
                 {
@@ -1557,6 +1655,12 @@ namespace CarpFlow.UI
                 }
                 if (!feedSvc.IsFishMaxLevel(_selectedFishId))
                 {
+                    if (!svc.IsSummoned(_selectedFishId))
+                    {
+                        Toast.Show("ui.sanctuary.toast_summon_before_feed");
+                        Services.Get<IFeedbackService>()?.Play(FeedbackId.UI_TAB_LOCKED);
+                        return;
+                    }
                     Services.Get<IFeedbackService>()?.Play(FeedbackId.UI_BTN_TAP);
                     GetComponentInParent<HomeScreen>(true)?.OpenHomeFeedMode();
                     return;

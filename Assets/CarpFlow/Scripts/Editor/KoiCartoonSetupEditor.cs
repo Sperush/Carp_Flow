@@ -9,6 +9,7 @@ using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace CarpFlow.EditorTools
@@ -35,6 +36,11 @@ namespace CarpFlow.EditorTools
         private const string ReplaceUISessionKey = "CarpFlow.Replace2DUIRan";
         private const string AnimFixV2SessionKey = "CarpFlow.KoiCartoonAnimFixV2Ran";
         private const string ShardLayoutV3PrefKey = "CarpFlow.ShardKoiLayoutV3Applied";
+        private const string HomePond3DScenePrefKey = "CarpFlow.HomePond3DSceneV1Applied";
+        private const string FishUnlockIconPrefKey = "CarpFlow.FishUnlockIconV1Applied";
+        private const string DarkPanelFishSortingPrefKey = "CarpFlow.DarkPanelFishSortingV2Applied";
+        private const string RemoveExpLabelPillPrefKey = "CarpFlow.RemoveExpLabelPillV1Applied";
+        private const int HomePondLayer = 14;
 
         private const string UiDir = "Assets/CarpFlow/Art/Gameplay/KoiCartoon3D_UI";
         private const string UiFramesDir = UiDir + "/Frames";
@@ -107,6 +113,36 @@ namespace CarpFlow.EditorTools
                 if (ApplyShardKoiIconsInActiveScene())
                     EditorPrefs.SetBool(ShardLayoutV3PrefKey, true);
             }
+
+            if (!EditorPrefs.GetBool(HomePond3DScenePrefKey, false)
+                && !Application.isPlaying
+                && !EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                if (SetupHomeZenPond3DStageInActiveScene())
+                    EditorPrefs.SetBool(HomePond3DScenePrefKey, true);
+            }
+
+            if (!EditorPrefs.GetBool(FishUnlockIconPrefKey, false)
+                && !Application.isPlaying
+                && !EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                if (FixFishUnlockPopupIconInActiveScene())
+                    EditorPrefs.SetBool(FishUnlockIconPrefKey, true);
+            }
+
+            if (!EditorPrefs.GetBool(DarkPanelFishSortingPrefKey, false)
+                && !Application.isPlaying
+                && !EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                FixDarkPanelAndFishSorting();
+            }
+
+            if (!EditorPrefs.GetBool(RemoveExpLabelPillPrefKey, false)
+                && !Application.isPlaying
+                && !EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                RemoveMysteryPedestalExpLabelPillInActiveScene();
+            }
         }
 
         private static void ApplyCenteredShardKoiLayout(Image img, Sprite iconSprite)
@@ -134,6 +170,234 @@ namespace CarpFlow.EditorTools
         public static void CenterShardKoiIconsInScene()
         {
             ApplyShardKoiIconsInActiveScene();
+        }
+
+        [MenuItem("Tools/CarpFlow/Setup HomeZenPond3DStage In Scene")]
+        public static void SetupHomeZenPond3DStageMenu()
+        {
+            SetupHomeZenPond3DStageInActiveScene();
+        }
+
+        [MenuItem("Tools/CarpFlow/Fix FishUnlockPopup Icon")]
+        public static void FixFishUnlockPopupIconMenu()
+        {
+            FixFishUnlockPopupIconInActiveScene();
+        }
+
+        private static bool FixFishUnlockPopupIconInActiveScene()
+        {
+            if (Application.isPlaying) return false;
+
+            var scene = EditorSceneManager.GetActiveScene();
+            if (!scene.IsValid() || !scene.isLoaded) return false;
+
+            FishUnlockPopup popup = null;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                popup = root.GetComponentInChildren<FishUnlockPopup>(true);
+                if (popup != null) break;
+            }
+            if (popup == null) return false;
+
+            var popupSo = new SerializedObject(popup);
+            var fishVisual = popupSo.FindProperty("fishVisual").objectReferenceValue as FishVisualUI;
+            if (fishVisual == null)
+                fishVisual = popup.GetComponentInChildren<FishVisualUI>(true);
+            if (fishVisual == null) return false;
+
+            var iconRotProp = popupSo.FindProperty("iconRotationZ");
+            if (iconRotProp != null) iconRotProp.floatValue = 70f;
+            popupSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var visSo = new SerializedObject(fishVisual);
+            var rotAngleProp = visSo.FindProperty("rotationAngle");
+            if (rotAngleProp != null) rotAngleProp.floatValue = 70f;
+            visSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var rt = fishVisual.GetComponent<RectTransform>();
+            if (rt != null)
+            {
+                rt.anchorMin = new Vector2(0.5f, 0.5f);
+                rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition3D = new Vector3(-15f, -31.18f, 0f);
+                rt.sizeDelta = new Vector2(335f, 335f);
+                rt.localRotation = Quaternion.Euler(0f, 0f, 70f);
+                rt.localScale = Vector3.one;
+                EditorUtility.SetDirty(rt);
+            }
+
+            EditorUtility.SetDirty(fishVisual);
+            EditorUtility.SetDirty(popup);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[KoiCartoonSetup] Updated FishUnlockPopup icon to Pos(-15, -31.18, 0), Size(335x335), RotZ=70.");
+            return true;
+        }
+
+        private static bool SetupHomeZenPond3DStageInActiveScene()
+        {
+            if (Application.isPlaying) return false;
+
+            var scene = EditorSceneManager.GetActiveScene();
+            if (!scene.IsValid() || !scene.isLoaded) return false;
+
+            RectTransform pondRt = null;
+            Camera mainCam = null;
+            GameObject existingStageRoot = null;
+
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (root.name == "HomeZenPond3DStage_Root")
+                    existingStageRoot = root;
+
+                if (pondRt == null)
+                {
+                    foreach (var rt in root.GetComponentsInChildren<RectTransform>(true))
+                    {
+                        if (rt.gameObject.name == "InteractiveZenPond")
+                        {
+                            pondRt = rt;
+                            break;
+                        }
+                    }
+                }
+
+                if (mainCam == null)
+                {
+                    foreach (var cam in root.GetComponentsInChildren<Camera>(true))
+                    {
+                        if (cam.CompareTag("MainCamera") || cam.gameObject.name == "Main Camera")
+                        {
+                            mainCam = cam;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (pondRt == null)
+            {
+                Debug.LogWarning("[KoiCartoonSetup] Could not find InteractiveZenPond in active scene.");
+                return false;
+            }
+
+            // 1. Root stage object (same root pattern as CameraRender)
+            if (existingStageRoot == null)
+            {
+                existingStageRoot = new GameObject("HomeZenPond3DStage_Root");
+                Undo.RegisterCreatedObjectUndo(existingStageRoot, "Create HomeZenPond3DStage_Root");
+                existingStageRoot.transform.position = new Vector3(0f, -180f, 0f);
+                existingStageRoot.layer = HomePondLayer;
+            }
+            else
+            {
+                existingStageRoot.layer = HomePondLayer;
+                existingStageRoot.SetActive(true);
+            }
+
+            // 2. Child perspective camera
+            Transform camTr = existingStageRoot.transform.Find("HomeZenPond3DCam");
+            GameObject camGo;
+            if (camTr == null)
+            {
+                camGo = new GameObject("HomeZenPond3DCam");
+                Undo.RegisterCreatedObjectUndo(camGo, "Create HomeZenPond3DCam");
+                camGo.transform.SetParent(existingStageRoot.transform, false);
+                camGo.transform.localPosition = new Vector3(0f, 0f, -24f);
+                camGo.transform.localRotation = Quaternion.identity;
+            }
+            else
+            {
+                camGo = camTr.gameObject;
+            }
+            camGo.layer = HomePondLayer;
+
+            var stageCam = camGo.GetComponent<Camera>();
+            bool isNewCam = stageCam == null;
+            if (isNewCam)
+            {
+                stageCam = camGo.AddComponent<Camera>();
+                stageCam.orthographic = false;
+                stageCam.fieldOfView = 28f;
+                stageCam.nearClipPlane = 1f;
+                stageCam.farClipPlane = 60f;
+                stageCam.depth = -20f;
+            }
+            stageCam.clearFlags = CameraClearFlags.SolidColor;
+            stageCam.backgroundColor = new Color(0f, 0f, 0f, 0f);
+            stageCam.cullingMask = 1 << HomePondLayer;
+            stageCam.allowMSAA = false;
+            stageCam.allowHDR = false;
+            stageCam.useOcclusionCulling = false;
+            stageCam.enabled = false;
+
+            // 3. Strip HomePondLayer from Main Camera so it never renders the offscreen 3D koi
+            if (mainCam != null)
+            {
+                int newMask = mainCam.cullingMask & ~(1 << HomePondLayer);
+                if (mainCam.cullingMask != newMask)
+                {
+                    mainCam.cullingMask = newMask;
+                    EditorUtility.SetDirty(mainCam);
+                }
+            }
+
+            // 4. Stretched RawImage display inside InteractiveZenPond at sibling index 0
+            Transform viewTr = pondRt.Find("ZenPond3DView");
+            GameObject viewGo;
+            if (viewTr == null)
+            {
+                viewGo = new GameObject("ZenPond3DView", typeof(RectTransform), typeof(RawImage));
+                Undo.RegisterCreatedObjectUndo(viewGo, "Create ZenPond3DView");
+                viewGo.layer = pondRt.gameObject.layer;
+                viewGo.transform.SetParent(pondRt, false);
+            }
+            else
+            {
+                viewGo = viewTr.gameObject;
+            }
+            var viewRt = (RectTransform)viewGo.transform;
+            viewRt.anchorMin = Vector2.zero;
+            viewRt.anchorMax = Vector2.one;
+            viewRt.pivot = new Vector2(0.5f, 0.5f);
+            viewRt.offsetMin = Vector2.zero;
+            viewRt.offsetMax = Vector2.zero;
+            viewRt.localScale = Vector3.one;
+            viewRt.SetSiblingIndex(0);
+
+            var viewImg = viewGo.GetComponent<RawImage>();
+            if (viewImg == null) viewImg = viewGo.AddComponent<RawImage>();
+            viewImg.raycastTarget = false;
+            viewImg.color = new Color(1f, 1f, 1f, 0.96f);
+
+            // 5. Wire HomeZenPond3DStage component on InteractiveZenPond
+            var stage = pondRt.GetComponent<HomeZenPond3DStage>();
+            if (stage == null)
+            {
+                stage = Undo.AddComponent<HomeZenPond3DStage>(pondRt.gameObject);
+            }
+
+            var koiPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var so = new SerializedObject(stage);
+            so.FindProperty("stageRoot").objectReferenceValue = existingStageRoot;
+            so.FindProperty("stageCamera").objectReferenceValue = stageCam;
+            so.FindProperty("viewImage").objectReferenceValue = viewImg;
+            if (koiPrefab != null)
+                so.FindProperty("koiModelPrefab").objectReferenceValue = koiPrefab;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            EditorUtility.SetDirty(existingStageRoot);
+            EditorUtility.SetDirty(camGo);
+            EditorUtility.SetDirty(stageCam);
+            EditorUtility.SetDirty(viewGo);
+            EditorUtility.SetDirty(viewImg);
+            EditorUtility.SetDirty(stage);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[KoiCartoonSetup] Saved HomeZenPond3DStage_Root, HomeZenPond3DCam, and ZenPond3DView into scene.");
+            return true;
         }
 
         private static bool ApplyShardKoiIconsInActiveScene()
@@ -864,6 +1128,129 @@ namespace CarpFlow.EditorTools
 
             AssetDatabase.SaveAssets();
             Debug.Log($"[KoiCartoonSetup] Replaced all 2D Koi UI! Frames={frames.Length}, themeSwaps={themeSwaps}, sceneImgSwaps={sceneImgSwaps}, sceneFieldSwaps={sceneFieldSwaps}");
+        }
+
+        [MenuItem("Tools/CarpFlow/Fix DarkPanel & Fish 3D Sorting")]
+        public static void FixDarkPanelAndFishSorting()
+        {
+            bool prefabUpdated = false;
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(FishPrefabPath) != null)
+            {
+                var root = PrefabUtility.LoadPrefabContents(FishPrefabPath);
+                try
+                {
+                    if (root.TryGetComponent<SortingGroup>(out var rootSg))
+                        Object.DestroyImmediate(rootSg, true);
+
+                    var model3DTf = FindChildByName(root.transform, "Model3D");
+                    if (model3DTf != null)
+                    {
+                        var sg = model3DTf.GetComponent<SortingGroup>();
+                        if (sg == null) sg = model3DTf.gameObject.AddComponent<SortingGroup>();
+                        sg.sortingOrder = SortOrder.LaneFish;
+                    }
+
+                    var bodyTf = FindChildByName(root.transform, "Body");
+                    if (bodyTf != null && bodyTf.TryGetComponent<SpriteRenderer>(out var bodySr))
+                        bodySr.sortingOrder = SortOrder.LaneFish;
+
+                    var cloudTf = FindChildByName(root.transform, "Cloud");
+                    if (cloudTf != null && cloudTf.TryGetComponent<SpriteRenderer>(out var cloudSr))
+                        cloudSr.sortingOrder = SortOrder.LaneFish + 10;
+
+                    var koiMeshTf = FindChildByName(root.transform, "Koi_Mesh");
+                    if (koiMeshTf != null && koiMeshTf.TryGetComponent<Renderer>(out var koiRen))
+                        koiRen.sortingOrder = 0;
+
+                    PrefabUtility.SaveAsPrefabAsset(root, FishPrefabPath);
+                    prefabUpdated = true;
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
+            }
+
+            int canvasesUpdated = 0;
+            var scene = SceneManager.GetActiveScene();
+            if (scene.IsValid() && scene.isLoaded)
+            {
+                foreach (var go in scene.GetRootGameObjects())
+                {
+                    foreach (var c in go.GetComponentsInChildren<Canvas>(true))
+                    {
+                        if (c.gameObject.name == "DarkPanel"
+                            && c.renderMode == RenderMode.ScreenSpaceCamera
+                            && c.planeDistance > 25f)
+                        {
+                            c.planeDistance = 20f;
+                            EditorUtility.SetDirty(c);
+                            canvasesUpdated++;
+                        }
+                    }
+                }
+
+                if (canvasesUpdated > 0)
+                {
+                    EditorSceneManager.MarkSceneDirty(scene);
+                    EditorSceneManager.SaveScene(scene);
+                }
+            }
+
+            EditorPrefs.SetBool(DarkPanelFishSortingPrefKey, true);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[KoiCartoonSetup] Fixed DarkPanel & Fish 3D Sorting: prefabUpdated={prefabUpdated}, darkPanelCanvasesUpdated={canvasesUpdated}");
+        }
+
+        [MenuItem("Tools/CarpFlow/Remove MysteryPedestal ExpLabelPill")]
+        public static bool RemoveMysteryPedestalExpLabelPillInActiveScene()
+        {
+            if (Application.isPlaying) return false;
+
+            var scene = SceneManager.GetActiveScene();
+            if (!scene.IsValid() || !scene.isLoaded) return false;
+
+            int removed = 0;
+            bool dirty = false;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                foreach (var sanctuary in root.GetComponentsInChildren<KoiSanctuaryTabView>(true))
+                {
+                    var so = new SerializedObject(sanctuary);
+                    var prop = so.FindProperty("selectedExpLabelPillRoot");
+                    GameObject pillGo = prop != null ? prop.objectReferenceValue as GameObject : null;
+                    if (pillGo == null)
+                    {
+                        var found = sanctuary.transform.Find("SelectedInfoPanel/MysteryPedestal/ExpLabelPill");
+                        if (found != null) pillGo = found.gameObject;
+                    }
+
+                    if (pillGo != null)
+                    {
+                        Object.DestroyImmediate(pillGo);
+                        removed++;
+                        dirty = true;
+                    }
+
+                    if (prop != null && prop.objectReferenceValue != null)
+                    {
+                        prop.objectReferenceValue = null;
+                        so.ApplyModifiedPropertiesWithoutUndo();
+                        EditorUtility.SetDirty(sanctuary);
+                        dirty = true;
+                    }
+                }
+            }
+
+            if (dirty)
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
+
+            EditorPrefs.SetBool(RemoveExpLabelPillPrefKey, true);
+            Debug.Log($"[KoiCartoonSetup] Removed MysteryPedestal ExpLabelPill: count={removed}");
+            return dirty;
         }
 
         private static void SetLayerRecursively(GameObject go, int layer)

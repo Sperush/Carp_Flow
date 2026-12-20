@@ -7,6 +7,7 @@ namespace CarpFlow.Gameplay
     public class FishPool : MonoBehaviour
     {
         [SerializeField] private Fish prefab;
+        public Fish Prefab => prefab;
         private readonly Stack<Fish> _free = new();
         private readonly List<Fish> _active = new();
 

@@ -79,7 +79,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 10
+  m_SortingOrder: -8
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: bb17d8944c1cb084596b27fdf6b7c996, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -170,7 +170,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 12
+  m_SortingOrder: 2
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 4b9ff69588015574a8462ab360b88e46, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -236,6 +236,9 @@ MonoBehaviour:
   model3D: {fileID: 6294495719959804678}
   animator3D: {fileID: 788542225539021766}
   meshRenderer3D: {fileID: 1789383074809277759}
+  waterBobAmplitude: 0.12
+  waterBobFrequency: 2
+  waterBobScaleAmount: 0.038
   headingOffset: -90
 --- !u!1 &6663208977335526797
 GameObject:
@@ -455,7 +458,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2281331372958557906, guid: 0908e9641f9bece4b8c34fa5f27e6a7f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4627868201821393650}
   m_SourcePrefab: {fileID: 100100000, guid: 0908e9641f9bece4b8c34fa5f27e6a7f, type: 3}
 --- !u!95 &788542225539021766 stripped
 Animator:
@@ -472,6 +478,19 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 2281331372958557906, guid: 0908e9641f9bece4b8c34fa5f27e6a7f, type: 3}
   m_PrefabInstance: {fileID: 5256369586043723220}
   m_PrefabAsset: {fileID: 0}
+--- !u!210 &4627868201821393650
+SortingGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6294495719959804678}
+  m_Enabled: 1
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: -8
+  m_SortAtRoot: 0
+  m_Sort3DAs2D: 0
 --- !u!4 &6634182877273383356 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1505110916383276136, guid: 0908e9641f9bece4b8c34fa5f27e6a7f, type: 3}

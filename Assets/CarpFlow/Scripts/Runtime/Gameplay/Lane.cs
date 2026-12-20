@@ -86,6 +86,20 @@ namespace CarpFlow.Gameplay
             }
         }
 
+        public void RemoveMechanic(ILaneMechanic mechanic)
+        {
+            if (mechanic == null) return;
+            if (mechanic is LaneMechanic lm)
+            {
+                _mechanics.Remove(lm);
+                lm.Dispose();
+            }
+            else
+            {
+                _externalMechanics.Remove(mechanic);
+            }
+        }
+
         public void Build(LaneSpec spec, int index, BoardContext ctx)
         {
             HoldHeadForTutorial = false;

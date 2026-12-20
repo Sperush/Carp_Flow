@@ -19,6 +19,9 @@ Shader "CarpFlow/KoiCartoon3D"
         _Gloss ("Cartoon Specular Gloss", Range(0, 1)) = 0.35
         _WaterTint ("Underwater Tint", Color) = (0.14, 0.52, 0.66, 1)
         _WaterDepthStrength ("Underwater Depth Strength", Range(0, 0.6)) = 0.24
+        _BlinkRate ("Eye Blink Speed", Range(0, 3)) = 1.0
+        _BlinkPhase ("Eye Blink Phase", Float) = 0.0
+        _BlinkOverride ("Eye Blink Override", Range(0, 1)) = 0.0
     }
 
     SubShader
@@ -39,7 +42,7 @@ Shader "CarpFlow/KoiCartoon3D"
             Cull Back
             ZWrite On
             ZTest LEqual
-            Blend SrcAlpha OneMinusSrcAlpha
+            Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
 
             HLSLPROGRAM
             #pragma vertex vert
@@ -67,6 +70,9 @@ Shader "CarpFlow/KoiCartoon3D"
             float _Gloss;
             half4 _WaterTint;
             float _WaterDepthStrength;
+            float _BlinkRate;
+            float _BlinkPhase;
+            float _BlinkOverride;
 
             struct Attributes
             {
@@ -135,6 +141,7 @@ Shader "CarpFlow/KoiCartoon3D"
                 float dDorsal = abs(vBody - 0.5) * 2.0; // 0 = top back, 1 = belly
 
                 half3 albedo = tex.rgb;
+                half eyelidMask = 0.0h;
 
                 if (!isEye)
                 {
@@ -211,6 +218,45 @@ Shader "CarpFlow/KoiCartoon3D"
                         albedo = lerp(albedo, half3(1.0h, 1.0h, 1.0h), gMask * 0.92h);
                     }
                 }
+                else
+                {
+                    // Independent cute cartoon eye blinking (with occasional double-blink)
+                    float blinkHash = frac(sin(_Seed * 12.9898 + _BlinkPhase * 78.233) * 43758.5453);
+                    float blinkPeriod = 3.0 + blinkHash * 1.8;
+                    float blinkTime = _Time.y * _BlinkRate + _BlinkPhase * 1.73 + _Seed * 0.61;
+                    float cycleIdx = floor(blinkTime / blinkPeriod);
+                    float tInCycle = blinkTime - cycleIdx * blinkPeriod;
+                    float b1 = 1.0 - smoothstep(0.0, 0.085, abs(tInCycle - 0.10));
+                    float isDouble = (frac(cycleIdx / 3.0) < 0.01) ? 1.0 : 0.0;
+                    float b2 = isDouble * (1.0 - smoothstep(0.0, 0.08, abs(tInCycle - 0.31)));
+                    float autoBlink = (_BlinkRate > 0.001) ? max(b1, b2) : 0.0;
+                    float blink = saturate(max(_BlinkOverride, autoBlink));
+                    if (blink > 0.002)
+                    {
+                        float blinkEase = smoothstep(0.0, 1.0, blink);
+                        float2 eyeP = (uv - float2(0.79, 0.80)) / 0.160;
+                        float arch = -0.16 * eyeP.x * eyeP.x;
+                        float upperEdge = lerp(1.08, -0.22, blinkEase) + arch;
+                        float lowerEdge = lerp(-1.08, -0.22, blinkEase * 0.68) + arch;
+                        half upperMask = (half)smoothstep(upperEdge - 0.09, upperEdge + 0.09, eyeP.y);
+                        half lowerMask = (half)(1.0 - smoothstep(lowerEdge - 0.09, lowerEdge + 0.09, eyeP.y));
+                        eyelidMask = max(upperMask, lowerMask);
+
+                        half3 lidCol = _ColorA.rgb;
+                        if (_Rainbow > 0.001)
+                        {
+                            half3 rb = hue2rgb(0.22 - _Time.y * 0.75);
+                            lidCol = lerp(lidCol, rb, (half)_Rainbow);
+                        }
+                        lidCol *= 0.94h;
+                        albedo = lerp(albedo, lidCol, eyelidMask);
+
+                        float lashBand = (1.0 - smoothstep(0.0, 0.13, abs(eyeP.y - upperEdge)))
+                                       * step(abs(eyeP.x), 0.96)
+                                       * smoothstep(0.12, 0.45, blinkEase);
+                        albedo = lerp(albedo, half3(0.14h, 0.08h, 0.08h), (half)(lashBand * 0.92));
+                    }
+                }
 
                 // Stylized cartoon URP lighting (wrapped half-Lambert + soft rim + glossy eyes)
                 float3 N = normalize(IN.normalWS);
@@ -224,8 +270,9 @@ Shader "CarpFlow/KoiCartoon3D"
                 half toon = smoothstep(0.28h, 0.72h, ndl);
                 half3 litCol = albedo * lerp(_ShadowTint.rgb, half3(1.06h, 1.05h, 1.03h), toon);
 
+                half eyeSpecMask = isEye ? (1.0h - eyelidMask) : 0.0h;
                 half specPow = isEye ? 48.0h : 20.0h;
-                half specStrength = isEye ? 0.55h : (half)(_Gloss * 0.35);
+                half specStrength = isEye ? (0.55h * eyeSpecMask) : (half)(_Gloss * 0.35);
                 half spec = pow(saturate((half)dot(N, H)), specPow) * specStrength;
 
                 half rim = pow(1.0h - saturate((half)dot(N, V)), 2.8h) * (half)_RimStrength;

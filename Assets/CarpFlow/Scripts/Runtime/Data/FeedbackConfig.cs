@@ -747,6 +747,190 @@ namespace CarpFlow
             {
                 BuildFallbackEntriesFromLegacyCatalog(fallbackCatalog);
             }
+
+            EnsureChallengeEventEntries();
+        }
+
+        private void EnsureChallengeEventEntries()
+        {
+            RegisterChallengeEntry(FeedbackId.SFX_EVT_REVERSE_ON, SoundPriority.P2_High, DuckingTier.TierB_MusicalAccent,
+                0.90f, 0.25f, PitchScaleMode.None, new HapticCueConfig
+                {
+                    enabled = true,
+                    fallbackKind = HapticKind.Medium,
+                    intensity = 0.65f,
+                    sharpness = 0.45f,
+                    durationMs = 28,
+                });
+
+            RegisterChallengeEntry(FeedbackId.SFX_EVT_REVERSE_BOUNCE, SoundPriority.P3_Medium, DuckingTier.TierC_Transparent,
+                0.85f, 0.15f, PitchScaleMode.None, new HapticCueConfig
+                {
+                    enabled = true,
+                    fallbackKind = HapticKind.Warning,
+                    intensity = 0.42f,
+                    sharpness = 0.35f,
+                    durationMs = 22,
+                });
+
+            RegisterChallengeEntry(FeedbackId.SFX_EVT_REVERSE_BREAK, SoundPriority.P2_High, DuckingTier.TierB_MusicalAccent,
+                0.95f, 0.20f, PitchScaleMode.None, new HapticCueConfig
+                {
+                    enabled = true,
+                    fallbackKind = HapticKind.Success,
+                    intensity = 0.85f,
+                    sharpness = 0.85f,
+                    durationMs = 30,
+                    pattern = new[]
+                    {
+                        new HapticPulseStep { mode = HapticStepMode.Transient, delayMs = 0, intensity = 0.50f, sharpness = 0.70f, durationMs = 16 },
+                        new HapticPulseStep { mode = HapticStepMode.Transient, delayMs = 65, intensity = 0.90f, sharpness = 0.88f, durationMs = 26 },
+                    },
+                });
+
+            RegisterChallengeEntry(FeedbackId.SFX_EVT_FROST_FREEZE, SoundPriority.P2_High, DuckingTier.TierB_MusicalAccent,
+                0.85f, 0.25f, PitchScaleMode.None, new HapticCueConfig
+                {
+                    enabled = true,
+                    fallbackKind = HapticKind.Medium,
+                    intensity = 0.40f,
+                    sharpness = 0.60f,
+                    durationMs = 120,
+                    pattern = new[]
+                    {
+                        new HapticPulseStep { mode = HapticStepMode.Continuous, delayMs = 0, intensity = 0.28f, endIntensity = 0.45f, sharpness = 0.60f, durationMs = 220 },
+                    },
+                });
+
+            RegisterChallengeEntry(FeedbackId.SFX_EVT_FROST_CRACK, SoundPriority.P2_High, DuckingTier.TierC_Transparent,
+                0.92f, 0.08f, PitchScaleMode.MajorTriadStep, new HapticCueConfig
+                {
+                    enabled = true,
+                    fallbackKind = HapticKind.Medium,
+                    intensity = 0.65f,
+                    sharpness = 0.80f,
+                    durationMs = 20,
+                });
+
+            RegisterChallengeEntry(FeedbackId.SFX_EVT_FROST_SHATTER, SoundPriority.P2_High, DuckingTier.TierA_DeepHero,
+                1.00f, 0.20f, PitchScaleMode.None, new HapticCueConfig
+                {
+                    enabled = true,
+                    fallbackKind = HapticKind.Heavy,
+                    intensity = 0.95f,
+                    sharpness = 0.95f,
+                    durationMs = 35,
+                    pattern = new[]
+                    {
+                        new HapticPulseStep { mode = HapticStepMode.Transient, delayMs = 0, intensity = 0.95f, sharpness = 0.95f, durationMs = 28 },
+                        new HapticPulseStep { mode = HapticStepMode.Continuous, delayMs = 45, intensity = 0.42f, endIntensity = 0.12f, sharpness = 0.45f, durationMs = 140 },
+                    },
+                });
+
+            RegisterChallengeEntry(FeedbackId.SFX_EVT_VORTEX_SPAWN, SoundPriority.P2_High, DuckingTier.TierB_MusicalAccent,
+                0.85f, 0.25f, PitchScaleMode.None, new HapticCueConfig
+                {
+                    enabled = true,
+                    fallbackKind = HapticKind.Medium,
+                    intensity = 0.55f,
+                    sharpness = 0.50f,
+                    durationMs = 24,
+                });
+
+            RegisterChallengeEntry(FeedbackId.SFX_EVT_VORTEX_HIT, SoundPriority.P3_Medium, DuckingTier.TierC_Transparent,
+                0.90f, 0.06f, PitchScaleMode.MajorTriadStep, new HapticCueConfig
+                {
+                    enabled = true,
+                    fallbackKind = HapticKind.Medium,
+                    intensity = 0.62f,
+                    sharpness = 0.78f,
+                    durationMs = 18,
+                });
+
+            RegisterChallengeEntry(FeedbackId.SFX_EVT_VORTEX_BREAK, SoundPriority.P2_High, DuckingTier.TierB_MusicalAccent,
+                0.95f, 0.20f, PitchScaleMode.None, new HapticCueConfig
+                {
+                    enabled = true,
+                    fallbackKind = HapticKind.Success,
+                    intensity = 0.90f,
+                    sharpness = 0.90f,
+                    durationMs = 30,
+                });
+
+            RegisterChallengeEntry(FeedbackId.SFX_EVT_STORM_ON, SoundPriority.P2_High, DuckingTier.TierB_MusicalAccent,
+                0.88f, 0.25f, PitchScaleMode.None, new HapticCueConfig
+                {
+                    enabled = true,
+                    fallbackKind = HapticKind.Warning,
+                    intensity = 0.52f,
+                    sharpness = 0.35f,
+                    durationMs = 180,
+                    pattern = new[]
+                    {
+                        new HapticPulseStep { mode = HapticStepMode.Continuous, delayMs = 0, intensity = 0.45f, endIntensity = 0.25f, sharpness = 0.35f, durationMs = 200 },
+                    },
+                });
+
+            RegisterChallengeEntry(FeedbackId.SFX_EVT_STORM_CRACK, SoundPriority.P2_High, DuckingTier.TierC_Transparent,
+                0.90f, 0.08f, PitchScaleMode.MajorTriadStep, new HapticCueConfig
+                {
+                    enabled = true,
+                    fallbackKind = HapticKind.Medium,
+                    intensity = 0.70f,
+                    sharpness = 0.80f,
+                    durationMs = 22,
+                });
+
+            RegisterChallengeEntry(FeedbackId.SFX_EVT_STORM_BREAK, SoundPriority.P2_High, DuckingTier.TierA_DeepHero,
+                1.00f, 0.20f, PitchScaleMode.None, new HapticCueConfig
+                {
+                    enabled = true,
+                    fallbackKind = HapticKind.Success,
+                    intensity = 1.00f,
+                    sharpness = 0.85f,
+                    durationMs = 40,
+                    pattern = new[]
+                    {
+                        new HapticPulseStep { mode = HapticStepMode.Transient, delayMs = 0, intensity = 1.00f, sharpness = 0.88f, durationMs = 34 },
+                        new HapticPulseStep { mode = HapticStepMode.Transient, delayMs = 160, intensity = 0.45f, sharpness = 0.72f, durationMs = 14 },
+                        new HapticPulseStep { mode = HapticStepMode.Transient, delayMs = 230, intensity = 0.55f, sharpness = 0.80f, durationMs = 16 },
+                    },
+                });
+        }
+
+        private void RegisterChallengeEntry(
+            FeedbackId id,
+            SoundPriority priority,
+            DuckingTier duckingTier,
+            float volume,
+            float cooldownSec,
+            PitchScaleMode pitchScaleMode,
+            HapticCueConfig haptic)
+        {
+            if (_events.ContainsKey(id)) return;
+            string key = id.ToString();
+            var clip = Resources.Load<AudioClip>($"Audio/ChallengeEvents/{key}");
+            var entry = new FeedbackEntry
+            {
+                eventKey = key,
+                id = id,
+                hasFallbackSfx = false,
+                clips = clip != null ? new[] { clip } : Array.Empty<AudioClip>(),
+                priority = priority,
+                duckingTier = duckingTier,
+                volume = volume,
+                volumeJitter = 0.03f,
+                basePitch = 1f,
+                pitchJitter = pitchScaleMode == PitchScaleMode.None ? 0.03f : 0.01f,
+                pitchScaleMode = pitchScaleMode,
+                cooldownSec = cooldownSec,
+                enforceAntiSpamFloor = false,
+                maxConcurrentVoices = 3,
+                haptic = haptic ?? new HapticCueConfig(),
+            };
+            entry.Normalize();
+            _events[id] = entry;
+            _keys[key] = id;
         }
 
         private void BuildFallbackEntriesFromLegacyCatalog(AudioCatalog catalog)

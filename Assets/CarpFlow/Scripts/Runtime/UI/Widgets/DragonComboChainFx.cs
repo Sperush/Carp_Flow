@@ -18,9 +18,10 @@ namespace CarpFlow.UI
     public sealed class DragonComboChainFx : MonoBehaviour
     {
         private const int MaxCachedComboText = 64;
-        private const int MaxRingWaves = 8;
-        private const int MaxSparks = 42;
-        private const int MaxFloatingPops = 8;
+        private const int MaxRingWaves = 5;
+        private const int MaxSparks = 24;
+        private const int MaxFloatingPops = 5;
+        private const float MinVfxBurstInterval = 0.08f;
 
         [Header("Combo Window & Pacing")]
         [Tooltip("Thời gian (giây thực) để nối tiếp chuỗi hóa rồng trước khi reset.")]
@@ -78,6 +79,8 @@ namespace CarpFlow.UI
         // UI Rig runtime root
         private RectTransform _fxRoot;
         private Canvas _parentCanvas;
+        private Canvas _particlesCanvas;
+        private RectTransform _fuseHeadGlowRt;
 
         // TMP vertex animation caches (zero runtime GC)
         private Vector3[][] _comboBaseVerts = Array.Empty<Vector3[]>();
@@ -95,6 +98,7 @@ namespace CarpFlow.UI
             public bool Active;
             public RectTransform Rt;
             public Image Img;
+            public CanvasRenderer Cr;
             public float Age;
             public float Delay;
             public float Duration;
@@ -108,6 +112,7 @@ namespace CarpFlow.UI
             public bool Active;
             public RectTransform Rt;
             public Image Img;
+            public CanvasRenderer Cr;
             public Vector2 Pos;
             public Vector2 Vel;
             public float Gravity;
@@ -159,6 +164,10 @@ namespace CarpFlow.UI
         private float _fuseFlash;
         private bool _isFeverActive;
         private string _lastCalloutText;
+        private bool _comboMeshDirty;
+        private bool _calloutMeshDirty;
+        private float _textWaveAccumDt;
+        private float _lastVfxBurstTime = -10f;
 
         // Deduplication between DragonAscensionSpawnedEvent & FishAscendedEvent
         private int _pendingDragonSpawnedCount;
@@ -203,7 +212,7 @@ namespace CarpFlow.UI
                 CalloutColor = Color.white,
                 GlowColor = new Color(1f, 0.90f, 0.45f, 0.55f),
                 ShakeAmp = 0f,
-                SparkCount = 8,
+                SparkCount = 6,
                 RingCount = 1,
             },
             // Tier 1: Combo x2 - Emerald Jade
@@ -218,7 +227,7 @@ namespace CarpFlow.UI
                 FallbackEn = "GOOD!",
                 FallbackVi = "TUYỆT VỜI!",
                 ShakeAmp = 0.014f,
-                SparkCount = 10,
+                SparkCount = 8,
                 RingCount = 1,
             },
             // Tier 2: Combo x3 - Imperial Gold
@@ -233,8 +242,8 @@ namespace CarpFlow.UI
                 FallbackEn = "GREAT!",
                 FallbackVi = "QUÁ ĐỈNH!",
                 ShakeAmp = 0.030f,
-                SparkCount = 14,
-                RingCount = 2,
+                SparkCount = 10,
+                RingCount = 1,
             },
             // Tier 3: Combo x4 - Crimson Fire Dragon
             new()
@@ -248,7 +257,7 @@ namespace CarpFlow.UI
                 FallbackEn = "AMAZING!",
                 FallbackVi = "XUẤT SẮC!",
                 ShakeAmp = 0.045f,
-                SparkCount = 18,
+                SparkCount = 12,
                 RingCount = 2,
             },
             // Tier 4: Combo x5 - Neon Violet Lightning
@@ -263,7 +272,7 @@ namespace CarpFlow.UI
                 FallbackEn = "EXCELLENT!",
                 FallbackVi = "SIÊU PHÀM!",
                 ShakeAmp = 0.060f,
-                SparkCount = 22,
+                SparkCount = 14,
                 RingCount = 2,
             },
             // Tier 5: Combo x6-7 - Blazing Solar Dragon
@@ -278,8 +287,8 @@ namespace CarpFlow.UI
                 FallbackEn = "UNBELIEVABLE!",
                 FallbackVi = "THẦN SẦU!",
                 ShakeAmp = 0.075f,
-                SparkCount = 26,
-                RingCount = 3,
+                SparkCount = 16,
+                RingCount = 2,
                 RainbowSweep = true,
             },
             // Tier 6: Combo x8+ - Prismatic Dragon Legend
@@ -294,8 +303,8 @@ namespace CarpFlow.UI
                 FallbackEn = "DRAGON LEGEND!",
                 FallbackVi = "HÓA LONG TUYỆT ĐỈNH!",
                 ShakeAmp = 0.095f,
-                SparkCount = 32,
-                RingCount = 3,
+                SparkCount = 18,
+                RingCount = 2,
                 RainbowSweep = true,
                 FullPrismatic = true,
             },
@@ -432,6 +441,14 @@ namespace CarpFlow.UI
                 }
             }
             _particlesLayerRt.SetAsFirstSibling();
+            if (Application.isPlaying)
+            {
+                _particlesCanvas = UIView.EnsureSubCanvas(_particlesLayerRt.gameObject, interactive: false);
+                if (_particlesCanvas != null)
+                {
+                    _particlesCanvas.enabled = _activeRingCount > 0 || _activeSparkCount > 0;
+                }
+            }
 
             // 1. Combo Banner Container
             if (_bannerRt == null)
@@ -572,6 +589,7 @@ namespace CarpFlow.UI
                 }
             }
             _fuseHeadGlowImg.raycastTarget = false;
+            _fuseHeadGlowRt = _fuseHeadGlowImg.rectTransform;
             if (glowSpriteOverride != null) _fuseHeadGlowImg.sprite = glowSpriteOverride;
 
             if (hideBanner)
@@ -640,11 +658,14 @@ namespace CarpFlow.UI
                 rt.anchorMin = new Vector2(0.5f, 0.5f);
                 rt.anchorMax = new Vector2(0.5f, 0.5f);
                 rt.sizeDelta = new Vector2(180f, 180f);
+                rt.localScale = Vector3.zero;
                 var img = go.GetComponent<Image>();
                 img.sprite = s_ringSprite;
                 img.raycastTarget = false;
-                go.SetActive(false);
-                _rings[i] = new RingWaveState { Rt = rt, Img = img };
+                var cr = img.canvasRenderer;
+                cr.cull = true;
+                go.SetActive(true);
+                _rings[i] = new RingWaveState { Rt = rt, Img = img, Cr = cr };
             }
 
             _sparks = new SparkState[MaxSparks];
@@ -656,11 +677,14 @@ namespace CarpFlow.UI
                 rt.anchorMin = new Vector2(0.5f, 0.5f);
                 rt.anchorMax = new Vector2(0.5f, 0.5f);
                 rt.sizeDelta = new Vector2(44f, 44f);
+                rt.localScale = Vector3.zero;
                 var img = go.GetComponent<Image>();
                 img.sprite = s_sparkSprite;
                 img.raycastTarget = false;
-                go.SetActive(false);
-                _sparks[i] = new SparkState { Rt = rt, Img = img };
+                var cr = img.canvasRenderer;
+                cr.cull = true;
+                go.SetActive(true);
+                _sparks[i] = new SparkState { Rt = rt, Img = img, Cr = cr };
             }
 
             _floatingPops = new FloatingPopState[MaxFloatingPops];
@@ -806,7 +830,7 @@ namespace CarpFlow.UI
                 Vector2 portalLocal = WorldToLayerLocal(portalWorld);
                 SpawnRingWave(portalLocal, new Color(1f, 0.88f, 0.28f, 0.95f), 0.35f, 4.4f, 0.55f, 0f);
                 SpawnRingWave(portalLocal, new Color(1f, 0.98f, 0.72f, 0.90f), 0.22f, 3.3f, 0.45f, 0.08f);
-                SpawnSparks(portalLocal, 24, new Color(1f, 0.90f, 0.30f, 1f), true, 260f, 580f);
+                SpawnSparks(portalLocal, 18, new Color(1f, 0.90f, 0.30f, 1f), true, 260f, 580f);
                 TriggerCameraShake(0.065f, 0.30f);
 
                 if (_bannerVisible && _calloutLabel != null)
@@ -815,8 +839,9 @@ namespace CarpFlow.UI
                     bool isVi = loc != null && loc.CurrentLanguageCode.Equals("vi", StringComparison.OrdinalIgnoreCase);
                     string fallback = isVi ? "LONG CHÂU BÙNG NỔ!" : "FEVER OVERDRIVE!";
                     _calloutLabel.text = loc != null ? loc.GetWithFallback("ui.combo.fever", fallback) : fallback;
-                    CacheTextBaseVertices(_calloutLabel, ref _calloutBaseVerts, ref _calloutMeshCount, ref _calloutVisibleCount, out _);
+                    _calloutMeshDirty = true;
                     _charWaveElapsed = 0f;
+                    _textWaveAccumDt = 1f;
                 }
             }
         }
@@ -829,6 +854,7 @@ namespace CarpFlow.UI
             if (ctrl != null && ctrl.State is GameState.Won or GameState.Lost or GameState.Idle) return;
 
             bool chainAlive = _comboCount > 0 && (_fuseRemaining > 0f || (ctrl != null && ctrl.InFlightToGate > 0));
+            int prevTier = _currentTier;
             _comboCount = chainAlive ? _comboCount + 1 : 1;
             _fuseRemaining = comboWindowSec;
             _fuseFlash = 1f;
@@ -838,38 +864,49 @@ namespace CarpFlow.UI
             Vector2 portalLocal = WorldToLayerLocal(portalWorld);
             Color fishCol = ResolveFishColor(color, isRainbow);
 
-            // Scale up GateView portal pulse with combo escalation
+            // Scale up GateView portal pulse with combo escalation (throttled internally in GateView)
             ctrl?.Gate?.PulsePortal(_comboCount);
 
             ref readonly var theme = ref GetTheme(_currentTier);
 
-            // 1. Portal Shockwave(s)
-            Color ringCol = _currentTier == 0 ? fishCol : Color.Lerp(fishCol, theme.TopColor, 0.55f);
-            for (int r = 0; r < theme.RingCount; r++)
+            float now = Time.unscaledTime;
+            bool tierUpgraded = !chainAlive || _currentTier > prevTier || _comboCount == 1;
+            bool allowBurst = tierUpgraded || (now - _lastVfxBurstTime) >= MinVfxBurstInterval;
+            if (allowBurst)
             {
-                float delay = r * 0.07f;
-                float endScale = 2.6f + _currentTier * 0.42f + r * 0.65f;
-                Color c = r == 0 ? ringCol : theme.TopColor;
-                c.a = 0.92f;
-                SpawnRingWave(portalLocal, c, 0.25f, endScale, 0.42f + r * 0.08f, delay);
+                _lastVfxBurstTime = now;
+
+                // 1. Portal Shockwave(s)
+                Color ringCol = _currentTier == 0 ? fishCol : Color.Lerp(fishCol, theme.TopColor, 0.55f);
+                for (int r = 0; r < theme.RingCount; r++)
+                {
+                    float delay = r * 0.07f;
+                    float endScale = 2.6f + _currentTier * 0.42f + r * 0.65f;
+                    Color c = r == 0 ? ringCol : theme.TopColor;
+                    c.a = 0.92f;
+                    SpawnRingWave(portalLocal, c, 0.25f, endScale, 0.42f + r * 0.08f, delay);
+                }
+
+                // 2. Portal Spark Burst (tinted with ascending fish color + tier gold/neon)
+                SpawnSparks(portalLocal, theme.SparkCount, fishCol, isRainbow || theme.RainbowSweep, 190f, 440f + _currentTier * 36f);
+
+                // 3. Floating +1 / xN! Pop at Portal
+                string popStr = _comboCount >= 4 && (_comboCount % 2 == 0)
+                    ? GetCachedChainPopText(_comboCount)
+                    : GetCachedPlusText(1);
+                Color popCol = _comboCount >= 2 ? Color.Lerp(fishCol, theme.TopColor, 0.6f) : Color.Lerp(fishCol, Color.white, 0.45f);
+                SpawnFloatingPop(portalLocal + new Vector2(UnityEngine.Random.Range(-28f, 28f), 26f), popStr, popCol);
             }
-
-            // 2. Portal Spark Burst (tinted with ascending fish color + tier gold/neon)
-            SpawnSparks(portalLocal, theme.SparkCount, fishCol, isRainbow || theme.RainbowSweep, 190f, 440f + _currentTier * 36f);
-
-            // 3. Floating +1 / xN! Pop at Portal
-            string popStr = _comboCount >= 4 && (_comboCount % 2 == 0)
-                ? GetCachedChainPopText(_comboCount)
-                : GetCachedPlusText(1);
-            Color popCol = _comboCount >= 2 ? Color.Lerp(fishCol, theme.TopColor, 0.6f) : Color.Lerp(fishCol, Color.white, 0.45f);
-            SpawnFloatingPop(portalLocal + new Vector2(UnityEngine.Random.Range(-28f, 28f), 26f), popStr, popCol);
 
             // 4. Escalated Banner (Combo x2+)
             if (_comboCount >= 2)
             {
                 PositionBannerAbovePortal(portalLocal);
                 ShowOrUpgradeBanner(in theme);
-                SpawnSparks(_bannerRt.anchoredPosition, Mathf.Min(16, 6 + _currentTier * 2), theme.TopColor, theme.RainbowSweep, 220f, 520f);
+                if (allowBurst)
+                {
+                    SpawnSparks(_bannerRt.anchoredPosition, Mathf.Min(12, 4 + _currentTier * 2), theme.TopColor, theme.RainbowSweep, 220f, 520f);
+                }
             }
 
             // 5. Micro Camera Shake (zero drift)
@@ -929,7 +966,8 @@ namespace CarpFlow.UI
             {
                 _comboLabel.enableVertexGradient = false;
                 _comboLabel.text = GetCachedComboText(_comboCount);
-                CacheTextBaseVertices(_comboLabel, ref _comboBaseVerts, ref _comboMeshCount, ref _comboVisibleCount, out _comboMultiplierVisibleStart);
+                _comboMeshDirty = true;
+                _textWaveAccumDt = 1f;
             }
 
             if (_calloutLabel != null)
@@ -937,6 +975,11 @@ namespace CarpFlow.UI
                 _calloutLabel.enableVertexGradient = false;
             }
             SetCalloutText(in theme);
+
+            if (_fuseFillRt != null)
+            {
+                _fuseFillRt.anchorMax = Vector2.one;
+            }
 
             if (_fuseFillImg != null)
             {
@@ -965,7 +1008,8 @@ namespace CarpFlow.UI
                 _lastCalloutText = targetText;
                 _calloutLabel.text = targetText;
                 loc?.ApplyFontAndMaterial(_calloutLabel, true);
-                CacheTextBaseVertices(_calloutLabel, ref _calloutBaseVerts, ref _calloutMeshCount, ref _calloutVisibleCount, out _);
+                _calloutMeshDirty = true;
+                _textWaveAccumDt = 1f;
             }
         }
 
@@ -1015,6 +1059,11 @@ namespace CarpFlow.UI
             UpdateSparks(dt);
             UpdateFloatingPops(dt);
             UpdateCameraShake(dt);
+
+            if (_particlesCanvas != null && _activeRingCount <= 0 && _activeSparkCount <= 0 && _particlesCanvas.enabled)
+            {
+                _particlesCanvas.enabled = false;
+            }
         }
 
         private void UpdateComboTimer(float dt, GameController ctrl)
@@ -1119,11 +1168,11 @@ namespace CarpFlow.UI
                 _bannerGlowImg.color = gc;
             }
 
-            // Fuse bar update + low-time urgent pulse
+            // Fuse bar update + low-time urgent pulse (scale-only to avoid RectTransform layout rebuilds)
             if (_fuseFillRt != null && _fuseFillImg != null)
             {
                 float norm = comboWindowSec > 0.01f ? Mathf.Clamp01(_fuseRemaining / comboWindowSec) : 0f;
-                _fuseFillRt.anchorMax = new Vector2(norm, 1f);
+                _fuseFillRt.localScale = new Vector3(norm, 1f, 1f);
 
                 _fuseFlash = Mathf.MoveTowards(_fuseFlash, 0f, dt * 4.5f);
                 ref readonly var theme = ref GetTheme(_currentTier);
@@ -1140,10 +1189,34 @@ namespace CarpFlow.UI
                     var headCol = _fuseHeadGlowImg.color;
                     headCol.a = norm > 0.02f ? 0.9f : 0f;
                     _fuseHeadGlowImg.color = headCol;
+                    if (_fuseHeadGlowRt != null)
+                    {
+                        float invX = norm > 0.02f ? 1f / Mathf.Max(norm, 0.08f) : 1f;
+                        _fuseHeadGlowRt.localScale = new Vector3(invX, 1f, 1f);
+                    }
                 }
             }
 
-            // Per-character TMP mesh animation on both COMBO xN and Callout!
+            // Flush coalesced TMP ForceMeshUpdate once per frame
+            if (_comboMeshDirty)
+            {
+                _comboMeshDirty = false;
+                CacheTextBaseVertices(_comboLabel, ref _comboBaseVerts, ref _comboMeshCount, ref _comboVisibleCount, out _comboMultiplierVisibleStart);
+            }
+            if (_calloutMeshDirty)
+            {
+                _calloutMeshDirty = false;
+                CacheTextBaseVertices(_calloutLabel, ref _calloutBaseVerts, ref _calloutMeshCount, ref _calloutVisibleCount, out _);
+            }
+
+            // Per-character TMP mesh animation: full rate during initial hop wave, ~30Hz once idling
+            _textWaveAccumDt += dt;
+            if (_charWaveElapsed >= 0.70f && _textWaveAccumDt < 0.033f)
+            {
+                return;
+            }
+            _textWaveAccumDt = 0f;
+
             ref readonly var activeTheme = ref GetTheme(_currentTier);
             AnimatePerCharWave(
                 _comboLabel,
@@ -1372,10 +1445,11 @@ namespace CarpFlow.UI
             r.EndScale = endScale;
             r.Color = color;
             r.Rt.anchoredPosition = localPos;
-            r.Rt.localScale = Vector3.one * startScale;
+            r.Rt.localScale = delay > 0f ? Vector3.zero : Vector3.one * startScale;
             color.a = delay > 0f ? 0f : color.a;
             r.Img.color = color;
-            r.Rt.gameObject.SetActive(true);
+            if (r.Cr != null) r.Cr.cull = delay > 0f;
+            if (_particlesCanvas != null && !_particlesCanvas.enabled) _particlesCanvas.enabled = true;
         }
 
         private void UpdateRings(float dt)
@@ -1389,6 +1463,10 @@ namespace CarpFlow.UI
                 if (r.Delay > 0f)
                 {
                     r.Delay -= dt;
+                    if (r.Delay <= 0f && r.Cr != null && r.Cr.cull)
+                    {
+                        r.Cr.cull = false;
+                    }
                     continue;
                 }
 
@@ -1398,9 +1476,12 @@ namespace CarpFlow.UI
                 {
                     r.Active = false;
                     _activeRingCount = Mathf.Max(0, _activeRingCount - 1);
-                    r.Rt.gameObject.SetActive(false);
+                    r.Rt.localScale = Vector3.zero;
+                    if (r.Cr != null) r.Cr.cull = true;
                     continue;
                 }
+
+                if (r.Cr != null && r.Cr.cull) r.Cr.cull = false;
 
                 float ease = SmoothOutCubic(u);
                 float sc = Mathf.Lerp(r.StartScale, r.EndScale, ease);
@@ -1447,8 +1528,9 @@ namespace CarpFlow.UI
                 s.Rt.localScale = Vector3.one * s.StartScale;
                 s.Rt.localRotation = Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(0f, 360f));
                 s.Img.color = col;
-                s.Rt.gameObject.SetActive(true);
+                if (s.Cr != null) s.Cr.cull = false;
             }
+            if (_particlesCanvas != null && !_particlesCanvas.enabled) _particlesCanvas.enabled = true;
         }
 
         private void UpdateSparks(float dt)
@@ -1465,7 +1547,8 @@ namespace CarpFlow.UI
                 {
                     s.Active = false;
                     _activeSparkCount = Mathf.Max(0, _activeSparkCount - 1);
-                    s.Rt.gameObject.SetActive(false);
+                    s.Rt.localScale = Vector3.zero;
+                    if (s.Cr != null) s.Cr.cull = true;
                     continue;
                 }
 
@@ -1623,6 +1706,9 @@ namespace CarpFlow.UI
             _bannerFadeAlpha = 0f;
             _isFeverActive = false;
             _lastCalloutText = null;
+            _comboMeshDirty = false;
+            _calloutMeshDirty = false;
+            _textWaveAccumDt = 0f;
             _activeRingCount = 0;
             _activeSparkCount = 0;
             _activePopCount = 0;
@@ -1637,7 +1723,8 @@ namespace CarpFlow.UI
                 for (int i = 0; i < _rings.Length; i++)
                 {
                     _rings[i].Active = false;
-                    if (_rings[i].Rt != null) _rings[i].Rt.gameObject.SetActive(false);
+                    if (_rings[i].Rt != null) _rings[i].Rt.localScale = Vector3.zero;
+                    if (_rings[i].Cr != null) _rings[i].Cr.cull = true;
                 }
             }
             if (_sparks != null)
@@ -1645,9 +1732,11 @@ namespace CarpFlow.UI
                 for (int i = 0; i < _sparks.Length; i++)
                 {
                     _sparks[i].Active = false;
-                    if (_sparks[i].Rt != null) _sparks[i].Rt.gameObject.SetActive(false);
+                    if (_sparks[i].Rt != null) _sparks[i].Rt.localScale = Vector3.zero;
+                    if (_sparks[i].Cr != null) _sparks[i].Cr.cull = true;
                 }
             }
+            if (_particlesCanvas != null) _particlesCanvas.enabled = false;
             if (_floatingPops != null)
             {
                 for (int i = 0; i < _floatingPops.Length; i++)
@@ -1961,7 +2050,11 @@ namespace CarpFlow.UI
                 _bannerGlowImg.color = theme.GlowColor;
                 _bannerGlowImg.enabled = _bannerGlowImg.sprite != null;
             }
-            if (_fuseFillRt != null) _fuseFillRt.anchorMax = new Vector2(0.85f, 1f);
+            if (_fuseFillRt != null)
+            {
+                _fuseFillRt.anchorMax = Vector2.one;
+                _fuseFillRt.localScale = new Vector3(0.85f, 1f, 1f);
+            }
             if (_fuseFillImg != null) _fuseFillImg.color = theme.TopColor;
             if (_fuseHeadGlowImg != null) _fuseHeadGlowImg.enabled = _fuseHeadGlowImg.sprite != null;
 

@@ -109,3 +109,10 @@ InitTestScene*.unity*
 .firebase/
 functions/node_modules/
 functions/lib/
+
+# Local OAuth credentials & runtime SQLite DB for koi-flow-yt
+Tools/koi-flow-yt/data/tokens*.json
+Tools/koi-flow-yt/data/client_secret.json
+Tools/koi-flow-yt/data/koi_flow.db
+Tools/koi-flow-yt/data/koi_flow.db-shm
+Tools/koi-flow-yt/data/koi_flow.db-wal

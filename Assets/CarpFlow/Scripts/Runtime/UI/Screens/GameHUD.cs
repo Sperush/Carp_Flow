@@ -89,6 +89,7 @@ namespace CarpFlow.UI
         [SerializeField, Range(0.7f, 1.0f)] private float wideScreenUiScale = 0.86f;
 
         private TMP_Text _feverBadgeText;
+        private ChallengeEventHudPill _challengeEventHud;
         private bool _isFeverActive;
         private GameController _cachedCtrl;
         private int _lastLayoutScreenW;
@@ -101,6 +102,7 @@ namespace CarpFlow.UI
         private int _lastDifficultyBannerAttempt = -1;
         private int _lastDisplayedSecond = -1;
         private int _lastDisplayedStars = -1;
+        private int _lastDisplayedFishRemaining = -1;
         private Tween _lockedToastTween;
         private float _lockedToastBaseY = 152f;
         private float _lockedToastPointerBaseY = -40f;
@@ -131,6 +133,7 @@ namespace CarpFlow.UI
             }
 
             EnsureComboChainFx();
+            EnsureChallengeEventHud();
             ApplyResponsiveLayout();
             CaptureLockedToastBase();
             HideLockedBoosterToastImmediate();
@@ -155,6 +158,28 @@ namespace CarpFlow.UI
             }
             EnsureSubCanvas(comboChainFx.gameObject, interactive: false);
             comboChainFx.EnsureInitialized();
+        }
+
+        private void EnsureChallengeEventHud()
+        {
+            if (_challengeEventHud == null)
+            {
+                _challengeEventHud = GetComponentInChildren<ChallengeEventHudPill>(true);
+            }
+            if (_challengeEventHud == null)
+            {
+                var go = new GameObject("ChallengeEventHud", typeof(RectTransform), typeof(ChallengeEventHudPill));
+                var rt = (RectTransform)go.transform;
+                rt.SetParent(transform, false);
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+                _challengeEventHud = go.GetComponent<ChallengeEventHudPill>();
+            }
+            EnsureSubCanvas(_challengeEventHud.gameObject, interactive: false);
+            var capBarRt = GetCapacityBarRoot() as RectTransform;
+            _challengeEventHud.EnsureInitialized(capBarRt);
         }
 
         private void OnEnable()
@@ -583,7 +608,7 @@ namespace CarpFlow.UI
             UpdateSpeedUI();
             RefreshCapacity();
             RefreshBoosters();
-            RefreshFishCounter();
+            RefreshFishCounter(force: true);
             RefreshTimerLabel(force: true);
             RefreshStars(force: true);
         }
@@ -594,6 +619,7 @@ namespace CarpFlow.UI
             _levelElapsedSeconds = 0f;
             _lastDisplayedSecond = -1;
             _lastDisplayedStars = -1;
+            _lastDisplayedFishRemaining = -1;
             var ctrl = GetCtrl();
             if (ctrl != null) _lastTrackedAttempt = ctrl.Attempt;
             Refresh();
@@ -602,13 +628,17 @@ namespace CarpFlow.UI
 
         private void OnFishAscended(FishAscendedEvent _) => RefreshFishCounter();
 
-        private void RefreshFishCounter()
+        private void RefreshFishCounter(bool force = false)
         {
             if (fishCounterText == null) return;
             var ctrl = GetCtrl();
             if (ctrl == null || ctrl.Level == null)
             {
-                fishCounterText.text = "0/0";
+                if (force || _lastDisplayedFishRemaining != 0)
+                {
+                    _lastDisplayedFishRemaining = 0;
+                    fishCounterText.SetText("{0}", 0);
+                }
                 return;
             }
             int total = ctrl.Level.TotalFish;
@@ -620,8 +650,10 @@ namespace CarpFlow.UI
                     if (ctrl.Lanes[i] != null) remaining += ctrl.Lanes[i].TotalCount;
                 }
             }
-            int done = Mathf.Clamp(total - remaining, 0, total);
-            fishCounterText.text = $"{done}/{total}";
+            remaining = Mathf.Clamp(remaining, 0, total);
+            if (!force && remaining == _lastDisplayedFishRemaining) return;
+            _lastDisplayedFishRemaining = remaining;
+            fishCounterText.SetText("{0}", remaining);
         }
 
         private void RefreshTimerLabel(bool force = false)
@@ -721,7 +753,8 @@ namespace CarpFlow.UI
                     _lastTrackedAttempt = ctrl.Attempt;
                     _levelElapsedSeconds = 0f;
                     _lastDisplayedSecond = -1;
-                    RefreshFishCounter();
+                    _lastDisplayedFishRemaining = -1;
+                    RefreshFishCounter(force: true);
                 }
                 if (ctrl.State == GameState.Playing)
                 {
@@ -740,7 +773,6 @@ namespace CarpFlow.UI
             if (eco == null || prog == null) return;
             _boosterAdDate = SaveService.Today;
 
-            var shop = Services.Get<ShopService>();
             foreach (var b in boosterButtons)
             {
                 var def = GameServices.Config.boosters.Get(b.id);
@@ -766,17 +798,14 @@ namespace CarpFlow.UI
                     mgr?.ApplyFontAndMaterial(b.UnlockLabel);
                 }
                 int count = eco.GetBooster(b.id);
-                bool canAd = unlocked && count <= 0 && shop != null && shop.CanClaimHudBooster(b.id);
-                bool showGemCost = unlocked && count <= 0 && !canAd;
-                if (b.countBadge != null) b.countBadge.SetActive(unlocked && (count > 0 || showGemCost));
+                bool showAd = unlocked && count <= 0;
+                if (b.countBadge != null) b.countBadge.SetActive(unlocked && count > 0);
                 if (b.countLabel != null)
                 {
-                    b.countLabel.text = count > 0
-                        ? count.ToString()
-                        : (def != null ? def.gemPrice.ToString() : "100");
-                    b.countLabel.color = showGemCost ? new Color32(255, 224, 96, 255) : Color.white;
+                    b.countLabel.text = count.ToString();
+                    b.countLabel.color = Color.white;
                 }
-                if (b.adBadge != null) b.adBadge.SetActive(canAd);
+                if (b.adBadge != null) b.adBadge.SetActive(showAd);
             }
         }
 
@@ -833,7 +862,7 @@ namespace CarpFlow.UI
 
             var eco = Services.Get<EconomyService>();
             var shop = Services.Get<ShopService>();
-            if (ctrl == null || ctrl.State != GameState.Playing || eco == null || shop == null) return;
+            if (ctrl == null || ctrl.State != GameState.Playing || eco == null) return;
             if (eco.GetBooster(id) > 0)
             {
                 ActivateBooster(id);
@@ -842,69 +871,21 @@ namespace CarpFlow.UI
 
             int attempt = ctrl.Attempt;
             var ads = Services.Get<AdService>();
-            if (shop.CanClaimHudBooster(id))
+            if (ads != null && ads.IsRewardedReady)
             {
-                if (ads != null && ads.IsRewardedReady)
+                ads.ShowRewarded(Placements.HudBoosterAd, () =>
                 {
-                    ads.ShowRewarded(Placements.HudBoosterAd, () =>
-                    {
-                        if (shop.TryClaimHudBooster(id) && ctrl.Attempt == attempt) ActivateBooster(id);
-                        RefreshBoosters();
-                    }, RefreshBoosters);
-                    return;
-                }
-
-                RefreshBoosters();
-                Toast.Show("Ad not ready");
-                Services.Get<IFeedbackService>()?.Play(FeedbackId.UI_TAB_LOCKED);
+                    bool claimed = shop != null && shop.TryClaimHudBooster(id);
+                    if (!claimed) eco.AddBooster(id, 1, Placements.HudBoosterAd);
+                    if (ctrl.Attempt == attempt) ActivateBooster(id);
+                    RefreshBoosters();
+                }, RefreshBoosters);
                 return;
             }
 
-            var bDef = GameServices.Config != null && GameServices.Config.boosters != null
-                ? GameServices.Config.boosters.Get(id)
-                : null;
-            if (bDef != null && bDef.gemPrice > 0)
-            {
-                var confirm = Router?.Get<ConfirmPurchasePopup>();
-                if (confirm != null)
-                {
-                    var mgr = LocalizationManager.Instance;
-                    string locBName = mgr != null ? mgr.Get(bDef.displayName) : bDef.displayName;
-                    string locQ = mgr != null
-                        ? mgr.GetWithFallback("ui.hud.buy_and_use_booster", $"Buy & use 1× {locBName}\nfor {bDef.gemPrice} Gems?", locBName, bDef.gemPrice)
-                        : $"Buy & use 1× {locBName}\nfor {bDef.gemPrice} Gems?";
-                    string locTitle = mgr != null ? mgr.GetWithFallback("ui.confirm.buy_booster_title", "BUY BOOSTER") : "BUY BOOSTER";
-                    confirm.Setup(
-                        bDef.icon,
-                        bDef.displayName,
-                        bDef.gemPrice,
-                        () =>
-                        {
-                            eco.AddBooster(id, 1, Placements.ShopBooster);
-                            if (ctrl.Attempt == attempt) ActivateBooster(id);
-                            RefreshBoosters();
-                        },
-                        locQ,
-                        locTitle,
-                        Placements.ShopBooster);
-                    Router.Show<ConfirmPurchasePopup>();
-                    return;
-                }
-
-                if (shop.BuySingleBoosterWithGems(id))
-                {
-                    if (ctrl.Attempt == attempt) ActivateBooster(id);
-                    RefreshBoosters();
-                    return;
-                }
-            }
-
             RefreshBoosters();
-            Toast.Show("Not enough gems!");
-            if (!shop.StarterPackPurchased && Router?.Get<StarterPackPopup>() != null)
-                Router.Show<StarterPackPopup>();
-            else
-                Services.Get<IFeedbackService>()?.Play(FeedbackId.UI_TAB_LOCKED);
+            Toast.Show("Ad not ready");
+            Services.Get<IFeedbackService>()?.Play(FeedbackId.UI_TAB_LOCKED);
         }
 
         private void ActivateBooster(BoosterId id)
@@ -1113,7 +1094,15 @@ namespace CarpFlow.UI
             {
                 _boosterNotiImage.sprite = sprite;
             }
-            if (boosterOverlay != null) boosterOverlay.SetActive(true);
+            if (boosterOverlay != null)
+            {
+                var overlayCanvas = boosterOverlay.GetComponent<Canvas>();
+                if (overlayCanvas != null && overlayCanvas.renderMode == RenderMode.ScreenSpaceCamera && overlayCanvas.planeDistance > 25f)
+                {
+                    overlayCanvas.planeDistance = 20f;
+                }
+                boosterOverlay.SetActive(true);
+            }
             _boosterNotiTween?.Kill();
             _boosterNotiObj.transform.DOKill();
             _boosterNotiCg.DOKill();

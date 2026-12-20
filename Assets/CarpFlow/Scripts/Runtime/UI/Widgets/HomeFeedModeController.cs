@@ -78,6 +78,7 @@ namespace CarpFlow.UI
 
         private class FloatingFoodPiece
         {
+            public int pieceId;
             public GameObject rootGo;
             public RectTransform rootRt;
             public RectTransform spriteRt;
@@ -97,8 +98,11 @@ namespace CarpFlow.UI
         private const int MaxActiveFoodPieces = 45;
 
         private bool _feedMode;
+        private int _nextFoodPieceId = 1;
         private readonly List<int> _targetIds = new(8);
         private readonly List<FloatingFoodPiece> _activeFoodPieces = new(32);
+        private readonly Dictionary<int, int> _claimedFoodByFish = new(8);
+        private readonly List<int> _claimRemoveKeys = new(8);
         private readonly Dictionary<int, Tween> _chompTweens = new(8);
         private float _lastTapFeedTime = -10f;
         private Canvas _rootCanvas;
@@ -536,38 +540,80 @@ namespace CarpFlow.UI
 
         public bool TryGetNearestFoodTargetForFish(Vector2 fishPondPos, int fishId, out Vector2 targetPondPos)
         {
+            int unusedLockedId = -1;
+            return TryGetNearestFoodTargetForFish(fishPondPos, Vector2.right, fishId, ref unusedLockedId, out targetPondPos);
+        }
+
+        public bool TryGetNearestFoodTargetForFish(
+            Vector2 fishPondPos,
+            Vector2 fishForward,
+            int fishId,
+            ref int lockedFoodId,
+            out Vector2 targetPondPos)
+        {
             targetPondPos = default;
-            if (_activeFoodPieces.Count == 0) return false;
+            if (_activeFoodPieces.Count == 0)
+            {
+                _claimedFoodByFish.Clear();
+                lockedFoodId = -1;
+                return false;
+            }
 
             var feedSvc = Services.Get<KoiFeedService>();
             bool thisNeedsExp = fishId >= 0 && feedSvc != null && feedSvc.IsFishNeedingExp(fishId);
             if (!thisNeedsExp && homeScreen != null && homeScreen.HasAnyActiveSwimmerNeedingExp(feedSvc))
+            {
+                _claimedFoodByFish.Remove(fishId);
+                lockedFoodId = -1;
                 return false;
+            }
 
-            FloatingFoodPiece bestLanded = null;
-            float bestLandedSq = float.MaxValue;
-            FloatingFoodPiece bestAny = null;
-            float bestAnySq = float.MaxValue;
+            Vector2 fwd = fishForward.sqrMagnitude > 0.0001f ? fishForward.normalized : Vector2.right;
+            FloatingFoodPiece best = null;
+            float bestCost = float.MaxValue;
+            FloatingFoodPiece locked = null;
+            float lockedCost = float.MaxValue;
 
             for (int i = 0; i < _activeFoodPieces.Count; i++)
             {
                 var p = _activeFoodPieces[i];
                 if (p == null || p.isEaten) continue;
-                float sq = (p.pondLocalPos - fishPondPos).sqrMagnitude;
-                if (p.isLanded && sq < bestLandedSq)
+
+                Vector2 toPellet = p.pondLocalPos - fishPondPos;
+                float dist = toPellet.magnitude;
+                float dot = dist > 1f ? Vector2.Dot(fwd, toPellet / dist) : 1f;
+                float turnPenalty = Mathf.Lerp(1.65f, 0.85f, (dot + 1f) * 0.5f);
+                float unlandedBias = p.isLanded ? 0f : 45f;
+                int otherClaims = 0;
+                foreach (var kv in _claimedFoodByFish)
                 {
-                    bestLandedSq = sq;
-                    bestLanded = p;
+                    if (kv.Key != fishId && kv.Value == p.pieceId)
+                        otherClaims++;
                 }
-                if (sq < bestAnySq)
+                float cost = dist * turnPenalty + unlandedBias + 85f * otherClaims;
+
+                if (cost < bestCost)
                 {
-                    bestAnySq = sq;
-                    bestAny = p;
+                    bestCost = cost;
+                    best = p;
+                }
+                if (lockedFoodId >= 0 && p.pieceId == lockedFoodId)
+                {
+                    locked = p;
+                    lockedCost = cost;
                 }
             }
 
-            var chosen = bestLanded ?? bestAny;
-            if (chosen == null) return false;
+            // Hysteresis: keep current locked pellet unless another pellet is substantially better
+            FloatingFoodPiece chosen = (locked != null && bestCost >= lockedCost * 0.68f) ? locked : best;
+            if (chosen == null)
+            {
+                _claimedFoodByFish.Remove(fishId);
+                lockedFoodId = -1;
+                return false;
+            }
+            lockedFoodId = chosen.pieceId;
+            if (fishId >= 0) _claimedFoodByFish[fishId] = chosen.pieceId;
             targetPondPos = chosen.pondLocalPos;
             return true;
         }
@@ -593,6 +639,15 @@ namespace CarpFlow.UI
 
                 piece.isEaten = true;
                 _activeFoodPieces.RemoveAt(i);
+                _claimRemoveKeys.Clear();
+                foreach (var kv in _claimedFoodByFish)
+                {
+                    if (kv.Value == piece.pieceId) _claimRemoveKeys.Add(kv.Key);
+                }
+                for (int k = 0; k < _claimRemoveKeys.Count; k++)
+                {
+                    _claimedFoodByFish.Remove(_claimRemoveKeys[k]);
+                }
 
                 var feedSvc = Services.Get<KoiFeedService>();
                 KoiFeedService.FeedFishResult res = default;
@@ -650,6 +705,7 @@ namespace CarpFlow.UI
                     FeedbackId.SFX_META_ZEN_POND_TOUCH,
                     FeedbackContext.WithStep(UnityEngine.Random.Range(0, 5)));
                 PlayKoiChomp(fishRt, targetScale, grewThisBite);
+                homeScreen?.NotifyZenKoiChomp(fishId);
 
                 if (granted && res.expGained > 0)
                 {
@@ -691,6 +747,7 @@ namespace CarpFlow.UI
                 if (p.rootGo != null) Destroy(p.rootGo);
             }
             _activeFoodPieces.Clear();
+            _claimedFoodByFish.Clear();
         }
 
         private void SpawnPersistentFoodCluster(
@@ -758,6 +815,7 @@ namespace CarpFlow.UI
 
                 var piece = new FloatingFoodPiece
                 {
+                    pieceId = _nextFoodPieceId++,
                     rootGo = pieceGo,
                     rootRt = rootRt,
                     spriteRt = spriteRt,

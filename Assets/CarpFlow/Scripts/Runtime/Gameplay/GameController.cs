@@ -59,6 +59,7 @@ namespace CarpFlow.Gameplay
         private int _dangerLevel;
         private float _redZoneSeconds;
         private float _levelElapsedSeconds;
+        private bool _tutorialTimerPaused;
         private int _lastScreenW;
         private int _lastScreenH;
         private Rect _lastSafeArea;
@@ -72,6 +73,7 @@ namespace CarpFlow.Gameplay
 
         public float DangerTime => _redZoneSeconds;
         public float LevelElapsedSeconds => _levelElapsedSeconds;
+        public bool IsTutorialTimerPaused => _tutorialTimerPaused;
 
         public GameState State { get; private set; }
         public LevelDefinition Level { get; private set; }
@@ -80,8 +82,10 @@ namespace CarpFlow.Gameplay
         public Pond Pond => pond;
         public TaskBoard Tasks => taskBoard;
         public GateView Gate => gate;
+        public FishPool Pool => pool;
         public int InFlightToGate => _toGate;
         public IReadOnlyList<Lane> Lanes => _lanes;
+        public ChallengeEventController ChallengeEvents { get; private set; }
         public int BoostersUsed { get; private set; }
         public int ContinuesUsed { get; private set; }
         public int Attempt { get; private set; }
@@ -150,14 +154,29 @@ namespace CarpFlow.Gameplay
             pond.Changed += () => EventBus<PondChangedEvent>.Raise(new PondChangedEvent { count = pond.Count, capacity = pond.Capacity });
             taskBoard.TaskCompleted += OnTaskCompleted;
             EventBus<PondFishPassedAngleEvent>.Subscribe(OnPondFishPassedAngle);
+            EventBus<TutorialStateChangedEvent>.Subscribe(OnTutorialStateChanged);
+            EnsureChallengeEvents();
             FitCamera();
+        }
+
+        private void EnsureChallengeEvents()
+        {
+            if (ChallengeEvents == null)
+                ChallengeEvents = GetComponent<ChallengeEventController>() ?? gameObject.AddComponent<ChallengeEventController>();
+            ChallengeEvents.Init(this);
         }
 
         private void OnDestroy()
         {
             EventBus<PondFishPassedAngleEvent>.Unsubscribe(OnPondFishPassedAngle);
+            EventBus<TutorialStateChangedEvent>.Unsubscribe(OnTutorialStateChanged);
             if (Services.Get<GameController>() == this) Services.Unregister<GameController>();
             Time.timeScale = 1f;
+        }
+
+        private void OnTutorialStateChanged(TutorialStateChangedEvent e)
+        {
+            _tutorialTimerPaused = e.active;
         }
 
         private void OnPondFishPassedAngle(PondFishPassedAngleEvent e)
@@ -202,6 +221,7 @@ namespace CarpFlow.Gameplay
             }
 
             if (pond != null) pond.VisualsActive = active;
+            ChallengeEvents?.SetVisualsActive(active);
         }
 
         // ------------------------------------------------------------------ level lifecycle
@@ -273,10 +293,12 @@ namespace CarpFlow.Gameplay
             _idleTimer = 0;
             _redZoneSeconds = 0f;
             _levelElapsedSeconds = 0f;
+            _tutorialTimerPaused = false;
             ResetAutoFast();
             SetDangerState(0, 0f);
             SetState(GameState.Playing);
             ApplySpeed();
+            ChallengeEvents?.OnLevelStarted(ActiveChallengeStage, def);
             EventBus<LevelStartedEvent>.Raise(new LevelStartedEvent
             {
                 level = def.levelNumber,
@@ -296,6 +318,7 @@ namespace CarpFlow.Gameplay
         public void ClearBoard()
         {
             CancelBooster();
+            ChallengeEvents?.ResetImmediate();
             DOTween.Kill(this);
             foreach (var l in _lanes)
             {
@@ -308,6 +331,7 @@ namespace CarpFlow.Gameplay
             pool.ReleaseAll();
             _toGate = 0;
             _levelElapsedSeconds = 0f;
+            _tutorialTimerPaused = false;
             HasReleasedAnyFishInAttempt = false;
             _heartDeductedForAttempt = false;
             SetDangerState(0, 0f);
@@ -422,10 +446,13 @@ namespace CarpFlow.Gameplay
             HandleInput();
             if (State == GameState.Playing)
             {
-                _levelElapsedSeconds += Time.deltaTime;
+                if (!_tutorialTimerPaused)
+                    _levelElapsedSeconds += Time.deltaTime;
                 UpdateDynamicPondSpeed();
+                ChallengeEvents?.Tick(Time.deltaTime);
                 CheckEnd();
-                UpdateHint();
+                if (!_tutorialTimerPaused)
+                    UpdateHint();
             }
         }
 
@@ -557,12 +584,19 @@ namespace CarpFlow.Gameplay
             }
             if (best != null)
             {
+                if (ChallengeEvents != null && ChallengeEvents.TryHandleTap(world, best))
+                    return;
+
                 TryRelease(best);
                 if (!best.IsEmpty && !best.HoldHeadForTutorial)
                 {
                     _heldLane = best;
                     _holdTimer = Mathf.Max(holdReleaseInitialDelay, 0.28f);
                 }
+            }
+            else if (ChallengeEvents != null && ChallengeEvents.TryHandleTap(world, null))
+            {
+                return;
             }
             else if (pond != null)
             {
@@ -589,7 +623,7 @@ namespace CarpFlow.Gameplay
             _holdTimer -= Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             if (_holdTimer > 0f) return;
 
-            if (!_heldLane.CanRelease || (pond != null && pond.IsFull))
+            if (!_heldLane.CanRelease || (pond != null && pond.IsFull) || (ChallengeEvents != null && ChallengeEvents.IsPondFrozen))
             {
                 _holdTimer = 0f;
                 return;
@@ -658,6 +692,13 @@ namespace CarpFlow.Gameplay
             if (lane.IsEmpty)
             {
                 RaiseTap(lane, LaneTapResult.NotReady);
+                return;
+            }
+            if (ChallengeEvents != null && ChallengeEvents.IsPondFrozen)
+            {
+                RaiseTap(lane, LaneTapResult.Locked);
+                lane.Shake();
+                ChallengeEvents.NotifyFrozenLaneTap();
                 return;
             }
             if (lane.IsLocked)
@@ -811,6 +852,7 @@ namespace CarpFlow.Gameplay
             if (f.State != FishState.Pond) return;
             var slot = taskBoard.FindMatch(f.Color, f.IsRainbow);
             if (slot == null) return;
+            if (ChallengeEvents != null && ChallengeEvents.TryInterceptGateEntry(f, slot)) return;
             if (f.IsRainbow && slot.Color != f.Color) RebalanceRainbow(f.Color, slot.Color);
             SendToGate(f, slot, 0f);
         }
@@ -1000,6 +1042,13 @@ namespace CarpFlow.Gameplay
                 return;
             }
 
+            if (ChallengeEvents != null && ChallengeEvents.IsPondFrozen)
+            {
+                _loseTimer = 0;
+                SetDangerState(baseDanger, 0f);
+                return;
+            }
+
             bool allLanesEmpty = true;
             bool anyLaneCanRelease = false;
             for (int i = 0; i < _lanes.Count; i++)
@@ -1016,14 +1065,18 @@ namespace CarpFlow.Gameplay
                 return;
             }
 
+            bool gateDirectionBlocked = ChallengeEvents != null && ChallengeEvents.IsGateDirectionBlocked;
             bool pondCanMatch = false;
-            var pondFish = pond.Fish;
-            for (int i = 0; i < pondFish.Count; i++)
+            if (!gateDirectionBlocked)
             {
-                if (taskBoard.AnyMatch(pondFish[i]))
+                var pondFish = pond.Fish;
+                for (int i = 0; i < pondFish.Count; i++)
                 {
-                    pondCanMatch = true;
-                    break;
+                    if (taskBoard.AnyMatch(pondFish[i]))
+                    {
+                        pondCanMatch = true;
+                        break;
+                    }
                 }
             }
             bool canAct = !pond.IsFull && anyLaneCanRelease;
@@ -1034,6 +1087,7 @@ namespace CarpFlow.Gameplay
                 return;
             }
 
+            if (_tutorialTimerPaused) return;
             _loseTimer += Time.unscaledDeltaTime;
             _redZoneSeconds += Time.unscaledDeltaTime;
             SetDangerState(2, Mathf.Clamp01(_loseTimer / LoseGrace));
@@ -1045,6 +1099,7 @@ namespace CarpFlow.Gameplay
 
         private void Win()
         {
+            ChallengeEvents?.ResetImmediate();
             SetDangerState(0, 0f);
             SetState(GameState.Won);
             ApplySpeed();
@@ -1075,6 +1130,7 @@ namespace CarpFlow.Gameplay
 
         private void Lose()
         {
+            ChallengeEvents?.ResetImmediate();
             SetDangerState(0, 0f);
             SetState(GameState.Lost);
             ApplySpeed();

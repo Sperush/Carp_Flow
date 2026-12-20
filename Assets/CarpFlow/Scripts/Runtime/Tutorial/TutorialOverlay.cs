@@ -75,9 +75,14 @@ namespace CarpFlow.Tutorial
 
         private void HandleLanguageChanged(string code)
         {
+            var manager = Localization.LocalizationManager.Instance;
+            if (_skipLabel != null && _cfg != null)
+            {
+                _skipLabel.text = manager != null ? manager.Get(_cfg.skipText) : _cfg.skipText;
+                manager?.ApplyFontAndMaterial(_skipLabel);
+            }
             if (_hasMessage && !string.IsNullOrEmpty(_currentRawMessage))
             {
-                var manager = Localization.LocalizationManager.Instance;
                 if (_message != null)
                 {
                     _message.text = manager != null ? manager.Get(_currentRawMessage) : _currentRawMessage;
@@ -88,10 +93,9 @@ namespace CarpFlow.Tutorial
                     _hint.text = manager != null ? manager.Get(_cfg.tapToContinueText) : _cfg.tapToContinueText;
                     manager?.ApplyFontAndMaterial(_hint);
                 }
-                if (_skipLabel != null && _cfg != null)
+                if (_bubble != null)
                 {
-                    _skipLabel.text = manager != null ? manager.Get(_cfg.skipText) : _cfg.skipText;
-                    manager?.ApplyFontAndMaterial(_skipLabel);
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(_bubble);
                 }
             }
         }
@@ -113,11 +117,18 @@ namespace CarpFlow.Tutorial
             _catcher.SetActive(tapAnywhere);
             _skip.SetActive(_cfg.allowSkip && (dim || tapAnywhere || _hasMessage));
 
+            var manager = Localization.LocalizationManager.Instance;
+            if (_skipLabel != null && _cfg != null)
+            {
+                string skipTxt = manager != null ? manager.Get(_cfg.skipText) : _cfg.skipText;
+                _skipLabel.text = skipTxt;
+                manager?.ApplyFontAndMaterial(_skipLabel);
+            }
+
             _bubble.gameObject.SetActive(_hasMessage);
             _currentRawMessage = message;
             if (_hasMessage)
             {
-                var manager = Localization.LocalizationManager.Instance;
                 string localizedMsg = manager != null ? manager.Get(message) : message;
                 _message.text = localizedMsg;
                 manager?.ApplyFontAndMaterial(_message);
@@ -126,13 +137,6 @@ namespace CarpFlow.Tutorial
                 string hintTxt = manager != null ? manager.Get(_cfg.tapToContinueText) : _cfg.tapToContinueText;
                 _hint.text = hintTxt;
                 manager?.ApplyFontAndMaterial(_hint);
-
-                if (_skipLabel != null)
-                {
-                    string skipTxt = manager != null ? manager.Get(_cfg.skipText) : _cfg.skipText;
-                    _skipLabel.text = skipTxt;
-                    manager?.ApplyFontAndMaterial(_skipLabel);
-                }
 
                 LayoutRebuilder.ForceRebuildLayoutImmediate(_bubble);
                 _bubble.DOKill();
@@ -206,10 +210,10 @@ namespace CarpFlow.Tutorial
             _darkCanvas.sortingOrder = _cfg.dimSortingOrder;
         }
 
-        /// <summary>Configures hand animation mode: 0 = tap bobbing, +1 = CCW pond swipe arc, -1 = CW pond swipe arc.</summary>
+        /// <summary>Configures hand animation mode: 0 = tap bobbing, +1 = CCW pond swipe arc, -1 = CW pond swipe arc, 2 = 360° circle.</summary>
         public void SetHandSwipeDirection(int swipeDir)
         {
-            int normalized = swipeDir > 0 ? 1 : (swipeDir < 0 ? -1 : 0);
+            int normalized = swipeDir == 2 ? 2 : (swipeDir > 0 ? 1 : (swipeDir < 0 ? -1 : 0));
             if (_swipeDir == normalized) return;
             _swipeDir = normalized;
             if (_swipeDir != _activeTweenSwipeDir)
@@ -275,7 +279,33 @@ namespace CarpFlow.Tutorial
             if (_handTween == null)
             {
                 _activeTweenSwipeDir = _swipeDir;
-                if (_swipeDir != 0)
+                if (_swipeDir == 2)
+                {
+                    float rx = Mathf.Max(140f, hole.Value.width * 0.36f);
+                    float ry = Mathf.Max(130f, hole.Value.height * 0.36f);
+                    Vector2 CirclePos(float deg)
+                    {
+                        float rad = deg * Mathf.Deg2Rad;
+                        return new Vector2(Mathf.Cos(rad) * rx, Mathf.Sin(rad) * ry) + _cfg.handOffset;
+                    }
+
+                    _hand.anchoredPosition = CirclePos(-90f);
+                    _hand.localScale = Vector3.one * 0.90f;
+                    _handTween = DOTween.Sequence().SetUpdate(true).SetLoops(-1, LoopType.Restart)
+                        .AppendCallback(() =>
+                        {
+                            _hand.anchoredPosition = CirclePos(-90f);
+                            _hand.localScale = Vector3.one;
+                        })
+                        .Append(_hand.DOScale(0.86f, 0.12f).SetEase(Ease.OutSine))
+                        .Append(DOVirtual.Float(-90f, 270f, 1.55f, deg =>
+                        {
+                            _hand.anchoredPosition = CirclePos(deg);
+                        }).SetEase(Ease.Linear))
+                        .Append(_hand.DOScale(1f, 0.12f).SetEase(Ease.InSine))
+                        .AppendInterval(0.25f);
+                }
+                else if (_swipeDir != 0)
                 {
                     float rx = Mathf.Max(140f, hole.Value.width * 0.34f);
                     float ry = Mathf.Max(130f, hole.Value.height * 0.34f);

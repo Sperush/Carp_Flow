@@ -150,6 +150,8 @@ namespace CarpFlow.UI
             public float headingDeg;
             public float angularVel;
             public float currentSpeed;
+            public int lockedFoodId;
+            public bool wasChasingFood;
         }
 
         public RectTransform ZenPondContainer => zenPondContainer;
@@ -181,6 +183,7 @@ namespace CarpFlow.UI
         }
 
         private readonly List<ZenSwimmer> _zenSwimmers = new(7);
+        private HomeZenPond3DStage _zenPond3D;
         private Vector2 _attractTarget;
         private bool _wasZenDragging;
         private Vector2 _lastZenDragScreenPos;
@@ -370,6 +373,7 @@ namespace CarpFlow.UI
             StopWaterDrag();
             KillWinStreakTweens(resetTransform: true);
             KillFtueLockTweens();
+            _zenPond3D?.SetRenderingActive(false);
             Services.Get<ThemeService>()?.SetHomeVisible(false);
             EventBus<DailyTasksChangedEvent>.Unsubscribe(OnDailyTasksChanged);
             EventBus<NoAdsChangedEvent>.Unsubscribe(OnNoAdsChanged);
@@ -435,6 +439,7 @@ namespace CarpFlow.UI
             KillFtueLockTweens();
             _hideBoardTween?.Kill();
             _hideBoardTween = null;
+            _zenPond3D?.SetRenderingActive(false);
             Services.Get<ThemeService>()?.SetHomeVisible(false);
             Services.Get<GameController>()?.SetBoardVisualsActive(true);
             base.OnHide();
@@ -629,6 +634,15 @@ namespace CarpFlow.UI
             if (maxY <= minY) { minY = pondRect.center.y - 40f; maxY = pondRect.center.y + 40f; }
 
             int slotCount = zenSwimmerSlots != null ? zenSwimmerSlots.Length : 0;
+            if (slotCount > 0)
+            {
+                _zenPond3D = zenPondContainer.GetComponent<HomeZenPond3DStage>();
+                if (_zenPond3D == null)
+                    _zenPond3D = zenPondContainer.gameObject.AddComponent<HomeZenPond3DStage>();
+                _zenPond3D.Initialize(zenPondContainer, slotCount);
+            }
+            bool using3D = _zenPond3D != null && _zenPond3D.IsReady;
+
             for (int idx = 0; idx < slotCount; idx++)
             {
                 var vis = zenSwimmerSlots[idx];
@@ -638,16 +652,20 @@ namespace CarpFlow.UI
                 if (img != null)
                 {
                     img.raycastTarget = false;
-                    if (baseMat != null && (img.material == null || img.material == img.defaultMaterial))
+                    if (using3D)
+                    {
+                        img.enabled = false;
+                    }
+                    else if (baseMat != null && (img.material == null || img.material == img.defaultMaterial))
                     {
                         img.material = new Material(baseMat);
                     }
                 }
 
                 vis.RotationAngle = 0f;
-                vis.IsAnimated = true;
+                vis.IsAnimated = !using3D;
                 vis.AnimFps = 22f;
-                vis.RandomizeAnimPhase();
+                if (!using3D) vis.RandomizeAnimPhase();
 
                 // Spread swimmers across the full pond rectangle instead of an inner ring
                 float angle = idx * (Mathf.PI * 2f / Mathf.Max(1, slotCount)) + 0.35f;
@@ -680,7 +698,9 @@ namespace CarpFlow.UI
                     speedModPhase = idx * 1.91f,
                     headingDeg = startHeading,
                     angularVel = 0f,
-                    currentSpeed = cruiseSpeed
+                    currentSpeed = cruiseSpeed,
+                    lockedFoodId = -1,
+                    wasChasingFood = false
                 });
             }
 
@@ -764,8 +784,11 @@ namespace CarpFlow.UI
                     s.baseScale = 1f;
                 }
                 _zenSwimmers[i] = s;
+                _zenPond3D?.ConfigureSlot(i, active, active ? chosen[i] : null, cfg.palette);
             }
         }
+
+        public void NotifyZenKoiChomp(int fishId) => _zenPond3D?.TriggerChomp(fishId);
 
         private void StopWaterDrag()
         {
@@ -842,9 +865,11 @@ namespace CarpFlow.UI
         {
             if (!IsVisible || _currentTab != HomeTab.Home)
             {
+                _zenPond3D?.SetRenderingActive(false);
                 StopWaterDrag();
                 return;
             }
+            _zenPond3D?.SetRenderingActive(true);
 
             var ctrl = Services.Get<GameController>();
             var pond = ctrl?.Pond;
@@ -985,7 +1010,11 @@ namespace CarpFlow.UI
 
                 Vector2 foodTargetPos = default;
                 bool chasingFood = feedModeController != null &&
-                                   feedModeController.TryGetNearestFoodTargetForFish(s.pos, s.fishId, out foodTargetPos);
+                                   feedModeController.TryGetNearestFoodTargetForFish(s.pos, curForward, s.fishId, ref s.lockedFoodId, out foodTargetPos);
+                if (!chasingFood) s.lockedFoodId = -1;
+
+                bool justStoppedChasing = s.wasChasingFood && !chasingFood;
+                s.wasChasingFood = chasingFood;
 
                 Vector2 desiredTarget;
                 if (chasingFood)
@@ -1000,10 +1029,10 @@ namespace CarpFlow.UI
                 else
                 {
                     s.roamTimer -= safeDt;
-                    if (s.roamTimer <= 0f || (s.roamTarget - s.pos).sqrMagnitude < 95f * 95f)
+                    if (justStoppedChasing || s.roamTimer <= 0f || (s.roamTarget - s.pos).sqrMagnitude < 95f * 95f)
                     {
                         s.roamTarget = PickFreeRoamTarget(i, s.pos, curForward, minX, maxX, minY, maxY);
-                        s.roamTimer = UnityEngine.Random.Range(5.5f, 10.0f);
+                        s.roamTimer = UnityEngine.Random.Range(4.5f, 8.5f);
                     }
                     desiredTarget = s.roamTarget;
                 }
@@ -1043,9 +1072,9 @@ namespace CarpFlow.UI
                         desiredDir = (desiredDir + wallPush * 1.35f).normalized;
                 }
 
-                // Soft cubic-falloff separation keeps swimmers naturally spread across the pond
+                // Soft cubic-falloff separation + gentle forward lateral dodge keeps 3D koi from crossing
                 Vector2 sepVec = Vector2.zero;
-                float sepRadius = 100f + 22f * s.baseScale;
+                float sepRadius = 140f + 28f * s.baseScale;
                 float sepRadiusSq = sepRadius * sepRadius;
                 for (int j = 0; j < _zenSwimmers.Count; j++)
                 {
@@ -1057,13 +1086,21 @@ namespace CarpFlow.UI
                     if (dSq > 1f && dSq < sepRadiusSq)
                     {
                         float d = Mathf.Sqrt(dSq);
+                        Vector2 awayDir = away / d;
                         float w = 1f - d / sepRadius;
-                        sepVec += (away / d) * (w * w);
+                        sepVec += awayDir * (w * w);
+                        float aheadDot = Vector2.Dot(curForward, -awayDir);
+                        if (aheadDot > 0.35f)
+                        {
+                            Vector2 side = new Vector2(-curForward.y, curForward.x);
+                            float sideSign = Vector2.Dot(side, awayDir) >= 0f ? 1f : -1f;
+                            sepVec += side * (sideSign * w * aheadDot * 0.65f);
+                        }
                     }
                 }
                 if (sepVec.sqrMagnitude > 0.0001f)
                 {
-                    float sepWeight = chasingFood ? 0.14f : 0.45f;
+                    float sepWeight = chasingFood ? 0.52f : 0.85f;
                     desiredDir = (desiredDir + sepVec * sepWeight).normalized;
                 }
 
@@ -1071,21 +1108,27 @@ namespace CarpFlow.UI
                 if (!chasingFood && _attractTimer <= 0f)
                 {
                     // Gentle organic S-curve tail/body meander while cruising
-                    desiredAngle += Mathf.Sin(Time.unscaledTime * 0.65f + s.speedModPhase) * 14f;
+                    float tMeander = Time.unscaledTime;
+                    desiredAngle += Mathf.Sin(tMeander * 0.65f + s.speedModPhase) * 20f
+                                  + Mathf.Sin(tMeander * 1.35f + s.phase) * 9f;
                 }
 
                 float deltaAngle = Mathf.DeltaAngle(s.headingDeg, desiredAngle);
-                float maxTurnDeg = chasingFood ? (dist < 120f ? 260f : 190f) : (_attractTimer > 0f ? 120f : 56f);
-                float steerGain = chasingFood ? 4.8f : (_attractTimer > 0f ? 2.8f : 1.7f);
+                if (chasingFood && dist < 34f)
+                {
+                    deltaAngle *= Mathf.Clamp01(dist / 34f);
+                }
+                float maxTurnDeg = chasingFood ? 115f : (_attractTimer > 0f ? 95f : 56f);
+                float steerGain = chasingFood ? 2.4f : (_attractTimer > 0f ? 2.2f : 1.7f);
                 float targetAngVel = Mathf.Clamp(deltaAngle * steerGain, -maxTurnDeg, maxTurnDeg);
-                float angLerp = 1f - Mathf.Exp(-(chasingFood ? 11f : 5.2f) * safeDt);
+                float angLerp = 1f - Mathf.Exp(-(chasingFood ? 4.2f : 4.0f) * safeDt);
                 s.angularVel = Mathf.Lerp(s.angularVel, targetAngVel, angLerp);
                 s.headingDeg = Mathf.Repeat(s.headingDeg + s.angularVel * safeDt, 360f);
 
                 float targetSpeed;
                 if (chasingFood)
                 {
-                    targetSpeed = dist < 85f ? s.speed * 1.85f : s.speed * 2.55f;
+                    targetSpeed = dist < 85f ? s.speed * 1.55f : s.speed * 2.0f;
                 }
                 else if (_attractTimer > 0f)
                 {
@@ -1097,7 +1140,7 @@ namespace CarpFlow.UI
                     targetSpeed = s.speed * glideFactor;
                 }
 
-                float turnEase = Mathf.Lerp(1f, 0.80f, Mathf.Clamp01(Mathf.Abs(deltaAngle) / 150f));
+                float turnEase = Mathf.Lerp(1f, 0.62f, Mathf.Clamp01(Mathf.Abs(deltaAngle) / 110f));
                 float speedLerp = 1f - Mathf.Exp(-3.2f * safeDt);
                 if (s.currentSpeed < 1f) s.currentSpeed = s.speed;
                 s.currentSpeed = Mathf.Lerp(s.currentSpeed, targetSpeed * turnEase, speedLerp);
@@ -1111,12 +1154,43 @@ namespace CarpFlow.UI
                 s.rt.anchoredPosition = s.pos;
                 s.rt.localRotation = Quaternion.Euler(0f, 0f, s.headingDeg);
 
-                if (s.visual != null)
+                if (s.visual != null && (_zenPond3D == null || !_zenPond3D.IsReady))
                 {
                     s.visual.AnimFps = Mathf.Lerp(20f, 36f, Mathf.Clamp01((s.currentSpeed - 24f) / 65f));
                 }
+                _zenPond3D?.UpdateSwimmer(
+                    i,
+                    pondRect,
+                    s.pos,
+                    s.headingDeg,
+                    s.angularVel,
+                    s.currentSpeed,
+                    s.speed,
+                    s.rt.localScale.x,
+                    chasingFood || _attractTimer > 0f,
+                    safeDt);
                 _zenSwimmers[i] = s;
+            }
 
+            _zenPond3D?.Resolve3DCollisions(pondRect, safeDt);
+
+            for (int i = 0; i < _zenSwimmers.Count; i++)
+            {
+                var s = _zenSwimmers[i];
+                if (s.rt == null || !s.rt.gameObject.activeSelf) continue;
+
+                if (_zenPond3D != null && _zenPond3D.TryGetResolvedUiPos(i, pondRect, out Vector2 resolvedPos))
+                {
+                    resolvedPos.x = Mathf.Clamp(resolvedPos.x, minX, maxX);
+                    resolvedPos.y = Mathf.Clamp(resolvedPos.y, minY, maxY);
+                    s.pos = resolvedPos;
+                    s.rt.anchoredPosition = s.pos;
+                    _zenPond3D.SetClampedUiPos(i, pondRect, resolvedPos);
+                    _zenSwimmers[i] = s;
+                }
+
+                float headRad = s.headingDeg * Mathf.Deg2Rad;
+                Vector2 forward = new Vector2(Mathf.Cos(headRad), Mathf.Sin(headRad));
                 Vector2 headPos = s.pos + forward * (52f * Mathf.Clamp(s.baseScale, 1f, 2f));
                 feedModeController?.CheckAndEatFoodAt(s.fishId, s.pos, headPos, s.rt, s.baseScale);
             }
