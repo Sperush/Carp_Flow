@@ -51,7 +51,7 @@ namespace CarpFlow
                 new AvatarEntry { index = 4, displayName = "Lavender Maiden", lockKind = AvatarLockKind.Gems, gemCost = 300 },
                 new AvatarEntry { index = 5, displayName = "Koi Samurai", lockKind = AvatarLockKind.Gems, gemCost = 400 },
                 new AvatarEntry { index = 6, displayName = "Ocean Mage", lockKind = AvatarLockKind.Gems, gemCost = 500 },
-                new AvatarEntry { index = 7, displayName = "Sakura Fairy", lockKind = AvatarLockKind.DragonPass, gemCost = 0 },
+                new AvatarEntry { index = 7, displayName = "Celestial Dragon", lockKind = AvatarLockKind.DragonPass, gemCost = 0 },
             };
             frames = new[]
             {

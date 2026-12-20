@@ -1,14 +1,17 @@
 #if UNITY_EDITOR
+using CarpFlow.Gameplay;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace CarpFlow.EditorTools
 {
     /// <summary>
     /// Automatically configures the imported CaveCartoon 3D FBX, textures,
-    /// URP cartoon material (CarpFlow/CaveCartoon3D), and standalone prefab
-    /// at Assets/CarpFlow/Models/CaveCartoon/CaveCartoon.prefab.
-    /// Does not modify Assets/CarpFlow/Prefabs/Mechanics/Cave.prefab.
+    /// URP cartoon material (CarpFlow/CaveCartoon3D), standalone prefab
+    /// at Assets/CarpFlow/Models/CaveCartoon/CaveCartoon.prefab, and swaps it
+    /// into Assets/CarpFlow/Prefabs/Mechanics/Cave.prefab for gameplay.
     /// </summary>
     [InitializeOnLoad]
     public static class CaveCartoonSetupEditor
@@ -19,8 +22,9 @@ namespace CarpFlow.EditorTools
         private const string EmissionPath = Folder + "/CaveCartoon_Emission.png";
         private const string MatPath = Folder + "/CaveCartoon.mat";
         private const string PrefabPath = Folder + "/CaveCartoon.prefab";
+        private const string CaveGameplayPrefabPath = "Assets/CarpFlow/Prefabs/Mechanics/Cave.prefab";
         private const string ShaderName = "CarpFlow/CaveCartoon3D";
-        private const string SetupPrefKey = "CarpFlow.CaveCartoonSetupV1Applied";
+        private const string SetupPrefKey = "CarpFlow.CaveCartoonGameplaySwapV1Applied";
 
         static CaveCartoonSetupEditor()
         {
@@ -102,8 +106,100 @@ namespace CarpFlow.EditorTools
             }
 
             AssetDatabase.SaveAssets();
+            Replace2DCaveWith3D();
             EditorPrefs.SetBool(SetupPrefKey, true);
-            Debug.Log($"[CaveCartoonSetup] Ready: {PrefabPath}");
+            Debug.Log($"[CaveCartoonSetup] Ready & swapped into gameplay: {CaveGameplayPrefabPath}");
+        }
+
+        [MenuItem("Tools/CarpFlow/Replace 2D Cave With 3D Cave")]
+        public static void Replace2DCaveWith3D()
+        {
+            var caveModelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(MatPath);
+            if (caveModelPrefab == null || mat == null)
+            {
+                Debug.LogWarning("[CaveCartoonSetup] Run 'Setup CaveCartoon 3D' first (missing prefab or material).");
+                return;
+            }
+
+            var root = PrefabUtility.LoadPrefabContents(CaveGameplayPrefabPath);
+            if (root == null)
+            {
+                Debug.LogWarning($"[CaveCartoonSetup] Could not load prefab: {CaveGameplayPrefabPath}");
+                return;
+            }
+
+            try
+            {
+                // 1) Disable legacy 2D Body sprite
+                var body = root.transform.Find("Body");
+                if (body != null) body.gameObject.SetActive(false);
+
+                // 2) Replace or add Model3D child oriented for top-down lane gameplay:
+                //    Blender -Y (mouth) -> Unity +Y (up toward pond), tilted 12 deg toward camera (-Z)
+                var oldModel = root.transform.Find("Model3D");
+                if (oldModel != null) Object.DestroyImmediate(oldModel.gameObject);
+
+                var modelObj = (GameObject)PrefabUtility.InstantiatePrefab(caveModelPrefab, root.transform);
+                modelObj.name = "Model3D";
+                modelObj.transform.localPosition = new Vector3(0f, -0.05f, 0f);
+                modelObj.transform.localRotation = Quaternion.Euler(0f, 180f, 180f);
+                modelObj.transform.localScale = new Vector3(0.58f, 0.76f, 0.76f);
+
+                var sg = modelObj.GetComponent<SortingGroup>();
+                if (sg == null) sg = modelObj.AddComponent<SortingGroup>();
+                sg.sortingOrder = -3;
+
+                var mr = modelObj.GetComponentInChildren<MeshRenderer>(true);
+                if (mr != null)
+                {
+                    mr.sharedMaterial = mat;
+                    mr.sortingOrder = 0;
+                }
+
+                // 3) Wire CaveView.meshRenderer3D
+                var view = root.GetComponent<CaveView>();
+                if (view != null && mr != null)
+                {
+                    var so = new SerializedObject(view);
+                    var prop = so.FindProperty("meshRenderer3D");
+                    if (prop != null)
+                    {
+                        prop.objectReferenceValue = mr;
+                        so.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                }
+
+                // 4) Keep Count label cleanly in front of the 3D mossy rear dome
+                var count = root.transform.Find("Count");
+                if (count != null)
+                {
+                    if (count is RectTransform countRt)
+                    {
+                        countRt.anchoredPosition = new Vector2(0f, -0.34f);
+                        var lp = countRt.localPosition;
+                        lp.z = -1.2f;
+                        countRt.localPosition = lp;
+                    }
+                    else
+                    {
+                        count.localPosition = new Vector3(0f, -0.34f, -1.2f);
+                    }
+                    var countTmp = count.GetComponent<TextMeshPro>();
+                    if (countTmp != null) countTmp.sortingOrder = -2;
+                }
+
+                // 5) Move SpawnPoint to the upward-facing glowing cave mouth
+                var spawn = root.transform.Find("SpawnPoint");
+                if (spawn != null) spawn.localPosition = new Vector3(0f, 0.34f, 0f);
+
+                PrefabUtility.SaveAsPrefabAsset(root, CaveGameplayPrefabPath);
+                Debug.Log($"[CaveCartoonSetup] Swapped 3D Cave into {CaveGameplayPrefabPath}");
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
         }
 
         private static void ConfigureTexture(string path, bool isEmission)

@@ -7128,15 +7128,15 @@ MonoBehaviour:
   - key: ui.pass.avatar_sub
     translations:
     - code: en
-      text: Sakura Fairy + Dragon Sovereign
+      text: Celestial Dragon + Dragon Sovereign
     - code: vi
-      text: "Ti\xEAn Hoa Anh \u0110\xE0o + Long V\u01B0\u01A1ng"
+      text: "Th\u1EA7n Long Ng\u1ECDc + Long V\u01B0\u01A1ng"
     - code: ko
-      text: "\uC0AC\uCFE0\uB77C \uC694\uC815 + \uB4DC\uB798\uACE4 \uC18C\uBC84\uB9B0"
+      text: "\uCC9C\uB8E1 \uC815\uB839 + \uB4DC\uB798\uACE4 \uC18C\uBC84\uB9B0"
     - code: ja
-      text: "\u685C\u306E\u5996\u7CBE\uFF0B\u9F8D\u5E1D\u30D5\u30EC\u30FC\u30E0"
+      text: "\u5929\u9F8D\u30B9\u30D4\u30EA\u30C3\u30C8\uFF0B\u9F8D\u5E1D\u30D5\u30EC\u30FC\u30E0"
     - code: zh
-      text: "\u6A31\u82B1\u4ED9\u5B50 + \u9F99\u7687\u5934\u50CF\u6846"
+      text: "\u82CD\u7A79\u5723\u9F99 + \u9F99\u7687\u5934\u50CF\u6846"
   - key: ui.pass.avatar_title
     translations:
     - code: en
@@ -7526,15 +7526,15 @@ MonoBehaviour:
   - key: ui.profile.avatar.7
     translations:
     - code: en
-      text: Sakura Fairy
+      text: Celestial Dragon
     - code: vi
-      text: "Ti\xEAn Hoa Anh \u0110\xE0o"
+      text: "Th\u1EA7n Long Ng\u1ECDc"
     - code: ko
-      text: "\uC0AC\uCFE0\uB77C \uC694\uC815"
+      text: "\uCC9C\uB8E1 \uC815\uB839"
     - code: ja
-      text: "\u685C\u306E\u5996\u7CBE"
+      text: "\u5929\u9F8D\u30B9\u30D4\u30EA\u30C3\u30C8"
     - code: zh
-      text: "\u6A31\u82B1\u4ED9\u5B50"
+      text: "\u82CD\u7A79\u5723\u9F99"
   - key: ui.profile.avatar_unlocked_toast
     translations:
     - code: en

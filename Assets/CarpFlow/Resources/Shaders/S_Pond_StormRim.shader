@@ -8,6 +8,7 @@ Shader "CarpFlow/S_Pond_StormRim"
         _StormProgress ("Tailwind Progress (0..1)", Range(0, 1)) = 0.0
         _CrackGlow ("Tailwind Flash (0..1)", Range(0, 1)) = 0.0
         _SwirlSpeed ("Wind Swirl Speed", Float) = 3.2
+        _StormPhase ("Integrated Storm Phase", Float) = 0.0
         _FlowSign ("Flow Direction (+1/-1)", Float) = 1.0
         _RimColor ("Storm Violet Color", Color) = (0.48, 0.24, 0.92, 1.0)
         _GlowColor ("Inner Mist Color", Color) = (0.76, 0.56, 1.0, 1.0)
@@ -58,10 +59,30 @@ Shader "CarpFlow/S_Pond_StormRim"
             float _StormProgress;
             float _CrackGlow;
             float _SwirlSpeed;
+            float _StormPhase;
             float _FlowSign;
             fixed4 _RimColor;
             fixed4 _GlowColor;
             fixed4 _BoostColor;
+
+            half hash21(float2 p)
+            {
+                p = frac(p * float2(127.1, 311.7));
+                p += dot(p, p + 41.7);
+                return (half)frac(p.x * p.y);
+            }
+
+            half valueNoise(float2 p)
+            {
+                float2 i = floor(p);
+                float2 f = frac(p);
+                float2 u = f * f * (3.0 - 2.0 * f);
+                half a = hash21(i);
+                half b = hash21(i + float2(1.0, 0.0));
+                half c = hash21(i + float2(0.0, 1.0));
+                half d = hash21(i + float2(1.0, 1.0));
+                return lerp(lerp(a, b, (half)u.x), lerp(c, d, (half)u.x), (half)u.y);
+            }
 
             v2f vert(appdata v)
             {
@@ -77,35 +98,56 @@ Shader "CarpFlow/S_Pond_StormRim"
             fixed4 frag(v2f i) : SV_Target
             {
                 fixed4 pondMaskTex = tex2D(_MainTex, i.uv);
-                float pondAlpha = smoothstep(0.08, 0.45, pondMaskTex.a);
-                if (pondAlpha <= 0.001 || _Alpha <= 0.001) return fixed4(0, 0, 0, 0);
+                half pondAlpha = smoothstep(0.08h, 0.45h, pondMaskTex.a);
+                if (pondAlpha <= 0.001h || _Alpha <= 0.001) return fixed4(0, 0, 0, 0);
 
                 float2 p = (i.localUv - 0.5) * 2.0;
-                float d = length(p);
+                float d2 = dot(p, p);
+                if (d2 <= 0.1156) return fixed4(0, 0, 0, 0);
+                float d = sqrt(d2);
+
+                // Exclude dark bank lip / outer ink outline baked into water.png
+                half waterChroma = smoothstep(0.11h, 0.22h, pondMaskTex.b - pondMaskTex.r);
+                half outerBand = smoothstep(0.78h, 0.88h, (half)d);
+                half outerBrightWater = smoothstep(0.54h, 0.66h, min(pondMaskTex.g, pondMaskTex.b));
+                half waterMask = pondAlpha * waterChroma * lerp(1.0h, outerBrightWater, outerBand);
+                if (waterMask <= 0.001h) return fixed4(0, 0, 0, 0);
+
                 float theta = atan2(p.y, p.x);
 
-                // Exclude dark bank lip / outer ink outline baked into water.png (keep teal/blue water only across all themes)
-                float waterChroma = smoothstep(0.11, 0.22, pondMaskTex.b - pondMaskTex.r);
-                float outerBand = smoothstep(0.78, 0.88, d);
-                float outerBrightWater = smoothstep(0.54, 0.66, min(pondMaskTex.g, pondMaskTex.b));
-                float waterMask = pondAlpha * waterChroma * lerp(1.0, outerBrightWater, outerBand);
-                if (waterMask <= 0.001) return fixed4(0, 0, 0, 0);
-
-                // Keep inner center clear so gate & fish stay vivid; swirl along outer wavy shore
-                float innerFade = smoothstep(0.36, 0.72, d);
+                // Keep inner center (d < 0.34) clear so gate & fish stay readable
+                half innerFade = smoothstep(0.34h, 0.64h, (half)d);
                 float dir = _FlowSign >= 0.0 ? 1.0 : -1.0;
-                float t = _Time.y * (_SwirlSpeed + _StormProgress * 3.5) * dir;
+                float normTheta = theta * dir / 6.2831853 + 10.0;
+                float speed = _StormPhase > 0.0001 ? _StormPhase : (_Time.y * _SwirlSpeed * 0.14);
 
-                float wind1 = 0.5 + 0.5 * sin(theta * 4.0 + d * 8.0 - t);
-                float wind2 = 0.5 + 0.5 * sin(theta * 7.0 - d * 10.0 - t * 1.4);
-                float streak = smoothstep(0.28, 0.92, wind1 * 0.65 + wind2 * 0.35);
+                // Turbulent radial lane warping for organic gust ribbons
+                half gustNoise = valueNoise(float2(normTheta * 6.0 - speed * 3.0, d * 7.0));
+                float dWarp = d + ((float)gustNoise - 0.5) * 0.09;
 
-                float boostMix = saturate(_StormProgress * 0.55 + _CrackGlow * 0.85);
-                fixed3 col = lerp(_RimColor.rgb, _GlowColor.rgb, streak * 0.78);
-                col = lerp(col, _BoostColor.rgb, saturate(streak * boostMix));
+                // Asymmetric comet wind band 1 (outer forceful wind lane: sharp bright front, long wispy tail)
+                half phase1 = (half)frac(normTheta * 3.0 - speed + dWarp * 0.35);
+                half comet1 = smoothstep(0.18h, 0.90h, phase1) * (1.0h - smoothstep(0.90h, 0.99h, phase1));
+                half l1 = (half)((dWarp - 0.72) * 7.1428);
+                half lane1 = exp(-(l1 * l1));
 
-                float alpha = saturate(innerFade * (0.20 + streak * 0.38) + _CrackGlow * innerFade * 0.35)
-                              * _Alpha * waterMask * i.color.a;
+                // Asymmetric comet wind band 2 (inner faster wind lane offset in phase)
+                half phase2 = (half)frac(normTheta * 4.0 - speed * 1.38 - dWarp * 0.28 + 0.37);
+                half comet2 = smoothstep(0.24h, 0.89h, phase2) * (1.0h - smoothstep(0.89h, 0.99h, phase2));
+                half l2 = (half)((dWarp - 0.54) * 9.0909);
+                half lane2 = exp(-(l2 * l2));
+
+                half windStreak = saturate(comet1 * lane1 * 1.05h + comet2 * lane2 * 0.90h);
+                half headGlow = saturate((smoothstep(0.74h, 0.90h, phase1) * lane1 + smoothstep(0.76h, 0.89h, phase2) * lane2) * (1.0h - smoothstep(0.90h, 0.99h, phase1) * 0.5h));
+
+                half boostMix = saturate((half)_StormProgress * 0.55h + (half)_CrackGlow * 0.30h);
+                half3 stormBase = lerp((half3)_RimColor.rgb, (half3)_GlowColor.rgb, windStreak * 0.75h);
+                half3 headTint = lerp(half3(0.88h, 0.85h, 0.98h), (half3)_BoostColor.rgb, boostMix);
+                half3 col = lerp(stormBase, (half3)_BoostColor.rgb, saturate(windStreak * boostMix * 0.72h));
+                col = lerp(col, headTint, headGlow * 0.62h);
+
+                half alpha = saturate(innerFade * (0.12h + windStreak * (0.48h + (half)_CrackGlow * 0.14h) + headGlow * (0.20h + (half)_CrackGlow * 0.10h)))
+                             * (half)_Alpha * waterMask * i.color.a;
                 return fixed4(col, alpha);
             }
             ENDCG

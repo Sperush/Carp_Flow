@@ -14,6 +14,8 @@ namespace CarpFlow.Gameplay
         [SerializeField] private string countFormat = "x{0}";
         [Tooltip("Where emitted fish appear. Falls back to the root position.")]
         [SerializeField] private Transform spawnPoint;
+        [Tooltip("Optional 3D cave mesh renderer faded via _Alpha on Close().")]
+        [SerializeField] private Renderer meshRenderer3D;
 
         [Header("Emit")]
         [SerializeField] private float punchScale = 0.15f;
@@ -24,11 +26,33 @@ namespace CarpFlow.Gameplay
         [SerializeField] private float closeDelay = 0.15f;
         [SerializeField] private float closeDuration = 0.35f;
 
+        private static readonly int AlphaId = Shader.PropertyToID("_Alpha");
+        private MaterialPropertyBlock _mpb;
         private Vector3 _baseScale;
 
         public Vector3 SpawnPosition => spawnPoint != null ? spawnPoint.position : transform.position;
 
-        private void Awake() => _baseScale = transform.localScale;
+        private void Awake()
+        {
+            _baseScale = transform.localScale;
+            if (meshRenderer3D == null) meshRenderer3D = GetComponentInChildren<MeshRenderer>(true);
+            SetModelAlpha(1f);
+        }
+
+        private void OnEnable()
+        {
+            if (_baseScale != Vector3.zero) transform.localScale = _baseScale;
+            SetModelAlpha(1f);
+        }
+
+        private void SetModelAlpha(float alpha)
+        {
+            if (meshRenderer3D == null) return;
+            _mpb ??= new MaterialPropertyBlock();
+            meshRenderer3D.GetPropertyBlock(_mpb);
+            _mpb.SetFloat(AlphaId, alpha);
+            meshRenderer3D.SetPropertyBlock(_mpb);
+        }
 
         public void SetCount(int count)
         {
@@ -49,6 +73,11 @@ namespace CarpFlow.Gameplay
             var seq = DOTween.Sequence().SetTarget(this).SetDelay(closeDelay);
             foreach (var sr in GetComponentsInChildren<SpriteRenderer>()) seq.Join(sr.DOFade(0f, closeDuration));
             foreach (var t in GetComponentsInChildren<TMP_Text>()) seq.Join(t.DOFade(0f, closeDuration));
+            if (meshRenderer3D != null)
+            {
+                seq.Join(DOVirtual.Float(1f, 0f, closeDuration, SetModelAlpha));
+                seq.Join(transform.DOScale(_baseScale * 0.72f, closeDuration).SetEase(Ease.InBack));
+            }
             seq.OnComplete(() => gameObject.SetActive(false));
         }
 

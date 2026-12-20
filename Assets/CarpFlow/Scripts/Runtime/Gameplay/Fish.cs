@@ -353,8 +353,8 @@ namespace CarpFlow.Gameplay
             {
                 cloud.gameObject.SetActive(hidden);
                 var cp = cloud.transform.localPosition;
-                cloud.transform.localPosition = new Vector3(cp.x, cp.y, -1.8f);
-                cloud.transform.localScale = new Vector3(0.7f, 0.7f, 0.7f);
+                cloud.transform.localPosition = new Vector3(cp.x, cp.y, -2.5f);
+                cloud.transform.localScale = new Vector3(0.64f, 0.64f, 0.64f);
                 cloud.color = UnityEngine.Color.white;
             }
             SetSorting(SortOrder.LaneFish);
@@ -490,7 +490,7 @@ namespace CarpFlow.Gameplay
             Flash();
             if (cloud != null)
             {
-                cloud.transform.DOScale(1.6f, 0.35f).SetEase(Ease.OutQuad);
+                cloud.transform.DOScale(1f, 0.35f).SetEase(Ease.OutQuad);
                 cloud.DOFade(0f, 0.35f).OnComplete(() => cloud.gameObject.SetActive(false));
             }
         }

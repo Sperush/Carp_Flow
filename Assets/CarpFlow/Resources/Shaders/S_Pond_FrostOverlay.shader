@@ -11,9 +11,9 @@ Shader "CarpFlow/S_Pond_FrostOverlay"
         _IceSectors0 ("Ice Sectors 0-3 (0=Solid, 1=Broken)", Vector) = (0, 0, 0, 0)
         _IceSectors1 ("Ice Sectors 4-7 (0=Solid, 1=Broken)", Vector) = (0, 0, 0, 0)
         _IceSectors2 ("Ice Sectors 8-11 (0=Solid, 1=Broken)", Vector) = (0, 0, 0, 0)
-        _FrostColor ("Frost Mist Color", Color) = (0.72, 0.95, 1.0, 1.0)
-        _EdgeFrostColor ("Edge Ice Color", Color) = (0.94, 0.99, 1.0, 1.0)
-        _CrackColor ("Crack Vein Color", Color) = (1.0, 1.0, 1.0, 1.0)
+        _FrostColor ("Frost Mist Color", Color) = (0.76, 0.88, 0.94, 1.0)
+        _EdgeFrostColor ("Edge Ice Color", Color) = (0.93, 0.97, 0.99, 1.0)
+        _CrackColor ("Crack Vein Color", Color) = (0.98, 0.99, 1.0, 1.0)
     }
 
     SubShader
@@ -69,11 +69,12 @@ Shader "CarpFlow/S_Pond_FrostOverlay"
 
             float2 hash22(float2 p)
             {
-                p = float2(dot(p, float2(127.1, 311.7)), dot(p, float2(269.5, 183.3)));
-                return frac(sin(p) * 43758.5453);
+                float3 p3 = frac(float3(p.xyx) * float3(0.1031, 0.1030, 0.0973));
+                p3 += dot(p3, p3.yzx + 33.33);
+                return frac((p3.xx + p3.yz) * p3.zy);
             }
 
-            float voronoiEdge(float2 x)
+            half voronoiEdge(float2 x)
             {
                 float2 n = floor(x);
                 float2 f = frac(x);
@@ -99,7 +100,7 @@ Shader "CarpFlow/S_Pond_FrostOverlay"
                         }
                     }
                 }
-                return sqrt(d2) - sqrt(d1);
+                return (half)(d2 - d1);
             }
 
             float sampleSector(int idx)
@@ -140,61 +141,67 @@ Shader "CarpFlow/S_Pond_FrostOverlay"
             {
                 // Sample exact Pond (1) wavy silhouette alpha
                 fixed4 pondMaskTex = tex2D(_MainTex, i.uv);
-                float pondAlpha = smoothstep(0.08, 0.45, pondMaskTex.a);
-                if (pondAlpha <= 0.001 || _FreezeProgress <= 0.001) return fixed4(0, 0, 0, 0);
+                half pondAlpha = smoothstep(0.08h, 0.45h, pondMaskTex.a);
+                if (pondAlpha <= 0.001h || _FreezeProgress <= 0.001) return fixed4(0, 0, 0, 0);
 
                 float2 centered = (i.localUv - 0.5) * 2.0;
                 float dist = length(centered);
 
                 // Exclude dark bank lip / outer ink outline baked into water.png (keep teal/blue water only across all themes)
-                float waterChroma = smoothstep(0.11, 0.22, pondMaskTex.b - pondMaskTex.r);
-                float outerBand = smoothstep(0.78, 0.88, dist);
-                float outerBrightWater = smoothstep(0.54, 0.66, min(pondMaskTex.g, pondMaskTex.b));
-                float waterMask = pondAlpha * waterChroma * lerp(1.0, outerBrightWater, outerBand);
-                if (waterMask <= 0.001) return fixed4(0, 0, 0, 0);
+                half waterChroma = smoothstep(0.11h, 0.22h, pondMaskTex.b - pondMaskTex.r);
+                half outerBand = smoothstep(0.78h, 0.88h, (half)dist);
+                half outerBrightWater = smoothstep(0.54h, 0.66h, min(pondMaskTex.g, pondMaskTex.b));
+                half waterMask = pondAlpha * waterChroma * lerp(1.0h, outerBrightWater, outerBand);
+                if (waterMask <= 0.001h) return fixed4(0, 0, 0, 0);
 
-                // Voronoi crystalline sheet structure
-                float edge1 = voronoiEdge(i.localUv * 6.8);
-                float edge2 = voronoiEdge(i.localUv * 13.5 + float2(3.1, 7.4));
-                float noiseLut = tex2D(_CausticsTex, i.localUv * 2.2 + float2(_Time.y * 0.015, -_Time.y * 0.01)).r;
+                // Voronoi crystalline sheet structure (single 9-tap Voronoi + cheap 2nd caustics tap)
+                half edge1 = voronoiEdge(i.localUv * 6.8);
+                half noiseLut = (half)tex2D(_CausticsTex, i.localUv * 2.2 + float2(_Time.y * 0.015, -_Time.y * 0.01)).r;
+                half microCrack = (half)tex2D(_CausticsTex, i.localUv * 4.4 + float2(0.31, 0.74)).r;
 
                 // Angular 12-sector shatter mask with Voronoi crystal edge perturbation (no clean pie slices)
                 float rawAng = atan2(centered.y, centered.x); // -PI..PI
                 float normAng = rawAng / 6.2831853;
                 if (normAng < 0.0) normAng += 1.0;
 
-                float crystalWarp = (edge1 - 0.35) * 0.085 + (noiseLut - 0.5) * 0.04;
+                float crystalWarp = ((float)edge1 - 0.38) * 0.075 + ((float)noiseLut - 0.5) * 0.04;
                 float sectorCoord = frac(normAng + crystalWarp + 1.0) * 12.0;
-                uint u0 = ((uint)floor(sectorCoord)) % 12u;
-                int s0 = (int)u0;
-                int s1 = (int)((u0 + 1u) % 12u);
-                float sectorFrac = smoothstep(0.25, 0.75, frac(sectorCoord));
-                float brokenVal = lerp(sampleSector(s0), sampleSector(s1), sectorFrac);
+                float f0 = floor(sectorCoord);
+                int s0 = (int)f0;
+                if (s0 >= 12) s0 -= 12;
+                int s1 = s0 + 1;
+                if (s1 >= 12) s1 -= 12;
+                half sectorFrac = smoothstep(0.25h, 0.75h, (half)frac(sectorCoord));
+                half brokenVal = lerp((half)sampleSector(s0), (half)sampleSector(s1), sectorFrac);
 
                 // Inner portal window clearance (keep center gate readable, but cover the swim track & ring)
-                float innerGateClear = smoothstep(0.22, 0.46, dist);
-                float intactIce = 1.0 - smoothstep(0.45, 0.85, brokenVal);
+                half innerGateClear = smoothstep(0.22h, 0.46h, (half)dist);
+                half intactIce = 1.0h - smoothstep(0.45h, 0.85h, brokenVal);
 
                 // Bright jagged crystalline fracture veins along cracked/border zones
-                float crackZone = saturate(1.0 - abs(brokenVal - 0.52) * 2.6);
-                float vein1 = 1.0 - smoothstep(0.0, 0.075, edge1);
-                float vein2 = 1.0 - smoothstep(0.0, 0.055, edge2);
-                float frostVeins = saturate(vein1 * 0.65 + vein2 * 0.40) * intactIce;
-                float breakRimGlow = smoothstep(0.20, 0.65, brokenVal) * (1.0 - smoothstep(0.65, 0.94, brokenVal));
+                half crackZone = saturate(1.0h - abs(brokenVal - 0.52h) * 2.6h);
+                half vein1 = 1.0h - smoothstep(0.0h, 0.088h, edge1);
+                half vein2 = smoothstep(0.68h, 0.92h, microCrack);
+                half frostVeins = saturate(vein1 * 0.68h + vein2 * 0.38h) * intactIce;
+                half breakRimGlow = smoothstep(0.20h, 0.65h, brokenVal) * (1.0h - smoothstep(0.65h, 0.94h, brokenVal));
 
-                // Shoreline crystalline frost gradient conforming to wavy teal water border
-                float rimFrost = smoothstep(0.50, 0.88, dist + (noiseLut - 0.5) * 0.12);
-                float baseSheetAlpha = lerp(0.18, 0.48, rimFrost) * innerGateClear * intactIce;
+                // Shoreline crystalline frost gradient conforming to wavy water border
+                half rimFrost = smoothstep(0.50h, 0.88h, (half)dist + (noiseLut - 0.5h) * 0.12h);
+                half baseSheetAlpha = lerp(0.24h, 0.56h, rimFrost) * innerGateClear * intactIce;
 
-                float tapDist = length(i.localUv - _CrackOrigin.xy);
-                float localFlash = (1.0 - smoothstep(0.0, 0.35, tapDist)) * _CrackFlash;
+                float2 tapDelta = i.localUv - _CrackOrigin.xy;
+                half localFlash = (1.0h - smoothstep(0.0h, 0.1225h, (half)dot(tapDelta, tapDelta))) * (half)_CrackFlash;
 
-                fixed3 iceCol = lerp(_FrostColor.rgb, _EdgeFrostColor.rgb, saturate(rimFrost * 0.8 + frostVeins * 0.75));
-                fixed3 breakTint = lerp(_EdgeFrostColor.rgb, _CrackColor.rgb, 0.75);
-                iceCol = lerp(iceCol, breakTint, saturate(frostVeins * 0.85 + breakRimGlow * 0.90 + crackZone * 0.35 + localFlash));
+                // Subtle cool slate-blue refractive depth inside thicker Voronoi ice plates
+                half3 deepIce = half3(0.56h, 0.73h, 0.84h);
+                half plateDepth = smoothstep(0.24h, 0.64h, edge1) * (1.0h - rimFrost * 0.55h);
+                half3 sheetTone = lerp((half3)_FrostColor.rgb, deepIce, plateDepth * 0.42h);
+                half3 iceCol = lerp(sheetTone, (half3)_EdgeFrostColor.rgb, saturate(rimFrost * 0.78h + frostVeins * 0.72h));
+                half3 breakTint = lerp((half3)_EdgeFrostColor.rgb, (half3)_CrackColor.rgb, 0.75h);
+                iceCol = lerp(iceCol, breakTint, saturate(frostVeins * 0.85h + breakRimGlow * 0.90h + crackZone * 0.35h + localFlash));
 
-                float finalAlpha = saturate((baseSheetAlpha + frostVeins * 0.24 * innerGateClear + breakRimGlow * 0.45 + localFlash * 0.35))
-                                   * _FreezeProgress * waterMask * i.color.a;
+                half finalAlpha = saturate((baseSheetAlpha + frostVeins * 0.24h * innerGateClear + breakRimGlow * 0.45h + localFlash * 0.35h))
+                                  * (half)_FreezeProgress * waterMask * i.color.a;
                 return fixed4(iceCol, finalAlpha);
             }
             ENDCG

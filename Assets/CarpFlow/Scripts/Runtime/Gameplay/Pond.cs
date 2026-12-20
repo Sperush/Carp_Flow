@@ -42,6 +42,9 @@ namespace CarpFlow.Gameplay
         private static readonly int DeepColorId = Shader.PropertyToID("_DeepColor");
         private static readonly int EdgeColorId = Shader.PropertyToID("_EdgeColor");
         private static readonly int CausticColorId = Shader.PropertyToID("_CausticColor");
+        private static readonly int CausticsSpeedId = Shader.PropertyToID("_CausticsSpeed");
+        private static readonly int UseCausticsPhaseId = Shader.PropertyToID("_UseCausticsPhase");
+        private static readonly int CausticsPhaseId = Shader.PropertyToID("_CausticsPhase");
 
         [Header("Spacing & Acceleration")]
         [Tooltip("Hệ số tăng tốc của cá phía trước khi cần giãn khoảng cách (mặc định 2.5x baseSpeed). Càng lớn cá vọt đi càng nhanh.")]
@@ -120,6 +123,10 @@ namespace CarpFlow.Gameplay
         private Vector2 _lastFingerWorldPos;
         private float _dangerPulse;
         private MaterialPropertyBlock _waterMpb;
+        private bool _causticsPhaseActive;
+        private float _causticsPhase;
+        private float _causticsCurrentSignedSpeed = 1f;
+        private float _causticsTargetSignedSpeed = 1f;
         private BoardLayout _layout;
         private int _incoming;
         private int _swimDirection = 1; // +1 = Counter-Clockwise (ngược kim đồng hồ), -1 = Clockwise (cùng kim đồng hồ)
@@ -210,33 +217,38 @@ namespace CarpFlow.Gameplay
 
         public void SetWaterCausticsOverride(float speedMultiplier, float reverseFlowSign = 1f)
         {
-            EnsureWaterRenderer();
+            float signedTarget = Mathf.Max(0.05f, speedMultiplier) * (reverseFlowSign >= 0f ? 1f : -1f);
+            _causticsTargetSignedSpeed = signedTarget;
+
+            if (!_causticsPhaseActive && !Mathf.Approximately(signedTarget, 1f))
+            {
+                EnsureWaterRenderer();
+                float baseSpeed = (waterRenderer != null && waterRenderer.sharedMaterial != null &&
+                                   waterRenderer.sharedMaterial.HasProperty(CausticsSpeedId))
+                    ? waterRenderer.sharedMaterial.GetFloat(CausticsSpeedId)
+                    : 0.45f;
+                _causticsPhase = Time.time * baseSpeed;
+                _causticsCurrentSignedSpeed = 1f;
+                _causticsPhaseActive = true;
+            }
+        }
+
+        private void UpdateWaterCausticsPhase(float dt)
+        {
+            if (!_causticsPhaseActive || !Application.isPlaying || !VisualsActive) return;
             if (waterRenderer == null || waterRenderer.sharedMaterial == null) return;
             var mat = waterRenderer.sharedMaterial;
+            if (!mat.HasProperty(UseCausticsPhaseId) || !mat.HasProperty(CausticsPhaseId)) return;
+
+            if (dt > 0.05f) dt = 0.05f;
+            float baseSpeed = mat.HasProperty(CausticsSpeedId) ? mat.GetFloat(CausticsSpeedId) : 0.45f;
+            _causticsCurrentSignedSpeed = Mathf.MoveTowards(_causticsCurrentSignedSpeed, _causticsTargetSignedSpeed, dt * 2.4f);
+            _causticsPhase += dt * baseSpeed * _causticsCurrentSignedSpeed;
+
             _waterMpb ??= new MaterialPropertyBlock();
-
-            if (Mathf.Approximately(speedMultiplier, 1f) && reverseFlowSign >= 0f)
-            {
-                _waterMpb.Clear();
-                waterRenderer.SetPropertyBlock(_waterMpb);
-                return;
-            }
-
             waterRenderer.GetPropertyBlock(_waterMpb);
-            if (mat.HasProperty("_CausticsSpeed"))
-                _waterMpb.SetFloat("_CausticsSpeed", mat.GetFloat("_CausticsSpeed") * Mathf.Max(0.05f, speedMultiplier));
-            if (mat.HasProperty("_CausticSpeed"))
-                _waterMpb.SetFloat("_CausticSpeed", mat.GetFloat("_CausticSpeed") * Mathf.Max(0.05f, speedMultiplier));
-            if (mat.HasProperty("_CausticsFlowDir"))
-            {
-                Vector4 flow = mat.GetVector("_CausticsFlowDir");
-                _waterMpb.SetVector("_CausticsFlowDir", flow * reverseFlowSign);
-            }
-            if (mat.HasProperty("_FlowDirection"))
-            {
-                Vector4 flow = mat.GetVector("_FlowDirection");
-                _waterMpb.SetVector("_FlowDirection", flow * reverseFlowSign);
-            }
+            _waterMpb.SetFloat(UseCausticsPhaseId, 1f);
+            _waterMpb.SetFloat(CausticsPhaseId, _causticsPhase);
             waterRenderer.SetPropertyBlock(_waterMpb);
         }
 
@@ -535,6 +547,9 @@ namespace CarpFlow.Gameplay
 
             if (!apply)
             {
+                _causticsPhaseActive = false;
+                _causticsCurrentSignedSpeed = 1f;
+                _causticsTargetSignedSpeed = 1f;
                 if (waterRenderer != null) waterRenderer.SetPropertyBlock(null);
                 if (lanesRoot != null)
                 {
@@ -995,6 +1010,7 @@ namespace CarpFlow.Gameplay
             UpdateWaterShader(Time.unscaledDeltaTime);
             if (Application.isPlaying && !VisualsActive) return;
             if (!Application.isPlaying) return;
+            UpdateWaterCausticsPhase(IsFrozen ? 0f : Time.deltaTime);
             if (IsFrozen) return;
             float dt = Time.deltaTime;
             if (_layout == null || _fish.Count == 0) return;

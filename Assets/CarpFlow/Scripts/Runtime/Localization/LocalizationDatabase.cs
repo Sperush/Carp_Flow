@@ -925,7 +925,7 @@ namespace CarpFlow.Localization
             AddTerm("ui.profile.avatar.4", "Lavender Maiden", "Thiếu Nữ Oải Hương", "라벤더 소녀", "ラベンダーの乙女", "薰衣草仙子");
             AddTerm("ui.profile.avatar.5", "Koi Samurai", "Võ Sĩ Koi", "잉어 사무라이", "鯉侍", "锦鲤武士");
             AddTerm("ui.profile.avatar.6", "Ocean Mage", "Pháp Sư Đại Dương", "바다 마법사", "海の魔導士", "海洋法师");
-            AddTerm("ui.profile.avatar.7", "Sakura Fairy", "Tiên Hoa Anh Đào", "사쿠라 요정", "桜の妖精", "樱花仙子");
+            AddTerm("ui.profile.avatar.7", "Celestial Dragon", "Thần Long Ngọc", "천룡 정령", "天龍スピリット", "苍穹圣龙");
 
             // --- Rate Us Popup ---
             AddTerm("ui.rate.title", "RATE US", "ĐÁNH GIÁ", "평가하기", "評価する", "评价我们");
@@ -1063,7 +1063,7 @@ namespace CarpFlow.Localization
             AddTerm("ui.pass.max_hearts_sub", "2× faster heart regeneration", "Hồi phục tim nhanh gấp 2×", "하트 회복 속도 2배", "ハート回復速度 2倍", "爱心恢复速度提升2倍");
             AddTerm("ui.pass.badge_max_hearts", "+{0} MAX", "+{0} TỐI ĐA", "+{0} 최대", "+{0} 最大", "+{0} 上限");
             AddTerm("ui.pass.avatar_title", "Pass Avatar & Frame", "Avatar & Khung Thẻ Rồng", "패스 아바타 & 프레임", "パス限定アバター＆フレーム", "通行证头像与头像框");
-            AddTerm("ui.pass.avatar_sub", "Sakura Fairy + Dragon Sovereign", "Tiên Hoa Anh Đào + Long Vương", "사쿠라 요정 + 드래곤 소버린", "桜の妖精＋龍帝フレーム", "樱花仙子 + 龙皇头像框");
+            AddTerm("ui.pass.avatar_sub", "Celestial Dragon + Dragon Sovereign", "Thần Long Ngọc + Long Vương", "천룡 정령 + 드래곤 소버린", "天龍スピリット＋龍帝フレーム", "苍穹圣龙 + 龙皇头像框");
             AddTerm("ui.pass.badge_pass", "PASS", "THẺ", "패스", "パス", "通行证");
             AddTerm("ui.pass.total_value", "{0} Gems Total Value", "Tổng giá trị {0} Ngọc", "총 {0} 보석 가치", "合計 {0} ジェム相当", "总价值 {0} 宝石");
             AddTerm("ui.pass.claim_daily_btn", "CLAIM +{0} GEMS", "NHẬN +{0} NGỌC", "+{0} 보석 받기", "+{0} ジェム受取", "领取 +{0} 宝石");

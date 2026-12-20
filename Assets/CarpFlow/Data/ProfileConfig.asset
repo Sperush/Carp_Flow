@@ -45,7 +45,7 @@ MonoBehaviour:
     lockKind: 1
     gemCost: 500
   - index: 7
-    displayName: Sakura Fairy
+    displayName: Celestial Dragon
     lockKind: 2
     gemCost: 0
   frames:

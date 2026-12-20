@@ -16,6 +16,8 @@ Shader "CarpFlow/S_Pond_ZenWater"
         _CausticsColor ("Caustics Color", Color) = (1, 1, 1, 1)
         _CausticsIntensity ("Caustics Intensity", Range(0, 2)) = 0.22
         _CausticsSpeed ("Caustics Speed", Float) = 0.45
+        [HideInInspector] _UseCausticsPhase ("Use Caustics Phase", Float) = 0
+        [HideInInspector] _CausticsPhase ("Caustics Phase", Float) = 0
         _CausticsScale ("Caustics Scale", Range(1, 20)) = 5.5
         _CausticsAspect ("Caustics Aspect (X, Y)", Vector) = (1.0, 1.0, 0, 0)
         _CausticsSoftness ("Caustics Min Threshold", Range(0.0, 0.8)) = 0.11
@@ -129,6 +131,8 @@ Shader "CarpFlow/S_Pond_ZenWater"
             fixed4 _CausticsColor;
             float _CausticsIntensity;
             float _CausticsSpeed;
+            float _UseCausticsPhase;
+            float _CausticsPhase;
             float _CausticsScale;
             float4 _CausticsAspect;
             float _CausticsThickness;
@@ -187,7 +191,8 @@ Shader "CarpFlow/S_Pond_ZenWater"
                 o.worldPos = mul(unity_ObjectToWorld, float4(v.vertex.xyz, 1.0)).xy;
                 #endif
 
-                float tSpeed = _Time.y * _CausticsSpeed * 0.25;
+                float causticT = _UseCausticsPhase > 0.5 ? _CausticsPhase : (_Time.y * _CausticsSpeed);
+                float tSpeed = causticT * 0.25;
                 float2 aspectUV = v.uv * max(float2(0.1, 0.1), _CausticsAspect.xy);
                 float scale1 = _CausticsScale * 0.25;
                 float scale2 = scale1 * _CausticsLayer2Scale;
@@ -195,7 +200,7 @@ Shader "CarpFlow/S_Pond_ZenWater"
                     aspectUV * scale1 + _CausticsFlowDir.xy * tSpeed,
                     aspectUV * scale2 + _CausticsFlowDir.zw * tSpeed);
 
-                float wt = _Time.y * _CausticsSpeed * 1.15;
+                float wt = causticT * 1.15;
                 float2 wCoord = aspectUV * (_CausticsScale * 0.85);
                 o.warpPhase = float4(
                     wCoord.x + wCoord.y * 0.40 + wt,

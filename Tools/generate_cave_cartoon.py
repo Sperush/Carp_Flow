@@ -179,20 +179,20 @@ def generate_textures():
     lv = np.clip((v - v0) / (v1 - v0), 0.0, 1.0)
 
     dist = np.sqrt((lu - 0.5) ** 2 + (lv - 0.52) ** 2) * 2.0
-    glow = np.clip(1.0 - smoothstep(0.08, 0.96, dist), 0.0, 1.0)
-    glow_pow = glow ** 1.45
-    t_edge = np.array([0.03, 0.07, 0.14], dtype=np.float32)
-    t_mid  = np.array([0.05, 0.25, 0.44], dtype=np.float32)
-    t_core = np.array([0.22, 0.76, 0.94], dtype=np.float32)
+    glow = np.clip(1.0 - smoothstep(0.06, 0.92, dist), 0.0, 1.0)
+    glow_pow = glow ** 1.65
+    t_edge = np.array([0.015, 0.035, 0.09], dtype=np.float32)
+    t_mid  = np.array([0.04, 0.22, 0.42], dtype=np.float32)
+    t_core = np.array([0.24, 0.80, 0.98], dtype=np.float32)
 
-    tm = smoothstep(0.0, 0.55, glow)
-    tc = smoothstep(0.45, 0.98, glow_pow)
+    tm = smoothstep(0.0, 0.58, glow)
+    tc = smoothstep(0.46, 0.96, glow_pow)
     tun_col = t_edge[None, None, :] * (1.0 - tm[..., None]) + t_mid[None, None, :] * tm[..., None]
     tun_col = tun_col * (1.0 - tc[..., None]) + t_core[None, None, :] * tc[..., None]
 
     # Subtle caustic ring ripple inside cave glow
     caustic = np.sin(dist * 18.0) * 0.5 + 0.5
-    tun_col += (caustic * glow * 0.06)[..., None] * np.array([0.3, 0.8, 1.0], dtype=np.float32)
+    tun_col += (caustic * glow * 0.08)[..., None] * np.array([0.3, 0.85, 1.0], dtype=np.float32)
     albedo[mask, :3] = np.clip(tun_col[mask], 0.0, 1.0)
 
     # --- 4) WEED region: underwater kelp gradient ---
@@ -435,41 +435,42 @@ def add_bubble(bm, uv_layer, center, radius):
 
 def build_cave_mesh(mat):
     """
-    Build the full cartoon underwater Cave mesh:
-      - Upright (+Z up), base flat at Z = 0, arched entrance facing -Y
-      - True hollowed arched interior with glowing cyan back wall
-      - Framed by chunky stone voussoirs, perimeter rocks, moss pillows, seaweed & bubbles
+    Build the full cartoon underwater Cave mesh designed to read unmistakably
+    from BOTH front/3-4 views AND top-down gameplay view (+Z looking down):
+      - Upright (+Z up), base flat at Z = 0, hooded entrance facing -Y & tilted UP (+Z)
+      - Upper arch lip leans backward (+Y) so the glowing horseshoe/oval cavern
+        opening is wide and clearly visible from straight above
+      - Framed by chunky stone voussoirs, perimeter rocks, rear-crown moss pillows
+        (leaving space for the gameplay 'x4' label), waving seaweed & rising bubbles
     """
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
 
-    # 1) Main hollowed rock dome (U-shaped shell curving cleanly around the open -Y mouth)
-    # Constructed from polar arch bands around the Y tunnel axis so the mouth is 100% open & clean!
-    rx_outer, rz_outer = 0.74, 0.90
-    depth_back = 0.72
-    front_y = -0.44
-    n_arc = 28      # smooth rounded cross-section
-    n_depth = 14    # smooth rounded front-to-back dome
+    # 1) Main hollowed rock dome (U-shaped shell curving cleanly around the open,
+    #    upward-angled horseshoe mouth so it reads boldly from top-down camera!)
+    rx_outer, rz_outer = 0.78, 0.84
+    depth_back = 0.80
+    front_y = -0.46
+    mouth_lean = 0.54   # leans crown arch back (+Y) to expose glowing mouth from top-down!
+    n_arc = 30          # smooth rounded cross-section
+    n_depth = 14        # smooth rounded front-to-back dome
 
     outer_rings = []
     inner_rings = []
 
     for di in range(n_depth + 1):
         td = di / n_depth  # 0 = front arch rim, 1 = rear center pole
-        y = front_y + td * (depth_back - front_y)
 
-        # Smooth rounded dome envelope (gentle rounded lip at td=0 too)
+        # Smooth rounded dome envelope
         dome_env = math.pow(max(0.0, 1.0 - td * td * 0.94), 0.55)
-        front_bulge = 1.0 + 0.10 * math.sin(td * math.pi)
+        front_bulge = 1.0 + 0.08 * math.sin(td * math.pi)
         orx = rx_outer * dome_env * front_bulge
         orz = rz_outer * dome_env * (1.0 + 0.06 * math.sin(td * math.pi))
 
-        # Inner glowing tunnel shrinks gracefully to a closed center
-        tun_env = math.pow(max(0.0, 1.0 - td * td * 0.98), 0.65)
-        irx = 0.38 * tun_env
-        irz = 0.58 * tun_env
-
-        iy = front_y + 0.03 + td * (0.42 - (front_y + 0.03))
+        # Wide inner glowing cavern opening for crisp mobile top-down readability
+        tun_env = math.pow(max(0.0, 1.0 - td * td * 0.98), 0.62)
+        irx = 0.45 * tun_env
+        irz = 0.62 * tun_env
 
         oring = []
         iring = []
@@ -479,17 +480,22 @@ def build_cave_mesh(mat):
             ca = math.cos(ang)
             sa = math.sin(ang)
 
-            wob = 1.0 + 0.032 * math.sin(ang * 5.0 + td * 4.0) + 0.022 * math.cos(ang * 7.0 - td * 5.0)
+            wob = 1.0 + 0.028 * math.sin(ang * 5.0 + td * 4.0) + 0.020 * math.cos(ang * 7.0 - td * 5.0)
             if di == n_depth:
                 ov = bm.verts.new(Vector((0.0, depth_back, 0.22)))
-                iv = bm.verts.new(Vector((0.0, 0.43, 0.24)))
+                iv = bm.verts.new(Vector((0.0, 0.48, 0.18)))
             else:
+                # Lean upper arch lip back smoothly so straight-top-down sees the cavern mouth
+                lean_y = mouth_lean * sa * math.pow(1.0 - td, 1.15)
+                y_base = front_y + td * (depth_back - front_y)
                 ox = ca * orx * wob
                 oz = max(0.0, sa * orz * wob)
-                oy = y - (0.04 * math.sin(ang)) * (1.0 - td)
+                oy = y_base + lean_y
                 ov = bm.verts.new(Vector((ox, oy, oz)))
 
-                iwob = 1.0 + 0.022 * math.sin(ang * 6.0 + td * 3.0)
+                iwob = 1.0 + 0.020 * math.sin(ang * 6.0 + td * 3.0)
+                iy_start = front_y + 0.05 + (mouth_lean * 0.88) * sa
+                iy = iy_start + td * (0.46 - iy_start)
                 ix = ca * irx * iwob
                 iz = max(0.0, sa * irz * iwob)
                 iv = bm.verts.new(Vector((ix, iy, iz)))
@@ -509,8 +515,8 @@ def build_cave_mesh(mat):
                 f.smooth = True
                 for loop in f.loops:
                     co = loop.vert.co
-                    lu = (co.x / 1.55) + 0.5
-                    lv = co.z / 1.02
+                    lu = (co.x / 1.60) + 0.5
+                    lv = co.z / 0.98
                     loop[uv_layer].uv = (
                         u0 + max(0.02, min(0.98, lu)) * (u1 - u0),
                         v0 + max(0.02, min(0.98, lv)) * (v1 - v0),
@@ -518,8 +524,10 @@ def build_cave_mesh(mat):
             except ValueError:
                 pass
 
-    # Connect inner glowing tunnel (flipped winding so normals face inward toward viewer!)
+    # Connect inner glowing tunnel (normals face inward/upward toward top-down viewer)
+    # Seamless radial gradient: dark navy cave rim at td=0 -> luminous cyan portal deep at td=1!
     tu0, tu1, tv0, tv1 = UV_TUNNEL
+    inner_faces = []
     for di in range(n_depth):
         td0, r0 = inner_rings[di]
         td1, r1 = inner_rings[di + 1]
@@ -528,22 +536,25 @@ def build_cave_mesh(mat):
                 f = bm.faces.new((r0[ai], r1[ai], r1[ai + 1], r0[ai + 1]))
                 f.smooth = True
                 for loop in f.loops:
+                    # Smooth polar tunnel depth: td=0 (mouth edge) -> radius=0.90 (dark navy)
+                    # td=1 (deep cavern core) -> radius=0.00 (bright cyan vortex)
                     co = loop.vert.co
-                    # Map back core to center of UV_TUNNEL (bright cyan glow), rim to dark navy
-                    lu = 0.5 + (co.x / 0.80) * 0.45
-                    lv = 0.52 + ((co.z - 0.24) / 0.65) * 0.42
-                    # Brighten deeper inside the tunnel
-                    t_back = max(0.0, min(1.0, (co.y - front_y) / 0.90))
-                    lu = 0.5 + (lu - 0.5) * (1.0 - 0.72 * t_back)
-                    lv = 0.52 + (lv - 0.52) * (1.0 - 0.72 * t_back)
+                    t_d = td0 if loop.vert in r0 else td1
+                    a_i = ai if (loop.vert == r0[ai] or loop.vert == r1[ai]) else (ai + 1)
+                    ang_v = (a_i / n_arc) * math.pi
+                    rad = 0.88 * math.pow(max(0.0, 1.0 - t_d), 0.72)
+                    lu = 0.50 + math.cos(ang_v) * rad * 0.48
+                    lv = 0.52 + (math.sin(ang_v) - 0.15) * rad * 0.48
                     loop[uv_layer].uv = (
                         tu0 + max(0.02, min(0.98, lu)) * (tu1 - tu0),
                         tv0 + max(0.02, min(0.98, lv)) * (tv1 - tv0),
                     )
+                inner_faces.append(f)
             except ValueError:
                 pass
 
-    # Connect thick front arch ring face (outer front rim -> inner front rim)
+    # Connect thick front arch stone bezel (outer front rim -> inner front rim)
+    # Visible from top-down as a crisp dark-slate horseshoe collar framing the opening!
     _, r_out = outer_rings[0]
     _, r_in = inner_rings[0]
     for ai in range(n_arc):
@@ -552,8 +563,8 @@ def build_cave_mesh(mat):
             f.smooth = True
             for loop in f.loops:
                 co = loop.vert.co
-                lu = (co.x / 1.50) + 0.5
-                lv = co.z / 0.98
+                lu = (co.x / 1.56) + 0.5
+                lv = 0.14 + (co.z / 0.96) * 0.52  # slightly darker framing rim
                 loop[uv_layer].uv = (
                     u0 + max(0.02, min(0.98, lu)) * (u1 - u0),
                     v0 + max(0.02, min(0.98, lv)) * (v1 - v0),
@@ -561,43 +572,79 @@ def build_cave_mesh(mat):
         except ValueError:
             pass
 
-    # Solid glowing backwall disc INSIDE the tunnel (placed at y=0.22 so it cleanly covers the pinch)
-    back_center = bm.verts.new(Vector((0.0, 0.22, 0.28)))
-    back_ring = []
-    n_b = 24
-    for bi in range(n_b):
-        ang = (bi / n_b) * 2.0 * math.pi
-        bx = math.cos(ang) * 0.44
-        bz = max(0.0, 0.26 + math.sin(ang) * 0.46)
-        back_ring.append(bm.verts.new(Vector((bx, 0.26, bz))))
+    # Smooth subdivided cavern floor (center vertex per row so radial glow UV never stripes!)
+    floor_faces = []
+    floor_mid_verts = []
+    for di in range(n_depth + 1):
+        td = di / n_depth
+        _, r = inner_rings[di]
+        vr, vl = r[0], r[n_arc]
+        mid_x = 0.0
+        mid_y = (vr.co.y + vl.co.y) * 0.5
+        mid_z = 0.0 if di == n_depth else 0.004
+        if di == n_depth:
+            # Close smoothly to the deep back apex vertex
+            floor_mid_verts.append(vr)
+        else:
+            # Gently dip front threshold slightly inward for natural grotto curve
+            if di == 0:
+                mid_y += 0.05
+            floor_mid_verts.append(bm.verts.new(Vector((mid_x, mid_y, mid_z))))
+
+    for di in range(n_depth):
+        td0, r0 = inner_rings[di]
+        td1, r1 = inner_rings[di + 1]
+        v_r0, v_l0, v_m0 = r0[0], r0[n_arc], floor_mid_verts[di]
+        v_r1, v_l1, v_m1 = r1[0], r1[n_arc], floor_mid_verts[di + 1]
+        if di == n_depth - 1:
+            tris = [(v_l0, v_m0, v_m1), (v_m0, v_r0, v_m1)]
+        else:
+            tris = [(v_l0, v_m0, v_m1, v_l1), (v_m0, v_r0, v_r1, v_m1)]
+        for verts_f in tris:
+            try:
+                ff = bm.faces.new(verts_f)
+                ff.smooth = True
+                for loop in ff.loops:
+                    co = loop.vert.co
+                    # Smooth continuous radial distance from deep glowing portal center (0, 0.36)
+                    dx = co.x / 0.48
+                    dy = (co.y - 0.36) / 0.78
+                    rad = min(0.96, math.sqrt(dx * dx + dy * dy))
+                    ang_f = math.atan2(dy, dx)
+                    lu = 0.50 + math.cos(ang_f) * rad * 0.46
+                    lv = 0.52 + math.sin(ang_f) * rad * 0.46
+                    loop[uv_layer].uv = (
+                        tu0 + max(0.02, min(0.98, lu)) * (tu1 - tu0),
+                        tv0 + max(0.02, min(0.98, lv)) * (tv1 - tv0),
+                    )
+                floor_faces.append(ff)
+            except ValueError:
+                pass
+
+    # Extra clean UV on inner arch walls: smooth spherical gradient from dark rim -> cyan core
+    for f in inner_faces:
+        for loop in f.loops:
+            co = loop.vert.co
+            dx = co.x / 0.50
+            dz = (co.z - 0.16) / 0.56
+            dy = (co.y - 0.42) / 0.88
+            rad = min(0.96, math.sqrt(dx * dx + dz * dz * 0.72 + dy * dy * 0.55))
+            ang_w = math.atan2(dz, dx)
+            lu = 0.50 + math.cos(ang_w) * rad * 0.46
+            lv = 0.52 + math.sin(ang_w) * rad * 0.46
+            loop[uv_layer].uv = (
+                tu0 + max(0.02, min(0.98, lu)) * (tu1 - tu0),
+                tv0 + max(0.02, min(0.98, lv)) * (tv1 - tv0),
+            )
+
+    # Extra smooth dark-slate threshold edge lip tucked under the front stone sill
     back_faces = []
-    for bi in range(n_b):
-        bn = (bi + 1) % n_b
-        bf_glow = bm.faces.new((back_center, back_ring[bi], back_ring[bn]))
-        bf_glow.smooth = True
-        bf_glow.loops[0][uv_layer].uv = (tu0 + 0.50 * (tu1 - tu0), tv0 + 0.52 * (tv1 - tv0))
-        ang0 = (bi / n_b) * 2.0 * math.pi
-        ang1 = (bn / n_b) * 2.0 * math.pi
-        bf_glow.loops[1][uv_layer].uv = (tu0 + (0.50 + 0.42 * math.cos(ang0)) * (tu1 - tu0), tv0 + (0.52 + 0.42 * math.sin(ang0)) * (tv1 - tv0))
-        bf_glow.loops[2][uv_layer].uv = (tu0 + (0.50 + 0.42 * math.cos(ang1)) * (tu1 - tu0), tv0 + (0.52 + 0.42 * math.sin(ang1)) * (tv1 - tv0))
-        back_faces.append(bf_glow)
 
-    # Inner cave floor slab (tucked cleanly inside the opening)
-    floor_verts = [
-        bm.verts.new(Vector((-0.38, front_y + 0.03, 0.008))),
-        bm.verts.new(Vector(( 0.38, front_y + 0.03, 0.008))),
-        bm.verts.new(Vector(( 0.34, 0.30, 0.008))),
-        bm.verts.new(Vector((-0.34, 0.30, 0.008))),
+    # Outer dark slate stone base cap under rear dome (Z=0)
+    back_outer_ring = [
+        bm.verts.new(Vector((math.cos(t * math.pi) * 0.76, front_y + 0.02 + math.sin(t * math.pi) * 1.24, 0.0)))
+        for t in [i / 10.0 for i in range(11)]
     ]
-    ff = bm.faces.new(floor_verts)
-    ff.smooth = False
-    ff.loops[0][uv_layer].uv = (tu0 + 0.14 * (tu1 - tu0), tv0 + 0.12 * (tv1 - tv0))
-    ff.loops[1][uv_layer].uv = (tu0 + 0.86 * (tu1 - tu0), tv0 + 0.12 * (tv1 - tv0))
-    ff.loops[2][uv_layer].uv = (tu0 + 0.58 * (tu1 - tu0), tv0 + 0.50 * (tv1 - tv0))
-    ff.loops[3][uv_layer].uv = (tu0 + 0.42 * (tu1 - tu0), tv0 + 0.50 * (tv1 - tv0))
-
-    # Outer dark slate stone sill backing under rear dome (Z=0)
-    back_outer_ring = [bm.verts.new(Vector((math.cos(t * math.pi) * 0.72, front_y + 0.04 + math.sin(t * math.pi) * 1.12, 0.0))) for t in [i / 9.0 for i in range(10)]]
     try:
         bf = bm.faces.new(back_outer_ring[::-1])
         for loop in bf.loops:
@@ -605,95 +652,91 @@ def build_cave_mesh(mat):
     except ValueError:
         pass
 
-    # 2) Chunky Arch Voussoir & Pillar Boulders framing the entrance mouth clearly!
-    #    Positioned around radius >= 0.44 so the dark glowing cave mouth stays wide open.
+    # 2) Chunky Arch Voussoir & Pillar Boulders curving cleanly along the leaned-back
+    #    horseshoe arch so the dark glowing cave mouth stays 100% open from straight above!
     voussoirs = [
         # (x, y, z, scale(x,y,z), rot_euler, seed)
-        # Crown keystone & upper brow
-        ( 0.00, -0.50, 0.65, (0.21, 0.16, 0.15), (0.12,  0.00,  0.04), 101),
-        (-0.24, -0.49, 0.60, (0.18, 0.15, 0.14), (0.10, -0.35,  0.12), 102),
-        ( 0.24, -0.49, 0.60, (0.18, 0.15, 0.14), (0.10,  0.35, -0.12), 103),
-        # Mid-arch stones
-        (-0.42, -0.47, 0.42, (0.18, 0.16, 0.17), (0.06, -0.25,  0.22), 104),
-        ( 0.42, -0.47, 0.42, (0.18, 0.16, 0.17), (0.06,  0.25, -0.22), 105),
-        # Sturdy side pillars framing the opening
-        (-0.48, -0.45, 0.20, (0.20, 0.19, 0.24), (0.04, -0.08,  0.18), 106),
-        ( 0.48, -0.45, 0.20, (0.20, 0.19, 0.24), (0.04,  0.08, -0.18), 107),
-        # Cute front threshold corner stones
-        (-0.46, -0.58, 0.08, (0.16, 0.13, 0.11), (0.08,  0.05,  0.30), 108),
-        ( 0.46, -0.58, 0.08, (0.16, 0.13, 0.11), (0.08, -0.05, -0.30), 109),
+        # Crown keystone leaned back (+Y) behind the glowing opening
+        ( 0.00,  0.14, 0.70, (0.22, 0.16, 0.15), (0.38,  0.00,  0.03), 101),
+        (-0.27,  0.07, 0.64, (0.19, 0.15, 0.14), (0.32, -0.35,  0.18), 102),
+        ( 0.27,  0.07, 0.64, (0.19, 0.15, 0.14), (0.32,  0.35, -0.18), 103),
+        # Mid-arch curved stones framing the horseshoe sides
+        (-0.46, -0.10, 0.46, (0.18, 0.17, 0.16), (0.20, -0.28,  0.28), 104),
+        ( 0.46, -0.10, 0.46, (0.18, 0.17, 0.16), (0.20,  0.28, -0.28), 105),
+        # Sturdy side pillars projecting forward toward -Y
+        (-0.54, -0.34, 0.26, (0.20, 0.20, 0.23), (0.08, -0.12,  0.20), 106),
+        ( 0.54, -0.34, 0.26, (0.20, 0.20, 0.23), (0.08,  0.12, -0.20), 107),
+        # Cute front threshold corner stones framing the open mouth entrance
+        (-0.50, -0.54, 0.10, (0.17, 0.15, 0.12), (0.08,  0.06,  0.32), 108),
+        ( 0.50, -0.54, 0.10, (0.17, 0.15, 0.12), (0.08, -0.06, -0.32), 109),
     ]
     for cx, cy, cz, sc, rt, sd in voussoirs:
         add_cartoon_rock(bm, uv_layer, (cx, cy, cz), sc, rt, sd, subdivisions=2, flat_bottom=True)
 
     # 3) Dome shoulder & flank accent boulders + cute scattered pebbles at base
     flank_rocks = [
-        (-0.66, -0.22, 0.22, (0.20, 0.22, 0.24), (0.0,  0.12,  0.35), 201),
-        ( 0.66, -0.22, 0.22, (0.20, 0.22, 0.24), (0.0, -0.12, -0.35), 202),
-        (-0.68,  0.12, 0.18, (0.22, 0.24, 0.22), (0.1,  0.18,  0.10), 203),
-        ( 0.68,  0.12, 0.18, (0.22, 0.24, 0.22), (0.1, -0.18, -0.10), 204),
-        (-0.48,  0.48, 0.18, (0.24, 0.20, 0.22), (-0.1, 0.10,  0.55), 205),
-        ( 0.48,  0.48, 0.18, (0.24, 0.20, 0.22), (-0.1,-0.10, -0.55), 206),
-        ( 0.00,  0.58, 0.20, (0.28, 0.20, 0.24), (-0.15, 0.0,  0.08), 207),
-        # Upper chunky dome cap stones for silhouette charm
-        (-0.34, -0.12, 0.72, (0.24, 0.24, 0.16), (0.15, -0.22, 0.2),  208),
-        ( 0.34, -0.10, 0.72, (0.24, 0.24, 0.16), (0.15,  0.22,-0.2),  209),
-        ( 0.00,  0.06, 0.84, (0.30, 0.28, 0.16), (0.05,  0.00, 0.1),  210),
-        # Scattered base pebbles (grounded cleanly on Z=0)
+        (-0.72, -0.18, 0.22, (0.21, 0.22, 0.23), (0.0,  0.12,  0.35), 201),
+        ( 0.72, -0.18, 0.22, (0.21, 0.22, 0.23), (0.0, -0.12, -0.35), 202),
+        (-0.72,  0.18, 0.20, (0.22, 0.24, 0.22), (0.1,  0.18,  0.10), 203),
+        ( 0.72,  0.18, 0.20, (0.22, 0.24, 0.22), (0.1, -0.18, -0.10), 204),
+        (-0.52,  0.52, 0.20, (0.24, 0.22, 0.22), (-0.1, 0.10,  0.55), 205),
+        ( 0.52,  0.52, 0.20, (0.24, 0.22, 0.22), (-0.1,-0.10, -0.55), 206),
+        ( 0.00,  0.64, 0.22, (0.30, 0.22, 0.24), (-0.15, 0.0,  0.08), 207),
+        # Rear crown cap stones behind the leaned-back arch
+        (-0.34,  0.28, 0.68, (0.24, 0.24, 0.16), (-0.10, -0.22, 0.2), 208),
+        ( 0.34,  0.28, 0.68, (0.24, 0.24, 0.16), (-0.10,  0.22,-0.2), 209),
+        ( 0.00,  0.38, 0.76, (0.32, 0.28, 0.16), (-0.12,  0.00, 0.1), 210),
+        # Scattered base pebbles framing front threshold (grounded cleanly on Z=0)
         (-0.78, -0.46, 0.06, (0.12, 0.10, 0.09), (0.0, 0.0, 0.4), 301),
         (-0.88, -0.34, 0.04, (0.07, 0.06, 0.05), (0.0, 0.0, 0.9), 302),
         ( 0.78, -0.46, 0.06, (0.12, 0.10, 0.09), (0.0, 0.0,-0.4), 303),
         ( 0.88, -0.30, 0.04, (0.08, 0.06, 0.05), (0.0, 0.0, 1.2), 304),
-        (-0.28, -0.66, 0.035,(0.08, 0.06, 0.045),(0.0, 0.0, 0.2), 305),
-        ( 0.30, -0.67, 0.035,(0.09, 0.06, 0.045),(0.0, 0.0,-0.3), 306),
+        (-0.34, -0.60, 0.035,(0.08, 0.06, 0.045),(0.0, 0.0, 0.2), 305),
+        ( 0.34, -0.60, 0.035,(0.09, 0.06, 0.045),(0.0, 0.0,-0.3), 306),
     ]
     for cx, cy, cz, sc, rt, sd in flank_rocks:
         add_cartoon_rock(bm, uv_layer, (cx, cy, cz), sc, rt, sd, subdivisions=2, flat_bottom=True)
 
-    # 4) Puffy Cartoon Moss Cushions draped cleanly across crown, brows & rock ledges
+    # 4) Puffy Cartoon Moss Cushions draped cleanly across REAR/CROWN dome & shoulders
+    #    (kept at y >= +0.08 or |x| >= 0.56 so the top-down glowing cave mouth stays 100% open!)
     moss_pads = [
-        # Crown pillow (sunk snugly into top dome)
-        ( 0.00,  0.04, 0.88, 0.36, 0.32, 0.16, ( 0.04,  0.00,  0.10), 401),
-        (-0.29, -0.06, 0.78, 0.27, 0.24, 0.13, ( 0.14, -0.36,  0.22), 402),
-        ( 0.29, -0.06, 0.78, 0.27, 0.24, 0.13, ( 0.14,  0.36, -0.22), 403),
-        # Arch brow cushions (snug & plump right above the opening)
-        ( 0.00, -0.44, 0.74, 0.24, 0.17, 0.11, ( 0.48,  0.00,  0.00), 404),
-        (-0.29, -0.42, 0.68, 0.19, 0.15, 0.10, ( 0.42, -0.38,  0.12), 405),
-        ( 0.29, -0.42, 0.68, 0.19, 0.15, 0.10, ( 0.42,  0.38, -0.12), 406),
-        # Side shoulder cushions
-        (-0.56, -0.26, 0.48, 0.21, 0.19, 0.11, ( 0.15, -0.68,  0.35), 407),
-        ( 0.56, -0.26, 0.48, 0.21, 0.19, 0.11, ( 0.15,  0.68, -0.35), 408),
-        (-0.60,  0.12, 0.37, 0.20, 0.22, 0.11, (-0.10, -0.58,  0.25), 409),
-        ( 0.60,  0.12, 0.37, 0.20, 0.22, 0.11, (-0.10,  0.58, -0.25), 410),
-        # Rear mossy slope
-        ( 0.00,  0.36, 0.66, 0.34, 0.28, 0.14, (-0.50,  0.00,  0.00), 411),
-        (-0.34,  0.32, 0.54, 0.22, 0.20, 0.11, (-0.42, -0.40,  0.15), 412),
-        ( 0.34,  0.32, 0.54, 0.22, 0.20, 0.11, (-0.42,  0.40, -0.15), 413),
-        # Front lower moss tufts beside pillars
-        (-0.50, -0.49, 0.34, 0.14, 0.12, 0.07, ( 0.35, -0.25,  0.20), 414),
-        ( 0.50, -0.49, 0.34, 0.14, 0.12, 0.07, ( 0.35,  0.25, -0.20), 415),
+        # Rear crown pillows (forms a cozy mossy bed behind the arch; clean area for 'x4' label)
+        ( 0.00,  0.34, 0.78, 0.36, 0.30, 0.15, (-0.18,  0.00,  0.08), 401),
+        (-0.32,  0.24, 0.70, 0.25, 0.22, 0.12, (-0.12, -0.34,  0.22), 402),
+        ( 0.32,  0.24, 0.70, 0.25, 0.22, 0.12, (-0.12,  0.34, -0.22), 403),
+        # Subtle rear arch brow cushions behind the keystone stone
+        ( 0.00,  0.14, 0.76, 0.21, 0.14, 0.09, ( 0.18,  0.00,  0.00), 404),
+        # Outer flank shoulder cushions (hugging left & right rock rim outside the arch)
+        (-0.62, -0.14, 0.44, 0.19, 0.20, 0.10, ( 0.10, -0.68,  0.30), 407),
+        ( 0.62, -0.14, 0.44, 0.19, 0.20, 0.10, ( 0.10,  0.68, -0.30), 408),
+        (-0.64,  0.22, 0.38, 0.21, 0.22, 0.11, (-0.10, -0.58,  0.25), 409),
+        ( 0.64,  0.22, 0.38, 0.21, 0.22, 0.11, (-0.10,  0.58, -0.25), 410),
+        # Rear mossy slope cushions
+        ( 0.00,  0.54, 0.56, 0.34, 0.26, 0.13, (-0.52,  0.00,  0.00), 411),
+        (-0.38,  0.46, 0.48, 0.22, 0.20, 0.11, (-0.42, -0.40,  0.15), 412),
+        ( 0.38,  0.46, 0.48, 0.22, 0.20, 0.11, (-0.42,  0.40, -0.15), 413),
+        # Small bright moss tufts beside front pillars
+        (-0.56, -0.38, 0.36, 0.13, 0.12, 0.07, ( 0.28, -0.28,  0.20), 414),
+        ( 0.56, -0.38, 0.36, 0.13, 0.12, 0.07, ( 0.28,  0.28, -0.20), 415),
     ]
     for cx, cy, cz, rx, ry, rz, rt, sd in moss_pads:
         add_moss_cushion(bm, uv_layer, (cx, cy, cz), rx, ry, rz, rt, sd)
 
-    # 5) Waving cartoon underwater seaweed tufts
+    # 5) Waving cartoon underwater seaweed tufts framing flanks & rear crest
     tufts = [
-        # (base_pos, yaw_base, blades_count, height, sway)
-        ((-0.72, -0.42, 0.04),  0.40, 3, 0.34, 0.07),
-        (( 0.72, -0.42, 0.04), -0.40, 3, 0.34, 0.07),
-        ((-0.78, -0.05, 0.08),  0.25, 3, 0.42, 0.08),
-        (( 0.78, -0.05, 0.08), -0.25, 3, 0.42, 0.08),
-        ((-0.44, -0.02, 0.84),  0.20, 2, 0.22, 0.05),
-        (( 0.44, -0.02, 0.84), -0.20, 2, 0.22, 0.05),
-        ((-0.14,  0.08, 1.00),  0.10, 3, 0.18, 0.04),
-        (( 0.18,  0.06, 0.99), -0.15, 2, 0.16, 0.04),
-        (( 0.00,  0.62, 0.14),  0.00, 3, 0.32, 0.06),
+        ((-0.76, -0.36, 0.04),  0.45, 3, 0.34, 0.07),
+        (( 0.76, -0.36, 0.04), -0.45, 3, 0.34, 0.07),
+        ((-0.82,  0.04, 0.08),  0.28, 3, 0.40, 0.08),
+        (( 0.82,  0.04, 0.08), -0.28, 3, 0.40, 0.08),
+        ((-0.48,  0.34, 0.70),  0.22, 2, 0.20, 0.05),
+        (( 0.48,  0.34, 0.70), -0.22, 2, 0.20, 0.05),
+        (( 0.00,  0.68, 0.18),  0.00, 3, 0.30, 0.06),
     ]
     for tidx, (bp, yb, nblades, h, sw) in enumerate(tufts):
         for bi in range(nblades):
             off = (bi - (nblades - 1) * 0.5)
             yaw = yb + off * 0.65 + tidx * 0.18
-            tilt = 0.22 + abs(off) * 0.16
+            tilt = 0.24 + abs(off) * 0.16
             bpos = (bp[0] + off * 0.045, bp[1] + abs(off) * 0.015, bp[2])
             add_seaweed_blade(
                 bm, uv_layer, bpos, yaw, tilt,
@@ -701,24 +744,30 @@ def build_cave_mesh(mat):
                 0.040, sw, phase=tidx * 1.3 + bi * 0.9
             )
 
-    # 6) Cute floating cartoon bubbles around the cave arch mouth
+    # 6) Cute glossy floating cartoon bubbles drifting around the outer mouth rim
     bubbles = [
-        ((-0.26, -0.56, 0.50), 0.036),
-        ((-0.22, -0.58, 0.59), 0.024),
-        (( 0.24, -0.55, 0.46), 0.032),
-        (( 0.29, -0.57, 0.55), 0.020),
-        (( 0.20, -0.53, 0.37), 0.018),
-        ((-0.16, -0.49, 0.30), 0.020),
-        (( 0.06, -0.42, 0.48), 0.026),
+        ((-0.34, -0.34, 0.24), 0.036),
+        ((-0.28, -0.20, 0.44), 0.026),
+        (( 0.32, -0.32, 0.22), 0.032),
+        (( 0.34, -0.14, 0.40), 0.024),
+        (( 0.20, -0.06, 0.50), 0.020),
+        ((-0.18, -0.10, 0.48), 0.020),
+        (( 0.14, -0.44, 0.16), 0.026),
     ]
     for bc, br in bubbles:
         add_bubble(bm, uv_layer, bc, br)
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    # Ensure glowing tunnel backwall disc always faces -Y (outward through the arch mouth)
-    for bf_glow in back_faces:
-        if bf_glow.normal.y > 0.0:
-            bf_glow.normal_flip()
+    # Ensure inner tunnel normals point INWARD toward the opening viewer (-Y, +Z)
+    mouth_focus = Vector((0.0, -0.45, 0.28))
+    for f in inner_faces:
+        center = f.calc_center_median()
+        if f.normal.dot(mouth_focus - center) < 0.0:
+            f.normal_flip()
+    # Ensure stitched floor always faces UP (+Z)
+    for ff in floor_faces:
+        if ff.normal.z < 0.0:
+            ff.normal_flip()
 
     mesh = bpy.data.meshes.new("Cave_Mesh")
     bm.to_mesh(mesh)
@@ -879,10 +928,11 @@ def save_png_topdown(arr, path):
 
 def render_turntable(scene, cam_obj, out_path):
     shots = [
-        ("FRONT 3/4 VIEW", ( 2.05, -2.55, 1.25), (0.0, -0.02, 0.42), 48.0),
-        ("FRONT ARCH",     ( 0.00, -3.05, 0.72), (0.0, -0.08, 0.44), 50.0),
-        ("TOP-DOWN VIEW",  ( 0.00, -0.25, 3.65), (0.0, -0.02, 0.25), 50.0),
-        ("SIDE 3/4 VIEW",  (-2.55, -1.65, 1.15), (0.0,  0.02, 0.42), 48.0),
+        ("FRONT 3/4 VIEW", ( 2.05, -2.55, 1.30), (0.0,  0.00, 0.40), 48.0),
+        ("FRONT ARCH",     ( 0.00, -3.05, 0.86), (0.0, -0.04, 0.40), 50.0),
+        # Exact gameplay camera orientation: looking straight down (+12° tilt toward mouth)
+        ("TOP-DOWN VIEW",  ( 0.00, -0.78, 3.60), (0.0,  0.04, 0.22), 50.0),
+        ("SIDE 3/4 VIEW",  (-2.55, -1.65, 1.25), (0.0,  0.04, 0.40), 48.0),
     ]
     cw, ch = scene.render.resolution_x, scene.render.resolution_y
     pad = 8
@@ -898,6 +948,9 @@ def render_turntable(scene, cam_obj, out_path):
         scene.render.filepath = tmp
         bpy.ops.render.render(write_still=True)
         tile = load_png_topdown(tmp)
+        if idx == 2:
+            # Rotate 180° so the cave mouth (-Y) faces UP in the frame like gameplay lanes!
+            tile = tile[::-1, ::-1, :].copy()
         draw_label(tile, label, 16, 16, scale=2)
         r = idx // 2
         c = idx % 2

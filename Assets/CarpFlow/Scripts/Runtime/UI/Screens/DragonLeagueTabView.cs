@@ -107,6 +107,7 @@ namespace CarpFlow.UI
             public Image bg;
             public TMP_Text rankTxt;
             public Image avatarFrame;
+            public Image avatarFrameOverlay;
             public Image avatarPortrait;
             public GameObject youBadge;
             public TMP_Text nameTxt;
@@ -808,11 +809,29 @@ namespace CarpFlow.UI
                     }
                 }
                 if (pinnedAvatarImage != null && avatarSprites != null && avatarSprites.Length > 0)
+                {
                     pinnedAvatarImage.sprite = avatarSprites[Mathf.Clamp(myAvatar, 0, avatarSprites.Length - 1)];
+                    pinnedAvatarImage.preserveAspect = true;
+                }
                 if (pinnedAvatarFrameImage != null)
                 {
                     Sprite eqFrame = GetEquippedPlayerFrameSprite();
-                    if (eqFrame != null) pinnedAvatarFrameImage.sprite = eqFrame;
+                    if (eqFrame != null)
+                    {
+                        pinnedAvatarFrameImage.sprite = eqFrame;
+                        pinnedAvatarFrameImage.type = Image.Type.Simple;
+                        pinnedAvatarFrameImage.preserveAspect = true;
+                        if (pinnedAvatarImage != null)
+                        {
+                            var prt = pinnedAvatarImage.rectTransform;
+                            prt.offsetMin = new Vector2(15f, 15f);
+                            prt.offsetMax = new Vector2(-15f, -15f);
+                        }
+                        var slotBg = pinnedAvatarFrameImage.transform.parent != null
+                            ? pinnedAvatarFrameImage.transform.parent.GetComponent<Image>()
+                            : null;
+                        if (slotBg != null) slotBg.enabled = false;
+                    }
                 }
             }
 
@@ -895,6 +914,25 @@ namespace CarpFlow.UI
         {
             if (go == null) return null;
             Transform t = go.transform;
+            Transform avFrameTr = t.Find("AvatarFrame");
+            Transform overlayTr = avFrameTr != null ? avFrameTr.Find("FrameOverlay") : null;
+            if (avFrameTr != null && overlayTr == null)
+            {
+                var ovGo = new GameObject("FrameOverlay", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                overlayTr = ovGo.transform;
+                overlayTr.SetParent(avFrameTr, false);
+                var ovRt = (RectTransform)overlayTr;
+                ovRt.anchorMin = Vector2.zero;
+                ovRt.anchorMax = Vector2.one;
+                ovRt.offsetMin = Vector2.zero;
+                ovRt.offsetMax = Vector2.zero;
+                var ovImg = ovGo.GetComponent<Image>();
+                ovImg.raycastTarget = false;
+                ovImg.preserveAspect = true;
+                ovImg.type = Image.Type.Simple;
+            }
+            if (overlayTr != null) overlayTr.SetAsLastSibling();
+
             return new PooledRow
             {
                 go = go,
@@ -902,8 +940,9 @@ namespace CarpFlow.UI
                 layout = go.GetComponent<LayoutElement>(),
                 bg = go.GetComponent<Image>(),
                 rankTxt = t.Find("Rank")?.GetComponent<TMP_Text>(),
-                avatarFrame = t.Find("AvatarFrame")?.GetComponent<Image>(),
-                avatarPortrait = t.Find("AvatarFrame/Portrait")?.GetComponent<Image>(),
+                avatarFrame = avFrameTr != null ? avFrameTr.GetComponent<Image>() : null,
+                avatarFrameOverlay = overlayTr != null ? overlayTr.GetComponent<Image>() : null,
+                avatarPortrait = avFrameTr != null ? avFrameTr.Find("Portrait")?.GetComponent<Image>() : null,
                 youBadge = t.Find("NameRow/YouBadge")?.gameObject,
                 nameTxt = t.Find("NameRow/Name")?.GetComponent<TMP_Text>(),
                 prizeTxt = t.Find("Prize")?.GetComponent<TMP_Text>(),
@@ -946,13 +985,50 @@ namespace CarpFlow.UI
             }
             if (pr.avatarFrame != null)
             {
-                Sprite frameSpr = r.isYou ? (GetEquippedPlayerFrameSprite() ?? youAvatarFrameSprite) : rivalAvatarFrameSprite;
-                if (frameSpr != null) pr.avatarFrame.sprite = frameSpr;
                 float avSz = r.isYou ? 97f : 88f;
                 pr.avatarFrame.rectTransform.sizeDelta = new Vector2(avSz, avSz);
+
+                if (r.isYou)
+                {
+                    Sprite eqFrame = GetEquippedPlayerFrameSprite() ?? youAvatarFrameSprite;
+                    pr.avatarFrame.enabled = false;
+                    if (pr.avatarFrameOverlay != null)
+                    {
+                        pr.avatarFrameOverlay.gameObject.SetActive(eqFrame != null);
+                        if (eqFrame != null)
+                        {
+                            pr.avatarFrameOverlay.sprite = eqFrame;
+                            pr.avatarFrameOverlay.type = Image.Type.Simple;
+                            pr.avatarFrameOverlay.preserveAspect = true;
+                            pr.avatarFrameOverlay.color = Color.white;
+                        }
+                    }
+                    if (pr.avatarPortrait != null)
+                    {
+                        var prt = pr.avatarPortrait.rectTransform;
+                        prt.offsetMin = new Vector2(16f, 16f);
+                        prt.offsetMax = new Vector2(-16f, -16f);
+                    }
+                }
+                else
+                {
+                    pr.avatarFrame.enabled = true;
+                    if (rivalAvatarFrameSprite != null) pr.avatarFrame.sprite = rivalAvatarFrameSprite;
+                    if (pr.avatarFrameOverlay != null)
+                        pr.avatarFrameOverlay.gameObject.SetActive(false);
+                    if (pr.avatarPortrait != null)
+                    {
+                        var prt = pr.avatarPortrait.rectTransform;
+                        prt.offsetMin = new Vector2(8f, 8f);
+                        prt.offsetMax = new Vector2(-8f, -8f);
+                    }
+                }
             }
             if (pr.avatarPortrait != null && avatarSprites != null && avatarSprites.Length > 0)
+            {
                 pr.avatarPortrait.sprite = avatarSprites[Mathf.Clamp(r.avatarIndex, 0, avatarSprites.Length - 1)];
+                pr.avatarPortrait.preserveAspect = true;
+            }
             if (pr.youBadge != null)
             {
                 pr.youBadge.SetActive(r.isYou);
@@ -1149,9 +1225,11 @@ namespace CarpFlow.UI
 
                     table.Add(new Entry
                     {
-                        name = string.IsNullOrWhiteSpace(c.DisplayName) ? "Player" : c.DisplayName.Trim(),
+                        name = isYou
+                            ? (string.IsNullOrWhiteSpace(myName) ? "Player" : myName.Trim())
+                            : (string.IsNullOrWhiteSpace(c.DisplayName) ? "Player" : c.DisplayName.Trim()),
                         score = (int)Math.Min(int.MaxValue, Math.Max(0L, c.Score)),
-                        avatarIndex = FirestoreCloudService.ParseAvatarIndex(c.AvatarId, 0),
+                        avatarIndex = isYou ? myAvatar : FirestoreCloudService.ParseAvatarIndex(c.AvatarId, 0),
                         isYou = isYou
                     });
                 }
