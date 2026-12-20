@@ -1,0 +1,64 @@
+{
+  "input_path": "C:\\Users\\Admin\\Videos\\Edit cho EP01.mp4",
+  "output_path": "d:\\ProjectLearn3D\\Carp_Flow\\Tools\\koi-flow-yt\\outputs\\EP01_KoiFlow_Shorts_Edited.mp4",
+  "segments": [
+    { "start": 2.2, "end": 17.8, "speed": 1.28 },
+    { "start": 17.8, "end": 34.3, "speed": 1.12 }
+  ],
+  "captions": [
+    {
+      "start": 0.0,
+      "end": 3.6,
+      "line1": "DON'T FILL THE POND!",
+      "highlight": "FILL THE POND!",
+      "line2": "Match the Temple Gate colors",
+      "accent_color": "#ff6b35",
+      "y_center_px": 235
+    },
+    {
+      "start": 4.2,
+      "end": 8.2,
+      "line1": "WAIT FOR THE COMBO...",
+      "highlight": "COMBO...",
+      "line2": "Watch the Cloud Fish reveal",
+      "accent_color": "#ffd166",
+      "y_center_px": 235
+    },
+    {
+      "start": 12.5,
+      "end": 16.5,
+      "line1": "POND AT 10/12 - ALMOST FULL!",
+      "highlight": "ALMOST FULL!",
+      "line2": "One wrong lane = overflow",
+      "accent_color": "#ff595e",
+      "y_center_px": 235
+    },
+    {
+      "start": 17.0,
+      "end": 21.0,
+      "line1": "12/12 FULL POND CLUTCH!",
+      "highlight": "12/12 FULL POND",
+      "line2": "Fever Overdrive activated",
+      "accent_color": "#ffd166",
+      "y_center_px": 235
+    },
+    {
+      "start": 21.3,
+      "end": 24.4,
+      "line1": "2X SPEED CHAIN CLEAR!",
+      "highlight": "CHAIN CLEAR!",
+      "line2": "Watch the combo skyrocket",
+      "accent_color": "#2dd4bf",
+      "y_center_px": 235
+    },
+    {
+      "start": 24.5,
+      "end": 27.0,
+      "line1": "33x COMBO! WOULD YOU PLAY?",
+      "highlight": "33x COMBO!",
+      "line2": "Comment your rating 1-10 below",
+      "accent_color": "#ffd166",
+      "y_center_px": 235
+    }
+  ]
+}

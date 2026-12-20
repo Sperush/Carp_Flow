@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koi-Flow YouTube Studio — US Shorts & Analytics</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/vendor/chart.umd.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🐟</div>
+        <div>
+          <div class="brand-title">Koi-Flow Studio <span class="badge-sub">Local</span></div>
+          <div class="brand-meta">
+            <a id="channelLink" href="https://www.youtube.com/@Koi-Flow" target="_blank" rel="noreferrer">@Koi-Flow</a>
+            <span id="channelStats" class="muted">• Đang tải...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="mode-switch" title="Chuyển giữa dữ liệu mô phỏng (Demo) và kênh YouTube thật (Live)">
+          <button id="btnModeDemo" class="mode-btn active" data-mode="demo">Demo Mode</button>
+          <button id="btnModeLive" class="mode-btn" data-mode="live">Live Mode</button>
+        </div>
+
+        <select id="globalPlaylistFilter" class="select-input" title="Lọc theo Playlist">
+          <option value="all">Tất cả Playlist</option>
+        </select>
+
+        <select id="globalDaysFilter" class="select-input" title="Khoảng thời gian">
+          <option value="14">14 ngày gần nhất</option>
+          <option value="28" selected>28 ngày gần nhất</option>
+          <option value="60">60 ngày gần nhất</option>
+        </select>
+
+        <button id="btnSync" class="btn btn-primary">
+          <span>↻ Đồng bộ số liệu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mode Banner -->
+    <div id="modeBanner" class="mode-banner demo">
+      <span id="modeBannerText">Đang xem dữ liệu mô phỏng (Demo Mode) cho @Koi-Flow. Bạn có thể thử toàn bộ tính năng hoặc vào tab <strong>Cài đặt & Kết nối</strong> để gắn Google OAuth lấy số liệu thật.</span>
+      <span id="lastSyncText" class="muted"></span>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="overview">1. Tổng quan (US vs Global)</button>
+      <button class="nav-tab" data-tab="videos">2. Playlist &amp; Video</button>
+      <button class="nav-tab" data-tab="upload">3. Đăng Video Shorts</button>
+      <button class="nav-tab" data-tab="comments">4. Bình luận &amp; Ý kiến</button>
+      <button class="nav-tab" data-tab="report">5. Báo cáo Thị trường US</button>
+      <button class="nav-tab" data-tab="settings">6. Cài đặt &amp; Kết nối</button>
+      <button class="nav-tab" data-tab="instagram">7. Instagram Reels</button>
+      <button class="nav-tab" data-tab="markets">8. Đa thị trường (JP/KR/TW)</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Tổng Views (Global)</div>
+            <div id="kpiTotalViews" class="kpi-value">0</div>
+            <div id="kpiVideoCount" class="kpi-sub">0 Shorts</div>
+          </div>
+          <div class="kpi-card accent-orange">
+            <div class="kpi-label">Views tại Mỹ (US)</div>
+            <div id="kpiUsViews" class="kpi-value">0</div>
+            <div id="kpiUsShare" class="kpi-sub">Chiếm 0% tổng traffic</div>
+          </div>
+          <div class="kpi-card accent-teal">
+            <div class="kpi-label">Giữ chân TB tại US</div>
+            <div id="kpiUsRetention" class="kpi-value">0%</div>
+            <div id="kpiGlobalRetention" class="kpi-sub">Global: 0%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tỷ lệ Tương tác</div>
+            <div id="kpiEngagement" class="kpi-value">0%</div>
+            <div id="kpiEngagementSub" class="kpi-sub">0 likes • 0 cmt • 0 shares</div>
+          </div>
+          <div class="kpi-card score-card">
+            <div class="kpi-label">Điểm Phù hợp US</div>
+            <div id="kpiUsScore" class="kpi-value">0/100</div>
+            <div id="kpiUsTier" class="kpi-sub">Đang đánh giá...</div>
+          </div>
+        </div>
+
+        <div id="verdictBox" class="verdict-box">
+          <strong>Nhận định nhanh:</strong> <span id="verdictText">Đang tính toán...</span>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card chart-wide">
+            <div class="card-header">
+              <h3>Xu hướng Views theo ngày: Mỹ (US) vs Toàn cầu (Global)</h3>
+              <span class="muted">Đơn vị: lượt xem / ngày</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartDailyTrend"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Top Quốc gia (Views &amp; Retention)</h3>
+              <span class="muted">So sánh thị trường</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartCountries"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Nguồn Traffic</h3>
+              <span class="muted">Shorts Feed vs Search / Browse</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chartTraffic"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Top Shorts hiệu quả nhất tại Mỹ (US)</h3>
+            <button class="btn btn-sm" data-goto-tab="videos">Xem tất cả video →</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Video</th>
+                  <th class="num">Tổng Views</th>
+                  <th class="num">US Views</th>
+                  <th class="num">Tỷ lệ US</th>
+                  <th class="num">Giữ chân US</th>
+                  <th class="num">Giữ chân Global</th>
+                  <th>Ghi chú Hook</th>
+                </tr>
+              </thead>
+              <tbody id="topVideosBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PLAYLISTS & VIDEOS -->
+      <section id="tab-videos" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Danh sách Playlist trên kênh</h3>
+            <button id="btnOpenNewPlaylist" class="btn btn-primary btn-sm">+ Tạo Playlist mới</button>
+          </div>
+          <div id="playlistStrip" class="playlist-strip"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header wrap-header">
+            <h3>Danh sách Video / Shorts</h3>
+            <div class="toolbar">
+              <input id="videoSearch" type="text" class="text-input" placeholder="Tìm theo tiêu đề hoặc ghi chú hook..." />
+              <select id="videoSort" class="select-input">
+                <option value="us_views">Sắp xếp: US Views cao nhất</option>
+                <option value="us_avg_view_pct">Sắp xếp: Giữ chân US (%)</option>
+                <option value="views">Sắp xếp: Tổng Views</option>
+                <option value="likes">Sắp xếp: Lượt thích</option>
+                <option value="published_at">Sắp xếp: Mới nhất</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Video</th>
+                  <th>Playlist</th>
+                  <th class="num">Thời lượng</th>
+                  <th class="num">Tổng Views</th>
+                  <th class="num">US Views</th>
+                  <th class="num">US %</th>
+                  <th class="num">Giữ chân US</th>
+                  <th class="num">Likes / Cmt</th>
+                  <th>Ghi chú Hook (Click để sửa)</th>
+                  <th style="width:72px">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="videosTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: UPLOAD STUDIO -->
+      <section id="tab-upload" class="tab-panel">
+        <div class="upload-layout">
+          <div class="card">
+            <div class="card-header">
+              <h3>Chuẩn bị &amp; Đăng YouTube Shorts (Hướng US)</h3>
+              <span class="pill pill-orange">9:16 Dọc • Tối ưu US</span>
+            </div>
+
+            <div class="preset-bar">
+              <span class="muted">Mẫu nhanh Koi Flow US:</span>
+              <button type="button" class="btn btn-xs" data-preset="challenge">Preset 1: Thử thách IQ / 98% Fail</button>
+              <button type="button" class="btn btn-xs" data-preset="satisfying">Preset 2: Cozy ASMR Satisfying</button>
+              <button type="button" class="btn btn-xs" data-preset="beta">Preset 3: Kêu gọi Test Beta US</button>
+            </div>
+
+            <form id="uploadForm" class="form-grid">
+              <div class="form-row two-col">
+                <div class="dropzone" id="videoDropzone">
+                  <input type="file" id="videoFileInput" accept="video/mp4,video/quicktime,video/webm,video/*" hidden />
+                  <div class="dropzone-icon">🎬</div>
+                  <div class="dropzone-title" id="videoFileLabel">Kéo thả hoặc bấm chọn file Video (.mp4 / .mov)</div>
+                  <div class="dropzone-sub">Demo Mode không bắt buộc chọn file; Live Mode cần file video thật</div>
+                </div>
+
+                <div class="dropzone" id="thumbDropzone">
+                  <input type="file" id="thumbFileInput" accept="image/png,image/jpeg,image/webp" hidden />
+                  <div class="dropzone-icon">🖼️</div>
+                  <div class="dropzone-title" id="thumbFileLabel">Ảnh bìa / Thumbnail (tùy chọn)</div>
+                  <div class="dropzone-sub">PNG/JPG ≤ 2MB (kênh cần xác minh SĐT trên YouTube để gắn thumbnail)</div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="upTitle">
+                  Tiêu đề Video (Tiếng Anh cho thị trường US)
+                  <span id="titleCounter" class="counter">0 / 100 ký tự</span>
+                </label>
+                <input id="upTitle" type="text" maxlength="100" required placeholder="VD: Can You Untangle These Koi Before Time Runs Out? #shorts #puzzle" />
+                <div id="shortsHint" class="field-hint">Nên giữ dưới 60 ký tự và có #shorts để thuật toán Shorts US phân phối tốt hơn.</div>
+              </div>
+
+              <div class="form-group">
+                <label for="upDescription">Mô tả &amp; Hashtags</label>
+                <textarea id="upDescription" rows="3" placeholder="Mô tả ngắn gọn bằng tiếng Anh + CTA hỏi ý kiến người chơi US..."></textarea>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="form-group">
+                  <label for="upTags">Tags (phân cách bằng dấu phẩy)</label>
+                  <input id="upTags" type="text" value="shorts, koi flow, fish loop puzzle, puzzle game, cozy game, mobile game, satisfying" />
+                </div>
+
+                <div class="form-group">
+                  <label for="upPlaylist">Gắn vào Playlist</label>
+                  <select id="upPlaylist" class="select-input full"></select>
+                </div>
+              </div>
+
+              <div class="form-row three-col">
+                <div class="form-group">
+                  <label for="upPrivacy">Chế độ hiển thị</label>
+                  <select id="upPrivacy" class="select-input full">
+                    <option value="private" selected>Private (Mặc định API chưa audit)</option>
+                    <option value="unlisted">Unlisted (Không công khai)</option>
+                    <option value="public">Public (Công khai)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="upLanguage">Ngôn ngữ video</label>
+                  <select id="upLanguage" class="select-input full">
+                    <option value="en" selected>English (US / Global)</option>
+                    <option value="vi">Tiếng Việt</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="upPublishAt">Hẹn giờ đăng (nếu chọn Private)</label>
+                  <input id="upPublishAt" type="datetime-local" />
+                </div>
+              </div>
+
+              <div class="golden-hour-box">
+                <strong>⏰ Giờ vàng Shorts cho thị trường Mỹ (US):</strong>
+                <button type="button" class="btn btn-xs" data-schedule-hour="5">05:30 sáng VN (17:30 EST)</button>
+                <button type="button" class="btn btn-xs" data-schedule-hour="8">08:00 sáng VN (20:00 EST)</button>
+                <button type="button" class="btn btn-xs" data-schedule-hour="23">23:30 tối VN (11:30 EST)</button>
+              </div>
+
+              <div class="form-group">
+                <label for="upHookNote">Ghi chú thử nghiệm (Hook / Level / A-B Test)</label>
+                <input id="upHookNote" type="text" placeholder="VD: Test hook zoom cận cảnh cá vàng + câu hỏi 3 giây đầu" />
+              </div>
+
+              <div class="notice-box">
+                <strong>Lưu ý chính sách YouTube API:</strong> Ứng dụng OAuth cá nhân chưa gửi Google Audit khi upload qua API sẽ tự động đặt video ở trạng thái <code>Private</code>. Sau khi upload xong từ web này, bạn chỉ cần bấm nút <strong>Mở YouTube Studio</strong> bên cạnh để chuyển sang Public/Schedule trong 1 click.
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-secondary" data-action="draft">Lưu vào Hàng chờ (Draft)</button>
+                <button type="submit" class="btn btn-primary" data-action="publish">Lưu &amp; Upload lên YouTube ngay</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header wrap-header">
+              <div>
+                <h3>Tiến trình 3 Playlist (15 Tập US Test) &amp; Hàng chờ Upload</h3>
+                <div class="muted" style="font-size:0.8rem">Mỗi Playlist có 5 tập cài sẵn Tiêu đề, Mô tả, Tags, Cách quay &amp; Prompt AI Edit — bấm vào từng Playlist để lọc hoặc bấm <strong>Chèn Video</strong> rồi <strong>Upload</strong>.</div>
+              </div>
+              <div class="toolbar">
+                <span id="queueCountBadge" class="muted">0 mục</span>
+                <button id="btnSeedSeries" type="button" class="btn btn-secondary btn-sm">✨ Nạp đủ 15 Tập (3 Playlist × 5)</button>
+              </div>
+            </div>
+            <div id="playlistPipelineBoard" class="pipeline-board"></div>
+            <div class="queue-filters" id="queueFilters">
+              <button type="button" class="btn btn-xs active" data-qfilter="all">Tất cả</button>
+              <button type="button" class="btn btn-xs" data-qfilter="need_video">Chưa chèn video</button>
+              <button type="button" class="btn btn-xs" data-qfilter="ready">Sẵn sàng Upload</button>
+              <button type="button" class="btn btn-xs" data-qfilter="uploaded">Đã đăng</button>
+            </div>
+            <div id="uploadQueueList" class="queue-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: COMMENTS & FEEDBACK -->
+      <section id="tab-comments" class="tab-panel">
+        <div class="card">
+          <div class="card-header wrap-header">
+            <h3>Tổng hợp Ý kiến Người chơi (Comments Feedback Hub)</h3>
+            <div class="toolbar">
+              <button id="btnExportCommentsCsv" class="btn btn-secondary btn-sm">⬇ Xuất CSV (Excel)</button>
+            </div>
+          </div>
+
+          <div id="commentSummaryPills" class="summary-pills"></div>
+
+          <div class="toolbar filter-bar">
+            <select id="cmtVideoFilter" class="select-input">
+              <option value="all">Tất cả Video</option>
+            </select>
+            <select id="cmtSentimentFilter" class="select-input">
+              <option value="all">Mọi cảm xúc</option>
+              <option value="positive">Tích cực (Positive)</option>
+              <option value="question">Hỏi tải / Link (Question)</option>
+              <option value="suggestion">Góp ý (Suggestion)</option>
+              <option value="negative">Phàn nàn / Lỗi (Negative)</option>
+              <option value="neutral">Trung lập (Neutral)</option>
+            </select>
+            <select id="cmtTopicFilter" class="select-input">
+              <option value="all">Mọi chủ đề</option>
+              <option value="download">Hỏi tải / Store</option>
+              <option value="gameplay">Gameplay / Ads</option>
+              <option value="visuals">Đồ họa / Visuals</option>
+              <option value="sound">Âm thanh / ASMR</option>
+              <option value="difficulty">Độ khó / Timer</option>
+              <option value="bug">Lỗi / Bug</option>
+              <option value="praise">Khen chung</option>
+            </select>
+            <input id="cmtSearch" type="text" class="text-input" placeholder="Tìm từ khóa trong bình luận..." />
+            <label class="checkbox-inline">
+              <input id="cmtOnlyUnreviewed" type="checkbox" /> Chưa duyệt
+            </label>
+          </div>
+
+          <div id="commentsList" class="comments-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: US MARKET FIT REPORT -->
+      <section id="tab-report" class="tab-panel">
+        <div class="report-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Đánh giá Độ phù hợp Thị trường US (Shorts Benchmark)</h3>
+              <div class="toolbar">
+                <button id="btnCopyReport" class="btn btn-secondary btn-sm">📋 Copy Markdown</button>
+                <button id="btnDownloadReport" class="btn btn-primary btn-sm">⬇ Tải báo cáo (.md)</button>
+              </div>
+            </div>
+
+            <div id="benchmarkCards" class="benchmark-grid"></div>
+
+            <div class="card-sub">
+              <h4>Đề xuất tối ưu cho Carp Flow</h4>
+              <ul id="reportRecommendations" class="rec-list"></ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Xem trước nội dung Báo cáo (.md)</h3>
+            </div>
+            <pre id="reportMarkdownPreview" class="markdown-preview"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: SETTINGS & YOUTUBE OAUTH -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Trạng thái Kết nối Kênh @Koi-Flow</h3>
+              <span id="authStatusBadge" class="pill">Chưa kết nối</span>
+            </div>
+
+            <div id="authDetailsBox" class="auth-box"></div>
+
+            <div class="form-group" style="margin-top: 14px;">
+              <label>Bước 1: Nạp file <code>client_secret.json</code> từ Google Cloud Console</label>
+              <div class="toolbar">
+                <input id="clientSecretFile" type="file" accept=".json,application/json" class="text-input" />
+                <button id="btnUploadSecretFile" class="btn btn-secondary btn-sm">Lưu file JSON</button>
+              </div>
+            </div>
+
+            <details class="manual-details">
+              <summary>Hoặc nhập thủ công Client ID &amp; Client Secret</summary>
+              <div class="form-row two-col" style="margin-top: 10px;">
+                <div class="form-group">
+                  <label for="manualClientId">Google OAuth Client ID</label>
+                  <input id="manualClientId" type="text" placeholder="xxx.apps.googleusercontent.com" />
+                </div>
+                <div class="form-group">
+                  <label for="manualClientSecret">Google OAuth Client Secret</label>
+                  <input id="manualClientSecret" type="password" placeholder="GOCSPX-..." />
+                </div>
+              </div>
+              <button id="btnSaveManualSecret" class="btn btn-secondary btn-sm" style="margin-top: 8px;">Lưu Credentials</button>
+            </details>
+
+            <div class="form-actions" style="margin-top: 16px;">
+              <button id="btnConnectGoogle" class="btn btn-primary">🔗 Đăng nhập Google &amp; Kết nối @Koi-Flow</button>
+              <button id="btnDisconnectGoogle" class="btn btn-danger btn-sm" style="display:none;">Ngắt kết nối OAuth</button>
+            </div>
+
+            <hr class="divider" />
+
+            <div class="toolbar" style="justify-content: space-between;">
+              <div>
+                <strong>Dữ liệu Demo:</strong> Khôi phục lại bộ số liệu mẫu ban đầu nếu bạn muốn thử lại từ đầu.
+              </div>
+              <button id="btnResetDemo" class="btn btn-secondary btn-sm">↺ Reset Demo Data</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Mở nhanh Google Cloud Console (Project: <code>carp-flow</code>)</h3>
+            </div>
+            <p class="muted" style="margin-top:0;font-size:0.86rem;">
+              Đã gắn sẵn link trỏ thẳng vào project <code>carp-flow</code> của bạn (có thể đổi project trên góc trái Google Cloud nếu kênh <code>@Koi-Flow</code> dùng tài khoản Google khác):
+            </p>
+            <ol class="guide-steps">
+              <li>
+                Bật cả 2 API miễn phí cho project:
+                <div class="toolbar" style="margin-top:6px;">
+                  <a class="btn btn-xs" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com?project=carp-flow" target="_blank" rel="noreferrer">1a. Bật YouTube Data API v3 ↗</a>
+                  <a class="btn btn-xs" href="https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com?project=carp-flow" target="_blank" rel="noreferrer">1b. Bật YouTube Analytics API ↗</a>
+                </div>
+              </li>
+              <li>
+                Thiết lập màn hình đồng ý OAuth (<strong>External</strong>) và thêm Gmail quản lý kênh <code>@Koi-Flow</code> vào <strong>Test users</strong>:
+                <div class="toolbar" style="margin-top:6px;">
+                  <a class="btn btn-xs" href="https://console.cloud.google.com/apis/credentials/consent?project=carp-flow" target="_blank" rel="noreferrer">2. Mở OAuth consent screen ↗</a>
+                </div>
+              </li>
+              <li>
+                Tạo <strong>OAuth client ID</strong> → chọn loại <strong>Web application</strong>:
+                <div class="toolbar" style="margin-top:6px;">
+                  <a class="btn btn-xs" href="https://console.cloud.google.com/apis/credentials/oauthclient?project=carp-flow" target="_blank" rel="noreferrer">3. Tạo OAuth Client ID ↗</a>
+                </div>
+              </li>
+              <li>Tại mục <strong>Authorized redirect URIs</strong>, dán chính xác địa chỉ này:
+                <div class="copy-row">
+                  <code id="redirectUriText">http://localhost:4321/api/auth/callback</code>
+                  <button id="btnCopyRedirect" class="btn btn-xs">Copy</button>
+                </div>
+              </li>
+              <li>Bấm <strong>Download JSON</strong> tải file <code>client_secret_xxx.json</code>, nạp vào khung bên trái rồi bấm <strong>Đăng nhập Google</strong>.</li>
+            </ol>
+
+            <div class="notice-box" style="margin-top: 12px;">
+              <strong>Hạn mức miễn phí (Quota):</strong> Mặc định Google cấp <strong>10,000 units/ngày</strong> miễn phí. Mỗi lần upload 1 video tốn ~1,600 units (~6 video/ngày), còn đồng bộ analytics &amp; comment chỉ tốn vài chục units.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: INSTAGRAM REELS -->
+      <section id="tab-instagram" class="tab-panel">
+        <!-- Block 1: YouTube Shorts vs Instagram Reels Comparison -->
+        <div class="card">
+          <div class="card-header wrap-header">
+            <div>
+              <h3>So sánh hiệu quả US: YouTube Shorts vs Instagram Reels</h3>
+              <span class="muted" style="font-size:0.82rem;">Theo dõi song song lượt xem US, tỷ lệ tương tác &amp; lượt chia sẻ giữa 2 nền tảng</span>
+            </div>
+            <div class="toolbar">
+              <span id="igHeaderStatusBadge" class="pill pill-yellow">Chưa kết nối IG API</span>
+              <button type="button" id="btnIgSeedCreatives" class="btn btn-secondary btn-sm">🎬 Nạp 3 Creative sẵn có</button>
+              <button type="button" id="btnIgSync" class="btn btn-ig btn-sm">↻ Đồng bộ Insights IG</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card accent-ig">
+              <div class="kpi-label">Tổng Views / Plays</div>
+              <div id="igKpiViews" class="kpi-value">0</div>
+              <div id="igKpiViewsCompare" class="kpi-sub">YT Shorts: 0 views</div>
+            </div>
+            <div class="kpi-card accent-ig">
+              <div class="kpi-label">Views tại Mỹ (US) — IG Reels</div>
+              <div id="igKpiUsViews" class="kpi-value">0</div>
+              <div id="igKpiUsShareCompare" class="kpi-sub">IG: 0% US • YT: 0% US</div>
+            </div>
+            <div class="kpi-card accent-teal">
+              <div class="kpi-label">Tỷ lệ Tương tác (Engagement)</div>
+              <div id="igKpiEngagement" class="kpi-value">0%</div>
+              <div id="igKpiEngCompare" class="kpi-sub">YT Shorts: 0%</div>
+            </div>
+            <div class="kpi-card accent-orange">
+              <div class="kpi-label">Shares &amp; Saves (IG Reels)</div>
+              <div id="igKpiSharesSaves" class="kpi-value">0</div>
+              <div id="igKpiSharesSub" class="kpi-sub">0 likes • 0 cmt • 0s watch TB</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>YouTube Shorts vs Instagram Reels: Tổng Views &amp; US Views</h3>
+              <span class="muted">Quy mô tiếp cận US</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="igCompareViewsChart"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>YouTube Shorts vs Instagram Reels: Tương tác chi tiết</h3>
+              <span class="muted">Likes, Comments, Shares, Saves</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="igCompareEngageChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Block 2: Instagram Reels Manager & Composer -->
+        <div class="ig-main-layout">
+          <div class="card">
+            <div class="card-header">
+              <h3>+ Thêm Instagram Reel mới</h3>
+              <span class="pill pill-ig">US Reels</span>
+            </div>
+
+            <div class="preset-bar">
+              <span class="muted">Mẫu Caption US:</span>
+              <button type="button" class="btn btn-xs" data-ig-preset="failbait">Fail-bait Lv10</button>
+              <button type="button" class="btn btn-xs" data-ig-preset="satisfying">COMBO x34 Satisfying</button>
+              <button type="button" class="btn btn-xs" data-ig-preset="mythic">Mythic Koi LV.5</button>
+            </div>
+
+            <form id="igCreateForm" class="form-grid">
+              <div class="form-group">
+                <label for="igLocalVideoSelect">Chọn nhanh video đã render trong <code>outputs/</code></label>
+                <select id="igLocalVideoSelect" class="select-input full">
+                  <option value="">-- Hoặc kéo thả file video bên dưới --</option>
+                </select>
+              </div>
+
+              <div class="dropzone" id="igVideoDropzone">
+                <input type="file" id="igVideoFileInput" accept="video/mp4,video/quicktime,video/*" hidden />
+                <div class="dropzone-icon">📱</div>
+                <div class="dropzone-title" id="igVideoFileLabel">Kéo thả hoặc bấm chọn file Video (.mp4 / .mov)</div>
+                <div class="dropzone-sub">Tỉ lệ dọc 9:16 hoặc 840×1792 chuẩn Reels; upload trực tiếp không cần link công khai</div>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="form-group">
+                  <label for="igCode">Mã tập</label>
+                  <input id="igCode" type="text" placeholder="VD: IG04" />
+                </div>
+                <div class="form-group">
+                  <label for="igHookNote">Ghi chú Hook / Test</label>
+                  <input id="igHookNote" type="text" placeholder="VD: MascotDragon hoảng sợ ở 15s" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="igTitle">Tiêu đề quản lý</label>
+                <input id="igTitle" type="text" required placeholder="VD: 99% Fail Level 10! Can YOU Beat This Pond?" />
+              </div>
+
+              <div class="form-group">
+                <label for="igCaption">Caption (Tiếng Anh cho thị trường US)</label>
+                <textarea id="igCaption" rows="4" placeholder="Hook 1 dòng đầu + CTA comment để đẩy Reach Reels US..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="igHashtags">Hashtags</label>
+                <input id="igHashtags" type="text" value="#reels #puzzlegame #mobilegame #koiflow #oddlysatisfying #indiegame" />
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-ig">💾 Lưu vào danh sách Reels</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header wrap-header">
+              <div>
+                <h3>Danh sách Instagram Reels &amp; Nhập số liệu Insights</h3>
+                <span class="muted" style="font-size:0.82rem;">Bấm <strong>Copy Caption</strong> để đăng tay ngay, hoặc <strong>Đăng tự động</strong> qua Graph API. Nhập số từ app IG để biểu đồ so sánh cập nhật tức thì.</span>
+              </div>
+              <div class="queue-filters" id="igReelsFilters" style="margin-bottom:0;">
+                <button type="button" class="btn btn-xs active" data-ig-filter="all">Tất cả</button>
+                <button type="button" class="btn btn-xs" data-ig-filter="draft">Chưa đăng / Nháp</button>
+                <button type="button" class="btn btn-xs" data-ig-filter="published">Đã đăng IG</button>
+              </div>
+            </div>
+
+            <div id="igReelsList" class="queue-list" style="max-height:860px;"></div>
+          </div>
+        </div>
+
+        <!-- Block 3: Instagram Graph API Setup & Connection -->
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Kết nối Instagram Graph API (Đăng tự động)</h3>
+              <span id="igApiStatusBadge" class="pill pill-red">Chưa cấu hình</span>
+            </div>
+
+            <div id="igApiDetailsBox" class="auth-box" style="margin-bottom:12px;">
+              Chưa kết nối tài khoản Instagram Business. Bạn vẫn dùng được đầy đủ tính năng quản lý danh sách, Copy Caption 1-click và nhập Insights thủ công.
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="igAccessTokenInput">Meta User / Page Access Token</label>
+                <input id="igAccessTokenInput" type="password" placeholder="Dán Token từ Graph API Explorer (EAAG...)" />
+              </div>
+
+              <div class="toolbar">
+                <button type="button" id="btnIgDiscover" class="btn btn-secondary btn-sm">🔍 Tự nhận tài khoản IG từ Token</button>
+              </div>
+
+              <div class="form-group">
+                <label for="igUserIdInput">Instagram Business Account ID (IG User ID)</label>
+                <input id="igUserIdInput" type="text" placeholder="Sẽ tự điền khi bấm nút ở trên (VD: 178414...)" />
+              </div>
+
+              <details class="manual-details">
+                <summary>Tùy chọn: Đổi sang Long-Lived Token (hạn 60 ngày)</summary>
+                <div class="form-grid" style="margin-top:10px;">
+                  <div class="form-row two-col">
+                    <div class="form-group">
+                      <label for="igAppIdInput">Meta App ID</label>
+                      <input id="igAppIdInput" type="text" placeholder="VD: 123456789012345" />
+                    </div>
+                    <div class="form-group">
+                      <label for="igAppSecretInput">Meta App Secret</label>
+                      <input id="igAppSecretInput" type="password" placeholder="App Secret trong App Settings → Basic" />
+                    </div>
+                  </div>
+                  <label class="checkbox-inline">
+                    <input id="igExchangeLongLived" type="checkbox" checked />
+                    <span>Tự động đổi Token ngắn hạn (1h) sang Token dài hạn (60 ngày) khi lưu</span>
+                  </label>
+                </div>
+              </details>
+
+              <div class="toolbar" style="margin-top:6px;">
+                <button type="button" id="btnIgSaveConfig" class="btn btn-ig">💾 Lưu cấu hình IG</button>
+                <button type="button" id="btnIgDisconnect" class="btn btn-danger btn-sm" style="display:none;">Ngắt kết nối IG</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Hướng dẫn lấy Token Instagram Graph API (5 bước)</h3>
+              <span class="pill pill-blue">Free Official API</span>
+            </div>
+
+            <ol class="guide-steps">
+              <li>Mở app <strong>Instagram</strong> → <code>Settings → Account type and tools</code> → chuyển sang <strong>Professional Account (Business hoặc Creator)</strong>.</li>
+              <li>Liên kết tài khoản Instagram đó với 1 <strong>Facebook Page</strong> (trong <code>Account Center → Connected experiences</code> hoặc phần Settings của Facebook Page).</li>
+              <li>
+                Vào Meta for Developers → <strong>Create App</strong> → chọn loại <strong>Business</strong> → thêm sản phẩm <strong>Instagram</strong> / <strong>Facebook Login for Business</strong>:
+                <div class="toolbar" style="margin-top:6px;">
+                  <a class="btn btn-xs" href="https://developers.facebook.com/apps/" target="_blank" rel="noreferrer">1. Mở Meta for Developers ↗</a>
+                </div>
+              </li>
+              <li>
+                Mở <strong>Graph API Explorer</strong> → chọn App vừa tạo → ở mục <strong>Permissions</strong> tick đủ 5 quyền:
+                <code>instagram_basic</code>, <code>instagram_content_publish</code>, <code>instagram_manage_insights</code>, <code>pages_show_list</code>, <code>pages_read_engagement</code> → bấm <strong>Generate Access Token</strong> → tích chọn Facebook Page + Instagram của bạn:
+                <div class="toolbar" style="margin-top:6px;">
+                  <a class="btn btn-xs" href="https://developers.facebook.com/tools/explorer/" target="_blank" rel="noreferrer">2. Mở Graph API Explorer ↗</a>
+                </div>
+              </li>
+              <li>Dán Access Token vào ô bên trái → bấm <strong>🔍 Tự nhận tài khoản IG từ Token</strong> là xong!</li>
+            </ol>
+
+            <div class="notice-box" style="margin-top: 12px;">
+              <strong>Không cần link video công khai (S3/ngrok):</strong> Tool sử dụng giao thức <strong>Meta Resumable Upload</strong> (<code>rupload.facebook.com</code>) để đẩy trực tiếp file <code>.mp4</code> từ máy của bạn lên Instagram Reels. (Lưu ý: các chỉ số Insights <em>theo quốc gia US %</em> trên Meta chỉ mở API khi tài khoản đạt ≥ 100 followers, trước mốc đó bạn xem US % trong app IG và nhập vào từng Reel ở trên).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: MULTI-MARKET YOUTUBE HUB (JP / KR / TW) -->
+      <section id="tab-markets" class="tab-panel">
+        <div class="card">
+          <div class="card-header wrap-header">
+            <div>
+              <h3>So sánh 4 thị trường YouTube Shorts: US vs Nhật Bản vs Hàn Quốc vs Đài Loan / HK</h3>
+              <span class="muted" style="font-size:0.82rem;">Mỗi thị trường tách riêng 1 Brand Account (chung 1 Gmail, chung OAuth key) để thuật toán không bị loạn ngôn ngữ</span>
+            </div>
+            <div class="toolbar">
+              <button type="button" id="btnMarketsRefresh" class="btn btn-primary btn-sm">↻ Đồng bộ tất cả 4 kênh</button>
+              <button type="button" id="btnMarketsSeed" class="btn btn-secondary btn-sm">📦 Nạp lại video mặc định</button>
+            </div>
+          </div>
+
+          <div id="marketsCardsGrid" class="markets-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Biểu đồ so sánh Views &amp; Views đúng quốc gia mục tiêu (US / JP / KR / TW+HK)</h3>
+            <span class="muted">Live YouTube Data</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="marketsCompareChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header wrap-header">
+            <div>
+              <h3>Bộ 9 Video Shorts đã bản địa hóa chữ (JP / KR / TW)</h3>
+              <span class="muted" style="font-size:0.82rem;">Tilted Candy Banner, font CJK gốc (Yu Gothic / Malgun Gothic / Microsoft JhengHei), mascot động &amp; âm thanh sạch</span>
+            </div>
+            <div class="queue-filters" id="marketsFilterBar" style="margin-bottom:0;">
+              <button type="button" class="btn btn-xs active" data-market-filter="all">Tất cả</button>
+              <button type="button" class="btn btn-xs" data-market-filter="JP">🇯🇵 Nhật Bản</button>
+              <button type="button" class="btn btn-xs" data-market-filter="KR">🇰🇷 Hàn Quốc</button>
+              <button type="button" class="btn btn-xs" data-market-filter="TW">🇹🇼 Đài Loan / HK</button>
+            </div>
+          </div>
+
+          <div id="marketsVideosList" class="queue-list" style="max-height:920px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Hướng dẫn tạo 3 kênh Brand Account trên cùng 1 Gmail (3 bước)</h3>
+            <span class="pill pill-teal">Dùng chung Google OAuth sẵn có</span>
+          </div>
+          <ol class="guide-steps">
+            <li>
+              Mở trang chuyển đổi kênh YouTube trên đúng Gmail đang quản lý <code>@Koi-Flow</code> → bấm <strong>Tạo kênh (Create a channel)</strong> lần lượt cho 3 kênh riêng: <code>KoiFlow JP</code> (<code>@KoiFlow-JP</code>), <code>KoiFlow KR</code> (<code>@KoiFlow-KR</code>), <code>KoiFlow TW</code> (<code>@KoiFlow-TW</code>):
+              <div class="toolbar" style="margin-top:6px;">
+                <a class="btn btn-xs" href="https://www.youtube.com/channel_switcher" target="_blank" rel="noreferrer">Mở trang Tạo kênh Brand Account ↗</a>
+              </div>
+            </li>
+            <li>Đặt <strong>Quốc gia cư trú &amp; Ngôn ngữ kênh</strong> đúng nước mục tiêu (<code>Japan / 日本語</code>, <code>South Korea / 한국어</code>, <code>Taiwan / 繁體中文</code>).</li>
+            <li>Quay lại đây, bấm nút <strong>🔗 Kết nối kênh</strong> ở thẻ JP / KR / TW bên trên → ở màn hình chọn tài khoản của Google, chọn đúng <strong>Brand Account</strong> tương ứng → bấm Cho phép là đăng tự động &amp; đồng bộ số liệu được ngay! <em>(Lưu ý: Trung Quốc Đại lục chặn YouTube nên nhánh tiếng Trung dùng Phồn thể nhắm Đài Loan &amp; Hồng Kông.)</em></li>
+          </ol>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create Playlist Modal -->
+  <div id="playlistModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3>Tạo Playlist mới</h3>
+        <button class="btn-icon" data-close-modal="playlistModal">✕</button>
+      </div>
+      <form id="newPlaylistForm" class="form-grid">
+        <div class="form-group">
+          <label for="plTitle">Tên Playlist</label>
+          <input id="plTitle" type="text" required placeholder="VD: Carp Flow — US Shorts Test Batch 2" />
+        </div>
+        <div class="form-group">
+          <label for="plDesc">Mô tả</label>
+          <textarea id="plDesc" rows="2" placeholder="Gameplay Shorts targeting US mobile puzzle players"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="plPrivacy">Hiển thị</label>
+          <select id="plPrivacy" class="select-input full">
+            <option value="public">Public</option>
+            <option value="unlisted">Unlisted</option>
+            <option value="private">Private</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="playlistModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">Tạo Playlist</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Video Detail Modal -->
+  <div id="videoModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide">
+      <div class="card-header">
+        <h3 id="videoModalTitle">Chi tiết Video</h3>
+        <button class="btn-icon" data-close-modal="videoModal">✕</button>
+      </div>
+      <div id="videoModalBody"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

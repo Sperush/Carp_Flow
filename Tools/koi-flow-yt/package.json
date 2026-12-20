@@ -1,0 +1,17 @@
+{
+  "name": "koi-flow-yt-studio",
+  "version": "1.0.0",
+  "description": "Local YouTube upload, US vs Global Shorts analytics, and feedback dashboard for @Koi-Flow",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.8",
+    "express": "^4.21.2",
+    "googleapis": "^144.0.0",
+    "multer": "^1.4.5-lts.1"
+  }
+}
