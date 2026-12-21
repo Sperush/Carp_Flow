@@ -89,13 +89,14 @@ namespace CarpFlow.EditorTools
             if (langsProp != null)
             {
                 langsProp.ClearArray();
-                langsProp.arraySize = 5;
+                langsProp.arraySize = 6;
 
                 SetLanguageElement(langsProp.GetArrayElementAtIndex(0), "en", "English", enFont, enOutlineMat);
                 SetLanguageElement(langsProp.GetArrayElementAtIndex(1), "vi", "Vietnamese", viFont, viOutlineMat);
                 SetLanguageElement(langsProp.GetArrayElementAtIndex(2), "ko", "Korea", koFont, koOutlineMat);
                 SetLanguageElement(langsProp.GetArrayElementAtIndex(3), "ja", "Japan", jaFont, jaOutlineMat);
-                SetLanguageElement(langsProp.GetArrayElementAtIndex(4), "zh", "Chinese", zhFont, zhOutlineMat);
+                SetLanguageElement(langsProp.GetArrayElementAtIndex(4), "zh", "Chinese (CN)", zhFont, zhOutlineMat);
+                SetLanguageElement(langsProp.GetArrayElementAtIndex(5), "zh-TW", "Chinese (TW/HK)", jaFont, jaOutlineMat);
             }
 
             so.ApplyModifiedProperties();

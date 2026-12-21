@@ -6,7 +6,8 @@ using UnityEngine;
 namespace CarpFlow.Gameplay
 {
     /// <summary>
-    /// Modular coordinator for Challenge Mode Surprise Events (<c>ActiveChallengeStage &gt; 0</c>).
+    /// Modular coordinator for Surprise Events across Weekly Challenge (<c>ActiveChallengeStage &gt; 0</c>)
+    /// and Adventure Hard / SuperHard levels.
     /// Reads all tunables and registered event definitions from <see cref="ChallengeEventConfig"/>
     /// (<c>GameConfig.challengeEvents</c>) and delegates event mechanics to plug-and-play
     /// <see cref="IChallengeEventHandler"/> instances with zero runtime GC allocations.
@@ -20,7 +21,14 @@ namespace CarpFlow.Gameplay
         private bool _initialized;
 
         private readonly List<IChallengeEventHandler> _handlers = new(8);
+        private readonly List<IChallengeEventHandler> _allowedHandlers = new(8);
         private readonly List<IChallengeEventHandler> _bag = new(8);
+
+        private EventModeSchedule _activeSchedule;
+        private bool _eligibleForRun;
+        private bool _suspendedOnLose;
+        private int _eventsTriggeredInRun;
+        private int _reviveBonusEvents;
 
         private bool _enabledForRun;
         private bool _firstFishReleased;
@@ -32,6 +40,10 @@ namespace CarpFlow.Gameplay
         private int _lastPostedSecond = -1;
         private bool _tutorialTimerPaused;
         private bool _anyTutorialActive;
+
+        private int EffectiveMaxEvents => _activeSchedule.maxEventsPerRun > 0
+            ? _activeSchedule.maxEventsPerRun + _reviveBonusEvents
+            : 0;
 
         public ChallengeEventConfig ActiveConfig => _config;
         public ChallengeEventKind ActiveKind => _activeHandler != null ? _activeHandler.Kind : ChallengeEventKind.None;
@@ -201,18 +213,78 @@ namespace CarpFlow.Gameplay
             ResetImmediate();
             ResolveAndBuildHandlers();
 
-            _enabledForRun = challengeStage > 0
-                && def != null
-                && _config != null
-                && _config.enableChallengeEvents
-                && _handlers.Count > 0;
+            _eligibleForRun = _config != null
+                && _handlers.Count > 0
+                && _config.TryResolveSchedule(challengeStage, def, out _activeSchedule);
 
-            if (!_enabledForRun || _ctrl == null || _ctrl.Pond == null) return;
+            if (!_eligibleForRun || _ctrl == null || _ctrl.Pond == null) return;
+
+            BuildAllowedHandlersForRun();
+            if (_allowedHandlers.Count == 0)
+            {
+                _eligibleForRun = false;
+                return;
+            }
+
+            _enabledForRun = true;
+            _suspendedOnLose = false;
+            _eventsTriggeredInRun = 0;
+            _reviveBonusEvents = 0;
 
             _ctrl.Pond.AddModifier(this);
             BindPondSwipeEnded();
             _bag.Clear();
             _lastTriggeredHandler = null;
+        }
+
+        /// <summary>
+        /// Clears any active event VFX/state when entering Lost state while preserving run eligibility,
+        /// sampled event pool, bag state, and counters so reviving resumes events cleanly.
+        /// </summary>
+        public void OnLevelLost()
+        {
+            _activeHandler = null;
+            for (int i = 0; i < _handlers.Count; i++)
+            {
+                _handlers[i]?.OnReset(this);
+            }
+
+            _enabledForRun = false;
+            _suspendedOnLose = true;
+            _nextTriggerTime = float.MaxValue;
+            _remainingTime = 0f;
+            _lastPostedSecond = -1;
+            _tutorialTimerPaused = false;
+            _anyTutorialActive = false;
+            _ctrl?.Pond?.SetWaterCausticsOverride(1f, 1f);
+
+            EventBus<ChallengeEventEndedEvent>.Raise(new ChallengeEventEndedEvent { kind = ChallengeEventKind.None });
+        }
+
+        /// <summary>
+        /// Re-enables the event scheduler after a Continue/Revive with a brief grace delay.
+        /// Grants +1 bonus event allowance if the run had already hit its cap.
+        /// </summary>
+        public void OnLevelRevived()
+        {
+            if (!_eligibleForRun || _ctrl == null || _ctrl.Pond == null || _config == null || _allowedHandlers.Count == 0)
+                return;
+
+            _enabledForRun = true;
+            _suspendedOnLose = false;
+            _firstFishReleased = true;
+            _tutorialTimerPaused = false;
+            _anyTutorialActive = false;
+
+            _ctrl.Pond.AddModifier(this);
+            BindPondSwipeEnded();
+
+            if (_activeSchedule.maxEventsPerRun > 0 && _eventsTriggeredInRun >= EffectiveMaxEvents)
+            {
+                _reviveBonusEvents++;
+            }
+
+            _nextTriggerTime = NowUnscaled + Mathf.Max(1f, _activeSchedule.reviveGraceDelaySec);
         }
 
         public void ResetImmediate()
@@ -224,6 +296,14 @@ namespace CarpFlow.Gameplay
             }
 
             _enabledForRun = false;
+            _eligibleForRun = false;
+            _suspendedOnLose = false;
+            _activeSchedule = default;
+            _allowedHandlers.Clear();
+            _bag.Clear();
+            _lastTriggeredHandler = null;
+            _eventsTriggeredInRun = 0;
+            _reviveBonusEvents = 0;
             _firstFishReleased = false;
             _nextTriggerTime = float.MaxValue;
             _remainingTime = 0f;
@@ -274,6 +354,7 @@ namespace CarpFlow.Gameplay
             }
 
             if (_anyTutorialActive) return;
+            if (EffectiveMaxEvents > 0 && _eventsTriggeredInRun >= EffectiveMaxEvents) return;
             float now = NowUnscaled;
             if (!_firstFishReleased || now < _nextTriggerTime) return;
             if (!CanStartRandomEvent())
@@ -327,7 +408,7 @@ namespace CarpFlow.Gameplay
         {
             if (!_enabledForRun || _firstFishReleased || _config == null) return;
             _firstFishReleased = true;
-            _nextTriggerTime = NowUnscaled + _config.firstEventDelaySec;
+            _nextTriggerTime = NowUnscaled + _activeSchedule.firstEventDelaySec;
         }
 
         private void OnPondSwipeEnded()
@@ -396,10 +477,35 @@ namespace CarpFlow.Gameplay
         {
             if (_ctrl == null || _ctrl.Pond == null || _ctrl.Tasks == null || _ctrl.Tasks.AllDone || _config == null)
                 return false;
-            if (RemainingFishCount < _config.minRemainingFishToTrigger) return false;
-            if (_ctrl.Pond.Capacity > 1 && (_ctrl.Pond.Capacity - _ctrl.Pond.Count) < _config.minFreePondSlotsToTrigger)
+            if (_ctrl.State != GameState.Playing || _ctrl.ActiveBooster != null)
+                return false;
+            if (EffectiveMaxEvents > 0 && _eventsTriggeredInRun >= EffectiveMaxEvents)
+                return false;
+            if (RemainingFishCount < _activeSchedule.minRemainingFishToTrigger) return false;
+            if (_ctrl.Pond.Capacity > 1 && (_ctrl.Pond.Capacity - _ctrl.Pond.Count) < _activeSchedule.minFreePondSlotsToTrigger)
                 return false;
             return true;
+        }
+
+        private void BuildAllowedHandlersForRun()
+        {
+            _allowedHandlers.Clear();
+            for (int i = 0; i < _handlers.Count; i++)
+            {
+                var h = _handlers[i];
+                if (h != null && h.IsEnabled)
+                    _allowedHandlers.Add(h);
+            }
+
+            if (_allowedHandlers.Count <= 1) return;
+
+            WeightedShuffle(_allowedHandlers);
+
+            int maxDistinct = _activeSchedule.distinctEventTypesPerRun;
+            if (maxDistinct > 0 && maxDistinct < _allowedHandlers.Count)
+            {
+                _allowedHandlers.RemoveRange(maxDistinct, _allowedHandlers.Count - maxDistinct);
+            }
         }
 
         private void TryStartNextEvent()
@@ -423,40 +529,46 @@ namespace CarpFlow.Gameplay
         private void RefillWeightedBag()
         {
             _bag.Clear();
-            for (int i = 0; i < _handlers.Count; i++)
+            var source = _allowedHandlers.Count > 0 ? _allowedHandlers : _handlers;
+            for (int i = 0; i < source.Count; i++)
             {
-                var h = _handlers[i];
+                var h = source[i];
                 if (h != null && h.IsEnabled)
                     _bag.Add(h);
             }
 
             if (_bag.Count <= 1) return;
 
+            WeightedShuffle(_bag);
+
+            if (_bag.Count > 1 && ReferenceEquals(_bag[0], _lastTriggeredHandler))
+            {
+                (_bag[0], _bag[_bag.Count - 1]) = (_bag[_bag.Count - 1], _bag[0]);
+            }
+        }
+
+        private void WeightedShuffle(List<IChallengeEventHandler> list)
+        {
             // Weighted shuffle without GC allocations: weighted partial selection swap
-            for (int i = 0; i < _bag.Count - 1; i++)
+            for (int i = 0; i < list.Count - 1; i++)
             {
                 float totalW = 0f;
-                for (int k = i; k < _bag.Count; k++)
-                    totalW += _bag[k].Weight;
+                for (int k = i; k < list.Count; k++)
+                    totalW += list[k].Weight;
 
                 float roll = (Rng != null ? (float)Rng.NextDouble() : Random.value) * totalW;
-                int chosen = _bag.Count - 1;
+                int chosen = list.Count - 1;
                 float accum = 0f;
-                for (int k = i; k < _bag.Count; k++)
+                for (int k = i; k < list.Count; k++)
                 {
-                    accum += _bag[k].Weight;
+                    accum += list[k].Weight;
                     if (roll <= accum)
                     {
                         chosen = k;
                         break;
                     }
                 }
-                (_bag[i], _bag[chosen]) = (_bag[chosen], _bag[i]);
-            }
-
-            if (_bag.Count > 1 && ReferenceEquals(_bag[0], _lastTriggeredHandler))
-            {
-                (_bag[0], _bag[_bag.Count - 1]) = (_bag[_bag.Count - 1], _bag[0]);
+                (list[i], list[chosen]) = (list[chosen], list[i]);
             }
         }
 
@@ -477,6 +589,7 @@ namespace CarpFlow.Gameplay
                 return;
             }
 
+            _eventsTriggeredInRun++;
             _lastTriggeredHandler = handler;
             _remainingTime = handler.Duration;
             _lastPostedSecond = Mathf.CeilToInt(_remainingTime);
@@ -513,8 +626,12 @@ namespace CarpFlow.Gameplay
 
             if (_config != null)
             {
-                float minCd = _config.minCooldownBetweenEventsSec;
-                float maxCd = Mathf.Max(minCd, _config.maxCooldownBetweenEventsSec);
+                float minCd = _activeSchedule.minCooldownBetweenEventsSec > 0f
+                    ? _activeSchedule.minCooldownBetweenEventsSec
+                    : _config.minCooldownBetweenEventsSec;
+                float maxCd = _activeSchedule.minCooldownBetweenEventsSec > 0f
+                    ? Mathf.Max(minCd, _activeSchedule.maxCooldownBetweenEventsSec)
+                    : Mathf.Max(minCd, _config.maxCooldownBetweenEventsSec);
                 float delay = Rng != null
                     ? minCd + (float)(Rng.NextDouble() * (maxCd - minCd))
                     : Random.Range(minCd, maxCd);
@@ -553,7 +670,9 @@ namespace CarpFlow.Gameplay
         public void DebugTriggerEvent(ChallengeEventKind kind)
         {
             ResolveAndBuildHandlers();
+            _eligibleForRun = true;
             _enabledForRun = true;
+            _suspendedOnLose = false;
             _ctrl?.Pond?.AddModifier(this);
             BindPondSwipeEnded();
             for (int i = 0; i < _handlers.Count; i++)

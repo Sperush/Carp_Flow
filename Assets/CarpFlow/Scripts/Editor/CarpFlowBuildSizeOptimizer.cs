@@ -155,6 +155,59 @@ namespace CarpFlow.EditorTools
                 $"managedStrippingLevel(unchanged): {prevManagedStrip}");
         }
 
+        private static readonly string[] CrispUiChromeKeywords =
+        {
+            "card", "frame", "border", "panel", "pill", "btn", "badge", "modal",
+            "tab", "slot", "bar", "box", "chip", "track", "fill", "excl",
+            "header", "toast", "popup", "hero_bg", "info", "banner", "ribbon",
+            "button", "strip", "row", "tile", "slider", "dialog", "ring", "outline",
+            "avatar_frame"
+        };
+
+        private static readonly string[] SoftOrBackdropKeywords =
+        {
+            "glow", "shadow", "aura", "ray", "flare", "sunburst", "vignette",
+            "mist", "fog", "cloud", "particle", "v4_bg_", "bg_home", "bg_game",
+            "bgr_", "water", "thumb", "preview", "poster", "heroposter", "v4_theme_hero_"
+        };
+
+        private static readonly string[] HighCrispChromeKeywords =
+        {
+            "card", "frame", "border", "pill", "btn", "badge", "hero_bg", "excl_ch",
+            "slot", "tab", "chip", "track", "fill", "tile", "bar", "avatar_frame"
+        };
+
+        public static bool IsCrispUiChrome(string lowerPath, string fileLower)
+        {
+            if (!(lowerPath.Contains("/ui_v4/") || lowerPath.Contains("/themes_v4/") ||
+                  lowerPath.Contains("/ui/") || lowerPath.Contains("/themes/")))
+                return false;
+
+            for (int i = 0; i < SoftOrBackdropKeywords.Length; i++)
+            {
+                if (fileLower.Contains(SoftOrBackdropKeywords[i]))
+                    return false;
+            }
+
+            for (int i = 0; i < CrispUiChromeKeywords.Length; i++)
+            {
+                if (fileLower.Contains(CrispUiChromeKeywords[i]))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private static bool ContainsHighCrispChromeKeyword(string fileLower)
+        {
+            for (int i = 0; i < HighCrispChromeKeywords.Length; i++)
+            {
+                if (fileLower.Contains(HighCrispChromeKeywords[i]))
+                    return true;
+            }
+            return false;
+        }
+
         public static (TextureImporterFormat format, int maxSize) ClassifyTextureForAndroid(string assetPath, TextureImporter imp)
         {
             string norm = assetPath.Replace('\\', '/');
@@ -189,7 +242,22 @@ namespace CarpFlow.EditorTools
             if (fileLower.Contains("roadmap_thumb") || fileLower.Contains("thumb") || fileLower.Contains("preview"))
                 return (TextureImporterFormat.ASTC_8x8, 512);
 
-            // 5. Full-screen backdrops, backgrounds, water, hero banners
+            // 5. Crisp bordered UI chrome (must run BEFORE /themes_v4/ & /themes/ catch-all so seasonal borders stay sharp!)
+            if (IsCrispUiChrome(lower, fileLower))
+            {
+                int srcW = 1024, srcH = 1024;
+                if (imp != null)
+                    imp.GetSourceTextureWidthAndHeight(out srcW, out srcH);
+                int maxDim = Mathf.Max(srcW, srcH);
+                int nativeCap = maxDim <= 512 ? 512 : (maxDim <= 1024 ? 1024 : 2048);
+
+                TextureImporterFormat fmt = (maxDim <= 512 || ContainsHighCrispChromeKeyword(fileLower))
+                    ? TextureImporterFormat.ASTC_4x4
+                    : TextureImporterFormat.ASTC_5x5;
+                return (fmt, nativeCap);
+            }
+
+            // 6. Full-screen backdrops, backgrounds, water, hero banners
             if (fileLower.StartsWith("v4_bg_") ||
                 fileLower.StartsWith("bg_") ||
                 fileLower.StartsWith("bgr_") ||
@@ -200,7 +268,7 @@ namespace CarpFlow.EditorTools
                 fileLower.Contains("heroposter"))
                 return (TextureImporterFormat.ASTC_8x8, 1024);
 
-            // 6. Seasonal theme assets (/Themes_V4/ and /Themes/)
+            // 7. Seasonal theme assets (/Themes_V4/ and /Themes/)
             if (lower.Contains("/themes_v4/") || lower.Contains("/themes/"))
             {
                 if (fileLower.Contains("gate") || fileLower.Contains("panel_big"))
@@ -208,11 +276,11 @@ namespace CarpFlow.EditorTools
                 return (TextureImporterFormat.ASTC_8x8, 512);
             }
 
-            // 7. 3D Model textures
+            // 8. 3D Model textures
             if (lower.Contains("/models/") || lower.Contains("stylized 3d animated chests"))
                 return (TextureImporterFormat.ASTC_6x6, 512);
 
-            // 8. Large hero UI chrome (spin wheel/rim, big panels, modal frames, board/pond/gate/dragon/roadmap)
+            // 9. Large hero UI chrome (spin wheel/rim, big panels, modal frames, board/pond/gate/dragon/roadmap)
             if (lower.Contains("/ui_v4/") || lower.Contains("/ui/") || lower.Contains("/gameplay/") || lower.Contains("/popups/"))
             {
                 if (fileLower.Contains("spin_rim") ||
@@ -229,7 +297,7 @@ namespace CarpFlow.EditorTools
                 return (TextureImporterFormat.ASTC_6x6, 512);
             }
 
-            // 9. Default fallback
+            // 10. Default fallback
             return (TextureImporterFormat.ASTC_6x6, 512);
         }
 
@@ -306,12 +374,13 @@ namespace CarpFlow.EditorTools
                         dirty = true;
                     }
 
+                    int targetQuality = (targetFmt == TextureImporterFormat.ASTC_4x4 || targetFmt == TextureImporterFormat.ASTC_5x5) ? 100 : 50;
                     var android = imp.GetPlatformTextureSettings("Android");
                     bool needsAndroid =
                         !android.overridden ||
                         android.maxTextureSize != targetMax ||
                         android.format != targetFmt ||
-                        android.compressionQuality != 50 ||
+                        android.compressionQuality != targetQuality ||
                         android.resizeAlgorithm != TextureResizeAlgorithm.Mitchell;
 
                     if (needsAndroid)
@@ -320,7 +389,7 @@ namespace CarpFlow.EditorTools
                         android.overridden = true;
                         android.maxTextureSize = targetMax;
                         android.format = targetFmt;
-                        android.compressionQuality = 50;
+                        android.compressionQuality = targetQuality;
                         android.resizeAlgorithm = TextureResizeAlgorithm.Mitchell;
                         imp.SetPlatformTextureSettings(android);
                         dirty = true;

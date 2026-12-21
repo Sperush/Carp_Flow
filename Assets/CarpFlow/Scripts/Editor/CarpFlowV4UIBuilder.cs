@@ -2112,7 +2112,11 @@ namespace CarpFlow.EditorTools
                         dirty = true;
                     }
 
-                    Vector4 targetBorder = borders.TryGetValue(rel, out var b) ? b : Vector4.zero;
+                    Vector4 targetBorder = borders.TryGetValue(rel, out var b)
+                        ? b
+                        : (rel.StartsWith("Meta/", StringComparison.OrdinalIgnoreCase) && imp.spriteBorder != Vector4.zero
+                            ? imp.spriteBorder
+                            : Vector4.zero);
                     if (imp.spriteBorder != targetBorder)
                     {
                         imp.spriteBorder = targetBorder;
@@ -5828,7 +5832,7 @@ namespace CarpFlow.EditorTools
             var panel = SetupV4Modal(p, Vector2.zero, new Vector2(684f, 756f), "Common/v4_ribbon_blue.png", "RATE US", true, out var closeBtn);
             UnityEventTools.AddVoidPersistentListener(closeBtn.onClick, p.Close);
 
-            Text(panel, "Title", "Enjoying Carp Flow?", 40f, new Vector2(0f, 198f), new Vector2(580f, 56f), DarkBrown, TextAlignmentOptions.Center, false);
+            Text(panel, "Title", "Enjoying Koi Flow?", 40f, new Vector2(0f, 198f), new Vector2(580f, 56f), DarkBrown, TextAlignmentOptions.Center, false);
             Text(panel, "Subtitle", "Tap a star to rate your pond puzzle adventure!", 26f, new Vector2(0f, 116f), new Vector2(540f, 76f), MidBrown, TextAlignmentOptions.Center, false);
 
             var tray = Place(Child(panel, "StarTray"), new Vector2(0f, 6f), new Vector2(576f, 128f));

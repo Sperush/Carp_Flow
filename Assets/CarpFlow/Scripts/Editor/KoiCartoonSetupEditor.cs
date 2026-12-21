@@ -982,7 +982,7 @@ namespace CarpFlow.EditorTools
             var spinCfg = AssetDatabase.LoadAssetAtPath<LuckySpinConfig>(LuckySpinConfigPath);
             if (spinCfg != null)
             {
-                spinCfg.rareFishIcon = shardSprite;
+                spinCfg.rareFishIcon = iconSprite;
                 EditorUtility.SetDirty(spinCfg);
             }
 
@@ -1079,7 +1079,7 @@ namespace CarpFlow.EditorTools
                             }
                             else if (spPath.EndsWith("/v4_sanctuary_rainbow_koi.png"))
                             {
-                                img.sprite = rainbowSprite;
+                                img.sprite = iconSprite;
                                 EditorUtility.SetDirty(img);
                                 sceneImgSwaps++;
                             }
@@ -1095,9 +1095,9 @@ namespace CarpFlow.EditorTools
                         {
                             var so = new SerializedObject(sanctuary);
                             var p = so.FindProperty("rainbowKoiSprite");
-                            if (p != null && p.objectReferenceValue != rainbowSprite)
+                            if (p != null && p.objectReferenceValue != iconSprite)
                             {
-                                p.objectReferenceValue = rainbowSprite;
+                                p.objectReferenceValue = iconSprite;
                                 so.ApplyModifiedPropertiesWithoutUndo();
                                 EditorUtility.SetDirty(sanctuary);
                                 sceneFieldSwaps++;
@@ -1108,9 +1108,9 @@ namespace CarpFlow.EditorTools
                         {
                             var so = new SerializedObject(spinPopup);
                             var p = so.FindProperty("v4RareFishSprite");
-                            if (p != null && p.objectReferenceValue != rainbowSprite)
+                            if (p != null && p.objectReferenceValue != iconSprite)
                             {
-                                p.objectReferenceValue = rainbowSprite;
+                                p.objectReferenceValue = iconSprite;
                                 so.ApplyModifiedPropertiesWithoutUndo();
                                 EditorUtility.SetDirty(spinPopup);
                                 sceneFieldSwaps++;

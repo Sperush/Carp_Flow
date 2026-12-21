@@ -292,6 +292,17 @@ namespace CarpFlow.UI
             var titleTxt = t.Find("Title")?.GetComponent<TMP_Text>();
             if (titleTxt != null)
             {
+                var trt = titleTxt.rectTransform;
+                trt.anchorMin = new Vector2(0f, 0.5f);
+                trt.anchorMax = new Vector2(1f, 0.5f);
+                trt.pivot = new Vector2(0.5f, 0.5f);
+                trt.anchoredPosition = new Vector2(32f, 57f);
+                trt.sizeDelta = new Vector2(-296f, 38f);
+                titleTxt.enableAutoSizing = true;
+                titleTxt.fontSizeMin = 20f;
+                titleTxt.fontSizeMax = 27f;
+                titleTxt.textWrappingMode = TextWrappingModes.NoWrap;
+                titleTxt.overflowMode = TextOverflowModes.Ellipsis;
                 titleTxt.text = pack.GetLocalizedCardName();
                 LocalizationManager.Instance?.ApplyFontAndMaterial(titleTxt);
             }
@@ -299,6 +310,17 @@ namespace CarpFlow.UI
             var subTxt = t.Find("Subtitle")?.GetComponent<TMP_Text>();
             if (subTxt != null)
             {
+                var srt = subTxt.rectTransform;
+                srt.anchorMin = new Vector2(0f, 0.5f);
+                srt.anchorMax = new Vector2(1f, 0.5f);
+                srt.pivot = new Vector2(0.5f, 0.5f);
+                srt.anchoredPosition = new Vector2(32f, -57f);
+                srt.sizeDelta = new Vector2(-296f, 36f);
+                subTxt.enableAutoSizing = true;
+                subTxt.fontSizeMin = 16f;
+                subTxt.fontSizeMax = 24f;
+                subTxt.textWrappingMode = TextWrappingModes.NoWrap;
+                subTxt.overflowMode = TextOverflowModes.Ellipsis;
                 subTxt.text = pack.GetLocalizedSubtitle();
                 LocalizationManager.Instance?.ApplyFontAndMaterial(subTxt);
                 subTxt.color = V4ThemePaletteHelper.GetMutedTextColor(theme);
@@ -309,6 +331,16 @@ namespace CarpFlow.UI
             var badgeLock = t.Find("StatusPill/LockIcon")?.GetComponent<Image>();
             var state = cos.GetSoundPackState(pack);
 
+            if (badgeBg != null)
+            {
+                var prt = badgeBg.rectTransform;
+                prt.anchorMin = new Vector2(0f, 0.5f);
+                prt.anchorMax = new Vector2(0f, 0.5f);
+                prt.pivot = new Vector2(0f, 0.5f);
+                prt.anchoredPosition = new Vector2(180f, 0f);
+                prt.sizeDelta = new Vector2(236f, 52f);
+            }
+
             if (badgeLock != null)
             {
                 if (lockIconSprite != null) badgeLock.sprite = lockIconSprite;
@@ -317,9 +349,16 @@ namespace CarpFlow.UI
 
             if (badgeBg != null && badgeTxt != null)
             {
+                var lblRt = badgeTxt.rectTransform;
+                lblRt.anchorMin = Vector2.zero;
+                lblRt.anchorMax = Vector2.one;
+                lblRt.pivot = new Vector2(0.5f, 0.5f);
+
                 if (state == SoundPackOwnershipState.Equipped)
                 {
-                    V4ThemePaletteHelper.ApplyThemedSprite(badgeBg, theme, "v4_meta_pillbtn_green", null);
+                    V4ThemePaletteHelper.ApplyThemedSprite(badgeBg, theme, "v4_meta_pillbtn_green", pillUsedSprite);
+                    lblRt.offsetMin = new Vector2(12f, 7f);
+                    lblRt.offsetMax = new Vector2(-12f, -3f);
                     LocalizationManager.SetText(badgeTxt, "ui.cosmetic.equipped", "EQUIPPED");
                     badgeTxt.color = Color.white;
                 }
@@ -328,25 +367,31 @@ namespace CarpFlow.UI
                     bool isActive = string.Equals(Services.Get<IFeedbackService>()?.ActiveSoundPackId, pack.packId, System.StringComparison.OrdinalIgnoreCase);
                     if (isActive)
                     {
-                        V4ThemePaletteHelper.ApplyThemedSprite(badgeBg, theme, "v4_meta_pillbtn_green", null);
+                        V4ThemePaletteHelper.ApplyThemedSprite(badgeBg, theme, "v4_meta_pillbtn_green", pillUsedSprite);
                         LocalizationManager.SetText(badgeTxt, "ui.cosmetic.trial", "TRIAL");
                     }
                     else
                     {
-                        V4ThemePaletteHelper.ApplyThemedSprite(badgeBg, theme, "v4_meta_pillbtn_blue", null);
+                        V4ThemePaletteHelper.ApplyThemedSprite(badgeBg, theme, "v4_meta_pillbtn_blue", pillEquipSprite);
                         LocalizationManager.SetText(badgeTxt, "ui.cosmetic.equip", "EQUIP");
                     }
+                    lblRt.offsetMin = new Vector2(12f, 7f);
+                    lblRt.offsetMax = new Vector2(-12f, -3f);
                     badgeTxt.color = Color.white;
                 }
                 else if (state == SoundPackOwnershipState.Owned)
                 {
-                    V4ThemePaletteHelper.ApplyThemedSprite(badgeBg, theme, "v4_meta_pillbtn_blue", null);
+                    V4ThemePaletteHelper.ApplyThemedSprite(badgeBg, theme, "v4_meta_pillbtn_blue", pillEquipSprite);
+                    lblRt.offsetMin = new Vector2(12f, 7f);
+                    lblRt.offsetMax = new Vector2(-12f, -3f);
                     LocalizationManager.SetText(badgeTxt, "ui.cosmetic.equip", "EQUIP");
                     badgeTxt.color = Color.white;
                 }
                 else if (state == SoundPackOwnershipState.ExclusiveMissed)
                 {
                     V4ThemePaletteHelper.ApplyThemedSprite(badgeBg, theme, "v4_meta_pill_missed", pillMissedSprite);
+                    lblRt.offsetMin = new Vector2(40f, 2f);
+                    lblRt.offsetMax = new Vector2(-10f, -2f);
                     LocalizationManager.SetText(badgeTxt, "ui.cosmetic.missed", "Missed");
                     badgeTxt.color = new Color32(255, 224, 232, 255);
                 }
@@ -354,6 +399,8 @@ namespace CarpFlow.UI
                 {
                     int lv = ch != null ? ch.clearLevel : 30;
                     V4ThemePaletteHelper.ApplyThemedSprite(badgeBg, theme, "v4_meta_pill_chapter", pillChapterSprite);
+                    lblRt.offsetMin = new Vector2(12f, 2f);
+                    lblRt.offsetMax = new Vector2(-12f, -2f);
                     LocalizationManager.SetText(badgeTxt, "ui.col_sfx.ch_lv_fmt", $"Chapter {chNum} - Lv.{lv}", chNum, lv);
                     badgeTxt.color = new Color32(214, 240, 255, 255);
                 }

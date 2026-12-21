@@ -23,7 +23,8 @@ namespace CarpFlow.Localization
             new LanguageDefinition("vi", "Vietnamese"),
             new LanguageDefinition("ko", "Korean"),
             new LanguageDefinition("ja", "Japanese"),
-            new LanguageDefinition("zh", "Chinese")
+            new LanguageDefinition("zh", "Chinese (CN)"),
+            new LanguageDefinition("zh-TW", "Chinese (TW/HK)")
         };
 
         [Header("Translations")]
@@ -139,6 +140,13 @@ namespace CarpFlow.Localization
                 string text = entry.GetText(langCode);
                 if (!string.IsNullOrEmpty(text)) return text;
 
+                // Fallback zh-TW -> zh trước khi về defaultLanguage
+                if (langCode.Equals("zh-TW", StringComparison.OrdinalIgnoreCase))
+                {
+                    text = entry.GetText("zh");
+                    if (!string.IsNullOrEmpty(text)) return text;
+                }
+
                 // Fallback về defaultLanguage
                 if (!langCode.Equals(defaultLanguage, StringComparison.OrdinalIgnoreCase))
                 {
@@ -242,22 +250,25 @@ namespace CarpFlow.Localization
                 "BXH Global reset mỗi tháng vào ngày 1 (00:00 UTC), tính sao Thử Thách trong tháng (1 ★ = 1 điểm)!",
                 "글로벌은 매월 1일(00:00 UTC) 초기화되며 월간 도전 별 합계로 계산됩니다 (1 ★ = 1점)!",
                 "グローバルは毎月1日(00:00 UTC)リセット、月間チャレンジ星で集計（1★ = 1pt）！",
-                "全球榜每月1日(00:00 UTC)重置，按本月挑战星数计分（1 ★ = 1分）！");
+                "全球榜每月1日(00:00 UTC)重置，按本月挑战星数计分（1 ★ = 1分）！",
+                "全球榜每月1日(00:00 UTC)重置，按本月挑戰星數計分（1 ★ = 1分）！");
             SetAllLanguages("ui.league.info_league",
                 "Weekly League counts this week's Challenge stars (1 ★ = 1 pt, no replay). Top players earn weekly Gems!",
                 "BXH Giải đấu tính sao Thử Thách tuần này (1 ★ = 1 điểm, không chơi lại). Top cao nhận thưởng Ngọc mỗi tuần!",
                 "주간 리그는 이번 주 도전 별만 계산하며(1 ★ = 1점, 재도전 불가), 주간 보석을 드립니다!",
                 "週間リーグは今週のチャレンジ星数のみ集計（1★ = 1pt、再挑戦不可）。上位に週間ジェム報酬！",
-                "周联赛仅统计本周挑战星数（1 ★ = 1分，不可重玩），每周结算宝石奖励！");
+                "周联赛仅统计本周挑战星数（1 ★ = 1分，不可重玩），每周结算宝石奖励！",
+                "週聯賽僅統計本週挑戰星數（1 ★ = 1分，不可重玩），每週結算寶石獎勵！");
 
-            SetAllLanguages("ui.tab.koidex", "Collection", "Bộ sưu tập", "컬렉션", "コレクション", "收藏");
-            SetAllLanguages("ui.ftue.name.koidex", "Collection", "Bộ sưu tập", "컬렉션", "コレクション", "收藏");
+            SetAllLanguages("ui.tab.koidex", "Collection", "Bộ sưu tập", "컬렉션", "コレクション", "收藏", "收藏");
+            SetAllLanguages("ui.ftue.name.koidex", "Collection", "Bộ sưu tập", "컬렉션", "コレクション", "收藏", "收藏");
             SetAllLanguages("ui.feed.toast_bless_first",
                 "Bless a Koi (3/3) in Collection first!",
                 "Hãy Chúc Phúc một cá Koi (3/3) trong Bộ sưu tập trước!",
                 "먼저 컬렉션에서 코이를 3/3 축복하세요!",
                 "先にコレクションで3/3祝福してください！",
-                "请先在收藏中将一条锦鲤祝福至 3/3！");
+                "请先在收藏中将一条锦鲤祝福至 3/3！",
+                "請先在收藏中將一條錦鯉祝福至 3/3！");
             SetAllLanguages("ui.feed.toast_summon_first",
                 "Summon a Koi in Collection to feed!",
                 "Hãy triệu hồi cá Koi từ Bộ sưu tập để cho ăn!",
@@ -340,7 +351,7 @@ namespace CarpFlow.Localization
                 "地下水洞：前の魚が離れるたび、空になるまで新しい魚を送り出します。",
                 "地下暗洞：每当前面的鱼离开，洞口就会送出一条新鱼，直到清空为止。");
 
-            RegisterExtendedUiTerms(AddMissingTerm);
+            RegisterExtendedUiTerms((k, en, vi, ko, ja, zh) => AddMissingTerm(k, en, vi, ko, ja, zh));
         }
 
         private void RegisterExtendedUiTerms(Action<string, string, string, string, string, string> add)
@@ -718,19 +729,20 @@ namespace CarpFlow.Localization
                 "风暴之眼使锦鲤变得很慢！沿箭头方向滑动3次即可加速并获得+2龙珠！");
         }
 
-        private void AddMissingTerm(string key, string enText, string viText, string koText, string jaText, string zhText)
+        private void AddMissingTerm(string key, string enText, string viText, string koText, string jaText, string zhText, string zhTwText = null)
         {
             if (_entryLookup != null && _entryLookup.ContainsKey(key)) return;
-            SetAllLanguages(key, enText, viText, koText, jaText, zhText);
+            SetAllLanguages(key, enText, viText, koText, jaText, zhText, zhTwText);
         }
 
-        private void SetAllLanguages(string key, string enText, string viText, string koText, string jaText, string zhText)
+        private void SetAllLanguages(string key, string enText, string viText, string koText, string jaText, string zhText, string zhTwText = null)
         {
             SetTranslation(key, "en", enText);
             SetTranslation(key, "vi", viText);
             SetTranslation(key, "ko", koText);
             SetTranslation(key, "ja", jaText);
             SetTranslation(key, "zh", zhText);
+            if (!string.IsNullOrEmpty(zhTwText)) SetTranslation(key, "zh-TW", zhTwText);
         }
 
 #if UNITY_EDITOR
@@ -741,7 +753,8 @@ namespace CarpFlow.Localization
             EnsureLanguage("vi", "Vietnamese");
             EnsureLanguage("ko", "Korean");
             EnsureLanguage("ja", "Japanese");
-            EnsureLanguage("zh", "Chinese");
+            EnsureLanguage("zh", "Chinese (CN)");
+            EnsureLanguage("zh-TW", "Chinese (TW/HK)");
 
             // --- Settings Popup ---
             AddTerm("ui.settings.title", "SETTING", "CÀI ĐẶT", "설정", "設定", "设置");
@@ -1490,7 +1503,7 @@ namespace CarpFlow.Localization
                 "已解锁 {boosterName}！点击即可免费试用。");
 
             PopulateFishCollectionTerms();
-            RegisterExtendedUiTerms(AddTerm);
+            RegisterExtendedUiTerms((k, en, vi, ko, ja, zh) => AddTerm(k, en, vi, ko, ja, zh));
 
             RebuildLookup();
 #if UNITY_EDITOR
@@ -1786,13 +1799,14 @@ namespace CarpFlow.Localization
             languages.Add(new LanguageDefinition(code, name));
         }
 
-        private void AddTerm(string key, string enText, string viText, string koText = null, string jaText = null, string zhText = null)
+        private void AddTerm(string key, string enText, string viText, string koText = null, string jaText = null, string zhText = null, string zhTwText = null)
         {
             SetTranslation(key, "en", enText);
             SetTranslation(key, "vi", viText);
             if (!string.IsNullOrEmpty(koText)) SetTranslation(key, "ko", koText);
             if (!string.IsNullOrEmpty(jaText)) SetTranslation(key, "ja", jaText);
             if (!string.IsNullOrEmpty(zhText)) SetTranslation(key, "zh", zhText);
+            if (!string.IsNullOrEmpty(zhTwText)) SetTranslation(key, "zh-TW", zhTwText);
         }
 #endif
 

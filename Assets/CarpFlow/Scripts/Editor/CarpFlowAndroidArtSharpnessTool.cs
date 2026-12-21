@@ -113,12 +113,13 @@ namespace CarpFlow.EditorTools
                         // Keep key consistency across all folders
                     }
 
+                    int targetQuality = (targetFmt == TextureImporterFormat.ASTC_4x4 || targetFmt == TextureImporterFormat.ASTC_5x5) ? 100 : 50;
                     var android = imp.GetPlatformTextureSettings("Android");
                     bool needsAndroid =
                         !android.overridden ||
                         android.maxTextureSize != targetMax ||
                         android.format != targetFmt ||
-                        android.compressionQuality != 50 ||
+                        android.compressionQuality != targetQuality ||
                         android.resizeAlgorithm != TextureResizeAlgorithm.Mitchell;
 
                     if (needsAndroid)
@@ -127,7 +128,7 @@ namespace CarpFlow.EditorTools
                         android.overridden = true;
                         android.maxTextureSize = targetMax;
                         android.format = targetFmt;
-                        android.compressionQuality = 50;
+                        android.compressionQuality = targetQuality;
                         android.resizeAlgorithm = TextureResizeAlgorithm.Mitchell;
                         imp.SetPlatformTextureSettings(android);
                         dirty = true;

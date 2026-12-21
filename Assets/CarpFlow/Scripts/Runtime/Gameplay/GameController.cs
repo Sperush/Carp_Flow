@@ -1130,7 +1130,7 @@ namespace CarpFlow.Gameplay
 
         private void Lose()
         {
-            ChallengeEvents?.ResetImmediate();
+            ChallengeEvents?.OnLevelLost();
             SetDangerState(0, 0f);
             SetState(GameState.Lost);
             ApplySpeed();
@@ -1206,6 +1206,7 @@ namespace CarpFlow.Gameplay
 
             EventBus<LevelRevivedEvent>.Raise(new LevelRevivedEvent { level = Level != null ? Level.levelNumber : 0, extraCapacity = extraCapacity });
             EventBus<PondChangedEvent>.Raise(new PondChangedEvent { count = pond.Count, capacity = pond.Capacity });
+            ChallengeEvents?.OnLevelRevived();
         }
 
         // ------------------------------------------------------------------ hint

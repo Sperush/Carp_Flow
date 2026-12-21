@@ -702,12 +702,24 @@ namespace CarpFlow.UI
 
             if (isRainbow && unlocked)
             {
-                if (fishVis != null) fishVis.gameObject.SetActive(false);
                 if (puzzleRoot != null) puzzleRoot.SetActive(false);
                 if (lockedSilRoot != null) lockedSilRoot.SetActive(false);
-                if (rainbowImg != null)
+                if (fishVis != null)
+                {
+                    fishVis.IsAnimated = false;
+                    fishVis.RotationAngle = 76f;
+                    fishVis.Setup(def, cfg.palette, false, cfg.fishCollection.defaultFishSprite, cfg.fishCollection.swimFrames);
+                    fishVis.ResetLevelTier();
+                    if (rainbowImg != null)
+                    {
+                        rainbowImg.gameObject.SetActive(true);
+                        rainbowImg.enabled = false;
+                    }
+                }
+                else if (rainbowImg != null)
                 {
                     rainbowImg.gameObject.SetActive(true);
+                    rainbowImg.enabled = true;
                     var rbSprite = cfg?.luckySpin?.rareFishIcon != null ? cfg.luckySpin.rareFishIcon : rainbowKoiSprite;
                     if (rbSprite != null) rainbowImg.sprite = rbSprite;
                     var rbMat = cfg?.luckySpin?.rareFishMaterial != null ? cfg.luckySpin.rareFishMaterial : rainbowKoiMaterial;

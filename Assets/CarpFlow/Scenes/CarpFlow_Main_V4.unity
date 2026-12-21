@@ -21637,7 +21637,7 @@ MonoBehaviour:
   cardLockedBg: {fileID: 21300000, guid: be584494aedd2594d98d714ac36685c2, type: 3}
   cardShardBg: {fileID: 21300000, guid: 60499341fa8b8e3498f3b1a07010c064, type: 3}
   cardUnlockedBg: {fileID: 21300000, guid: be1050ef6aeee1f48bc75ec845d088bb, type: 3}
-  rainbowKoiSprite: {fileID: 21300000, guid: 740ca2834752a9e459fb9988c4893da3, type: 3}
+  rainbowKoiSprite: {fileID: 21300000, guid: 236e28c55266f8e4f95fb86f8a1da4b8, type: 3}
   rainbowKoiMaterial: {fileID: 2100000, guid: 215570858eaac1e4f8db84bc39f00314, type: 2}
   selectedNameText: {fileID: 1112510560}
   selectedLoreText: {fileID: 472772316}
@@ -62963,10 +62963,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1971621886}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 360, y: -142}
-  m_SizeDelta: {x: 360, y: 36}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 32, y: -57}
+  m_SizeDelta: {x: -296, y: 36}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &245949127
 MonoBehaviour:
@@ -63015,12 +63015,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 25
-  m_fontSizeBase: 25
+  m_fontSize: 24
+  m_fontSizeBase: 24
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 17
-  m_fontSizeMax: 25
+  m_fontSizeMin: 16
+  m_fontSizeMax: 24
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
@@ -63034,7 +63034,7 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 1
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -82386,7 +82386,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Enjoying Carp Flow?
+  m_text: Enjoying Koi Flow?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b9dcdeb3b64793c49bebfa4fcd38ec60, type: 2}
   m_sharedMaterial: {fileID: 1942935933769132541, guid: b9dcdeb3b64793c49bebfa4fcd38ec60, type: 2}
@@ -112479,7 +112479,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 628d7ed48294bd943b4824f49bc27242, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 236e28c55266f8e4f95fb86f8a1da4b8, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -190815,11 +190815,11 @@ RectTransform:
   - {fileID: 2046429505}
   m_Father: {fileID: 1971621886}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 288, y: -88}
-  m_SizeDelta: {x: 236, y: 44}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 180, y: 0}
+  m_SizeDelta: {x: 236, y: 52}
+  m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &849686547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -249082,7 +249082,7 @@ MonoBehaviour:
   v4AscendSprite: {fileID: 21300000, guid: 5d19df4630db83e4ab1b3c69fa5a31c0, type: 3}
   v4RainbowSprite: {fileID: 21300000, guid: 4913b18f7edc3d8429c9b85da92c3f75, type: 3}
   v4ShuffleSprite: {fileID: 21300000, guid: 0c38be6d2792e1744b9ee28e40e470bc, type: 3}
-  v4RareFishSprite: {fileID: 21300000, guid: 740ca2834752a9e459fb9988c4893da3, type: 3}
+  v4RareFishSprite: {fileID: 21300000, guid: 236e28c55266f8e4f95fb86f8a1da4b8, type: 3}
   v4HeartSprite: {fileID: 21300000, guid: 2d7d5e6fe7188dd4f948c2d96148fd49, type: 3}
   segmentIconFrames:
   - {fileID: 428817526}
@@ -450632,10 +450632,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1971621886}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 360, y: -38}
-  m_SizeDelta: {x: 360, y: 38}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 32, y: 57}
+  m_SizeDelta: {x: -296, y: 38}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2077381196
 MonoBehaviour:
@@ -450687,9 +450687,9 @@ MonoBehaviour:
   m_fontSize: 27
   m_fontSizeBase: 27
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 0
-  m_fontSizeMax: 0
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 20
+  m_fontSizeMax: 27
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
@@ -450703,7 +450703,7 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 1
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -454334,7 +454334,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 628d7ed48294bd943b4824f49bc27242, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 236e28c55266f8e4f95fb86f8a1da4b8, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

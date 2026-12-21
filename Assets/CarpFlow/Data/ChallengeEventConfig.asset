@@ -19,6 +19,29 @@ MonoBehaviour:
   minRemainingFishToTrigger: 5
   minFreePondSlotsToTrigger: 2
   retryDelayWhenIneligibleSec: 2
+  challengeReviveGraceDelaySec: 6
+  enableAdventureEvents: 1
+  adventureMinLevel: 10
+  adventureHard:
+    enabled: 1
+    distinctEventTypesPerRun: 2
+    maxEventsPerRun: 2
+    firstEventDelaySec: 10
+    minCooldownBetweenEventsSec: 20
+    maxCooldownBetweenEventsSec: 26
+    minRemainingFishToTrigger: 10
+    minFreePondSlotsToTrigger: 3
+    reviveGraceDelaySec: 8
+  adventureSuperHard:
+    enabled: 1
+    distinctEventTypesPerRun: 3
+    maxEventsPerRun: 3
+    firstEventDelaySec: 8
+    minCooldownBetweenEventsSec: 15
+    maxCooldownBetweenEventsSec: 20
+    minRemainingFishToTrigger: 8
+    minFreePondSlotsToTrigger: 2
+    reviveGraceDelaySec: 7
   events:
   - {fileID: 11400000, guid: 59437ea1593ff774f8e760720e812f3f, type: 2}
   - {fileID: 11400000, guid: 0cb6dd67bb5314246817f02ceaf47b69, type: 2}

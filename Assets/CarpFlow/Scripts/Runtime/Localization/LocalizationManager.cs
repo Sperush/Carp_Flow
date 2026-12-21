@@ -38,6 +38,7 @@ namespace CarpFlow.Localization
         public const string LANG_KO = "ko";
         public const string LANG_JA = "ja";
         public const string LANG_ZH = "zh";
+        public const string LANG_ZH_TW = "zh-TW";
 
         public static event Action<string> OnLanguageChanged;
 
@@ -180,7 +181,8 @@ namespace CarpFlow.Localization
                     SystemLanguage.Vietnamese => LANG_VI,
                     SystemLanguage.Korean => LANG_KO,
                     SystemLanguage.Japanese => LANG_JA,
-                    SystemLanguage.Chinese or SystemLanguage.ChineseSimplified or SystemLanguage.ChineseTraditional => LANG_ZH,
+                    SystemLanguage.ChineseTraditional => LANG_ZH_TW,
+                    SystemLanguage.Chinese or SystemLanguage.ChineseSimplified => LANG_ZH,
                     _ => _database != null ? _database.DefaultLanguage : LANG_EN,
                 };
             }

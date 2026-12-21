@@ -26,7 +26,7 @@ from scipy import signal
 from scipy.io import wavfile
 
 SAMPLE_RATE = 44100
-PEAK_HEADROOM = 0.92  # -0.72 dBFS safety ceiling to prevent inter-sample clipping
+PEAK_HEADROOM = 0.78  # -2.16 dBFS safety ceiling matching all sound packs for overlap headroom
 
 # D Major Pentatonic Reference Frequencies (Hz)
 NOTE_FREQ: Dict[str, float] = {
@@ -358,16 +358,16 @@ def finalize_wave(sig: np.ndarray, target_peak: float = PEAK_HEADROOM) -> np.nda
     """DC-block, warmth-carve, soft-limit, normalize to target_peak, and quantize to int16."""
     # Remove any DC offset
     sig = sig - np.mean(sig)
-    # High-pass at 60 Hz & gentle low-pass at 12 kHz for crisp mobile separation
+    # High-pass at 60 Hz & smooth 2nd-order low-pass at 5.8 kHz for warm, fatigue-free mobile audio
     sig = butter_filter(sig, 60.0, btype="high", order=2)
-    sig = butter_filter(sig, 12000.0, btype="low", order=1)
-    # Mild -2 dB @ 3.2 kHz dip tames harsh digital ringing
-    sig = peaking_eq(sig, 3200.0, 1.15, -2.0)
+    sig = butter_filter(sig, 5800.0, btype="low", order=2)
+    # -2.8 dB @ 3.2 kHz dip tames harsh digital ringing when SFX overlap
+    sig = peaking_eq(sig, 3200.0, 1.15, -2.8)
     peak = np.max(np.abs(sig))
     if peak > 1e-8:
         unit = sig / peak
         # Gentle soft-clipping knee in unit domain, then scale cleanly to target_peak
-        sig = (np.tanh(unit * 1.08) / np.tanh(1.08)) * target_peak
+        sig = (np.tanh(unit * 1.04) / np.tanh(1.04)) * target_peak
     return np.clip(np.round(sig * 32767.0), -32768, 32767).astype(np.int16)
 
 
@@ -473,17 +473,17 @@ def synth_core_fish_tap() -> np.ndarray:
 
 def synth_core_preclaim_spark() -> np.ndarray:
     """
-    SFX_CORE_PRECLAIM_SPARK: 120 ms | 2.2 kHz - 7.5 kHz
-    Delicate high-register spirit glint (D6 -> A6 jade harmonic shimmer).
+    SFX_CORE_PRECLAIM_SPARK: 120 ms | 650 Hz - 4.8 kHz
+    Warm delicate spirit glint (D5 -> A5 jade harmonic shimmer).
     Silent haptic so FISH_TAP remains crisp.
     """
     t = time_axis(120)
-    glint1 = jade_chime_layer(t, NOTE_FREQ["D6"] * 2.0, decay_ms=52.0, shimmer=0.85)
+    glint1 = jade_chime_layer(t, NOTE_FREQ["D5"], decay_ms=52.0, shimmer=0.55)
     t2 = time_axis(80)
-    glint2 = jade_chime_layer(t2, NOTE_FREQ["A6"] * 2.0, decay_ms=48.0, shimmer=0.95)
+    glint2 = jade_chime_layer(t2, NOTE_FREQ["A5"], decay_ms=48.0, shimmer=0.55)
     out = 0.65 * glint1
     mix_at(out, glint2, 32, 0.75)
-    return butter_filter(out, (2200.0, 7500.0), btype="band")
+    return butter_filter(out, (650.0, 4800.0), btype="band")
 
 
 def _synth_pond_splash_variant(seed_offset: int, f_base: float) -> np.ndarray:
@@ -767,14 +767,14 @@ def synth_mech_jade_sluice() -> np.ndarray:
 
 def synth_mech_bubble_pop() -> np.ndarray:
     """
-    SFX_MECH_BUBBLE_POP: 150 ms | 800 Hz - 6.5 kHz
-    Crisp glass-water bubble pop + resonant jade harmonic ring. Matches 16ms Crisp Pop haptic.
+    SFX_MECH_BUBBLE_POP: 150 ms | 380 Hz - 4.6 kHz
+    Warm glass-water bubble pop + soft jade harmonic ring. Matches 16ms Crisp Pop haptic.
     """
     t = time_axis(150)
-    pop_sweep = freq_sweep_osc(t, 820.0, 2950.0, mode="exp") * percussive_envelope(t, attack_ms=0.6, decay_tau_ms=14.0)
-    chime = jade_chime_layer(t, NOTE_FREQ["F#6"], decay_ms=85.0, shimmer=0.90)
-    droplet = water_droplet_bloop(t, f_start=950.0, f_end=2100.0, duration_ms=55.0)
-    return butter_filter(0.70 * pop_sweep + 0.55 * chime + 0.45 * droplet, (800.0, 6500.0), btype="band")
+    pop_sweep = freq_sweep_osc(t, 460.0, 1580.0, mode="exp") * percussive_envelope(t, attack_ms=0.8, decay_tau_ms=14.0)
+    chime = jade_chime_layer(t, NOTE_FREQ["F#5"], decay_ms=85.0, shimmer=0.55)
+    droplet = water_droplet_bloop(t, f_start=520.0, f_end=1280.0, duration_ms=55.0)
+    return butter_filter(0.70 * pop_sweep + 0.50 * chime + 0.48 * droplet, (380.0, 4600.0), btype="band")
 
 
 def synth_mech_color_fusion() -> np.ndarray:
@@ -849,28 +849,28 @@ def synth_boost_dragon_storm() -> np.ndarray:
 
 def synth_boost_rainbow_bless() -> np.ndarray:
     """
-    SFX_BOOST_RAINBOW_BLESS: 580 ms | 600 Hz - 11 kHz
-    Prismatic Guzheng & Harp glissando (D5-E5-F#5-A5-B5-D6) with primary shimmer accents
+    SFX_BOOST_RAINBOW_BLESS: 580 ms | 320 Hz - 5.2 kHz
+    Warm prismatic Guzheng & Harp glissando (D4-E4-F#4-A4-B4-D5-F#5) with primary shimmer accents
     locked to Haptic Shimmer Cascade at 0ms, 55ms, and 115ms!
     """
     t = time_axis(580)
     out = np.zeros_like(t)
     cascade = [
-        (0, "D5", 0.75),     # Haptic pulse 1 @ 0ms
-        (28, "E5", 0.70),
-        (55, "F#5", 0.85),   # Haptic pulse 2 @ 55ms
-        (85, "A5", 0.80),
-        (115, "B5", 0.95),   # Haptic pulse 3 @ 115ms
-        (150, "D6", 1.00),
-        (195, "F#6", 0.85),
+        (0, "D4", 0.75),     # Haptic pulse 1 @ 0ms
+        (28, "E4", 0.70),
+        (55, "F#4", 0.85),   # Haptic pulse 2 @ 55ms
+        (85, "A4", 0.80),
+        (115, "B4", 0.95),   # Haptic pulse 3 @ 115ms
+        (150, "D5", 1.00),
+        (195, "F#5", 0.85),
     ]
     for ms, note, gain in cascade:
         t_n = time_axis(580 - ms)
-        pluck = guzheng_pluck(t_n, NOTE_FREQ[note], decay_ms=210.0, brightness=1.25)
-        chime = jade_chime_layer(t_n, NOTE_FREQ[note] * 2.0, decay_ms=190.0, shimmer=1.0)
-        mix_at(out, 0.65 * pluck + 0.55 * chime, ms, gain)
+        pluck = guzheng_pluck(t_n, NOTE_FREQ[note], decay_ms=210.0, brightness=1.05)
+        chime = jade_chime_layer(t_n, NOTE_FREQ[note], decay_ms=190.0, shimmer=0.65)
+        mix_at(out, 0.65 * pluck + 0.50 * chime, ms, gain)
 
-    return butter_filter(out, (600.0, 11000.0), btype="band")
+    return butter_filter(out, (320.0, 5200.0), btype="band")
 
 
 def synth_boost_vortex_swirl() -> np.ndarray:
@@ -925,7 +925,7 @@ def synth_combo_ascend_tier(tier: int) -> np.ndarray:
 
     # Primary Guzheng + Jade Chime at T=0ms
     out = 0.70 * guzheng_pluck(t, freq, decay_ms=decay_ms, brightness=brightness)
-    out += (0.35 + 0.06 * tier) * jade_chime_layer(t, freq * 2.0, decay_ms=decay_ms * 0.85, shimmer=0.55 + 0.08 * tier)
+    out += (0.34 + 0.05 * tier) * jade_chime_layer(t, freq, decay_ms=decay_ms * 0.85, shimmer=0.45 + 0.06 * tier)
 
     # Sub-bass tactile body scaled carefully to avoid hand numbness while giving punch
     sub_gain = 0.22 + 0.05 * tier
@@ -934,44 +934,44 @@ def synth_combo_ascend_tier(tier: int) -> np.ndarray:
     # Tier 4: Subtle pre-climax resonance pulse at T=30ms (matching 30ms Haptic secondary crest)
     if tier == 4:
         t_accent = time_axis(230)
-        accent = jade_chime_layer(t_accent, freq * 1.5, decay_ms=130.0, shimmer=0.85)
-        mix_at(out, accent, 30, 0.48)
+        accent = jade_chime_layer(t_accent, freq * 1.5, decay_ms=130.0, shimmer=0.60)
+        mix_at(out, accent, 30, 0.42)
 
     # Tier 5 & Tier 6+: Distinct Double-Tap Accent at T=40ms (matching Haptic Double-Tap peak @ 40-45ms!)
     if tier >= 5:
         t_tap2 = time_axis(220)
         tap2_freq = freq * (1.25 if tier == 5 else 1.5)  # Major 3rd / Perfect 5th harmonic bloom
         tap2 = (
-            0.65 * guzheng_pluck(t_tap2, freq, decay_ms=150.0, brightness=1.25)
-            + 0.75 * jade_chime_layer(t_tap2, tap2_freq, decay_ms=160.0, shimmer=0.95)
+            0.65 * guzheng_pluck(t_tap2, freq, decay_ms=150.0, brightness=1.05)
+            + 0.65 * jade_chime_layer(t_tap2, tap2_freq, decay_ms=160.0, shimmer=0.65)
             + 0.40 * sub_bass_layer(t_tap2, root_freq=freq * 0.5, punch_start_hz=freq * 0.85, decay_ms=24.0)
         )
-        mix_at(out, tap2, 40, 0.78 if tier == 5 else 0.92)
+        mix_at(out, tap2, 40, 0.74 if tier == 5 else 0.86)
 
-    # Tier 6+: Silver bell shimmer cascade in high air (6 - 8.5 kHz)
+    # Tier 6+: Warm silver bell shimmer accent
     if tier >= 6:
         t_silver = time_axis(190)
-        silver = jade_chime_layer(t_silver, NOTE_FREQ["D7"], decay_ms=140.0, shimmer=1.0)
-        mix_at(out, silver, 65, 0.42)
+        silver = jade_chime_layer(t_silver, NOTE_FREQ["D6"], decay_ms=140.0, shimmer=0.65)
+        mix_at(out, silver, 65, 0.28)
 
-    return butter_filter(out, (550.0, 8500.0), btype="band")
+    return butter_filter(out, (380.0, 5400.0), btype="band")
 
 
 def synth_combo_pearl_charge() -> np.ndarray:
     """
-    SFX_COMBO_PEARL_CHARGE: 140 ms | 1.5 kHz - 9.0 kHz
-    Crystalline Dragon Pearl harmonic overtone charge (A5 -> D6 -> F#6 shimmer).
+    SFX_COMBO_PEARL_CHARGE: 140 ms | 600 Hz - 4.8 kHz
+    Warm crystalline Dragon Pearl harmonic overtone charge (D5 -> A5 shimmer).
     """
     t = time_axis(140)
-    sweep = freq_sweep_osc(t, 1520.0, 3120.0, mode="exp") * adsr_envelope(len(t), 8, 45, 0.40, 82)
-    chime1 = jade_chime_layer(t, NOTE_FREQ["D6"], decay_ms=95.0, shimmer=0.90)
-    chime2 = jade_chime_layer(t, NOTE_FREQ["A6"], decay_ms=80.0, shimmer=0.85)
-    return butter_filter(0.45 * sweep + 0.55 * chime1 + 0.45 * chime2, (1500.0, 9000.0), btype="band")
+    sweep = freq_sweep_osc(t, 760.0, 1560.0, mode="exp") * adsr_envelope(len(t), 8, 45, 0.40, 82)
+    chime1 = jade_chime_layer(t, NOTE_FREQ["D5"], decay_ms=95.0, shimmer=0.55)
+    chime2 = jade_chime_layer(t, NOTE_FREQ["A5"], decay_ms=80.0, shimmer=0.55)
+    return butter_filter(0.45 * sweep + 0.55 * chime1 + 0.45 * chime2, (600.0, 4800.0), btype="band")
 
 
 def synth_combo_fever_ignite() -> np.ndarray:
     """
-    SFX_COMBO_FEVER_IGNITE: 880 ms | 75 Hz - 12 kHz
+    SFX_COMBO_FEVER_IGNITE: 880 ms | 75 Hz - 4.8 kHz
     Dragon Pearl Overdrive ignition!
     - T=0ms: Warm deep Taiko sub-impact (75 Hz) + initial gong strike (matches Haptic 0.85/0.90 @ 0ms)
     - T=55ms: Secondary golden gong + Guzheng chord burst in D Major Add9 (D-F#-A-E)
@@ -982,34 +982,34 @@ def synth_combo_fever_ignite() -> np.ndarray:
 
     # 1. T=0ms Primary Dragon Pearl Awakening Impact (75 Hz sub-bass + bronze gong)
     t_hit1 = time_axis(500)
-    sub1 = sub_bass_layer(t_hit1, root_freq=76.0, punch_start_hz=185.0, decay_ms=170.0, drive=1.75)
-    gong1 = jade_chime_layer(t_hit1, NOTE_FREQ["D4"], decay_ms=320.0, shimmer=0.85)
-    mix_at(out, 0.85 * sub1 + 0.55 * gong1, 0, 0.92)
+    sub1 = sub_bass_layer(t_hit1, root_freq=76.0, punch_start_hz=185.0, decay_ms=170.0, drive=1.55)
+    gong1 = jade_chime_layer(t_hit1, NOTE_FREQ["D4"], decay_ms=320.0, shimmer=0.65)
+    mix_at(out, 0.85 * sub1 + 0.55 * gong1, 0, 0.90)
 
-    # 2. T=55ms Secondary Golden Burst + D Major Add9 Radiant Chord (D5 - F#5 - A5 - E6 - D6)
+    # 2. T=55ms Secondary Golden Burst + D Major Add9 Radiant Chord (D4 - F#4 - A4 - E5 - D5)
     t_hit2 = time_axis(825)
-    sub2 = sub_bass_layer(t_hit2, root_freq=NOTE_FREQ["D3"], punch_start_hz=260.0, decay_ms=220.0, drive=1.5)
+    sub2 = sub_bass_layer(t_hit2, root_freq=NOTE_FREQ["D3"], punch_start_hz=260.0, decay_ms=220.0, drive=1.35)
     mix_at(out, sub2, 55, 0.72)
 
     chord_notes = [
-        (55, "D5", 0.85),
-        (70, "F#5", 0.80),
-        (88, "A5", 0.85),
-        (108, "E6", 0.90),  # Lydian / Add9 celestial color
-        (130, "D6", 1.00),
+        (55, "D4", 0.85),
+        (70, "F#4", 0.80),
+        (88, "A4", 0.85),
+        (108, "E5", 0.88),  # Lydian / Add9 celestial color
+        (130, "D5", 0.96),
     ]
     for ms, note, gain in chord_notes:
         t_n = time_axis(880 - ms)
         layer = (
-            0.65 * guzheng_pluck(t_n, NOTE_FREQ[note], decay_ms=360.0, brightness=1.3)
-            + 0.65 * jade_chime_layer(t_n, NOTE_FREQ[note] * 2.0, decay_ms=340.0, shimmer=1.0)
+            0.65 * guzheng_pluck(t_n, NOTE_FREQ[note], decay_ms=360.0, brightness=1.08)
+            + 0.60 * jade_chime_layer(t_n, NOTE_FREQ[note], decay_ms=340.0, shimmer=0.65)
         )
         mix_at(out, layer, ms, gain)
 
-    # 3. 220ms Continuous Golden Aura Shimmer (55ms -> 275ms+)
-    aura_noise = butter_filter(pink_noise(len(t), seed=808), (1800.0, 11500.0), btype="band")
+    # 3. 220ms Velvety Golden Aura Shimmer (55ms -> 275ms+)
+    aura_noise = butter_filter(pink_noise(len(t), seed=808), (900.0, 4800.0), btype="band")
     aura_env = adsr_envelope(len(t), attack_ms=55.0, decay_ms=220.0, sustain_level=0.32, release_ms=580.0)
-    out += 0.30 * aura_noise * aura_env
+    out += 0.24 * aura_noise * aura_env
 
     return out
 
@@ -1135,10 +1135,11 @@ def build_event_registry() -> List[EventSpec]:
             "SFX_CORE_PRECLAIM_SPARK",
             "Core Loop",
             120,
-            "2.2 kHz - 7.5 kHz",
+            "650 Hz - 4.8 kHz",
             "0ms (Silent haptic to preserve FISH_TAP clarity)",
-            "Delicate D6->A6 spirit glint confirming gate slot reservation",
+            "Warm D5->A5 spirit glint confirming gate slot reservation",
             synth_core_preclaim_spark,
+            target_peak=0.68,
         ),
         EventSpec(
             "SFX_CORE_POND_SPLASH",
@@ -1388,10 +1389,11 @@ def build_event_registry() -> List[EventSpec]:
                 "SFX_COMBO_PEARL_CHARGE",
                 "Combo & Fever",
                 140,
-                "1.5 kHz - 9.0 kHz",
+                "600 Hz - 4.8 kHz",
                 "Merged with ASCEND_CHAIN haptic (anti-mud)",
-                "Dragon Pearl crystalline overtone charge (stacks 1..7)",
+                "Warm Dragon Pearl crystalline overtone charge (stacks 1..7)",
                 synth_combo_pearl_charge,
+                target_peak=0.72,
             ),
             EventSpec(
                 "SFX_COMBO_FEVER_IGNITE",
@@ -1441,6 +1443,34 @@ def build_event_registry() -> List[EventSpec]:
 # CLI RUNNER
 # =============================================================================
 
+def write_wav_safe(wav_path: Path, sr: int, pcm16: np.ndarray, retries: int = 12) -> None:
+    """Write WAV via hidden temp file + atomic replace with backoff to avoid Windows/Unity locks."""
+    import io
+    import os
+    import time
+
+    buf = io.BytesIO()
+    wavfile.write(buf, sr, pcm16)
+    raw = buf.getvalue()
+    tmp_path = wav_path.with_name(f".{wav_path.name}.tmp")
+    last_err: Exception | None = None
+    for attempt in range(retries):
+        try:
+            tmp_path.write_bytes(raw)
+            os.replace(tmp_path, wav_path)
+            return
+        except OSError as ex:
+            last_err = ex
+            try:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+            except OSError:
+                pass
+            time.sleep(0.15 * (attempt + 1))
+    if last_err is not None:
+        raise last_err
+
+
 def generate_all(output_dir: Path, selected_events: List[str] | None = None) -> List[Dict[str, object]]:
     output_dir.mkdir(parents=True, exist_ok=True)
     registry = build_event_registry()
@@ -1454,7 +1484,7 @@ def generate_all(output_dir: Path, selected_events: List[str] | None = None) -> 
         raw_wave = spec.synth_fn()
         pcm16 = finalize_wave(raw_wave, target_peak=spec.target_peak)
         wav_path = output_dir / f"{spec.event_id}.wav"
-        wavfile.write(str(wav_path), SAMPLE_RATE, pcm16)
+        write_wav_safe(wav_path, SAMPLE_RATE, pcm16)
 
         actual_ms = round(len(pcm16) * 1000.0 / SAMPLE_RATE, 2)
         peak_dbfs = round(20.0 * math.log10(max(1e-6, float(np.max(np.abs(pcm16))) / 32767.0)), 2)
