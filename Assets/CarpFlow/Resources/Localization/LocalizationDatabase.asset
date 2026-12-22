@@ -635,7 +635,7 @@ MonoBehaviour:
       v\xE0o c\u1ED5ng R\u1ED3ng."
     translations:
     - code: en
-      text: Fish matching the task will swim through the Dragon Gate.
+      text: Fish matching the task will automatically swim into the Dragon Gate.
     - code: vi
       text: "C\xE1 c\xF9ng m\xE0u v\u1EDBi nhi\u1EC7m v\u1EE5 s\u1EBD t\u1EF1 b\u01A1i
         v\xE0o c\u1ED5ng R\u1ED3ng."
@@ -649,14 +649,14 @@ MonoBehaviour:
   - key: "C\xE1 trong m\xE2y s\u1EBD l\u1ED9 m\xE0u khi l\xEAn \u0111\u1EA7u h\xE0ng."
     translations:
     - code: en
-      text: Fish hidden in mist reveal their color at the front.
+      text: Fish hidden in clouds reveal their color at the front.
     - code: vi
       text: "C\xE1 trong m\xE2y s\u1EBD l\u1ED9 m\xE0u khi l\xEAn \u0111\u1EA7u h\xE0ng."
     - code: ko
       text: "\uAD6C\uB984 \uC18D \uBB3C\uACE0\uAE30\uB294 \uC904\uC758 \uB9E8 \uC55E\uC5D0
         \uC624\uBA74 \uC0C9\uAE54\uC774 \uB4DC\uB7EC\uB0A9\uB2C8\uB2E4."
     - code: ja
-      text: "\u9727\u306B\u96A0\u308C\u305F\u9B5A\u306F\u5148\u982D\u306B\u6765\u308B\u3068\u8272\u304C\u73FE\u308C\u307E\u3059\u3002"
+      text: "\u96F2\u306B\u96A0\u308C\u305F\u9B5A\u306F\u5148\u982D\u306B\u6765\u308B\u3068\u8272\u304C\u73FE\u308C\u307E\u3059\u3002"
     - code: zh
       text: "\u4E91\u96FE\u4E2D\u7684\u9526\u9CA4\u6E38\u5230\u6700\u524D\u6392\u65F6\u4F1A\u663E\u9732\u989C\u8272\u3002"
     - code: zh-TW
@@ -826,14 +826,14 @@ MonoBehaviour:
   - key: Fish hidden in mist reveal their color at the front.
     translations:
     - code: en
-      text: Fish hidden in mist reveal their color at the front.
+      text: Fish hidden in clouds reveal their color at the front.
     - code: vi
       text: "C\xE1 trong m\xE2y s\u1EBD l\u1ED9 m\xE0u khi l\xEAn \u0111\u1EA7u h\xE0ng."
     - code: ko
       text: "\uAD6C\uB984 \uC18D \uBB3C\uACE0\uAE30\uB294 \uC904\uC758 \uB9E8 \uC55E\uC5D0
         \uC624\uBA74 \uC0C9\uAE54\uC774 \uB4DC\uB7EC\uB0A9\uB2C8\uB2E4."
     - code: ja
-      text: "\u9727\u306B\u96A0\u308C\u305F\u9B5A\u306F\u5148\u982D\u306B\u6765\u308B\u3068\u8272\u304C\u73FE\u308C\u307E\u3059\u3002"
+      text: "\u96F2\u306B\u96A0\u308C\u305F\u9B5A\u306F\u5148\u982D\u306B\u6765\u308B\u3068\u8272\u304C\u73FE\u308C\u307E\u3059\u3002"
     - code: zh
       text: "\u4E91\u96FE\u4E2D\u7684\u9526\u9CA4\u6E38\u5230\u6700\u524D\u6392\u65F6\u4F1A\u663E\u9732\u989C\u8272\u3002"
     - code: zh-TW
@@ -841,7 +841,7 @@ MonoBehaviour:
   - key: Fish matching the task will swim through the Dragon Gate.
     translations:
     - code: en
-      text: Fish matching the task will swim through the Dragon Gate.
+      text: Fish matching the task will automatically swim into the Dragon Gate.
     - code: vi
       text: "C\xE1 c\xF9ng m\xE0u v\u1EDBi nhi\u1EC7m v\u1EE5 s\u1EBD t\u1EF1 b\u01A1i
         v\xE0o c\u1ED5ng R\u1ED3ng."
@@ -2710,7 +2710,8 @@ MonoBehaviour:
       khi h\u1EBFt."
     translations:
     - code: en
-      text: 'Underground cave: spawns a new fish each time one leaves until empty.'
+      text: 'Underground cave: spawns a new fish each time the fish in front leaves,
+        until empty.'
     - code: vi
       text: "Hang n\u01B0\u1EDBc ng\u1EA7m: m\u1ED7i khi con c\xE1 ph\xEDa tr\u01B0\u1EDBc
         r\u1EDDi \u0111i, hang s\u1EBD \u0111\u1EA9y ra m\u1ED9t con m\u1EDBi cho
@@ -2722,7 +2723,7 @@ MonoBehaviour:
     - code: ja
       text: "\u5730\u4E0B\u6C34\u6D1E\uFF1A\u524D\u306E\u9B5A\u304C\u96E2\u308C\u308B\u305F\u3073\u3001\u7A7A\u306B\u306A\u308B\u307E\u3067\u65B0\u3057\u3044\u9B5A\u3092\u9001\u308A\u51FA\u3057\u307E\u3059\u3002"
     - code: zh
-      text: "\u5730\u4E0B\u6697\u6D1E\uFF1A\u6BCF\u5F53\u6709\u4E00\u6761\u9C7C\u79BB\u5F00\uFF0C\u5C31\u4F1A\u8865\u51FA\u4E00\u6761\u65B0\u9C7C\uFF0C\u76F4\u5230\u6D1E\u5185\u6E05\u7A7A\u4E3A\u6B62\u3002"
+      text: "\u5730\u4E0B\u6697\u6D1E\uFF1A\u6BCF\u5F53\u524D\u9762\u7684\u9C7C\u79BB\u5F00\uFF0C\u6D1E\u53E3\u5C31\u4F1A\u9001\u51FA\u4E00\u6761\u65B0\u9C7C\uFF0C\u76F4\u5230\u6E05\u7A7A\u4E3A\u6B62\u3002"
   - key: HARD
     translations:
     - code: en
@@ -6114,7 +6115,8 @@ MonoBehaviour:
       text: "\u8BF7\u5148\u5728\u6536\u85CF\u4E2D\u5C06\u4E00\u6761\u9526\u9CA4\u795D\u798F\u81F3
         3/3\uFF01"
     - code: zh-TW
-      text: '"\u8BF7\u5148\u5728\u6536\u85CF\u4E2D\u5C06\u4E00\u6761\u9526\u9CA4\u795D\u798F\u81F3'
+      text: "\u8ACB\u5148\u5728\u6536\u85CF\u4E2D\u5C07\u4E00\u689D\u9326\u9BC9\u795D\u798F\u81F3
+        3/3\uFF01"
   - key: ui.feed.toast_empty_bag
     translations:
     - code: en
@@ -7304,44 +7306,37 @@ MonoBehaviour:
   - key: ui.league.info_global
     translations:
     - code: en
-      text: "Global resets monthly on the 1st (00:00 UTC) and counts monthly Challenge
-        stars (1 \u2605 = 1 pt)!"
+      text: "Monthly Challenge stars (1 \u2605 = 1 pt). Resets 1st monthly!"
     - code: vi
-      text: "BXH Global reset m\u1ED7i th\xE1ng v\xE0o ng\xE0y 1 (00:00 UTC), t\xEDnh
-        sao Th\u1EED Th\xE1ch trong th\xE1ng (1 \u2605 = 1 \u0111i\u1EC3m)!"
+      text: "T\xEDnh sao Th\u1EED Th\xE1ch th\xE1ng (1 \u2605 = 1 \u0111i\u1EC3m).
+        Reset ng\xE0y 1!"
     - code: ko
-      text: "\uAE00\uB85C\uBC8C\uC740 \uB9E4\uC6D4 1\uC77C(00:00 UTC) \uCD08\uAE30\uD654\uB418\uBA70
-        \uC6D4\uAC04 \uB3C4\uC804 \uBCC4 \uD569\uACC4\uB85C \uACC4\uC0B0\uB429\uB2C8\uB2E4
-        (1 \u2605 = 1\uC810)!"
+      text: "\uC6D4\uAC04 \uB3C4\uC804 \uBCC4 \uC9D1\uACC4 (1 \u2605 = 1\uC810).
+        \uB9E4\uC6D4 1\uC77C \uCD08\uAE30\uD654!"
     - code: ja
-      text: "\u30B0\u30ED\u30FC\u30D0\u30EB\u306F\u6BCE\u67081\u65E5(00:00 UTC)\u30EA\u30BB\u30C3\u30C8\u3001\u6708\u9593\u30C1\u30E3\u30EC\u30F3\u30B8\u661F\u3067\u96C6\u8A08\uFF081\u2605
-        = 1pt\uFF09\uFF01"
+      text: "\u6708\u9593\u30C1\u30E3\u30EC\u30F3\u30B8\u306E\u661F\u3092\u96C6\u8A08\uFF081\u2605
+        = 1pt\uFF09\u3002\u6BCE\u67081\u65E5\u30EA\u30BB\u30C3\u30C8\uFF01"
     - code: zh
-      text: "\u5168\u7403\u699C\u6BCF\u67081\u65E5(00:00 UTC)\u91CD\u7F6E\uFF0C\u6309\u672C\u6708\u6311\u6218\u661F\u6570\u8BA1\u5206\uFF081
-        \u2605 = 1\u5206\uFF09\uFF01"
+      text: "\u7EDF\u8BA1\u672C\u6708\u6311\u6218\u661F\u6570\uFF081 \u2605 = 1\u5206\uFF09\uFF0C\u6BCF\u67081\u65E5\u91CD\u7F6E\uFF01"
     - code: zh-TW
-      text: '"\u5168\u7403\u699C\u6BCF\u67081\u65E5(00:00 UTC)\u91CD\u7F6E\uFF0C\u6309\u672C\u6708\u6311\u6218\u661F\u6570\u8BA1\u5206\uFF081'
+      text: "\u7D71\u8A08\u672C\u6708\u6311\u6230\u661F\u6578\uFF081 \u2605 = 1\u5206\uFF09\uFF0C\u6BCF\u67081\u65E5\u91CD\u7F6E\uFF01"
   - key: ui.league.info_league
     translations:
     - code: en
-      text: "Weekly League counts this week's Challenge stars (1 \u2605 = 1 pt, no
-        replay). Top players earn weekly Gems!"
+      text: "Weekly Challenge stars (1 \u2605 = 1 pt). Top ranks win Gems!"
     - code: vi
-      text: "BXH Gi\u1EA3i \u0111\u1EA5u t\xEDnh sao Th\u1EED Th\xE1ch tu\u1EA7n
-        n\xE0y (1 \u2605 = 1 \u0111i\u1EC3m, kh\xF4ng ch\u01A1i l\u1EA1i). Top cao
-        nh\u1EADn th\u01B0\u1EDFng Ng\u1ECDc m\u1ED7i tu\u1EA7n!"
+      text: "T\xEDnh sao Th\u1EED Th\xE1ch tu\u1EA7n (1 \u2605 = 1 \u0111i\u1EC3m).
+        Top cao nh\u1EADn Ng\u1ECDc!"
     - code: ko
-      text: "\uC8FC\uAC04 \uB9AC\uADF8\uB294 \uC774\uBC88 \uC8FC \uB3C4\uC804 \uBCC4\uB9CC
-        \uACC4\uC0B0\uD558\uBA70(1 \u2605 = 1\uC810, \uC7AC\uB3C4\uC804 \uBD88\uAC00),
-        \uC8FC\uAC04 \uBCF4\uC11D\uC744 \uB4DC\uB9BD\uB2C8\uB2E4!"
+      text: "\uC8FC\uAC04 \uB3C4\uC804 \uBCC4 \uC9D1\uACC4 (1 \u2605 = 1\uC810).
+        \uC0C1\uC704\uAD8C \uBCF4\uC11D \uBCF4\uC0C1!"
     - code: ja
-      text: "\u9031\u9593\u30EA\u30FC\u30B0\u306F\u4ECA\u9031\u306E\u30C1\u30E3\u30EC\u30F3\u30B8\u661F\u6570\u306E\u307F\u96C6\u8A08\uFF081\u2605
-        = 1pt\u3001\u518D\u6311\u6226\u4E0D\u53EF\uFF09\u3002\u4E0A\u4F4D\u306B\u9031\u9593\u30B8\u30A7\u30E0\u5831\u916C\uFF01"
+      text: "\u9031\u9593\u30C1\u30E3\u30EC\u30F3\u30B8\u306E\u661F\u3092\u96C6\u8A08\uFF081\u2605
+        = 1pt\uFF09\u3002\u4E0A\u4F4D\u306B\u30B8\u30A7\u30E0\u5831\u916C\uFF01"
     - code: zh
-      text: "\u5468\u8054\u8D5B\u4EC5\u7EDF\u8BA1\u672C\u5468\u6311\u6218\u661F\u6570\uFF081
-        \u2605 = 1\u5206\uFF0C\u4E0D\u53EF\u91CD\u73A9\uFF09\uFF0C\u6BCF\u5468\u7ED3\u7B97\u5B9D\u77F3\u5956\u52B1\uFF01"
+      text: "\u7EDF\u8BA1\u672C\u5468\u6311\u6218\u661F\u6570\uFF081 \u2605 = 1\u5206\uFF09\uFF0C\u9AD8\u6392\u540D\u8D62\u5B9D\u77F3\uFF01"
     - code: zh-TW
-      text: '"\u5468\u8054\u8D5B\u4EC5\u7EDF\u8BA1\u672C\u5468\u6311\u6218\u661F\u6570\uFF081'
+      text: "\u7D71\u8A08\u672C\u9031\u6311\u6230\u661F\u6578\uFF081 \u2605 = 1\u5206\uFF09\uFF0C\u9AD8\u6392\u540D\u8D0F\u5BF6\u77F3\uFF01"
   - key: ui.league.max_tier
     translations:
     - code: en
@@ -7934,17 +7929,19 @@ MonoBehaviour:
   - key: ui.map.level_cleared
     translations:
     - code: en
-      text: Level {0} cleared!
+      text: Complete this chapter to replay!
     - code: vi
-      text: "\u0110\xE3 v\u01B0\u1EE3t qua M\xE0n {0}!"
+      text: "Ho\xE0n th\xE0nh ch\u01B0\u01A1ng \u0111\u1EC3 c\xF3 th\u1EC3 ch\u01A1i
+        l\u1EA1i!"
     - code: ko
-      text: "\uB808\uBCA8 {0} \uD074\uB9AC\uC5B4 \uC644\uB8CC!"
+      text: "\uC774 \uCC55\uD130\uB97C \uC644\uB8CC\uD558\uBA74 \uB2E4\uC2DC \uD50C\uB808\uC774\uD560
+        \uC218 \uC788\uC5B4\uC694!"
     - code: ja
-      text: "\u30EC\u30D9\u30EB{0}\u30AF\u30EA\u30A2\u6E08\uFF01"
+      text: "\u3053\u306E\u7AE0\u3092\u30AF\u30EA\u30A2\u3059\u308B\u3068\u518D\u6311\u6226\u3067\u304D\u307E\u3059\uFF01"
     - code: zh
-      text: "\u7B2C {0} \u5173\u5DF2\u901A\u5173\uFF01"
+      text: "\u901A\u5173\u672C\u7AE0\u8282\u540E\u5373\u53EF\u91CD\u73A9\uFF01"
     - code: zh-TW
-      text: "\u7B2C {0} \u95DC\u5DF2\u901A\u95DC\uFF01"
+      text: "\u901A\u95DC\u672C\u7AE0\u7BC0\u5F8C\u5373\u53EF\u91CD\u73A9\uFF01"
   - key: ui.map.rank_tag
     translations:
     - code: en
@@ -12624,7 +12621,8 @@ MonoBehaviour:
   - key: 'Underground cave: spawns a new fish each time one leaves until empty.'
     translations:
     - code: en
-      text: 'Underground cave: spawns a new fish each time one leaves until empty.'
+      text: 'Underground cave: spawns a new fish each time the fish in front leaves,
+        until empty.'
     - code: vi
       text: "Hang n\u01B0\u1EDBc ng\u1EA7m: m\u1ED7i khi con c\xE1 ph\xEDa tr\u01B0\u1EDBc
         r\u1EDDi \u0111i, hang s\u1EBD \u0111\u1EA9y ra m\u1ED9t con m\u1EDBi cho
@@ -12636,7 +12634,7 @@ MonoBehaviour:
     - code: ja
       text: "\u5730\u4E0B\u6C34\u6D1E\uFF1A\u524D\u306E\u9B5A\u304C\u96E2\u308C\u308B\u305F\u3073\u3001\u7A7A\u306B\u306A\u308B\u307E\u3067\u65B0\u3057\u3044\u9B5A\u3092\u9001\u308A\u51FA\u3057\u307E\u3059\u3002"
     - code: zh
-      text: "\u5730\u4E0B\u6697\u6D1E\uFF1A\u6BCF\u5F53\u6709\u4E00\u6761\u9C7C\u79BB\u5F00\uFF0C\u5C31\u4F1A\u8865\u51FA\u4E00\u6761\u65B0\u9C7C\uFF0C\u76F4\u5230\u6D1E\u5185\u6E05\u7A7A\u4E3A\u6B62\u3002"
+      text: "\u5730\u4E0B\u6697\u6D1E\uFF1A\u6BCF\u5F53\u524D\u9762\u7684\u9C7C\u79BB\u5F00\uFF0C\u6D1E\u53E3\u5C31\u4F1A\u9001\u51FA\u4E00\u6761\u65B0\u9C7C\uFF0C\u76F4\u5230\u6E05\u7A7A\u4E3A\u6B62\u3002"
     - code: zh-TW
       text: "\u5730\u4E0B\u6697\u6D1E\uFF1A\u6BCF\u7576\u6709\u4E00\u689D\u9B5A\u96E2\u958B\uFF0C\u5C31\u6703\u88DC\u51FA\u4E00\u689D\u65B0\u9B5A\uFF0C\u76F4\u5230\u6D1E\u5167\u6E05\u7A7A\u70BA\u6B62\u3002"
   - key: Unlocked {boosterName}! Tap to try for free.
@@ -13473,3 +13471,206 @@ MonoBehaviour:
     translations:
     - code: zh-TW
       text: "\u5E78\u798F\u5713\u6EFF\u7684\u81F3\u9AD8\u5883\u754C\uFF1A\u592B\u59BB\u540C\u5FC3\u3001\u5BB6\u5EAD\u548C\u7766\uFF0C\u52A9\u842C\u4E8B\u8208\u65FA\u767C\u9054\u3002"
+  - key: ui.sanctuary.toast_summon_before_feed
+    translations:
+    - code: en
+      text: Summon this Koi first to feed!
+    - code: vi
+      text: "H\xE3y tri\u1EC7u h\u1ED3i c\xE1 Koi n\xE0y tr\u01B0\u1EDBc khi cho
+        \u0103n!"
+    - code: ko
+      text: "\uBA39\uC774\uB97C \uC8FC\uB824\uBA74 \uBA3C\uC800 \uC774 \uCF54\uC774\uB97C
+        \uC18C\uD658\uD558\uC138\uC694!"
+    - code: ja
+      text: "\u30A8\u30B5\u3092\u3042\u3052\u308B\u306B\u306F\u5148\u306B\u3053\u306E\u30B3\u30A4\u3092\u53EC\u559A\u3057\u3066\u304F\u3060\u3055\u3044\uFF01"
+    - code: zh
+      text: "\u8BF7\u5148\u53EC\u5524\u8FD9\u6761\u9526\u9CA4\u518D\u5582\u98DF\uFF01"
+  - key: ui.challenge.evt_reverse
+    translations:
+    - code: en
+      text: REVERSE GATE
+    - code: vi
+      text: "NGH\u1ECACH L\u01AFU"
+    - code: ko
+      text: "\uC5ED\uB958 \uAD00\uBB38"
+    - code: ja
+      text: "\u9006\u6D41\u306E\u9580"
+    - code: zh
+      text: "\u9006\u6D41\u9F99\u95E8"
+  - key: ui.challenge.evt_frost
+    translations:
+    - code: en
+      text: FROST CURRENT
+    - code: vi
+      text: "H\xC0N B\u0102NG"
+    - code: ko
+      text: "\uBE59\uACB0 \uD55C\uB958"
+    - code: ja
+      text: "\u5BD2\u6C37\u6D41"
+    - code: zh
+      text: "\u5BD2\u51B0\u6D41"
+  - key: ui.challenge.evt_whirlpool
+    translations:
+    - code: en
+      text: LANE SEAL
+    - code: vi
+      text: "PHONG \u1EA4N"
+    - code: ko
+      text: "\uB808\uC778 \uBD09\uC778"
+    - code: ja
+      text: "\u30EC\u30FC\u30F3\u5C01\u5370"
+    - code: zh
+      text: "\u6CF3\u9053\u5C01\u5370"
+  - key: ui.challenge.evt_storm
+    translations:
+    - code: en
+      text: WIND STORM
+    - code: vi
+      text: "M\u1EAET B\xC3O"
+    - code: ko
+      text: "\uD0DC\uD48D\uC758 \uB208"
+    - code: ja
+      text: "\u5D50\u306E\u76EE"
+    - code: zh
+      text: "\u98CE\u66B4\u4E4B\u773C"
+  - key: tut.challenge.evt_reverse
+    translations:
+    - code: en
+      text: Dragon Gate reversed! Swipe the pond in the opposite direction to break
+        the seal and boost speed!
+    - code: vi
+      text: "C\u1ED5ng R\u1ED3ng \u0111\u1EA3o chi\u1EC1u! Vu\u1ED1t m\u1EB7t h\u1ED3
+        ng\u01B0\u1EE3c chi\u1EC1u b\u01A1i \u0111\u1EC3 ph\xE1 phong \u1EA5n v\xE0
+        t\u0103ng t\u1ED1c!"
+    - code: ko
+      text: "\uC6A9\uBB38\uC774 \uC5ED\uB958\uD588\uC2B5\uB2C8\uB2E4! \uC5F0\uBABB\uC744
+        \uBC18\uB300 \uBC29\uD5A5\uC73C\uB85C \uC2A4\uC640\uC774\uD504\uD574 \uBD09\uC778\uC744
+        \uAE68\uACE0 \uC18D\uB3C4\uB97C \uB192\uC774\uC138\uC694!"
+    - code: ja
+      text: "\u9F8D\u9580\u304C\u9006\u6D41\u3057\u3066\u3044\u307E\u3059\uFF01\u6C34\u9762\u3092\u9006\u5411\u304D\u306B\u30B9\u30EF\u30A4\u30D7\u3057\u3066\u5C01\u5370\u3092\u7834\u308A\u3001\u52A0\u901F\u3057\u307E\u3057\u3087\u3046\uFF01"
+    - code: zh
+      text: "\u9F99\u95E8\u9006\u6D41\u4E86\uFF01\u53CD\u5411\u6ED1\u52A8\u6C34\u9762\u6253\u7834\u5C01\u5370\u5E76\u52A0\u901F\uFF01"
+  - key: tut.challenge.evt_frost
+    translations:
+    - code: en
+      text: "The pond is frozen! Swipe 360\xB0 around the water to shatter the ice!"
+    - code: vi
+      text: "H\u1ED3 \u0111\xE3 \u0111\xF3ng b\u0103ng! Vu\u1ED1t v\xF2ng quanh m\u1EB7t
+        n\u01B0\u1EDBc 360\xB0 \u0111\u1EC3 \u0111\u1EADp tan b\u0103ng!"
+    - code: ko
+      text: "\uC5F0\uBABB\uC774 \uC5BC\uC5B4\uBD99\uC5C8\uC2B5\uB2C8\uB2E4! \uC218\uBA74\uC744
+        360\xB0 \uB465\uAE00\uAC8C \uC2A4\uC640\uC774\uD504\uD574 \uC5BC\uC74C\uC744
+        \uAE68\uB728\uB9AC\uC138\uC694!"
+    - code: ja
+      text: "\u6C60\u304C\u51CD\u308A\u3064\u304D\u307E\u3057\u305F\uFF01\u6C34\u9762\u3092360\xB0\u3050\u308B\u3063\u3068\u30B9\u30EF\u30A4\u30D7\u3057\u3066\u6C37\u3092\u7815\u304D\u307E\u3057\u3087\u3046\uFF01"
+    - code: zh
+      text: "\u6C60\u5858\u7ED3\u51B0\u4E86\uFF01\u56F4\u7ED5\u6C34\u9762\u6ED1\u52A8360\xB0\u51FB\u788E\u51B0\u5C42\uFF01"
+  - key: tut.challenge.evt_whirlpool
+    translations:
+    - code: en
+      text: A lane is sealed by a whirlpool! Tap the whirlpool 3 times to break it!
+    - code: vi
+      text: "L\xE0n c\xE1 b\u1ECB xo\xE1y n\u01B0\u1EDBc phong \u1EA5n! Ch\u1EA1m
+        3 l\u1EA7n v\xE0o xo\xE1y n\u01B0\u1EDBc \u0111\u1EC3 ph\xE1 v\u1EE1!"
+    - code: ko
+      text: "\uC18C\uC6A9\uB3CC\uC774\uAC00 \uB808\uC778\uC744 \uBD09\uC778\uD588\uC2B5\uB2C8\uB2E4!
+        \uC18C\uC6A9\uB3CC\uC774\uB97C 3\uBC88 \uD130\uCE58\uD574 \uAE68\uB728\uB9AC\uC138\uC694!"
+    - code: ja
+      text: "\u6E26\u5DFB\u304D\u304C\u30EC\u30FC\u30F3\u3092\u5C01\u5370\u3057\u307E\u3057\u305F\uFF01\u6E26\u5DFB\u304D\u30923\u56DE\u30BF\u30C3\u30D7\u3057\u3066\u7834\u58CA\u3057\u307E\u3057\u3087\u3046\uFF01"
+    - code: zh
+      text: "\u6CF3\u9053\u88AB\u6F29\u6DA1\u5C01\u5370\u4E86\uFF01\u70B9\u51FB\u6F29\u6DA13\u6B21\u5373\u53EF\u51FB\u7834\uFF01"
+  - key: tut.challenge.evt_storm
+    translations:
+    - code: en
+      text: Wind Storm slows fish way down! Swipe 3 times along the arrow to speed
+        up and earn +2 Dragon Pearls!
+    - code: vi
+      text: "M\u1EAFt B\xE3o l\xE0m c\xE1 b\u01A1i r\u1EA5t ch\u1EADm! Vu\u1ED1t
+        3 l\u1EA7n theo chi\u1EC1u m\u0169i t\xEAn \u0111\u1EC3 t\u0103ng t\u1ED1c
+        v\xE0 nh\u1EADn +2 Ng\u1ECDc R\u1ED3ng!"
+    - code: ko
+      text: "\uD0DC\uD48D\uC758 \uB208\uC774 \uBB3C\uACE0\uAE30\uB97C \uB9E4\uC6B0
+        \uB290\uB9AC\uAC8C \uB9CC\uB4ED\uB2C8\uB2E4! \uD654\uC0B4\uD45C \uBC29\uD5A5\uC73C\uB85C
+        3\uBC88 \uC2A4\uC640\uC774\uD504\uD574 \uC18D\uB3C4\uB97C \uB192\uC774\uACE0
+        \uC6A9\uC8FC +2\uAC1C\uB97C \uBC1B\uC73C\uC138\uC694!"
+    - code: ja
+      text: "\u5D50\u306E\u76EE\u3067\u9B5A\u304C\u3068\u3066\u3082\u9045\u304F\u306A\u308A\u307E\u3059\uFF01\u77E2\u5370\u306E\u5411\u304D\u306B3\u56DE\u30B9\u30EF\u30A4\u30D7\u3057\u3066\u52A0\u901F\u3057\u3001\u9F8D\u73E0+2\u3092\u7372\u5F97\u3057\u307E\u3057\u3087\u3046\uFF01"
+    - code: zh
+      text: "\u98CE\u66B4\u4E4B\u773C\u4F7F\u9526\u9CA4\u53D8\u5F97\u5F88\u6162\uFF01\u6CBF\u7BAD\u5934\u65B9\u5411\u6ED1\u52A83\u6B21\u5373\u53EF\u52A0\u901F\u5E76\u83B7\u5F97+2\u9F99\u73E0\uFF01"
+  - key: ui.profile.setup_title
+    translations:
+    - code: en
+      text: CREATE PROFILE
+    - code: vi
+      text: "\u0110\u1EB6T T\xCAN NG\u01AF\u1EDCI CH\u01A0I"
+    - code: ko
+      text: "\uD504\uB85C\uD544 \uC124\uC815"
+    - code: ja
+      text: "\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB\u4F5C\u6210"
+    - code: zh
+      text: "\u521B\u5EFA\u89D2\u8272\u540D"
+    - code: zh-TW
+      text: "\u5EFA\u7ACB\u89D2\u8272\u540D"
+  - key: ui.profile.name_too_short
+    translations:
+    - code: en
+      text: Name must be at least 2 characters!
+    - code: vi
+      text: "T\xEAn ph\u1EA3i c\xF3 \xEDt nh\u1EA5t 2 k\xFD t\u1EF1!"
+    - code: ko
+      text: "\uC774\uB984\uC740 \uCD5C\uC18C 2\uC790 \uC774\uC0C1\uC774\uC5B4\uC57C
+        \uD569\uB2C8\uB2E4!"
+    - code: ja
+      text: "\u540D\u524D\u306F2\u6587\u5B57\u4EE5\u4E0A\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\uFF01"
+    - code: zh
+      text: "\u540D\u79F0\u81F3\u5C11\u9700\u8981 2 \u4E2A\u5B57\u7B26\uFF01"
+    - code: zh-TW
+      text: "\u540D\u7A31\u81F3\u5C11\u9700\u8981 2 \u500B\u5B57\u5143\uFF01"
+  - key: ui.profile.name_too_long
+    translations:
+    - code: en
+      text: Name can be at most {0} characters!
+    - code: vi
+      text: "T\xEAn t\u1ED1i \u0111a {0} k\xFD t\u1EF1!"
+    - code: ko
+      text: "\uC774\uB984\uC740 \uCD5C\uB300 {0}\uC790\uAE4C\uC9C0 \uAC00\uB2A5\uD569\uB2C8\uB2E4!"
+    - code: ja
+      text: "\u540D\u524D\u306F\u6700\u5927{0}\u6587\u5B57\u307E\u3067\u3067\u3059\uFF01"
+    - code: zh
+      text: "\u540D\u79F0\u6700\u591A {0} \u4E2A\u5B57\u7B26\uFF01"
+    - code: zh-TW
+      text: "\u540D\u7A31\u6700\u591A {0} \u500B\u5B57\u5143\uFF01"
+  - key: ui.profile.name_invalid
+    translations:
+    - code: en
+      text: Invalid name! Only letters, numbers, spaces, and _ - . are allowed.
+    - code: vi
+      text: "T\xEAn kh\xF4ng h\u1EE3p l\u1EC7! Ch\u1EC9 d\xF9ng ch\u1EEF, s\u1ED1,
+        kho\u1EA3ng tr\u1EAFng v\xE0 _ - ."
+    - code: ko
+      text: "\uC0AC\uC6A9\uD560 \uC218 \uC5C6\uB294 \uC774\uB984\uC785\uB2C8\uB2E4!
+        \uBB38\uC790, \uC22B\uC790, \uACF5\uBC31, _ - . \uB9CC \uD5C8\uC6A9\uB429\uB2C8\uB2E4."
+    - code: ja
+      text: "\u7121\u52B9\u306A\u540D\u524D\u3067\u3059\uFF01\u6587\u5B57\u30FB\u6570\u5B57\u30FB\u30B9\u30DA\u30FC\u30B9\u30FB_
+        - . \u306E\u307F\u4F7F\u7528\u3067\u304D\u307E\u3059\u3002"
+    - code: zh
+      text: "\u540D\u79F0\u65E0\u6548\uFF01\u4EC5\u652F\u6301\u5B57\u6BCD\u3001\u6570\u5B57\u3001\u6C49\u5B57\u3001\u7A7A\u683C\u53CA
+        _ - ."
+    - code: zh-TW
+      text: "\u540D\u7A31\u7121\u6548\uFF01\u50C5\u652F\u63F4\u5B57\u6BCD\u3001\u6578\u5B57\u3001\u6F22\u5B57\u3001\u7A7A\u683C\u53CA
+        _ - ."
+  - key: ui.profile.name_required_toast
+    translations:
+    - code: en
+      text: Please enter and save your name first!
+    - code: vi
+      text: "H\xE3y nh\u1EADp v\xE0 l\u01B0u t\xEAn ng\u01B0\u1EDDi ch\u01A1i tr\u01B0\u1EDBc!"
+    - code: ko
+      text: "\uBA3C\uC800 \uC774\uB984\uC744 \uC785\uB825\uD558\uACE0 \uC800\uC7A5\uD574
+        \uC8FC\uC138\uC694!"
+    - code: ja
+      text: "\u5148\u306B\u540D\u524D\u3092\u5165\u529B\u3057\u3066\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044\uFF01"
+    - code: zh
+      text: "\u8BF7\u5148\u8F93\u5165\u5E76\u4FDD\u5B58\u60A8\u7684\u540D\u79F0\uFF01"
+    - code: zh-TW
+      text: "\u8ACB\u5148\u8F38\u5165\u4E26\u5132\u5B58\u60A8\u7684\u540D\u7A31\uFF01"

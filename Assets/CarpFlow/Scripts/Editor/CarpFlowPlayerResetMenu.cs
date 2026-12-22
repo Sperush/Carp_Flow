@@ -38,6 +38,9 @@ namespace CarpFlow.EditorTools
             int startGems = ResolveStartGems();
             var asset = AssetDatabase.LoadAssetAtPath<PlayerData>(PlayerDataAssetPath) ?? PlayerData.Instance;
 
+            FirestoreCloudService.MarkPendingCloudReset();
+            DragonLeagueTabView.ClearCloudCache();
+
             if (Application.isPlaying)
             {
                 var save = Services.Get<SaveService>();
@@ -53,10 +56,12 @@ namespace CarpFlow.EditorTools
                 Services.Get<IFeedbackService>()?.ResetToDefaultSoundPack();
                 Services.Get<ChapterCosmeticService>()?.ResetRuntimeState();
                 Services.Get<DailyTaskService>()?.Refresh();
+                _ = Services.Get<FirestoreCloudService>()?.ResetCloudPlayerDataAndRotateAccountAsync();
                 EventBus<GemsChangedEvent>.Raise(new GemsChangedEvent { value = startGems, delta = 0, placement = "editor_reset" });
                 EventBus<DailyTasksChangedEvent>.Raise(default);
                 EventBus<NoAdsChangedEvent>.Raise(default);
                 EventBus<FishCollectionChangedEvent>.Raise(new FishCollectionChangedEvent(-1));
+                Object.FindFirstObjectByType<DragonLeagueTabView>(FindObjectsInactive.Include)?.OnCloudResetTriggered();
                 Object.FindFirstObjectByType<HomeScreen>()?.Refresh();
             }
             else

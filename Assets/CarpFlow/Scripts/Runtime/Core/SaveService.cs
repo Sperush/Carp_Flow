@@ -128,6 +128,13 @@ namespace CarpFlow.Core
             }
 
             EnsureArrays();
+            if (loaded)
+            {
+                if (!Data.hasLaunchedFirstLevel && (Data.level > 1 || Data.levelsWon > 0))
+                    Data.hasLaunchedFirstLevel = true;
+                if (!Data.hasCompletedInitialNameSetup && (PlayerProfileStore.HasCustomLocalProfile || Data.level > 1 || Data.levelsWon > 0))
+                    Data.hasCompletedInitialNameSetup = true;
+            }
             _ledger.SyncFromAuthorized(Data);
 
             if (migratedFromLegacy)
@@ -339,6 +346,8 @@ namespace CarpFlow.Core
             Data.lastSettledWeeklyRewardSeason = 0;
             Data.lastSettledMonthlyRewardSeason = 0;
             Data.tutorialsDone?.Clear();
+            Data.hasLaunchedFirstLevel = false;
+            Data.hasCompletedInitialNameSetup = false;
             Data.fishClaimed = new bool[29];
             Data.fishUnlockSeen = new bool[29];
             Data.fishGrafted = new bool[29];
@@ -376,8 +385,7 @@ namespace CarpFlow.Core
             PlayerPrefs.DeleteKey(StoreKey);
             PlayerPrefs.DeleteKey(LegacyKey);
             PlayerPrefs.DeleteKey("cf_sp_prompt_date");
-            PlayerProfileStore.ResetUnlockedAvatars();
-            PlayerProfileStore.ResetUnlockedFrames();
+            PlayerProfileStore.ResetAllProfile();
             PlayerPrefs.Save();
 
             EnsureArrays();

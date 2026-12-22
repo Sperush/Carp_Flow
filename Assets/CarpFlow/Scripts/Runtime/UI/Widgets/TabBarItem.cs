@@ -99,6 +99,7 @@ namespace CarpFlow.UI
         private void Awake()
         {
             AutoAssignReferences();
+            EnsureResponsiveSelectedArch();
             if (button != null)
             {
                 button.onClick.AddListener(OnButtonClicked);
@@ -170,6 +171,23 @@ namespace CarpFlow.UI
                 if (b == null) b = transform.Find("badge") ?? transform.Find("Badge");
                 if (b != null) badge = b.gameObject;
             }
+        }
+
+        private void EnsureResponsiveSelectedArch()
+        {
+            if (selectedIndicator == null) return;
+            var rt = selectedIndicator.transform as RectTransform;
+            if (rt == null) return;
+            var img = selectedIndicator.GetComponent<Image>();
+            if (img == null || img.type != Image.Type.Sliced || img.sprite == null) return;
+            var border = img.sprite.border;
+            if (border.x <= 0f || border.z <= 0f) return;
+            if (!Mathf.Approximately(rt.anchorMin.x, rt.anchorMax.x)) return;
+
+            rt.anchorMin = new Vector2(0f, rt.anchorMin.y);
+            rt.anchorMax = new Vector2(1f, rt.anchorMax.y);
+            rt.offsetMin = new Vector2(-16.55f, rt.offsetMin.y);
+            rt.offsetMax = new Vector2(16.55f, rt.offsetMax.y);
         }
 
         /// <summary>

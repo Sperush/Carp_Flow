@@ -2631,10 +2631,10 @@ MonoBehaviour:
   m_ShouldReimportFontFeatures: 0
   m_FallbackFontAssetTable:
   - {fileID: 11400000, guid: 7723cdf3ae9841e48a41aeb427856f63, type: 2}
-  - {fileID: 11400000, guid: 4ed7a4d491e38f5439d48bb14d8253ca, type: 2}
   - {fileID: 11400000, guid: 76ebf24b7cbcc7d4c8b51abee38b572d, type: 2}
+  - {fileID: 11400000, guid: 4ed7a4d491e38f5439d48bb14d8253ca, type: 2}
   - {fileID: 11400000, guid: 1e61cca226a05b441a0f80066a2094de, type: 2}
-  - {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  - {fileID: 11400000, guid: e8b36f526398c4143a970a4e17451d70, type: 2}
   m_FontWeightTable:
   - regularTypeface: {fileID: 0}
     italicTypeface: {fileID: 0}

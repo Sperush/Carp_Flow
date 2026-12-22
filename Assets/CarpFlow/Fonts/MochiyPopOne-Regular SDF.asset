@@ -126,16 +126,74 @@ MonoBehaviour:
     m_Height: 1023
   m_FontFeatureTable:
     m_MultipleSubstitutionRecords: []
-    m_LigatureSubstitutionRecords: []
+    m_LigatureSubstitutionRecords:
+    - m_ComponentGlyphIDs: f03a00004f3b0000f33a0000
+      m_LigatureGlyphID: 15153
+    - m_ComponentGlyphIDs: f03a00004f3b0000f13a0000
+      m_LigatureGlyphID: 15152
+    - m_ComponentGlyphIDs: e8370000b13c0000
+      m_LigatureGlyphID: 14313
+    - m_ComponentGlyphIDs: e1370000b23c0000
+      m_LigatureGlyphID: 15563
+    - m_ComponentGlyphIDs: e1370000b13c0000
+      m_LigatureGlyphID: 14306
+    - m_ComponentGlyphIDs: 1c380000b13c0000
+      m_LigatureGlyphID: 15588
+    - m_ComponentGlyphIDs: 32380000b23c0000
+      m_LigatureGlyphID: 15566
+    - m_ComponentGlyphIDs: 32380000b13c0000
+      m_LigatureGlyphID: 14388
+    - m_ComponentGlyphIDs: 4b380000b13c0000
+      m_LigatureGlyphID: 14412
+    - m_ComponentGlyphIDs: 57380000b13c0000
+      m_LigatureGlyphID: 15609
+    - m_ComponentGlyphIDs: d2370000b13c0000
+      m_LigatureGlyphID: 15551
+    - m_ComponentGlyphIDs: d4370000b13c0000
+      m_LigatureGlyphID: 15552
+    - m_ComponentGlyphIDs: d6370000b13c0000
+      m_LigatureGlyphID: 14375
+    - m_ComponentGlyphIDs: d8370000b13c0000
+      m_LigatureGlyphID: 15553
+    - m_ComponentGlyphIDs: da370000b13c0000
+      m_LigatureGlyphID: 15554
+    - m_ComponentGlyphIDs: 28380000b13c0000
+      m_LigatureGlyphID: 15556
+    - m_ComponentGlyphIDs: 2a380000b13c0000
+      m_LigatureGlyphID: 15557
+    - m_ComponentGlyphIDs: 2c380000b13c0000
+      m_LigatureGlyphID: 14481
+    - m_ComponentGlyphIDs: 2e380000b13c0000
+      m_LigatureGlyphID: 15558
+    - m_ComponentGlyphIDs: 30380000b13c0000
+      m_LigatureGlyphID: 15559
+    - m_ComponentGlyphIDs: 5d380000b23c0000
+      m_LigatureGlyphID: 14432
+    - m_ComponentGlyphIDs: 5d380000b13c0000
+      m_LigatureGlyphID: 14431
+    - m_ComponentGlyphIDs: 81380000b13c0000
+      m_LigatureGlyphID: 15624
+    - m_ComponentGlyphIDs: 54380000b23c0000
+      m_LigatureGlyphID: 15573
+    - m_ComponentGlyphIDs: 54380000b13c0000
+      m_LigatureGlyphID: 14422
+    - m_ComponentGlyphIDs: 79380000b13c0000
+      m_LigatureGlyphID: 15620
+    - m_ComponentGlyphIDs: 83380000b13c0000
+      m_LigatureGlyphID: 15625
+    - m_ComponentGlyphIDs: 90380000b13c0000
+      m_LigatureGlyphID: 15560
+    - m_ComponentGlyphIDs: 72380000b13c0000
+      m_LigatureGlyphID: 15615
     m_GlyphPairAdjustmentRecords: []
     m_MarkToBaseAdjustmentRecords: []
     m_MarkToMarkAdjustmentRecords: []
   m_ShouldReimportFontFeatures: 0
   m_FallbackFontAssetTable:
-  - {fileID: 11400000, guid: b9dcdeb3b64793c49bebfa4fcd38ec60, type: 2}
   - {fileID: 11400000, guid: 7723cdf3ae9841e48a41aeb427856f63, type: 2}
   - {fileID: 11400000, guid: 4ed7a4d491e38f5439d48bb14d8253ca, type: 2}
   - {fileID: 11400000, guid: 1e61cca226a05b441a0f80066a2094de, type: 2}
+  - {fileID: 11400000, guid: b9dcdeb3b64793c49bebfa4fcd38ec60, type: 2}
   - {fileID: 11400000, guid: e8b36f526398c4143a970a4e17451d70, type: 2}
   m_FontWeightTable:
   - regularTypeface: {fileID: 0}

@@ -8,8 +8,9 @@ rules_version = '2';
 // Document ID: {uid} (Firebase Auth UID; supports anonymous & signed-in users)
 // Access: Private owner-only get/create/update/delete; list disallowed
 // Fields:
-//   - displayName: string (required, length 1..64)
+//   - displayName: string (required, length 1..64; Unicode allowed; blocks SQL/XSS/script/control metacharacters, '--', and '..')
 //   - avatarId: string (required, length 0..64)
+//   - frameId: string (optional, matches '^(|frame_[0-9]{1,2})$'; omitted allowed for legacy clients)
 //   - coins: int (required, 0..100000000)
 //   - gems: int (required, 0..100000000)
 //   - highestLevel: int (required, 1..100000)
@@ -53,8 +54,9 @@ rules_version = '2';
 // Access: Public get; public list bounded by limit <= 100; owner-only create/update/delete
 // Fields:
 //   - uid: string (required, must equal {uid} path wildcard, immutable)
-//   - displayName: string (required, length 1..64)
+//   - displayName: string (required, length 1..64; Unicode allowed; blocks SQL/XSS/script/control metacharacters, '--', and '..')
 //   - avatarId: string (required, length 0..64)
+//   - frameId: string (optional, matches '^(|frame_[0-9]{1,2})$'; omitted allowed for legacy clients)
 //   - highestLevel: int (required, 1..100000)
 //   - score: int (required, 1..15 for weekly league, 1..75 for monthly global)
 //   - updatedAt: timestamp (required, == request.time on create and update)
@@ -113,6 +115,15 @@ service cloud.firestore {
       return val is string && val.size() >= minLen && val.size() <= maxLen;
     }
 
+    // Validate display name length and block SQL/XSS/script/control metacharacters
+    // while permitting all Unicode scripts (EN, VI, JP, KR, ZH, Cyrillic, Thai, Arabic, etc.),
+    // digits, spaces, '_', '-', and '.' (RE2-compatible).
+    function isValidDisplayName(val) {
+      return isValidString(val, 1, 64) &&
+        val.matches('^[^\'"`;\\\\/*=<>(){}\\[\\]$\\x00-\\x1f\\x7f]+$') &&
+        !val.matches('(?s).*(--|\\.\\.).*');
+    }
+
     // Validate strict integer type and inclusive range bounds
     function isValidInt(val, minVal, maxVal) {
       return val is int && val >= minVal && val <= maxVal;
@@ -138,6 +149,17 @@ service cloud.firestore {
       let allowed = [
         'displayName',
         'avatarId',
+        'frameId',
+        'coins',
+        'gems',
+        'highestLevel',
+        'totalStars',
+        'createdAt',
+        'updatedAt'
+      ];
+      let required = [
+        'displayName',
+        'avatarId',
         'coins',
         'gems',
         'highestLevel',
@@ -146,9 +168,10 @@ service cloud.firestore {
         'updatedAt'
       ];
       return hasOnlyAllowedFields(allowed) &&
-        hasRequiredFields(allowed) &&
-        isValidString(data.displayName, 1, 64) &&
+        hasRequiredFields(required) &&
+        isValidDisplayName(data.displayName) &&
         isValidString(data.avatarId, 0, 64) &&
+        (!('frameId' in data) || (data.frameId is string && data.frameId.matches('^(|frame_[0-9]{1,2})$'))) &&
         isValidInt(data.coins, 0, 100000000) &&
         isValidInt(data.gems, 0, 100000000) &&
         isValidInt(data.highestLevel, 1, 100000) &&
@@ -200,16 +223,26 @@ service cloud.firestore {
         'uid',
         'displayName',
         'avatarId',
+        'frameId',
+        'highestLevel',
+        'score',
+        'updatedAt'
+      ];
+      let required = [
+        'uid',
+        'displayName',
+        'avatarId',
         'highestLevel',
         'score',
         'updatedAt'
       ];
       return hasOnlyAllowedFields(allowed) &&
-        hasRequiredFields(allowed) &&
+        hasRequiredFields(required) &&
         data.uid is string &&
         data.uid == expectedUid &&
-        isValidString(data.displayName, 1, 64) &&
+        isValidDisplayName(data.displayName) &&
         isValidString(data.avatarId, 0, 64) &&
+        (!('frameId' in data) || (data.frameId is string && data.frameId.matches('^(|frame_[0-9]{1,2})$'))) &&
         isValidInt(data.highestLevel, 1, 100000) &&
         isValidLeaderboardScore(seasonId, data.score) &&
         isServerTimestamp(data.updatedAt);

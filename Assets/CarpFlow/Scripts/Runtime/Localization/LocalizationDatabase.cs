@@ -246,19 +246,62 @@ namespace CarpFlow.Localization
             AddMissingTerm("ui.league.rank_leader", "TOP #1", "HẠNG #1", "1위", "1位", "第 1 名");
 
             SetAllLanguages("ui.league.info_global",
-                "Global resets monthly on the 1st (00:00 UTC) and counts monthly Challenge stars (1 ★ = 1 pt)!",
-                "BXH Global reset mỗi tháng vào ngày 1 (00:00 UTC), tính sao Thử Thách trong tháng (1 ★ = 1 điểm)!",
-                "글로벌은 매월 1일(00:00 UTC) 초기화되며 월간 도전 별 합계로 계산됩니다 (1 ★ = 1점)!",
-                "グローバルは毎月1日(00:00 UTC)リセット、月間チャレンジ星で集計（1★ = 1pt）！",
-                "全球榜每月1日(00:00 UTC)重置，按本月挑战星数计分（1 ★ = 1分）！",
-                "全球榜每月1日(00:00 UTC)重置，按本月挑戰星數計分（1 ★ = 1分）！");
+                "Monthly Challenge stars (1 ★ = 1 pt). Resets 1st monthly!",
+                "Tính sao Thử Thách tháng (1 ★ = 1 điểm). Reset ngày 1!",
+                "월간 도전 별 집계 (1 ★ = 1점). 매월 1일 초기화!",
+                "月間チャレンジの星を集計（1★ = 1pt）。毎月1日リセット！",
+                "统计本月挑战星数（1 ★ = 1分），每月1日重置！",
+                "統計本月挑戰星數（1 ★ = 1分），每月1日重置！");
             SetAllLanguages("ui.league.info_league",
-                "Weekly League counts this week's Challenge stars (1 ★ = 1 pt, no replay). Top players earn weekly Gems!",
-                "BXH Giải đấu tính sao Thử Thách tuần này (1 ★ = 1 điểm, không chơi lại). Top cao nhận thưởng Ngọc mỗi tuần!",
-                "주간 리그는 이번 주 도전 별만 계산하며(1 ★ = 1점, 재도전 불가), 주간 보석을 드립니다!",
-                "週間リーグは今週のチャレンジ星数のみ集計（1★ = 1pt、再挑戦不可）。上位に週間ジェム報酬！",
-                "周联赛仅统计本周挑战星数（1 ★ = 1分，不可重玩），每周结算宝石奖励！",
-                "週聯賽僅統計本週挑戰星數（1 ★ = 1分，不可重玩），每週結算寶石獎勵！");
+                "Weekly Challenge stars (1 ★ = 1 pt). Top ranks win Gems!",
+                "Tính sao Thử Thách tuần (1 ★ = 1 điểm). Top cao nhận Ngọc!",
+                "주간 도전 별 집계 (1 ★ = 1점). 상위권 보석 보상!",
+                "週間チャレンジの星を集計（1★ = 1pt）。上位にジェム報酬！",
+                "统计本周挑战星数（1 ★ = 1分），高排名赢宝石！",
+                "統計本週挑戰星數（1 ★ = 1分），高排名贏寶石！");
+            SetAllLanguages("ui.map.level_cleared",
+                "Complete this chapter to replay!",
+                "Hoàn thành chương để có thể chơi lại!",
+                "이 챕터를 완료하면 다시 플레이할 수 있어요!",
+                "この章をクリアすると再挑戦できます！",
+                "通关本章节后即可重玩！",
+                "通關本章節後即可重玩！");
+
+            SetAllLanguages("ui.profile.setup_title",
+                "CREATE PROFILE",
+                "ĐẶT TÊN NGƯỜI CHƠI",
+                "프로필 설정",
+                "プロフィール作成",
+                "创建角色名",
+                "建立角色名");
+            SetAllLanguages("ui.profile.name_too_short",
+                "Name must be at least 2 characters!",
+                "Tên phải có ít nhất 2 ký tự!",
+                "이름은 최소 2자 이상이어야 합니다!",
+                "名前は2文字以上入力してください！",
+                "名称至少需要 2 个字符！",
+                "名稱至少需要 2 個字元！");
+            SetAllLanguages("ui.profile.name_too_long",
+                "Name can be at most {0} characters!",
+                "Tên tối đa {0} ký tự!",
+                "이름은 최대 {0}자까지 가능합니다!",
+                "名前は最大{0}文字までです！",
+                "名称最多 {0} 个字符！",
+                "名稱最多 {0} 個字元！");
+            SetAllLanguages("ui.profile.name_invalid",
+                "Invalid name! Only letters, numbers, spaces, and _ - . are allowed.",
+                "Tên không hợp lệ! Chỉ dùng chữ, số, khoảng trắng và _ - .",
+                "사용할 수 없는 이름입니다! 문자, 숫자, 공백, _ - . 만 허용됩니다.",
+                "無効な名前です！文字・数字・スペース・_ - . のみ使用できます。",
+                "名称无效！仅支持字母、数字、汉字、空格及 _ - .",
+                "名稱無效！僅支援字母、數字、漢字、空格及 _ - .");
+            SetAllLanguages("ui.profile.name_required_toast",
+                "Please enter and save your name first!",
+                "Hãy nhập và lưu tên người chơi trước!",
+                "먼저 이름을 입력하고 저장해 주세요!",
+                "先に名前を入力して保存してください！",
+                "请先输入并保存您的名称！",
+                "請先輸入並儲存您的名稱！");
 
             SetAllLanguages("ui.tab.koidex", "Collection", "Bộ sưu tập", "컬렉션", "コレクション", "收藏", "收藏");
             SetAllLanguages("ui.ftue.name.koidex", "Collection", "Bộ sưu tập", "컬렉션", "コレクション", "收藏", "收藏");
@@ -1114,7 +1157,7 @@ namespace CarpFlow.Localization
             AddTerm("ui.map.chapter_name.6", "Starlight Reef", "Rạn San Hô Sao", "별빛 산호초", "星明りの珊瑚礁", "星光珊瑚礁");
             AddTerm("ui.map.chapter_name.7", "Eternal Sanctuary", "Thánh Địa Vĩnh Hằng", "영원의 성역", "永遠の聖域", "永恒圣域");
             AddTerm("ui.map.complete_stage_first", "Complete Stage {0} first!", "Hãy hoàn thành Ải {0} trước!", "스테이지 {0}을(를) 먼저 완료하세요!", "先にステージ{0}をクリアしよう！", "请先通关第 {0} 关挑战！");
-            AddTerm("ui.map.level_cleared", "Level {0} cleared!", "Đã vượt qua Màn {0}!", "레벨 {0} 클리어 완료!", "レベル{0}クリア済！", "第 {0} 关已通关！");
+            AddTerm("ui.map.level_cleared", "Complete this chapter to replay!", "Hoàn thành chương để có thể chơi lại!", "이 챕터를 완료하면 다시 플레이할 수 있어요!", "この章をクリアすると再挑戦できます！", "通关本章节后即可重玩！");
             AddTerm("ui.map.complete_level_first", "Complete Level {0} first!", "Hãy hoàn thành Màn {0} trước!", "레벨 {0}을(를) 먼저 완료하세요!", "先にレベル{0}をクリアしよう！", "请先通关第 {0} 关！");
             AddTerm("ui.map.win_more_chapter_chest", "Win {0} more levels to open Chapter Chest!", "Thắng thêm {0} màn để mở Rương Chương!", "챕터 상자를 열려면 {0}회 더 승리하세요!", "章の宝箱まであと{0}勝！", "再赢 {0} 关即可开启章节宝箱！");
             AddTerm("ui.map.claimed_challenge_chest", "Claimed +{0} Gems from Challenge Chest!", "Đã nhận +{0} Ngọc từ Rương Thử Thách!", "도전 상자에서 +{0} 보석 획득!", "チャレンジ宝箱から +{0} ジェム獲得！", "从挑战宝箱领取了 +{0} 宝石！");
@@ -1160,9 +1203,9 @@ namespace CarpFlow.Localization
             AddTerm("ui.ftue.name.koidex", "Collection", "Bộ sưu tập", "컬렉션", "コレクション", "收藏");
             AddTerm("ui.ftue.name.league", "League", "Giải đấu", "리그", "リーグ", "联赛");
             AddTerm("ui.ftue.name.challenge", "Challenge", "Thử thách", "도전", "チャレンジ", "挑战");
-            AddTerm("ui.league.info_global", "Global resets monthly on the 1st (00:00 UTC) and counts monthly Challenge stars (1 ★ = 1 pt)!", "BXH Global reset mỗi tháng vào ngày 1 (00:00 UTC), tính sao Thử Thách trong tháng (1 ★ = 1 điểm)!", "글로벌은 매월 1일(00:00 UTC) 초기화되며 월간 도전 별 합계로 계산됩니다 (1 ★ = 1점)!", "グローバルは毎月1日(00:00 UTC)リセット、月間チャレンジ星で集計（1★ = 1pt）！", "全球榜每月1日(00:00 UTC)重置，按本月挑战星数计分（1 ★ = 1分）！");
+            AddTerm("ui.league.info_global", "Monthly Challenge stars (1 ★ = 1 pt). Resets 1st monthly!", "Tính sao Thử Thách tháng (1 ★ = 1 điểm). Reset ngày 1!", "월간 도전 별 집계 (1 ★ = 1점). 매월 1일 초기화!", "月間チャレンジの星を集計（1★ = 1pt）。毎月1日リセット！", "统计本月挑战星数（1 ★ = 1分），每月1日重置！");
             AddTerm("ui.league.global_reward_claimed_fmt", "Global {0} Reward (Rank #{1}): +{2} Gems!", "Thưởng Global {0} (Hạng #{1}): +{2} Gem!", "글로벌 {0} 보상 (#{1}위): +{2} 젬!", "グローバル {0} 報酬 ({1}位): +{2} ジェム!", "全球榜 {0} 奖励 (第{1}名): +{2} 宝石！");
-            AddTerm("ui.league.info_league", "Weekly League counts this week's Challenge stars (1 ★ = 1 pt, no replay). Top players earn weekly Gems!", "BXH Giải đấu tính sao Thử Thách tuần này (1 ★ = 1 điểm, không chơi lại). Top cao nhận thưởng Ngọc mỗi tuần!", "주간 리그는 이번 주 도전 별만 계산하며(1 ★ = 1점, 재도전 불가), 주간 보석을 드립니다!", "週間リーグは今週のチャレンジ星数のみ集計（1★ = 1pt、再挑戦不可）。上位に週間ジェム報酬！", "周联赛仅统计本周挑战星数（1 ★ = 1分，不可重玩），每周结算宝石奖励！");
+            AddTerm("ui.league.info_league", "Weekly Challenge stars (1 ★ = 1 pt). Top ranks win Gems!", "Tính sao Thử Thách tuần (1 ★ = 1 điểm). Top cao nhận Ngọc!", "주간 도전 별 집계 (1 ★ = 1점). 상위권 보석 보상!", "週間チャレンジの星を集計（1★ = 1pt）。上位にジェム報酬！", "统计本周挑战星数（1 ★ = 1分），高排名赢宝石！");
             AddTerm("ui.common.internet_required_league", "Internet connection required for Leaderboard!", "Cần kết nối mạng để xem Bảng Xếp Hạng!", "리더보드를 보려면 인터넷 연결이 필요합니다!", "ランキングを見るにはインターネット接続が必要です！", "查看排行榜需要网络连接！");
             AddTerm("ui.common.internet_required_challenge", "Internet connection required for Challenge!", "Cần kết nối mạng để tham gia Thử Thách!", "도전 모드를 이용하려면 인터넷 연결이 필요합니다!", "チャレンジにはインターネット接続が必要です！", "参与挑战模式需要网络连接！");
             AddTerm("DRAGON'S PASS!", "DRAGON'S PASS!", "THẺ RỒNG!", "드래곤 패스!", "ドラゴンパス！", "神龙通行证！");

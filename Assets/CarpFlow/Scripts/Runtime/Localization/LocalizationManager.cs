@@ -42,6 +42,16 @@ namespace CarpFlow.Localization
 
         public static event Action<string> OnLanguageChanged;
 
+        private static bool _osFallbacksRegistered;
+        private static readonly List<TMP_FontAsset> _runtimeOsFallbacks = new List<TMP_FontAsset>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticFallbackState()
+        {
+            _osFallbacksRegistered = false;
+            _runtimeOsFallbacks.Clear();
+        }
+
         private LocalizationDatabase _database;
         private string _currentLanguageCode = LANG_EN;
         private LanguageDefinition _numericLanguage;
@@ -190,6 +200,68 @@ namespace CarpFlow.Localization
             _currentLanguageCode = initialLang;
             _numericLanguage = _database != null ? _database.GetLanguage(LANG_EN) : null;
             _isInitialized = true;
+            if (Application.isPlaying)
+                EnsureRuntimeOsFontFallbacks();
+        }
+
+        private static void EnsureRuntimeOsFontFallbacks()
+        {
+            if (_osFallbacksRegistered) return;
+            _osFallbacksRegistered = true;
+
+            try
+            {
+                var fallbacks = TMP_Settings.fallbackFontAssets;
+                if (fallbacks == null) return;
+
+                string[] installed = Font.GetOSInstalledFontNames();
+                if (installed == null || installed.Length == 0) return;
+
+                string[] preferred =
+                {
+                    "Noto Sans CJK", "Noto Sans CJK JP", "Noto Sans CJK KR", "Noto Sans CJK SC", "Noto Sans CJK TC",
+                    "Noto Sans", "Roboto", "Droid Sans Fallback", "Noto Sans Thai", "Noto Sans Arabic",
+                    "Segoe UI", "Yu Gothic", "Malgun Gothic", "Microsoft YaHei", "Arial"
+                };
+
+                int added = 0;
+                for (int p = 0; p < preferred.Length && added < 4; p++)
+                {
+                    string target = preferred[p];
+                    bool found = false;
+                    for (int i = 0; i < installed.Length; i++)
+                    {
+                        if (string.Equals(installed[i], target, StringComparison.OrdinalIgnoreCase))
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (!found) continue;
+
+                    bool alreadyPresent = false;
+                    for (int f = 0; f < fallbacks.Count; f++)
+                    {
+                        if (fallbacks[f] != null && fallbacks[f].faceInfo.familyName.Equals(target, StringComparison.OrdinalIgnoreCase))
+                        {
+                            alreadyPresent = true;
+                            break;
+                        }
+                    }
+                    if (alreadyPresent) continue;
+
+                    TMP_FontAsset osAsset = TMP_FontAsset.CreateFontAsset(target, "Regular", 48);
+                    if (osAsset == null) continue;
+                    osAsset.isMultiAtlasTexturesEnabled = true;
+                    fallbacks.Add(osAsset);
+                    _runtimeOsFallbacks.Add(osAsset);
+                    added++;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[Localization] OS font fallback registration skipped: {ex.Message}");
+            }
         }
 
         public void SetLanguage(string languageCode)
@@ -497,6 +569,62 @@ namespace CarpFlow.Localization
                     text.fontSharedMaterial = fallbackMat;
                 }
             }
+        }
+
+        /// <summary>
+        /// Selects a script-appropriate primary font for player names (KR/JP/ZH/VI/EN) so mixed-script
+        /// leaderboard entries and profile inputs render cleanly with full cross-script fallback support.
+        /// Disables TMP richText to prevent tag injection.
+        /// </summary>
+        public void ApplyPlayerNameFont(TMP_Text text, string playerName)
+        {
+            if (text == null) return;
+            EnsureInitialized();
+            if (text.richText) text.richText = false;
+
+            bool useOutline = IsOutlineMaterial(text.fontSharedMaterial);
+            string langCode = DetectScriptLanguageCode(playerName);
+            LanguageDefinition targetLang = (_database != null ? _database.GetLanguage(langCode) : null) ?? CurrentLanguage;
+            ApplyLanguageFontAndMaterial(text, targetLang, useOutline);
+        }
+
+        public static string DetectScriptLanguageCode(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return LANG_EN;
+
+            bool hasHangul = false;
+            bool hasKana = false;
+            bool hasCjk = false;
+            bool hasNonAscii = false;
+
+            for (int i = 0; i < value.Length; i++)
+            {
+                char c = value[i];
+                if (c <= 0x7F) continue;
+                hasNonAscii = true;
+
+                if ((c >= '\uAC00' && c <= '\uD7AF') ||
+                    (c >= '\u1100' && c <= '\u11FF') ||
+                    (c >= '\u3130' && c <= '\u318F'))
+                {
+                    hasHangul = true;
+                    break;
+                }
+                if ((c >= '\u3040' && c <= '\u30FF') || (c >= '\u31F0' && c <= '\u31FF'))
+                {
+                    hasKana = true;
+                }
+                else if ((c >= '\u4E00' && c <= '\u9FFF') || (c >= '\u3400' && c <= '\u4DBF'))
+                {
+                    hasCjk = true;
+                }
+            }
+
+            if (hasHangul) return LANG_KO;
+            if (hasKana) return LANG_JA;
+            if (hasCjk) return LANG_ZH;
+            if (hasNonAscii) return LANG_VI;
+            return LANG_EN;
         }
 
         /// <summary>

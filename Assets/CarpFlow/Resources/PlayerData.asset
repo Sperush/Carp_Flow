@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: CarpFlow.Runtime::CarpFlow.Core.PlayerData
   saveType: 0
   version: 1
-  level: 1
-  levelCurve: 
+  level: 20
+  levelCurve: default
   gems: 80
   walletInitialized: 1
   boosters: 000000000000000000000000
@@ -32,45 +32,27 @@ MonoBehaviour:
   languageCode: en
   themeId: 
   lastCatalogDefaultThemeId: 
-  soundPackId: lunar_festival
-  unlockedSoundPackIds:
-  - samurai_taiko_epic
-  - neon_arcade_8bit
-  - velvet_jazz_lounge
-  - sakura_musicbox_dream
-  - tropical_kalimba_breeze
-  - moonlit_halloween
-  - crystal_aurora
-  - deep_heal_singing_bowl
-  - street_hiphop_koi
-  - cartoon_boing_comedy
-  - cheeky_pizzicato_prank
-  - funky_disco_groove
-  - lunar_festival
-  - lofi_rain_garden
-  - zen_classic
-  - theme_tet_xuan
-  - theme_christmas_noel
-  - theme_halloween_party
+  soundPackId: zen_classic
+  unlockedSoundPackIds: []
   dailyDate: 2026-12-22
   dailyTaskIds: 000000000300000004000000070000000a000000
   dailyTaskRewards:
-  - type: 3
-    amount: 1
-    weight: 2
-  - type: 0
-    amount: 15
-    weight: 35
-  - type: 0
-    amount: 10
-    weight: 45
   - type: 0
     amount: 10
     weight: 45
   - type: 0
     amount: 15
     weight: 35
-  dailyProgress: 0000000000000000000000000000000000000000
+  - type: 0
+    amount: 20
+    weight: 12
+  - type: 0
+    amount: 10
+    weight: 45
+  - type: 0
+    amount: 20
+    weight: 12
+  dailyProgress: 0100000000000000000000000000000000000000
   dailyClaimed: 0000000000
   dailyBonusClaimed: 0
   dailyMilestonesClaimed: 0000000000
@@ -79,7 +61,7 @@ MonoBehaviour:
   winStreakChestsClaimed: 0
   streakMilestone1Claimed: 0
   streakMilestone2Claimed: 0
-  spinDate: 
+  spinDate: 2026-12-22
   freeSpinsUsed: 0
   adSpinsUsed: 0
   gemSpinsUsed: 0
@@ -125,6 +107,8 @@ MonoBehaviour:
   lastSettledWeeklyRewardSeason: 0
   lastSettledMonthlyRewardSeason: 0
   tutorialsDone: []
+  hasLaunchedFirstLevel: 0
+  hasCompletedInitialNameSetup: 1
   fishClaimed: 0000000000000000000000000000000000000000000000000000000000
   fishUnlockSeen: 0000000000000000000000000000000000000000000000000000000000
   fishGrafted: 0000000000000000000000000000000000000000000000000000000000
@@ -154,11 +138,12 @@ MonoBehaviour:
   soundTrialAdsUsed: 0
   activeTrialSoundPackId: 
   preTrialSoundPackId: 
-  dailyTrialSoundPackId: 
-  lastDailyTrialSoundPackId: 
-  soundTrialHistoryPackIds: []
-  soundTrialHistoryCounts: 
+  dailyTrialSoundPackId: lunar_festival
+  lastDailyTrialSoundPackId: lunar_festival
+  soundTrialHistoryPackIds:
+  - lunar_festival
+  soundTrialHistoryCounts: 01000000
   _vipReceiptOverride: 0
   _debugUnlimitedWallet: 0
-  _monotonicSaveSeq: 11
-  _lastTrustedUtcTicks: 639335160836927627
+  _monotonicSaveSeq: 16
+  _lastTrustedUtcTicks: 639335395854531317

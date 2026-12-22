@@ -3127,11 +3127,11 @@ namespace CarpFlow.EditorTools
 
         private static readonly Vector2[] MapRiverNodeAnchors =
         {
-            new Vector2(0.505f, 0.348f), // Node_0: waterfall merge bowl (clear of BottomDock)
-            new Vector2(0.398f, 0.425f), // Node_1: lower-left bend
-            new Vector2(0.572f, 0.498f), // Node_2: middle-right bend
-            new Vector2(0.410f, 0.585f), // Node_3: upper-left bend
-            new Vector2(0.500f, 0.665f), // Node_4: top river mouth below Dragon Gate
+            new Vector2(0.464f, 0.312f), // Node_0: foreground wide merge bowl
+            new Vector2(0.614f, 0.398f), // Node_1: lower-right bend
+            new Vector2(0.402f, 0.492f), // Node_2: middle-left bend
+            new Vector2(0.518f, 0.564f), // Node_3: upper-right bend
+            new Vector2(0.500f, 0.635f), // Node_4: farthest river mouth below Dragon Gate
         };
 
         private static void BuildMapContent(MapTabView map, HomeScreen home)
@@ -4903,8 +4903,15 @@ namespace CarpFlow.EditorTools
                 btn.targetGraphic = hit;
                 Get<UIButtonFx>(tRt.gameObject);
 
-                var arch = PlaceBottom(Child(tRt, "Selected"), new Vector2(0f, 108f), new Vector2(182f, 214f));
-                Img(arch, "Icons/v4_tab_active_arch.png", Color.white, false, false);
+                var arch = Child(tRt, "Selected");
+                arch.anchorMin = new Vector2(0f, 0f);
+                arch.anchorMax = new Vector2(1f, 0f);
+                arch.pivot = new Vector2(0.5f, 0.5f);
+                arch.offsetMin = new Vector2(-16.55f, -148.85f);
+                arch.offsetMax = new Vector2(16.55f, 215.01f);
+                var archImg = Img(arch, "Icons/v4_tab_active_arch.png", Color.white, false, false);
+                archImg.type = Image.Type.Sliced;
+                archImg.pixelsPerUnitMultiplier = 1.45f;
 
                 var iconRt = Place(Child(tRt, "Icon"), new Vector2(0f, 14f), new Vector2(96f, 96f));
                 Img(iconRt, sp.icon, Color.white, false, true);

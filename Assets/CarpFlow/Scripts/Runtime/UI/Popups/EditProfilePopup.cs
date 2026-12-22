@@ -97,6 +97,29 @@ namespace CarpFlow.UI
         private int _pendingAvatar;
         private int _pendingFrame;
         private bool _showingFramesTab;
+        private bool _mandatoryNameSetup;
+        private Vector2 _saveBtnDefaultPos;
+        private Vector2 _saveBtnDefaultSize;
+        private bool _saveBtnLayoutCaptured;
+
+        public override bool CanDismissWithBackButton => !_mandatoryNameSetup;
+
+        public void ConfigureMandatoryInitialSetup(bool mandatory)
+        {
+            _mandatoryNameSetup = mandatory;
+        }
+
+        public override void Close()
+        {
+            if (_mandatoryNameSetup)
+            {
+                Services.Get<IFeedbackService>()?.Play(FeedbackId.UI_TAB_LOCKED);
+                Toast.Show("ui.profile.name_required_toast");
+                PunchNameInputInvalid();
+                return;
+            }
+            base.Close();
+        }
 
         private static bool HasDragonPass => Services.Get<ShopService>()?.PassActive == true;
         private static int CurrentPlayerLevel => Services.Get<ProgressService>()?.CurrentLevel ?? 1;
@@ -121,7 +144,17 @@ namespace CarpFlow.UI
             if (nameInput != null)
             {
                 nameInput.characterLimit = PlayerProfileStore.MaxNameLength;
+                nameInput.richText = false;
+                if (nameInput.textComponent != null) nameInput.textComponent.richText = false;
+                nameInput.onValidateInput += ValidateNameInputChar;
                 nameInput.onValueChanged.AddListener(OnNameChanged);
+            }
+            if (previewNameText != null) previewNameText.richText = false;
+            if (saveButton != null && saveButton.transform is RectTransform srt)
+            {
+                _saveBtnDefaultPos = srt.anchoredPosition;
+                _saveBtnDefaultSize = srt.sizeDelta;
+                _saveBtnLayoutCaptured = true;
             }
 
             if (avatarButtons != null)
@@ -237,16 +270,62 @@ namespace CarpFlow.UI
                 }
             }
 
-            string currentName = PlayerProfileStore.PlayerName;
             if (nameInput != null)
             {
                 if (nameInput.textComponent != null) nameInput.textComponent.enableAutoSizing = false;
-                nameInput.SetTextWithoutNotify(currentName);
+                string initialText = _mandatoryNameSetup ? string.Empty : PlayerProfileStore.PlayerName;
+                nameInput.SetTextWithoutNotify(initialText);
             }
 
+            ApplyMandatorySetupModeVisuals();
             ApplyV4Theme(V4ThemePaletteHelper.GetActiveTheme(gameObject.scene));
             SwitchTab(false);
             RefreshLocalizedLabels();
+
+            if (_mandatoryNameSetup && nameInput != null)
+            {
+                DOVirtual.DelayedCall(0.25f, () =>
+                {
+                    if (this != null && IsVisible && nameInput != null && _mandatoryNameSetup)
+                    {
+                        nameInput.Select();
+                        nameInput.ActivateInputField();
+                    }
+                }).SetUpdate(true).SetTarget(this);
+            }
+        }
+
+        private void ApplyMandatorySetupModeVisuals()
+        {
+            if (closeButton != null) closeButton.gameObject.SetActive(!_mandatoryNameSetup);
+            if (cancelButton != null) cancelButton.gameObject.SetActive(!_mandatoryNameSetup);
+            if (saveButton != null && saveButton.transform is RectTransform srt && _saveBtnLayoutCaptured)
+            {
+                if (_mandatoryNameSetup)
+                {
+                    srt.anchoredPosition = new Vector2(0f, _saveBtnDefaultPos.y);
+                    srt.sizeDelta = new Vector2(Mathf.Max(_saveBtnDefaultSize.x, 460f), _saveBtnDefaultSize.y);
+                }
+                else
+                {
+                    srt.anchoredPosition = _saveBtnDefaultPos;
+                    srt.sizeDelta = _saveBtnDefaultSize;
+                }
+            }
+        }
+
+        private static char ValidateNameInputChar(string text, int charIndex, char addedChar)
+        {
+            return PlayerNameValidator.IsAllowedChar(addedChar) ? addedChar : '\0';
+        }
+
+        private void PunchNameInputInvalid()
+        {
+            if (nameInput == null) return;
+            var t = nameInput.transform;
+            t.DOKill();
+            t.localScale = Vector3.one;
+            t.DOPunchScale(Vector3.one * 0.06f, 0.28f, 8, 0.7f).SetUpdate(true);
         }
 
         private void RefreshLocalizedLabels()
@@ -260,7 +339,9 @@ namespace CarpFlow.UI
             }
 
             int level = Services.Get<ProgressService>()?.CurrentLevel ?? 1;
-            SetLoc(transform.Find("Panel/Header/Title")?.GetComponent<TMP_Text>(), "ui.profile.title", "EDIT PROFILE");
+            string titleKey = _mandatoryNameSetup ? "ui.profile.setup_title" : "ui.profile.title";
+            string titleFallback = _mandatoryNameSetup ? "CREATE PROFILE" : "EDIT PROFILE";
+            SetLoc(transform.Find("Panel/Header/Title")?.GetComponent<TMP_Text>(), titleKey, titleFallback);
             SetLoc(transform.Find("Panel/NameHdr")?.GetComponent<TMP_Text>(), "ui.profile.player_name", "PLAYER NAME");
             UpdateSectionHeaderText();
             SetLoc(avatarsTabLabel, "ui.profile.tab_avatars", "AVATARS");
@@ -456,6 +537,19 @@ namespace CarpFlow.UI
             }
 
             var meta = PlayerProfileStore.GetMeta(clamped);
+            if (_mandatoryNameSetup)
+            {
+                Services.Get<IFeedbackService>()?.Play(FeedbackId.UI_TAB_LOCKED);
+                if (avatarButtons != null && clamped < avatarButtons.Length && avatarButtons[clamped] != null)
+                {
+                    var t = avatarButtons[clamped].transform;
+                    t.DOKill();
+                    t.localScale = Vector3.one;
+                    t.DOPunchScale(Vector3.one * 0.1f, 0.25f, 6, 0.7f).SetUpdate(true);
+                }
+                Toast.Show("ui.profile.name_required_toast");
+                return;
+            }
             switch (meta.LockKind)
             {
                 case AvatarLockKind.Gems:
@@ -543,6 +637,19 @@ namespace CarpFlow.UI
             }
 
             var meta = PlayerProfileStore.GetFrameMeta(clamped);
+            if (_mandatoryNameSetup)
+            {
+                Services.Get<IFeedbackService>()?.Play(FeedbackId.UI_TAB_LOCKED);
+                if (frameButtons != null && clamped < frameButtons.Length && frameButtons[clamped] != null)
+                {
+                    var t = frameButtons[clamped].transform;
+                    t.DOKill();
+                    t.localScale = Vector3.one;
+                    t.DOPunchScale(Vector3.one * 0.1f, 0.25f, 6, 0.7f).SetUpdate(true);
+                }
+                Toast.Show("ui.profile.name_required_toast");
+                return;
+            }
             var mgr = LocalizationManager.Instance;
             string locFrameName = GetLocalizedFrameName(meta);
             switch (meta.LockKind)
@@ -641,9 +748,21 @@ namespace CarpFlow.UI
             }
 
             string rawName = nameInput != null ? nameInput.text : PlayerProfileStore.PlayerName;
+            string normalizedPreview = PlayerNameValidator.NormalizeUnicode(rawName);
+            var locMgr = LocalizationManager.Instance;
             if (previewNameText != null)
             {
-                previewNameText.text = string.IsNullOrWhiteSpace(rawName) ? PlayerProfileStore.PlayerName : rawName;
+                string displayPreview = string.IsNullOrEmpty(normalizedPreview)
+                    ? (_mandatoryNameSetup ? "..." : PlayerProfileStore.PlayerName)
+                    : normalizedPreview;
+                previewNameText.richText = false;
+                previewNameText.text = displayPreview;
+                locMgr?.ApplyPlayerNameFont(previewNameText, displayPreview);
+            }
+            if (nameInput != null && nameInput.textComponent != null)
+            {
+                nameInput.textComponent.richText = false;
+                locMgr?.ApplyPlayerNameFont(nameInput.textComponent, rawName);
             }
             if (charCountText != null)
             {
@@ -923,8 +1042,30 @@ namespace CarpFlow.UI
                 ? _pendingFrame
                 : (PlayerProfileStore.IsFrameUnlocked(prevFrame, level, hasPass, IsChapterUnlocked) ? prevFrame : 0);
 
-            string chosenName = nameInput != null ? nameInput.text : PlayerProfileStore.PlayerName;
-            PlayerProfileStore.Save(chosenName, saveAvatar, saveFrame);
+            string rawInput = nameInput != null ? nameInput.text : string.Empty;
+            if (!PlayerNameValidator.TryValidate(rawInput, PlayerProfileStore.MaxNameLength, out string cleanName, out PlayerNameValidationError error))
+            {
+                Services.Get<IFeedbackService>()?.Play(FeedbackId.UI_TAB_LOCKED);
+                PunchNameInputInvalid();
+                switch (error)
+                {
+                    case PlayerNameValidationError.Empty:
+                        Toast.Show(_mandatoryNameSetup ? "ui.profile.name_required_toast" : "ui.profile.name_too_short");
+                        break;
+                    case PlayerNameValidationError.TooShort:
+                        Toast.Show("ui.profile.name_too_short");
+                        break;
+                    case PlayerNameValidationError.TooLong:
+                        Toast.Show("ui.profile.name_too_long", PlayerProfileStore.MaxNameLength);
+                        break;
+                    default:
+                        Toast.Show("ui.profile.name_invalid");
+                        break;
+                }
+                return;
+            }
+
+            PlayerProfileStore.Save(cleanName, saveAvatar, saveFrame);
             if (saveAvatar != prevAvatar)
             {
                 EventBus<CosmeticTrackedEvent>.Raise(new CosmeticTrackedEvent
@@ -943,9 +1084,21 @@ namespace CarpFlow.UI
                     itemId = $"frame_{saveFrame}"
                 });
             }
+
+            if (_mandatoryNameSetup)
+            {
+                var save = Services.Get<SaveService>();
+                if (save?.Data != null)
+                {
+                    save.Data.hasCompletedInitialNameSetup = true;
+                    save.Save();
+                }
+                _mandatoryNameSetup = false;
+            }
+
             Services.Get<IFeedbackService>()?.Play(FeedbackId.UI_BTN_TAP);
             Toast.Show("ui.profile.updated_toast");
-            Close();
+            base.Close();
         }
     }
 }

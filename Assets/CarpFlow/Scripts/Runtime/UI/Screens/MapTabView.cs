@@ -108,41 +108,29 @@ namespace CarpFlow.UI
         [SerializeField] private Sprite challengeUpcomingNodeSprite;
         [SerializeField] private Sprite challengeBossNodeSprite;
 
-        private static readonly Vector2[] ClassicRiverAnchors =
+        private static readonly Vector2[] AlignedRiverAnchors =
         {
-            new Vector2(0.505f, 0.352f),
-            new Vector2(0.405f, 0.426f),
-            new Vector2(0.570f, 0.498f),
-            new Vector2(0.412f, 0.584f),
-            new Vector2(0.500f, 0.662f),
+            new Vector2(0.464f, 0.312f), // Node_0: foreground wide merge bowl
+            new Vector2(0.614f, 0.398f), // Node_1: lower-right bend
+            new Vector2(0.402f, 0.492f), // Node_2: middle-left bend
+            new Vector2(0.518f, 0.564f), // Node_3: upper-right bend
+            new Vector2(0.500f, 0.635f), // Node_4: farthest river mouth below Dragon Gate
         };
 
-        private static readonly Vector2[] TetRiverAnchors =
+        // Perspective depth scaling receding smoothly from foreground Node_0 -> Dragon Gate Node_4
+        private static readonly float[] RiverNodeDepthScales =
         {
-            new Vector2(0.505f, 0.352f),
-            new Vector2(0.415f, 0.425f),
-            new Vector2(0.568f, 0.498f),
-            new Vector2(0.415f, 0.582f),
-            new Vector2(0.502f, 0.660f),
+            1.28f, // Node_0: foreground wide bowl
+            1.16f, // Node_1: lower-right bend
+            1.04f, // Node_2: middle-left bend
+            0.92f, // Node_3: upper-right bend
+            0.80f, // Node_4: farthest river mouth below Dragon Gate
         };
 
-        private static readonly Vector2[] ChristmasRiverAnchors =
-        {
-            new Vector2(0.495f, 0.328f),
-            new Vector2(0.402f, 0.402f),
-            new Vector2(0.588f, 0.480f),
-            new Vector2(0.385f, 0.562f),
-            new Vector2(0.510f, 0.640f),
-        };
-
-        private static readonly Vector2[] HalloweenRiverAnchors =
-        {
-            new Vector2(0.505f, 0.340f),
-            new Vector2(0.435f, 0.415f),
-            new Vector2(0.568f, 0.496f),
-            new Vector2(0.418f, 0.582f),
-            new Vector2(0.500f, 0.662f),
-        };
+        private static readonly Vector2[] ClassicRiverAnchors = AlignedRiverAnchors;
+        private static readonly Vector2[] TetRiverAnchors = AlignedRiverAnchors;
+        private static readonly Vector2[] ChristmasRiverAnchors = AlignedRiverAnchors;
+        private static readonly Vector2[] HalloweenRiverAnchors = AlignedRiverAnchors;
 
         private int _currentLevel = 1;
         private int _startLevel = 1;
@@ -680,7 +668,7 @@ namespace CarpFlow.UI
                 mapBgRect.sizeDelta = new Vector2(bgW, bgH);
             }
 
-            _currentNodeScale = Mathf.Clamp(viewH / 1852f, 0.76f, 1.0f);
+            _currentNodeScale = Mathf.Clamp(viewH / 1852f, 0.84f, 1.06f);
             float dockScale = Mathf.Lerp(0.82f, 1.0f, Mathf.InverseLerp(0.76f, 0.95f, _currentNodeScale));
             if (adventureBottomDockRoot != null)
                 adventureBottomDockRoot.transform.localScale = Vector3.one * dockScale;
@@ -688,6 +676,8 @@ namespace CarpFlow.UI
                 challengeBottomDockRoot.transform.localScale = Vector3.one * dockScale;
 
             RectTransform currentNodeRt = null;
+            float currentDepthScale = 1f;
+            float currentFinalScale = _currentNodeScale;
             int nodeCount = nodeBgImages != null ? nodeBgImages.Length : 0;
             for (int i = 0; i < nodeCount && i < anchors.Length; i++)
             {
@@ -696,16 +686,24 @@ namespace CarpFlow.UI
                 Vector2 uv = anchors[i];
                 nRt.anchorMin = nRt.anchorMax = new Vector2(0.5f, 0.5f);
                 nRt.anchoredPosition = new Vector2((uv.x - 0.5f) * bgW, (uv.y - 0.5f) * bgH);
+                float depthScale = i < RiverNodeDepthScales.Length ? RiverNodeDepthScales[i] : 1f;
                 bool isCurrent = i == _currentNodeSlot;
-                nRt.localScale = Vector3.one * (_currentNodeScale * (isCurrent ? 1.16f : 1f));
-                if (isCurrent) currentNodeRt = nRt;
+                float finalScale = _currentNodeScale * depthScale * (isCurrent ? 1.13f : 1f);
+                nRt.localScale = Vector3.one * finalScale;
+                if (isCurrent)
+                {
+                    currentNodeRt = nRt;
+                    currentDepthScale = depthScale;
+                    currentFinalScale = finalScale;
+                }
             }
 
             if (nodeDifficultyBadge != null && currentNodeRt != null)
             {
+                float badgeScale = _currentNodeScale * Mathf.Lerp(0.86f, 1.12f, Mathf.InverseLerp(0.80f, 1.28f, currentDepthScale));
                 nodeDifficultyBadge.anchorMin = nodeDifficultyBadge.anchorMax = new Vector2(0.5f, 0.5f);
-                nodeDifficultyBadge.anchoredPosition = currentNodeRt.anchoredPosition + new Vector2(0f, -72f * _currentNodeScale);
-                nodeDifficultyBadge.localScale = Vector3.one * _currentNodeScale;
+                nodeDifficultyBadge.anchoredPosition = currentNodeRt.anchoredPosition + new Vector2(0f, -62f * currentFinalScale);
+                nodeDifficultyBadge.localScale = Vector3.one * badgeScale;
             }
         }
 
@@ -755,7 +753,7 @@ namespace CarpFlow.UI
             else if (tappedLevel < _currentLevel)
             {
                 Services.Get<IFeedbackService>()?.Play(FeedbackId.UI_BTN_TAP);
-                Toast.Show("ui.map.level_cleared", tappedLevel);
+                Toast.Show("ui.map.level_cleared");
             }
             else
             {

@@ -99,7 +99,8 @@ namespace CarpFlow.Core
         private static ProfileConfig Cfg => GameServices.Config != null ? GameServices.Config.profile : null;
 
         public static string SupportId => Cfg != null && !string.IsNullOrEmpty(Cfg.supportId) ? Cfg.supportId : "#CF-402";
-        public static bool HasCustomLocalProfile => PlayerPrefs.HasKey(NameKey) || PlayerPrefs.HasKey(AvatarKey);
+        public static bool HasCustomLocalProfile =>
+            PlayerPrefs.HasKey(NameKey) || PlayerPrefs.HasKey(AvatarKey) || PlayerPrefs.HasKey(FrameKey);
         public static int MaxNameLength => Cfg != null && Cfg.maxNameLength >= 4 ? Cfg.maxNameLength : 16;
         private static string DefaultName => Cfg != null && !string.IsNullOrWhiteSpace(Cfg.defaultPlayerName) ? Cfg.defaultPlayerName : "Sperush_VN";
 
@@ -277,6 +278,16 @@ namespace CarpFlow.Core
             PlayerPrefs.Save();
         }
 
+        public static void ResetAllProfile()
+        {
+            PlayerPrefs.DeleteKey(NameKey);
+            PlayerPrefs.DeleteKey(AvatarKey);
+            PlayerPrefs.DeleteKey(FrameKey);
+            PlayerPrefs.DeleteKey(UnlockedAvatarsKey);
+            PlayerPrefs.DeleteKey(UnlockedFramesKey);
+            PlayerPrefs.Save();
+        }
+
         public static string PlayerName
         {
             get
@@ -291,9 +302,7 @@ namespace CarpFlow.Core
 
         public static string SanitizeName(string raw)
         {
-            string trimmed = string.IsNullOrEmpty(raw) ? string.Empty : raw.Trim();
-            if (string.IsNullOrEmpty(trimmed)) return DefaultName;
-            return trimmed.Length > MaxNameLength ? trimmed.Substring(0, MaxNameLength) : trimmed;
+            return PlayerNameValidator.SanitizeOrFallback(raw, DefaultName, MaxNameLength);
         }
 
         public static void Save(string name, int avatarIndex)

@@ -179,6 +179,7 @@ namespace CarpFlow.UI
         }
 
         public bool PausesGame => pauseGame;
+        public virtual bool CanDismissWithBackButton => true;
 
         public virtual void Close() => Hide();
     }

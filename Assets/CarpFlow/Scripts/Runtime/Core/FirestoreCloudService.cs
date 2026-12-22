@@ -12,6 +12,7 @@ namespace CarpFlow.Core
     {
         public string DisplayName;
         public string AvatarId;
+        public string FrameId;
         public long Coins;
         public long Gems;
         public int HighestLevel;
@@ -32,6 +33,7 @@ namespace CarpFlow.Core
         public string Uid;
         public string DisplayName;
         public string AvatarId;
+        public string FrameId;
         public int HighestLevel;
         public long Score;
     }
@@ -54,15 +56,26 @@ namespace CarpFlow.Core
     /// </summary>
     public sealed class FirestoreCloudService
     {
+        private const string PendingCloudResetPrefKey = "carpflow.cloud.pending_reset";
+
         private readonly object _lock = new object();
         private Task<bool> _firebaseReadyTask;
         private Task<bool> _initTask;
+        private bool _resetInFlight;
 
         public bool IsReady { get; private set; }
         public string CurrentUid { get; private set; }
         public string ShortPlayerId => IsReady && !string.IsNullOrEmpty(CurrentUid)
             ? "#" + CurrentUid.Substring(0, Mathf.Min(6, CurrentUid.Length)).ToUpperInvariant()
             : null;
+
+        public static bool HasPendingCloudReset => PlayerPrefs.GetInt(PendingCloudResetPrefKey, 0) == 1;
+
+        public static void MarkPendingCloudReset()
+        {
+            PlayerPrefs.SetInt(PendingCloudResetPrefKey, 1);
+            PlayerPrefs.Save();
+        }
 
         public event Action CloudStateChanged;
 
@@ -95,6 +108,8 @@ namespace CarpFlow.Core
         }
 
         public static string FormatAvatarId(int avatarIndex) => $"avatar_{Mathf.Max(0, avatarIndex)}";
+        public static string FormatFrameId(int frameIndex) =>
+            $"frame_{Mathf.Clamp(frameIndex, 0, Mathf.Max(0, PlayerProfileStore.FrameCount - 1))}";
 
         public static int ParseAvatarIndex(string avatarId, int fallback = 0)
         {
@@ -105,6 +120,20 @@ namespace CarpFlow.Core
             if (int.TryParse(s, out int idx))
             {
                 int maxIdx = Mathf.Max(0, PlayerProfileStore.AvatarCount - 1);
+                return Mathf.Clamp(idx, 0, maxIdx);
+            }
+            return fallback;
+        }
+
+        public static int ParseFrameIndex(string frameId, int fallback = 0)
+        {
+            if (string.IsNullOrWhiteSpace(frameId)) return fallback;
+            string s = frameId.Trim();
+            if (s.StartsWith("frame_", StringComparison.OrdinalIgnoreCase))
+                s = s.Substring("frame_".Length);
+            if (int.TryParse(s, out int idx))
+            {
+                int maxIdx = Mathf.Max(0, PlayerProfileStore.FrameCount - 1);
                 return Mathf.Clamp(idx, 0, maxIdx);
             }
             return fallback;
@@ -146,26 +175,107 @@ namespace CarpFlow.Core
 
         private void OnProfileChanged(ProfileChangedEvent evt)
         {
-            if (_suppressProfileSync || !Application.isPlaying) return;
+            if (_suppressProfileSync || HasPendingCloudReset || !Application.isPlaying) return;
             _ = SyncProfileAndLeaderboardsSafeAsync();
+        }
+
+        /// <summary>
+        /// Signs out the current anonymous Firebase user and creates a fresh UID so Reset switches to a
+        /// brand-new player account while preserving the previous player's profile and leaderboard entries.
+        /// </summary>
+        public async Task<bool> ResetCloudPlayerDataAndRotateAccountAsync()
+        {
+            UI.DragonLeagueTabView.ClearCloudCache();
+
+            if (!Application.isPlaying || !IsNetworkAvailable())
+            {
+                CloudStateChanged?.Invoke();
+                return false;
+            }
+
+            lock (_lock)
+            {
+                if (_resetInFlight) return false;
+                _resetInFlight = true;
+            }
+
+            try
+            {
+                if (!await EnsureFirebaseReadyAsync())
+                {
+                    CloudStateChanged?.Invoke();
+                    return false;
+                }
+
+                _auth ??= FirebaseAuth.DefaultInstance;
+                _db ??= FirebaseFirestore.DefaultInstance;
+
+                try
+                {
+                    _auth?.SignOut();
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[FirestoreCloud] SignOut after reset failed: {ex.Message}");
+                }
+
+                lock (_lock)
+                {
+                    IsReady = false;
+                    CurrentUid = null;
+                    _initTask = null;
+                }
+
+                PlayerPrefs.DeleteKey(PendingCloudResetPrefKey);
+                PlayerPrefs.Save();
+
+                await EnsureInitializedAsync();
+                UI.DragonLeagueTabView.ClearCloudCache();
+                CloudStateChanged?.Invoke();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[FirestoreCloud] Cloud reset failed: {ex.Message}");
+                CloudStateChanged?.Invoke();
+                return false;
+            }
+            finally
+            {
+                lock (_lock)
+                {
+                    _resetInFlight = false;
+                }
+            }
         }
 
         private async Task BootstrapAndSyncSafeAsync()
         {
             try
             {
+                if (HasPendingCloudReset)
+                {
+                    bool resetDone = await ResetCloudPlayerDataAndRotateAccountAsync();
+                    if (!resetDone) return;
+                }
+
                 if (!await EnsureInitializedAsync()) return;
 
                 await FetchServerSeasonClockMetadataAsync();
 
                 var cloudProfile = await LoadPlayerProfileAsync();
-                if (cloudProfile != null && !PlayerProfileStore.HasCustomLocalProfile)
+                bool canHydrateCloudProfile = cloudProfile != null
+                    && !PlayerProfileStore.HasCustomLocalProfile
+                    && !HasPendingCloudReset
+                    && (_save?.Data?.hasCompletedInitialNameSetup == true);
+                if (canHydrateCloudProfile)
                 {
                     _suppressProfileSync = true;
                     try
                     {
                         int avatarIdx = ParseAvatarIndex(cloudProfile.AvatarId, PlayerProfileStore.AvatarIndex);
-                        PlayerProfileStore.Save(cloudProfile.DisplayName, avatarIdx);
+                        int frameIdx = ParseFrameIndex(cloudProfile.FrameId, PlayerProfileStore.FrameIndex);
+                        PlayerProfileStore.Save(cloudProfile.DisplayName, avatarIdx, frameIdx);
                     }
                     finally
                     {
@@ -214,16 +324,17 @@ namespace CarpFlow.Core
 
         private async Task SyncProfileAndLeaderboardsCoreAsync()
         {
-            if (_save?.Data == null) return;
+            if (_save?.Data == null || HasPendingCloudReset) return;
             if (!await EnsureInitializedAsync()) return;
 
             string displayName = PlayerProfileStore.PlayerName;
             string avatarId = FormatAvatarId(PlayerProfileStore.AvatarIndex);
+            string frameId = FormatFrameId(PlayerProfileStore.FrameIndex);
             long gems = _save.Data.gems;
             int highestLevel = Mathf.Max(1, _getLevel != null ? _getLevel() : _save.Data.level);
             int totalStars = Mathf.Max(0, _getTotalStars != null ? _getTotalStars() : 0);
 
-            await SavePlayerProfileAsync(displayName, avatarId, 0L, gems, highestLevel, totalStars);
+            await SavePlayerProfileAsync(displayName, avatarId, 0L, gems, highestLevel, totalStars, frameId);
 
             var metaCfg = GameServices.Config != null ? GameServices.Config.metaProgression : null;
             int leagueScore = _computeScore != null ? _computeScore(false) : 0;
@@ -231,11 +342,11 @@ namespace CarpFlow.Core
 
             if (leagueScore > 0)
             {
-                await SubmitLeaderboardScoreAsync(GetSeasonId(false, metaCfg), displayName, avatarId, highestLevel, leagueScore);
+                await SubmitLeaderboardScoreAsync(GetSeasonId(false, metaCfg), displayName, avatarId, highestLevel, leagueScore, frameId);
             }
             if (globalScore > 0)
             {
-                await SubmitLeaderboardScoreAsync(GetSeasonId(true, metaCfg), displayName, avatarId, highestLevel, globalScore);
+                await SubmitLeaderboardScoreAsync(GetSeasonId(true, metaCfg), displayName, avatarId, highestLevel, globalScore, frameId);
             }
         }
 
@@ -344,12 +455,14 @@ namespace CarpFlow.Core
             long coins,
             long gems,
             int highestLevel,
-            int totalStars)
+            int totalStars,
+            string frameId = null)
         {
             if (!await EnsureInitializedAsync()) return false;
 
             string cleanName = SanitizeDisplayName(displayName);
             string cleanAvatar = SanitizeAvatarId(avatarId);
+            string cleanFrame = SanitizeFrameId(frameId ?? FormatFrameId(PlayerProfileStore.FrameIndex));
             long clampedCoins = ClampLong(coins, 0L, 100_000_000L);
             long clampedGems = ClampLong(gems, 0L, 100_000_000L);
             long clampedLevel = ClampLong(highestLevel, 1L, 100_000L);
@@ -364,6 +477,7 @@ namespace CarpFlow.Core
                 {
                     { "displayName", cleanName },
                     { "avatarId", cleanAvatar },
+                    { "frameId", cleanFrame },
                     { "coins", clampedCoins },
                     { "gems", clampedGems },
                     { "highestLevel", clampedLevel },
@@ -379,6 +493,7 @@ namespace CarpFlow.Core
                 {
                     { "displayName", cleanName },
                     { "avatarId", cleanAvatar },
+                    { "frameId", cleanFrame },
                     { "coins", clampedCoins },
                     { "gems", clampedGems },
                     { "highestLevel", clampedLevel },
@@ -418,6 +533,7 @@ namespace CarpFlow.Core
             {
                 DisplayName = GetString(snapshot, "displayName", "Player"),
                 AvatarId = GetString(snapshot, "avatarId", "avatar_0"),
+                FrameId = GetString(snapshot, "frameId", string.Empty),
                 Coins = GetLong(snapshot, "coins", 0L),
                 Gems = GetLong(snapshot, "gems", 0L),
                 HighestLevel = (int)GetLong(snapshot, "highestLevel", 1L),
@@ -492,7 +608,8 @@ namespace CarpFlow.Core
             string displayName,
             string avatarId,
             int highestLevel,
-            long score)
+            long score,
+            string frameId = null)
         {
             if (string.IsNullOrWhiteSpace(seasonId)) return false;
             string trimmedSeason = seasonId.Trim();
@@ -515,6 +632,7 @@ namespace CarpFlow.Core
                 { "uid", CurrentUid },
                 { "displayName", SanitizeDisplayName(displayName) },
                 { "avatarId", SanitizeAvatarId(avatarId) },
+                { "frameId", SanitizeFrameId(frameId ?? FormatFrameId(PlayerProfileStore.FrameIndex)) },
                 { "highestLevel", ClampLong(highestLevel, 1L, 100_000L) },
                 { "score", ClampLong(score, 1L, maxScore) },
                 { "updatedAt", FieldValue.ServerTimestamp }
@@ -698,11 +816,13 @@ namespace CarpFlow.Core
 
             foreach (var doc in querySnapshot.Documents)
             {
+                string rawName = GetString(doc, "displayName", "Player");
                 results.Add(new CloudLeaderboardEntry
                 {
                     Uid = GetString(doc, "uid", doc.Id),
-                    DisplayName = GetString(doc, "displayName", "Player"),
+                    DisplayName = PlayerNameValidator.NormalizeUnicode(rawName),
                     AvatarId = GetString(doc, "avatarId", "avatar_0"),
+                    FrameId = GetString(doc, "frameId", string.Empty),
                     HighestLevel = (int)GetLong(doc, "highestLevel", 1L),
                     Score = GetLong(doc, "score", 0L)
                 });
@@ -721,6 +841,7 @@ namespace CarpFlow.Core
 
             string displayName = PlayerProfileStore.PlayerName;
             string avatarId = $"avatar_{PlayerProfileStore.AvatarIndex}";
+            string frameId = FormatFrameId(PlayerProfileStore.FrameIndex);
             long gems = save.Data.gems;
             int highestLevel = Mathf.Max(1, save.Data.level);
 
@@ -730,7 +851,8 @@ namespace CarpFlow.Core
                 0L,
                 gems,
                 highestLevel,
-                0);
+                0,
+                frameId);
 
             if (ok && !string.IsNullOrWhiteSpace(seasonId) && seasonScore.HasValue)
             {
@@ -739,7 +861,8 @@ namespace CarpFlow.Core
                     displayName,
                     avatarId,
                     highestLevel,
-                    seasonScore.Value);
+                    seasonScore.Value,
+                    frameId);
             }
 
             return ok;
@@ -747,8 +870,7 @@ namespace CarpFlow.Core
 
         private static string SanitizeDisplayName(string raw)
         {
-            string trimmed = string.IsNullOrWhiteSpace(raw) ? "Player" : raw.Trim();
-            return trimmed.Length > 64 ? trimmed.Substring(0, 64) : trimmed;
+            return PlayerNameValidator.SanitizeOrFallback(raw, "Player", 64);
         }
 
         private static string SanitizeAvatarId(string raw)
@@ -756,6 +878,19 @@ namespace CarpFlow.Core
             if (string.IsNullOrEmpty(raw)) return string.Empty;
             string trimmed = raw.Trim();
             return trimmed.Length > 64 ? trimmed.Substring(0, 64) : trimmed;
+        }
+
+        private static string SanitizeFrameId(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+            string trimmed = raw.Trim();
+            if (trimmed.StartsWith("frame_", StringComparison.OrdinalIgnoreCase))
+            {
+                string numPart = trimmed.Substring("frame_".Length);
+                if (int.TryParse(numPart, out int idx) && idx >= 0 && idx < PlayerProfileStore.FrameCount)
+                    return $"frame_{idx}";
+            }
+            return string.Empty;
         }
 
         private static long ClampLong(long value, long min, long max)

@@ -1042,15 +1042,19 @@ namespace CarpFlow.UI
             _resetConfirmUntil = -1f;
             var save = Services.Get<SaveService>();
             int startGems = GameServices.Config?.economy != null ? GameServices.Config.economy.startGems : 100;
+            FirestoreCloudService.MarkPendingCloudReset();
+            DragonLeagueTabView.ClearCloudCache();
             save?.ResetAll(startGems);
             Services.Get<IFeedbackService>()?.ResetToDefaultSoundPack();
             Services.Get<ChapterCosmeticService>()?.ResetRuntimeState();
             Services.Get<DailyTaskService>()?.Refresh();
+            _ = Services.Get<FirestoreCloudService>()?.ResetCloudPlayerDataAndRotateAccountAsync();
             EventBus<GemsChangedEvent>.Raise(new GemsChangedEvent { value = save?.Data?.gems ?? startGems, delta = 0, placement = "cheat_reset" });
             EventBus<HeartsChangedEvent>.Raise(default);
             EventBus<NoAdsChangedEvent>.Raise(new NoAdsChangedEvent { noAds = false });
             EventBus<DailyTasksChangedEvent>.Raise(default);
             EventBus<FishCollectionChangedEvent>.Raise(new FishCollectionChangedEvent(-1));
+            FindFirstObjectByType<DragonLeagueTabView>(FindObjectsInactive.Include)?.OnCloudResetTriggered();
             FeedbackTap();
             NotifyHomeAndSelf("Save Reset Complete");
         }

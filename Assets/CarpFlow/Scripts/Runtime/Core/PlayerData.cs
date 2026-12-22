@@ -118,8 +118,10 @@ namespace CarpFlow.Core
         public int lastSettledWeeklyRewardSeason;
         public int lastSettledMonthlyRewardSeason;
 
-        // Tutorial
+        // Tutorial & FTUE Onboarding
         public List<string> tutorialsDone = new();
+        public bool hasLaunchedFirstLevel;
+        public bool hasCompletedInitialNameSetup;
 
         // Fish Collection
         public bool[] fishClaimed = new bool[29];

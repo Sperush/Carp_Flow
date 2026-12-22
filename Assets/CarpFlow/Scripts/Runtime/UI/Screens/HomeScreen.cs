@@ -444,7 +444,9 @@ namespace CarpFlow.UI
             }
             Refresh();
             PlayPendingFeatureUnlockCelebrations();
-            TryPromptStarterPackOffer();
+            bool promptingMandatoryName = TryPromptMandatoryInitialNameSetup();
+            if (!promptingMandatoryName)
+                TryPromptStarterPackOffer();
         }
 
         protected override void OnHide()
@@ -1616,7 +1618,46 @@ namespace CarpFlow.UI
                 Router.Show<GameHUD>();
             }
         }
-        private void OnProfileClicked() => Router?.Show<EditProfilePopup>();
+        public bool StartFirstLaunchLevel1Direct()
+        {
+            var curveSvc = Services.Get<LevelCurveService>();
+            var def = curveSvc != null ? curveSvc.Get(1) : GameServices.Config?.levels?.Get(1);
+            var ctrl = Services.Get<Gameplay.GameController>();
+            if (ctrl == null || def == null) return false;
+
+            Services.Get<ThemeService>()?.SetHomeVisible(false);
+            ctrl.SetBoardVisualsActive(true);
+            ctrl.StartLevel(def);
+            Router?.Show<GameHUD>();
+            return true;
+        }
+
+        private bool TryPromptMandatoryInitialNameSetup()
+        {
+            if (!Application.isPlaying) return false;
+            var save = Services.Get<SaveService>();
+            if (save?.Data == null || save.Data.hasCompletedInitialNameSetup) return false;
+            if (Router == null || Router.Get<EditProfilePopup>() == null) return false;
+
+            DOVirtual.DelayedCall(0.25f, () =>
+            {
+                if (!this || !IsVisible || !gameObject.activeInHierarchy || Router == null) return;
+                var curSave = Services.Get<SaveService>();
+                if (curSave?.Data == null || curSave.Data.hasCompletedInitialNameSetup) return;
+                var popup = Router.Get<EditProfilePopup>();
+                if (popup == null || popup.IsVisible) return;
+                popup.ConfigureMandatoryInitialSetup(true);
+                Router.Show<EditProfilePopup>();
+            }).SetUpdate(true).SetTarget(this);
+            return true;
+        }
+
+        private void OnProfileClicked()
+        {
+            var popup = Router?.Get<EditProfilePopup>();
+            if (popup != null) popup.ConfigureMandatoryInitialSetup(false);
+            Router?.Show<EditProfilePopup>();
+        }
         private void OnProfileChanged(ProfileChangedEvent _)
         {
             Refresh();

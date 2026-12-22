@@ -33,7 +33,25 @@ namespace CarpFlow.UI
 
         private void Start()
         {
-            if (IsMain && Get<HomeScreen>() != null) Show<HomeScreen>();
+            if (!IsMain) return;
+            var home = Get<HomeScreen>();
+            if (home == null) return;
+
+            var save = Core.Services.Get<Core.SaveService>();
+            bool isFreshFirstLaunch = save?.Data != null
+                && !save.Data.hasLaunchedFirstLevel
+                && save.Data.level <= 1
+                && save.Data.levelsWon <= 0;
+
+            if (isFreshFirstLaunch)
+            {
+                save.Data.hasLaunchedFirstLevel = true;
+                save.Save();
+                if (home.StartFirstLaunchLevel1Direct())
+                    return;
+            }
+
+            Show<HomeScreen>();
         }
 
         private void OnDestroy()
@@ -74,10 +92,11 @@ namespace CarpFlow.UI
 
         private void Update()
         {
-            // Android back button closes the top-most popup.
+            // Android back button closes the top-most dismissible popup.
             if (!Input.GetKeyDown(KeyCode.Escape)) return;
             _openPopups.RemoveAll(p => p == null || !p.IsVisible);
-            if (_openPopups.Count > 0) _openPopups[^1].Close();
+            if (_openPopups.Count > 0 && _openPopups[^1].CanDismissWithBackButton)
+                _openPopups[^1].Close();
         }
     }
 }

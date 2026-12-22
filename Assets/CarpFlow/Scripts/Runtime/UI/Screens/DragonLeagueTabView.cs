@@ -25,7 +25,9 @@ namespace CarpFlow.UI
             public int score;
             public string prize;
             public int avatarIndex;
+            public int frameIndex;
             public bool isYou;
+            public int tieOrder;
         }
 
         [Header("Banner")]
@@ -118,11 +120,12 @@ namespace CarpFlow.UI
 
         private static readonly string[] FillerNames =
         {
-            "KoiWhisperer", "LotusBlade", "RiverSpirit", "GemKeeper", "StarFin",
-            "CoralKing", "JadeFin", "SunScale", "MistKoi", "PearlDrift",
-            "GoldRipples", "BambooZen", "CrimsonCarp", "AzureCurrent", "SakuraFin",
-            "SkyKoi", "AmberWave", "SilverPond", "MoonLotus", "CloudFin",
-            "EmeraldScale", "AquaDrifter", "FlameKoi", "FrostRipple", "SilkTide"
+            "Minh Hoàng", "さくら龍", "용왕코이", "锦鲤化龙", "DragonMaster",
+            "Ngọc Ánh", "ハルト", "하늘잉어", "青莲剑", "AquaZen",
+            "Tuấn Kiệt", "錦鯉侍", "민수별", "小龙人", "LotusBlade",
+            "Thảo Nguyên", "ユイ花", "서연꽃", "星辰海", "CoralKing",
+            "Bảo Trâm", "レン波", "지훈파도", "錦鯉王", "KoiWhisperer",
+            "Đức Anh", "ミカ月", "유나달", "雲夢澤", "JadeWave"
         };
 
         private static readonly Color RankYouColor = new Color(0.271f, 0.110f, 0f, 1f);
@@ -140,6 +143,27 @@ namespace CarpFlow.UI
         private static List<CloudLeaderboardEntry> _cachedGlobalCloud;
         private static string _cachedLeagueSeasonId;
         private static string _cachedGlobalSeasonId;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        public static void ClearCloudCache()
+        {
+            lock (CloudCacheLock)
+            {
+                _cachedLeagueCloud = null;
+                _cachedGlobalCloud = null;
+                _cachedLeagueSeasonId = null;
+                _cachedGlobalSeasonId = null;
+            }
+        }
+
+        public void OnCloudResetTriggered()
+        {
+            ClearCloudCache();
+            StopCloudListener();
+            Refresh();
+            if (isActiveAndEnabled && Application.isPlaying)
+                _ = StartCloudListenerAsync(_isGlobal);
+        }
 
         private readonly List<PooledRow> _rowPool = new List<PooledRow>();
         private bool _poolInitialized;
@@ -302,11 +326,32 @@ namespace CarpFlow.UI
             }
         }
 
-        private Sprite GetEquippedPlayerFrameSprite()
+        private Sprite GetFrameSprite(int frameIndex, bool isYou)
         {
-            if (avatarFrameSprites == null || avatarFrameSprites.Length == 0) return youAvatarFrameSprite;
-            int idx = Mathf.Clamp(PlayerProfileStore.FrameIndex, 0, avatarFrameSprites.Length - 1);
-            return avatarFrameSprites[idx] != null ? avatarFrameSprites[idx] : youAvatarFrameSprite;
+            Sprite fallback = isYou ? youAvatarFrameSprite : rivalAvatarFrameSprite;
+            if (avatarFrameSprites == null || avatarFrameSprites.Length == 0) return fallback;
+            int idx = Mathf.Clamp(frameIndex, 0, avatarFrameSprites.Length - 1);
+            return avatarFrameSprites[idx] != null ? avatarFrameSprites[idx] : fallback;
+        }
+
+        private Sprite GetEquippedPlayerFrameSprite()
+            => GetFrameSprite(PlayerProfileStore.FrameIndex, isYou: true);
+
+        private static int ComputeFallbackRivalFrameIndex(string uid, int highestLevel)
+        {
+            // Deterministic FNV-1a hash (stable across IL2CPP/Mono sessions) for legacy entries without frameId.
+            uint hash = 2166136261u;
+            if (!string.IsNullOrEmpty(uid))
+            {
+                for (int i = 0; i < uid.Length; i++)
+                {
+                    hash ^= uid[i];
+                    hash *= 16777619u;
+                }
+            }
+            int maxPool = highestLevel >= 46 ? 7 : (highestLevel >= 31 ? 6 : (highestLevel >= 16 ? 5 : (highestLevel >= 10 ? 4 : 3)));
+            int maxFrames = Mathf.Max(1, PlayerProfileStore.FrameCount);
+            return (int)(hash % (uint)Mathf.Min(maxPool, maxFrames));
         }
 
         private void OnLanguageChanged(string _) => Refresh();
@@ -316,8 +361,10 @@ namespace CarpFlow.UI
 
         private void OnCloudStateChanged()
         {
-            if (this != null && isActiveAndEnabled)
-                _cloudDirty = true;
+            if (this == null || !isActiveAndEnabled) return;
+            _cloudDirty = true;
+            if (Application.isPlaying && _activeListener == null)
+                _ = StartCloudListenerAsync(_isGlobal);
         }
 
         private void StopCloudListener()
@@ -353,6 +400,10 @@ namespace CarpFlow.UI
 
             try
             {
+                // Ensure anonymous UID is resolved before the first snapshot arrives so self-entry dedup never races.
+                if (FirestoreCloudService.IsNetworkAvailable())
+                    await cloud.EnsureInitializedAsync();
+
                 var reg = await cloud.ListenSeasonLeaderboardAsync(
                     seasonId,
                     topN,
@@ -513,6 +564,7 @@ namespace CarpFlow.UI
             int level = progress != null ? progress.CurrentLevel : 1;
             string myName = PlayerProfileStore.PlayerName;
             int myAvatar = PlayerProfileStore.AvatarIndex;
+            int myFrame = PlayerProfileStore.FrameIndex;
 
             int leagueScore = ComputePlayerScore(metaCfg, isGlobal: false, level);
             int globalScore = ComputePlayerScore(metaCfg, isGlobal: true, level);
@@ -545,6 +597,7 @@ namespace CarpFlow.UI
                 myUid: myUid,
                 myName: myName,
                 myAvatar: myAvatar,
+                myFrame: myFrame,
                 myScore: globalScore,
                 out int myGlobalRank,
                 out _);
@@ -599,9 +652,10 @@ namespace CarpFlow.UI
             if (globalStatusPill != null) globalStatusPill.SetActive(_isGlobal);
             if (globalStatusText != null)
             {
+                string globalRankStr = myGlobalRank > 0 ? $"#{myGlobalRank}" : "-";
                 globalStatusText.text = loc != null
-                    ? loc.GetWithFallback("ui.league.rank_status_fmt", $"{shortTier}  -  Rank #{myGlobalRank}", shortTier, myGlobalRank)
-                    : $"{shortTier}  -  Rank #{myGlobalRank}";
+                    ? loc.GetWithFallback("ui.league.rank_status_fmt", $"{shortTier}  -  Rank {globalRankStr}", shortTier, myGlobalRank > 0 ? myGlobalRank.ToString() : "-")
+                    : $"{shortTier}  -  Rank {globalRankStr}";
                 loc?.ApplyFontAndMaterial(globalStatusText);
             }
 
@@ -659,15 +713,16 @@ namespace CarpFlow.UI
                 myUid,
                 myName,
                 myAvatar,
+                myFrame,
                 myScore,
                 out int myRank,
                 out bool isOutsideTopN);
 
-            if (Application.isPlaying && !_isGlobal && leagueScore > 0)
+            if (Application.isPlaying && !_isGlobal && leagueScore > 0 && myRank > 0)
             {
                 progress?.RecordObservedLeagueRank(myRank);
             }
-            if (Application.isPlaying && globalScore > 0)
+            if (Application.isPlaying && globalScore > 0 && myGlobalRank > 0)
             {
                 progress?.RecordObservedGlobalRank(myGlobalRank);
             }
@@ -680,7 +735,11 @@ namespace CarpFlow.UI
                 {
                     var p = table[i];
                     if (podiumNames != null && i < podiumNames.Length && podiumNames[i] != null)
+                    {
+                        podiumNames[i].richText = false;
                         podiumNames[i].text = p.name;
+                        loc?.ApplyPlayerNameFont(podiumNames[i], p.name);
+                    }
                     if (podiumScores != null && i < podiumScores.Length && podiumScores[i] != null)
                     {
                         podiumScores[i].text = FormatScore(p.score);
@@ -748,8 +807,13 @@ namespace CarpFlow.UI
 
             if (showPinnedDock)
             {
-                if (pinnedRankBadgeText != null) pinnedRankBadgeText.text = $"#{myRank}";
-                if (pinnedNameText != null) pinnedNameText.text = myName;
+                if (pinnedRankBadgeText != null) pinnedRankBadgeText.text = myRank > 0 ? $"#{myRank}" : "-";
+                if (pinnedNameText != null)
+                {
+                    pinnedNameText.richText = false;
+                    pinnedNameText.text = myName;
+                    loc?.ApplyPlayerNameFont(pinnedNameText, myName);
+                }
                 if (pinnedScoreText != null) pinnedScoreText.text = FormatScore(myScore);
 
                 var gapPillRt = pinnedMyRankDock.transform.Find("MyRankCard_Outside/GapHintPill") as RectTransform;
@@ -761,14 +825,18 @@ namespace CarpFlow.UI
 
                 if (isOutsideTopN)
                 {
-                    int lastInTopNScore = table.Count > 0 ? table[table.Count - 1].score : cutoffScore;
-                    int gap = Mathf.Max(1, lastInTopNScore - myScore);
+                    bool tableHasRoom = table.Count < topN;
+                    int targetRank = tableHasRoom ? table.Count + 1 : topN;
+                    int lastScore = table.Count > 0 ? table[table.Count - 1].score : cutoffScore;
+                    int gap = tableHasRoom ? Mathf.Max(1, cutoffScore - myScore) : Mathf.Max(1, lastScore - myScore);
                     if (pinnedGapDeltaText != null) pinnedGapDeltaText.text = $"+{FormatScore(gap)}";
                     if (pinnedGapTargetText != null)
                     {
                         pinnedGapTargetText.text = loc != null
-                            ? loc.GetWithFallback("ui.league.to_top_fmt", $"to Top {topN}", topN)
-                            : $"to Top {topN}";
+                            ? (tableHasRoom
+                                ? loc.GetWithFallback("ui.league.to_rank_fmt", $"to #{targetRank}", targetRank)
+                                : loc.GetWithFallback("ui.league.to_top_fmt", $"to Top {topN}", topN))
+                            : (tableHasRoom ? $"to #{targetRank}" : $"to Top {topN}");
                         loc?.ApplyFontAndMaterial(pinnedGapTargetText);
                     }
                 }
@@ -985,35 +1053,31 @@ namespace CarpFlow.UI
             }
             if (pr.avatarFrame != null)
             {
-                float avSz = r.isYou ? 97f : 88f;
+                float avSz = r.isYou ? 97f : 92f;
                 pr.avatarFrame.rectTransform.sizeDelta = new Vector2(avSz, avSz);
 
-                if (r.isYou)
+                Sprite frameSpr = GetFrameSprite(r.frameIndex, r.isYou);
+                if (frameSpr != null && pr.avatarFrameOverlay != null)
                 {
-                    Sprite eqFrame = GetEquippedPlayerFrameSprite() ?? youAvatarFrameSprite;
                     pr.avatarFrame.enabled = false;
-                    if (pr.avatarFrameOverlay != null)
-                    {
-                        pr.avatarFrameOverlay.gameObject.SetActive(eqFrame != null);
-                        if (eqFrame != null)
-                        {
-                            pr.avatarFrameOverlay.sprite = eqFrame;
-                            pr.avatarFrameOverlay.type = Image.Type.Simple;
-                            pr.avatarFrameOverlay.preserveAspect = true;
-                            pr.avatarFrameOverlay.color = Color.white;
-                        }
-                    }
+                    pr.avatarFrameOverlay.gameObject.SetActive(true);
+                    pr.avatarFrameOverlay.sprite = frameSpr;
+                    pr.avatarFrameOverlay.type = Image.Type.Simple;
+                    pr.avatarFrameOverlay.preserveAspect = true;
+                    pr.avatarFrameOverlay.color = Color.white;
                     if (pr.avatarPortrait != null)
                     {
+                        float inset = r.isYou ? 16f : 15f;
                         var prt = pr.avatarPortrait.rectTransform;
-                        prt.offsetMin = new Vector2(16f, 16f);
-                        prt.offsetMax = new Vector2(-16f, -16f);
+                        prt.offsetMin = new Vector2(inset, inset);
+                        prt.offsetMax = new Vector2(-inset, -inset);
                     }
                 }
                 else
                 {
                     pr.avatarFrame.enabled = true;
-                    if (rivalAvatarFrameSprite != null) pr.avatarFrame.sprite = rivalAvatarFrameSprite;
+                    Sprite fallbackFrame = r.isYou ? (youAvatarFrameSprite ?? rivalAvatarFrameSprite) : rivalAvatarFrameSprite;
+                    if (fallbackFrame != null) pr.avatarFrame.sprite = fallbackFrame;
                     if (pr.avatarFrameOverlay != null)
                         pr.avatarFrameOverlay.gameObject.SetActive(false);
                     if (pr.avatarPortrait != null)
@@ -1045,7 +1109,9 @@ namespace CarpFlow.UI
             }
             if (pr.nameTxt != null)
             {
+                pr.nameTxt.richText = false;
                 pr.nameTxt.text = r.name;
+                LocalizationManager.Instance?.ApplyPlayerNameFont(pr.nameTxt, r.name);
                 pr.nameTxt.fontSize = r.isYou ? 31f : 30f;
                 pr.nameTxt.fontSizeMax = r.isYou ? 31f : 30f;
                 pr.nameTxt.color = r.isYou ? NameYouColor : (isDim ? nameDim : Color.white);
@@ -1089,7 +1155,9 @@ namespace CarpFlow.UI
             }
             if (rowNames != null && i < rowNames.Length && rowNames[i] != null)
             {
+                rowNames[i].richText = false;
                 rowNames[i].text = r.name;
+                LocalizationManager.Instance?.ApplyPlayerNameFont(rowNames[i], r.name);
                 rowNames[i].color = r.isYou ? NameYouColor : (isDim ? nameDim : Color.white);
             }
             if (rowSubtitles != null && i < rowSubtitles.Length && rowSubtitles[i] != null)
@@ -1145,6 +1213,7 @@ namespace CarpFlow.UI
                 myUid: myUid,
                 myName: PlayerProfileStore.PlayerName,
                 myAvatar: PlayerProfileStore.AvatarIndex,
+                myFrame: PlayerProfileStore.FrameIndex,
                 myScore: score,
                 out rank,
                 out _);
@@ -1168,6 +1237,7 @@ namespace CarpFlow.UI
             string myUid,
             string myName,
             int myAvatar,
+            int myFrame,
             int myScore,
             out int myRank,
             out bool isOutsideTopN)
@@ -1175,8 +1245,8 @@ namespace CarpFlow.UI
             if (!Application.isPlaying)
             {
                 List<Entry> seeded = BuildSeededLeaderboard(cfg, isGlobal, topCount, cutoffOverride);
-                myRank = ComputePlayerRankEstimate(myScore, seeded, topCount, cutoffOverride);
-                isOutsideTopN = myRank > topCount;
+                myRank = myScore > 0 ? ComputePlayerRankEstimate(myScore, seeded, topCount, cutoffOverride) : 0;
+                isOutsideTopN = myRank <= 0 || myRank > topCount;
                 if (!isOutsideTopN)
                 {
                     var youEntry = new Entry
@@ -1186,6 +1256,7 @@ namespace CarpFlow.UI
                         score = myScore,
                         prize = GetPrizeForRank(isGlobal, myRank, seeded),
                         avatarIndex = myAvatar,
+                        frameIndex = myFrame,
                         isYou = true
                     };
                     int insertIdx = Mathf.Clamp(myRank - 1, 0, seeded.Count);
@@ -1212,50 +1283,81 @@ namespace CarpFlow.UI
             }
 
             var table = new List<Entry>(topCount);
+            var seenUids = new HashSet<string>(StringComparer.Ordinal);
             bool foundSelf = false;
+            string safeMyName = string.IsNullOrWhiteSpace(myName) ? "Player" : PlayerNameValidator.NormalizeUnicode(myName);
 
             if (cloudSnapshot != null)
             {
                 for (int i = 0; i < cloudSnapshot.Count; i++)
                 {
                     CloudLeaderboardEntry c = cloudSnapshot[i];
-                    if (c == null) continue;
-                    bool isYou = !string.IsNullOrEmpty(myUid) && string.Equals(c.Uid, myUid, StringComparison.Ordinal);
-                    if (isYou) foundSelf = true;
+                    if (c == null || c.Score <= 0L) continue;
 
+                    if (!string.IsNullOrEmpty(c.Uid) && !seenUids.Add(c.Uid))
+                        continue;
+
+                    bool isYou = !string.IsNullOrEmpty(myUid) && string.Equals(c.Uid, myUid, StringComparison.Ordinal);
+                    if (isYou)
+                    {
+                        foundSelf = true;
+                        // Never re-surface a stale cloud score when local player has 0 points (e.g. post-reset).
+                        if (myScore <= 0) continue;
+
+                        table.Add(new Entry
+                        {
+                            name = safeMyName,
+                            score = myScore,
+                            avatarIndex = myAvatar,
+                            frameIndex = myFrame,
+                            isYou = true,
+                            tieOrder = i
+                        });
+                        continue;
+                    }
+
+                    int rivalFrame = !string.IsNullOrWhiteSpace(c.FrameId)
+                        ? FirestoreCloudService.ParseFrameIndex(c.FrameId, 0)
+                        : ComputeFallbackRivalFrameIndex(c.Uid, c.HighestLevel);
+                    string rivalName = PlayerNameValidator.NormalizeUnicode(string.IsNullOrWhiteSpace(c.DisplayName) ? "Player" : c.DisplayName.Trim());
                     table.Add(new Entry
                     {
-                        name = isYou
-                            ? (string.IsNullOrWhiteSpace(myName) ? "Player" : myName.Trim())
-                            : (string.IsNullOrWhiteSpace(c.DisplayName) ? "Player" : c.DisplayName.Trim()),
-                        score = (int)Math.Min(int.MaxValue, Math.Max(0L, c.Score)),
-                        avatarIndex = isYou ? myAvatar : FirestoreCloudService.ParseAvatarIndex(c.AvatarId, 0),
-                        isYou = isYou
+                        name = rivalName,
+                        score = (int)Math.Min(int.MaxValue, c.Score),
+                        avatarIndex = FirestoreCloudService.ParseAvatarIndex(c.AvatarId, 0),
+                        frameIndex = rivalFrame,
+                        isYou = false,
+                        tieOrder = i
                     });
                 }
             }
 
-            if (!foundSelf)
+            if (!foundSelf && myScore > 0)
             {
                 bool qualifiesForTable = table.Count < topCount || myScore >= table[table.Count - 1].score;
                 if (qualifiesForTable)
                 {
                     table.Add(new Entry
                     {
-                        name = myName,
+                        name = safeMyName,
                         score = myScore,
                         avatarIndex = myAvatar,
-                        isYou = true
+                        frameIndex = myFrame,
+                        isYou = true,
+                        tieOrder = int.MaxValue
                     });
-                    foundSelf = true;
                 }
             }
 
-            table.Sort((a, b) => b.score.CompareTo(a.score));
+            table.Sort((a, b) =>
+            {
+                int cmp = b.score.CompareTo(a.score);
+                return cmp != 0 ? cmp : a.tieOrder.CompareTo(b.tieOrder);
+            });
             if (table.Count > topCount)
                 table.RemoveRange(topCount, table.Count - topCount);
 
-            myRank = topCount + 1;
+            myRank = myScore > 0 ? topCount + 1 : 0;
             isOutsideTopN = true;
             for (int i = 0; i < table.Count; i++)
             {
@@ -1293,19 +1395,19 @@ namespace CarpFlow.UI
             var list = new List<Entry>(topCount);
             if (isGlobal)
             {
-                list.Add(new Entry { rank = 1, name = "DragonMaster", score = 60, prize = "1,500", avatarIndex = 1 });
-                list.Add(new Entry { rank = 2, name = "MinhKoi", score = 54, prize = "900", avatarIndex = 2 });
-                list.Add(new Entry { rank = 3, name = "AquaZen", score = 48, prize = "550", avatarIndex = 3 });
-                list.Add(new Entry { rank = 4, name = "KoiWhisperer", score = 42, prize = "+350", avatarIndex = 4 });
-                list.Add(new Entry { rank = 5, name = "LotusBlade", score = 36, prize = "+350", avatarIndex = 5 });
+                list.Add(new Entry { rank = 1, name = "Minh Hoàng", score = 54, prize = "1,500", avatarIndex = 5, frameIndex = 7 });
+                list.Add(new Entry { rank = 2, name = "さくら龍", score = 51, prize = "900", avatarIndex = 7, frameIndex = 2 });
+                list.Add(new Entry { rank = 3, name = "용왕코이", score = 48, prize = "550", avatarIndex = 1, frameIndex = 3 });
+                list.Add(new Entry { rank = 4, name = "锦鲤化龙", score = 45, prize = "+350", avatarIndex = 6, frameIndex = 6 });
+                list.Add(new Entry { rank = 5, name = "DragonMaster", score = 42, prize = "+350", avatarIndex = 3, frameIndex = 5 });
             }
             else
             {
-                list.Add(new Entry { rank = 1, name = "DragonMaster", score = 15, prize = "600", avatarIndex = 1 });
-                list.Add(new Entry { rank = 2, name = "MinhKoi", score = 14, prize = "350", avatarIndex = 2 });
-                list.Add(new Entry { rank = 3, name = "AquaZen", score = 13, prize = "200", avatarIndex = 3 });
-                list.Add(new Entry { rank = 4, name = "KoiWhisperer", score = 12, prize = "+150", avatarIndex = 4 });
-                list.Add(new Entry { rank = 5, name = "LotusBlade", score = 11, prize = "+150", avatarIndex = 5 });
+                list.Add(new Entry { rank = 1, name = "Minh Hoàng", score = 15, prize = "600", avatarIndex = 5, frameIndex = 7 });
+                list.Add(new Entry { rank = 2, name = "さくら龍", score = 14, prize = "350", avatarIndex = 7, frameIndex = 2 });
+                list.Add(new Entry { rank = 3, name = "용왕코이", score = 13, prize = "200", avatarIndex = 1, frameIndex = 3 });
+                list.Add(new Entry { rank = 4, name = "锦鲤化龙", score = 12, prize = "+150", avatarIndex = 6, frameIndex = 6 });
+                list.Add(new Entry { rank = 5, name = "DragonMaster", score = 11, prize = "+150", avatarIndex = 3, frameIndex = 5 });
             }
 
             int seedEndScore = list[list.Count - 1].score;
@@ -1321,7 +1423,8 @@ namespace CarpFlow.UI
                 int reward = isGlobal ? ProgressService.GetMonthlyGlobalGemReward(r) : ProgressService.GetWeeklyLeagueGemReward(r);
                 string pr = $"+{reward}";
                 int av = 1 + ((r * 3) % 7);
-                list.Add(new Entry { rank = r, name = nm, score = score, prize = pr, avatarIndex = av });
+                int fr = r % Mathf.Max(1, PlayerProfileStore.FrameCount);
+                list.Add(new Entry { rank = r, name = nm, score = score, prize = pr, avatarIndex = av, frameIndex = fr });
             }
 
             return list;
