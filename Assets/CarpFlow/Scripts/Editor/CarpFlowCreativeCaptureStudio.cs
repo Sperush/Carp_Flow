@@ -12,9 +12,11 @@ using CarpFlow.Localization;
 using CarpFlow.Meta;
 using CarpFlow.Tutorial;
 using CarpFlow.UI;
+using DG.Tweening;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UI;
 using Debug = UnityEngine.Debug;
 
 namespace CarpFlow.EditorTools
@@ -38,6 +40,10 @@ namespace CarpFlow.EditorTools
         private const int OutH = 1920;
 
         private const string PrefArmed = "CarpFlow_Cap_Armed";
+        private const string PrefEventsOnly = "CarpFlow_Cap_EventsOnly";
+        private const string PrefTrailerUpdateOnly = "CarpFlow_Cap_TrailerUpdateOnly";
+        private const string PrefEventsVideoOnly = "CarpFlow_Cap_EventsVideoOnly";
+        private const string PrefHadSimulator = "CarpFlow_Cap_HadSimulator";
         private const string PrefRestorePending = "CarpFlow_Cap_RestorePending";
         private const string PrefOrigScene = "CarpFlow_Cap_OrigScene";
         private const string PrefOrigQuality = "CarpFlow_Cap_OrigQuality";
@@ -59,7 +65,18 @@ namespace CarpFlow.EditorTools
         }
 
         [MenuItem("CarpFlow/Creative Studio/Run Full 3D V4 Capture (1080x1920 60fps)")]
-        public static void StartFullCapture()
+        public static void StartFullCapture() => ArmAndStartCapture(eventsOnly: false, trailerUpdateOnly: false);
+
+        [MenuItem("CarpFlow/Creative Studio/Recapture 4 Clean Events Only")]
+        public static void StartEventsOnlyCapture() => ArmAndStartCapture(eventsOnly: true, trailerUpdateOnly: false);
+
+        [MenuItem("CarpFlow/Creative Studio/Recapture Trailer Clips (Interactive Events + Feed + Lv4-5 Upgrade)")]
+        public static void StartTrailerUpdateCapture() => ArmAndStartCapture(eventsOnly: false, trailerUpdateOnly: true);
+
+        [MenuItem("CarpFlow/Creative Studio/Recapture Events Video Only (No Auto-Events)")]
+        public static void StartEventsVideoOnlyCapture() => ArmAndStartCapture(eventsOnly: false, trailerUpdateOnly: false, eventsVideoOnly: true);
+
+        private static void ArmAndStartCapture(bool eventsOnly, bool trailerUpdateOnly = false, bool eventsVideoOnly = false)
         {
             if (EditorApplication.isPlaying)
             {
@@ -113,11 +130,29 @@ namespace CarpFlow.EditorTools
                 EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
             }
 
+            // Close Device Simulator if open so Screen.width/height matches GameView 1080x1920 cleanly
+            bool hadSim = false;
+            var allWins = Resources.FindObjectsOfTypeAll<EditorWindow>();
+            for (int i = 0; i < allWins.Length; i++)
+            {
+                var w = allWins[i];
+                if (w != null && string.Equals(w.GetType().FullName, "UnityEditor.DeviceSimulation.SimulatorWindow", StringComparison.Ordinal))
+                {
+                    hadSim = true;
+                    w.Close();
+                }
+            }
+            EditorPrefs.SetBool(PrefHadSimulator, hadSim);
+
             // Force GameView portrait 1080x1920 so Screen.width/height and FitCamera match exactly
             SetGameViewFixedResolution(OutW, OutH, "Capture_1080x1920");
+            GetGameViewWindow()?.Focus();
 
+            EditorPrefs.SetBool(PrefEventsOnly, eventsOnly);
+            EditorPrefs.SetBool(PrefTrailerUpdateOnly, trailerUpdateOnly);
+            EditorPrefs.SetBool(PrefEventsVideoOnly, eventsVideoOnly);
             EditorPrefs.SetBool(PrefArmed, true);
-            Debug.Log("[CaptureStudio] Armed! Entering Play Mode for direct RT 1080x1920 60fps capture...");
+            Debug.Log($"[CaptureStudio] Armed (eventsOnly={eventsOnly}, trailerUpdateOnly={trailerUpdateOnly}, eventsVideoOnly={eventsVideoOnly})! Entering Play Mode for direct RT 1080x1920 60fps capture...");
             EditorApplication.isPlaying = true;
         }
 
@@ -258,6 +293,13 @@ namespace CarpFlow.EditorTools
                 int origGv = EditorPrefs.GetInt(PrefOrigGvIndex, -1);
                 if (origGv >= 0) SetGameViewSizeIndex(origGv);
 
+                if (EditorPrefs.GetBool(PrefHadSimulator, false))
+                {
+                    var simType = Type.GetType("UnityEditor.DeviceSimulation.SimulatorWindow,UnityEditor.DeviceSimulatorModule")
+                                  ?? Type.GetType("UnityEditor.DeviceSimulation.SimulatorWindow,Unity.DeviceSimulator.Editor");
+                    if (simType != null) EditorWindow.GetWindow(simType);
+                }
+
                 string origScene = EditorPrefs.GetString(PrefOrigScene, string.Empty);
                 if (!string.IsNullOrEmpty(origScene) && File.Exists(origScene))
                 {
@@ -277,6 +319,10 @@ namespace CarpFlow.EditorTools
             finally
             {
                 EditorPrefs.DeleteKey(PrefArmed);
+                EditorPrefs.DeleteKey(PrefEventsOnly);
+                EditorPrefs.DeleteKey(PrefTrailerUpdateOnly);
+                EditorPrefs.DeleteKey(PrefEventsVideoOnly);
+                EditorPrefs.DeleteKey(PrefHadSimulator);
                 EditorPrefs.DeleteKey(PrefRestorePending);
                 EditorPrefs.DeleteKey(PrefOrigScene);
                 EditorPrefs.DeleteKey(PrefOrigQuality);
@@ -297,6 +343,19 @@ namespace CarpFlow.EditorTools
             private string _vidDir;
             private readonly List<string> _capturedScreenshots = new();
             private readonly List<string> _capturedVideos = new();
+            private readonly Dictionary<string, float> _clipTimestamps = new();
+            private bool _loggedTimingCheck;
+
+            // Capture-only sleek touch indicator (destroyed on OnDestroy, never touches runtime scripts)
+            private RectTransform _cursorCanvasRt;
+            private RectTransform _cursorRoot;
+            private RectTransform _cursorDotRt;
+            private UnityEngine.UI.Image _cursorDotImg;
+            private Sprite _cursorDotSprite;
+            private Sprite _cursorRingSprite;
+            private Texture2D _cursorDotTex;
+            private Texture2D _cursorRingTex;
+            private readonly List<GameObject> _cursorRipples = new();
 
             private RenderTexture _rt;
             private Texture2D _readTex;
@@ -333,6 +392,11 @@ namespace CarpFlow.EditorTools
             private void LateUpdate()
             {
                 if (!_isRecordingMovie || _ffmpegStdin == null) return;
+                if (!_loggedTimingCheck && _recordedFrames == 15)
+                {
+                    _loggedTimingCheck = true;
+                    Debug.Log($"[CaptureStudio] Timing check: dt={Time.deltaTime:F5}, unscaledDt={Time.unscaledDeltaTime:F5}");
+                }
                 try
                 {
                     if (RenderMainCameraToReadTex())
@@ -352,6 +416,7 @@ namespace CarpFlow.EditorTools
             private void OnDestroy()
             {
                 ForceCloseFfmpeg();
+                DestroyTouchCursor();
                 Time.captureFramerate = 0;
                 if (_rt != null)
                 {
@@ -445,181 +510,205 @@ namespace CarpFlow.EditorTools
                     yield break;
                 }
 
-                Debug.Log($"[CaptureStudio] Ready! Screen={Screen.width}x{Screen.height}, Quality={QualitySettings.GetQualityLevel()}");
+                bool eventsOnly = EditorPrefs.GetBool(PrefEventsOnly, false);
+                bool trailerUpdateOnly = EditorPrefs.GetBool(PrefTrailerUpdateOnly, false);
+                bool eventsVideoOnly = EditorPrefs.GetBool(PrefEventsVideoOnly, false);
+                Debug.Log($"[CaptureStudio] Ready! Screen={Screen.width}x{Screen.height}, Quality={QualitySettings.GetQualityLevel()}, eventsOnly={eventsOnly}, trailerUpdateOnly={trailerUpdateOnly}, eventsVideoOnly={eventsVideoOnly}");
 
                 LocalizationManager.Instance.SetLanguage(LocalizationManager.LANG_EN);
-                ConfigureShowcaseProfile();
+                if (trailerUpdateOnly)
+                    ConfigureHomeTrailerShowcaseProfile();
+                else
+                    ConfigureShowcaseProfile();
                 SuppressAdsAndTutorials();
 
                 var themeSvc = Services.Get<ThemeService>();
                 ApplyTheme(themeSvc, "default");
 
-                home.SwitchTab(HomeTab.Home);
-                home.Refresh();
-                yield return new WaitForSeconds(1.8f);
-                SuppressAdsAndTutorials();
-
-                // =========================================================
-                // PASS 1: HOME ZEN 3D + FEED + KOIDEX + DRAGON LEAGUE
-                // =========================================================
-                Debug.Log("[CaptureStudio] === PASS 1: Home 3D Zen, Feed, Koidex, League ===");
-                yield return CapturePng("01_Home_Zen_3DKoi");
-
-                var feedCtrl = UnityEngine.Object.FindFirstObjectByType<HomeFeedModeController>(FindObjectsInactive.Include);
-                var tryFeedMethod = feedCtrl != null
-                    ? typeof(HomeFeedModeController).GetMethod("TryFeedAtScreenPosition", BindingFlags.NonPublic | BindingFlags.Instance)
-                    : null;
-
-                Vector2[] feedPoints =
+                if (eventsVideoOnly)
                 {
-                    new Vector2(Screen.width * 0.36f, Screen.height * 0.45f),
-                    new Vector2(Screen.width * 0.62f, Screen.height * 0.48f),
-                    new Vector2(Screen.width * 0.49f, Screen.height * 0.56f),
-                    new Vector2(Screen.width * 0.34f, Screen.height * 0.53f),
-                };
+                    LoadExistingTrailerTimestamps();
+                    home.SwitchTab(HomeTab.Home);
+                    home.Refresh();
+                    yield return new WaitForSecondsRealtime(0.4f);
 
-                home.OpenHomeFeedMode();
-                yield return new WaitForSeconds(0.9f);
-                if (tryFeedMethod != null)
-                {
-                    tryFeedMethod.Invoke(feedCtrl, new object[] { feedPoints[0] });
-                    yield return new WaitForSeconds(0.55f);
-                    tryFeedMethod.Invoke(feedCtrl, new object[] { feedPoints[1] });
-                    yield return new WaitForSeconds(0.55f);
-                    tryFeedMethod.Invoke(feedCtrl, new object[] { feedPoints[2] });
-                    yield return new WaitForSeconds(0.55f);
-                }
-                SuppressAdsAndTutorials();
-                yield return CapturePng("02_Home_Feed_3DKoi");
+                    home.StartLevel(30);
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    DismissBlockingOverlays(gc);
+                    var hud = Services.Get<UIRouter>()?.Get<GameHUD>();
+                    hud?.ApplyResponsiveLayout();
+                    hud?.Refresh();
+                    gc.FitCamera();
+                    EnsureFullAspectCoverage(gc);
 
-                if (feedCtrl != null) feedCtrl.SetFeedMode(false);
-                yield return new WaitForSeconds(0.4f);
-
-                home.SwitchTab(HomeTab.KoiDex);
-                yield return new WaitForSeconds(1.8f);
-                SuppressAdsAndTutorials();
-                yield return CapturePng("11_Meta_KoiSanctuary_Koidex");
-
-                home.SwitchTab(HomeTab.League);
-                yield return new WaitForSeconds(1.8f);
-                SuppressAdsAndTutorials();
-                yield return CapturePng("12_Meta_DragonLeague_V4");
-
-                // Record Video 04: Home Cozy Feed 3D (~10s @ 60fps)
-                home.SwitchTab(HomeTab.Home);
-                yield return new WaitForSeconds(0.8f);
-                SuppressAdsAndTutorials();
-                StartMovie("04_Home_CozyFeed_3DKoi_60fps");
-                yield return new WaitForSeconds(1.5f);
-                home.OpenHomeFeedMode();
-                yield return new WaitForSeconds(0.8f);
-                if (tryFeedMethod != null)
-                {
-                    for (int i = 0; i < feedPoints.Length; i++)
+                    var evOnly = gc.ChallengeEvents;
+                    if (evOnly != null)
                     {
-                        tryFeedMethod.Invoke(feedCtrl, new object[] { feedPoints[i] });
-                        yield return new WaitForSeconds(1.05f);
+                        SuppressAutoEventScheduler(evOnly);
+                        yield return RecordInteractiveEventsVideo(gc, evOnly, "02_Events_Showcase_4Events_60fps");
+                        evOnly.ResetImmediate();
+                        SuppressAutoEventScheduler(evOnly);
                     }
+                    WriteTrailerTimestamps();
+                    WriteManifest("SUCCESS");
+                    Debug.Log($"[CaptureStudio] EVENTS-VIDEO-ONLY COMPLETE! Videos={_capturedVideos.Count}");
+                    EditorApplication.isPlaying = false;
+                    yield break;
                 }
-                if (feedCtrl != null) feedCtrl.SetFeedMode(false);
-                yield return new WaitForSeconds(0.5f);
-                home.SwitchTab(HomeTab.KoiDex);
-                yield return new WaitForSeconds(2.0f);
-                StopMovie();
 
-                home.SwitchTab(HomeTab.Home);
-                yield return new WaitForSeconds(0.4f);
+                if (trailerUpdateOnly)
+                {
+                    yield return RunTrailerUpdateCapture(home, gc);
+                    WriteTrailerTimestamps();
+                    WriteManifest("SUCCESS");
+                    Debug.Log($"[CaptureStudio] TRAILER UPDATE COMPLETE! Videos={_capturedVideos.Count}");
+                    EditorApplication.isPlaying = false;
+                    yield break;
+                }
+
+                if (!eventsOnly)
+                {
+                    home.SwitchTab(HomeTab.Home);
+                    home.Refresh();
+                    yield return new WaitForSeconds(1.8f);
+                    SuppressAdsAndTutorials();
+
+                    // =========================================================
+                    // PASS 1: HOME ZEN 3D + FEED + KOIDEX + DRAGON LEAGUE
+                    // =========================================================
+                    Debug.Log("[CaptureStudio] === PASS 1: Home 3D Zen, Feed, Koidex, League ===");
+                    yield return CapturePng("01_Home_Zen_3DKoi");
+
+                    var feedCtrl = UnityEngine.Object.FindFirstObjectByType<HomeFeedModeController>(FindObjectsInactive.Include);
+                    var tryFeedMethod = feedCtrl != null
+                        ? typeof(HomeFeedModeController).GetMethod("TryFeedAtScreenPosition", BindingFlags.NonPublic | BindingFlags.Instance)
+                        : null;
+
+                    Vector2[] feedPoints =
+                    {
+                        new Vector2(Screen.width * 0.36f, Screen.height * 0.45f),
+                        new Vector2(Screen.width * 0.62f, Screen.height * 0.48f),
+                        new Vector2(Screen.width * 0.49f, Screen.height * 0.56f),
+                        new Vector2(Screen.width * 0.34f, Screen.height * 0.53f),
+                    };
+
+                    home.OpenHomeFeedMode();
+                    yield return new WaitForSeconds(0.9f);
+                    if (tryFeedMethod != null)
+                    {
+                        tryFeedMethod.Invoke(feedCtrl, new object[] { feedPoints[0] });
+                        yield return new WaitForSeconds(0.55f);
+                        tryFeedMethod.Invoke(feedCtrl, new object[] { feedPoints[1] });
+                        yield return new WaitForSeconds(0.55f);
+                        tryFeedMethod.Invoke(feedCtrl, new object[] { feedPoints[2] });
+                        yield return new WaitForSeconds(0.55f);
+                    }
+                    SuppressAdsAndTutorials();
+                    yield return CapturePng("02_Home_Feed_3DKoi");
+
+                    if (feedCtrl != null) feedCtrl.SetFeedMode(false);
+                    yield return new WaitForSeconds(0.4f);
+
+                    home.SwitchTab(HomeTab.KoiDex);
+                    yield return new WaitForSeconds(1.8f);
+                    SuppressAdsAndTutorials();
+                    yield return CapturePng("11_Meta_KoiSanctuary_Koidex");
+
+                    home.SwitchTab(HomeTab.League);
+                    yield return new WaitForSeconds(1.8f);
+                    SuppressAdsAndTutorials();
+                    yield return CapturePng("12_Meta_DragonLeague_V4");
+
+                    // Record Video 04: Home Cozy Feed 3D (~10s @ 60fps)
+                    home.SwitchTab(HomeTab.Home);
+                    yield return new WaitForSeconds(0.8f);
+                    SuppressAdsAndTutorials();
+                    StartMovie("04_Home_CozyFeed_3DKoi_60fps");
+                    yield return new WaitForSeconds(1.5f);
+                    home.OpenHomeFeedMode();
+                    yield return new WaitForSeconds(0.8f);
+                    if (tryFeedMethod != null)
+                    {
+                        for (int i = 0; i < feedPoints.Length; i++)
+                        {
+                            tryFeedMethod.Invoke(feedCtrl, new object[] { feedPoints[i] });
+                            yield return new WaitForSeconds(1.05f);
+                        }
+                    }
+                    if (feedCtrl != null) feedCtrl.SetFeedMode(false);
+                    yield return new WaitForSeconds(0.5f);
+                    home.SwitchTab(HomeTab.KoiDex);
+                    yield return new WaitForSeconds(2.0f);
+                    StopMovie();
+
+                    home.SwitchTab(HomeTab.Home);
+                    yield return new WaitForSeconds(0.4f);
+
+                    // =========================================================
+                    // PASS 2: GAMEPLAY 3D KOI + 3D CAVE + DRAGON STORM (WORLD 1)
+                    // =========================================================
+                    Debug.Log("[CaptureStudio] === PASS 2: Gameplay 3D Koi + 3D Cave + Dragon Storm ===");
+                    home.StartLevel(30); // SuperHard: 2x 3D Caves + Bamboo Lock + 13 Clouds
+                    yield return new WaitForSeconds(2.0f);
+                    gc.FitCamera();
+                    SuppressAdsAndTutorials();
+
+                    yield return AutoPlayMoves(gc, 9, 0.44f);
+                    yield return new WaitForSeconds(0.45f);
+                    yield return CapturePng("03_Gameplay_W1_ClassicZen_3DCave");
+
+                    // Record Video 01: Level 30 -> 3D Caves pop -> Dragon Storm climax (~11s @ 60fps)
+                    gc.Restart();
+                    yield return new WaitForSeconds(1.2f);
+                    gc.FitCamera();
+                    SuppressAdsAndTutorials();
+                    StartMovie("01_Gameplay_3DKoi_3DCave_ClassicZen_60fps");
+                    yield return new WaitForSeconds(0.9f);
+                    yield return AutoPlayMoves(gc, 10, 0.45f);
+                    yield return new WaitForSeconds(0.5f);
+                    TryTriggerDragonStorm(gc);
+                    yield return new WaitForSeconds(3.5f);
+                    StopMovie();
+                }
+                else
+                {
+                    home.SwitchTab(HomeTab.Home);
+                    home.Refresh();
+                    yield return new WaitForSecondsRealtime(0.4f);
+
+                    home.StartLevel(30);
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    DismissBlockingOverlays(gc);
+                    var hud = Services.Get<UIRouter>()?.Get<GameHUD>();
+                    hud?.ApplyResponsiveLayout();
+                    hud?.Refresh();
+                    gc.FitCamera();
+                    EnsureFullAspectCoverage(gc);
+                }
 
                 // =========================================================
-                // PASS 2: GAMEPLAY 3D KOI + 3D CAVE + DRAGON STORM (WORLD 1)
+                // PASS 3: 4 CHALLENGE EVENTS (ISOLATED CLEAN CAPTURES)
                 // =========================================================
-                Debug.Log("[CaptureStudio] === PASS 2: Gameplay 3D Koi + 3D Cave + Dragon Storm ===");
-                home.StartLevel(30); // SuperHard: 2x 3D Caves + Bamboo Lock + 13 Clouds
-                yield return new WaitForSeconds(2.0f);
-                gc.FitCamera();
-                SuppressAdsAndTutorials();
-
-                yield return AutoPlayMoves(gc, 9, 0.44f);
-                yield return new WaitForSeconds(0.45f);
-                yield return CapturePng("03_Gameplay_W1_ClassicZen_3DCave");
-
-                // Record Video 01: Level 30 -> 3D Caves pop -> Dragon Storm climax (~11s @ 60fps)
-                gc.Restart();
-                yield return new WaitForSeconds(1.2f);
-                gc.FitCamera();
-                SuppressAdsAndTutorials();
-                StartMovie("01_Gameplay_3DKoi_3DCave_ClassicZen_60fps");
-                yield return new WaitForSeconds(0.9f);
-                yield return AutoPlayMoves(gc, 10, 0.45f);
-                yield return new WaitForSeconds(0.5f);
-                TryTriggerDragonStorm(gc);
-                yield return new WaitForSeconds(3.5f);
-                StopMovie();
-
-                // =========================================================
-                // PASS 3: 4 CHALLENGE EVENTS (3D GAMEPLAY + CUSTOM SHADERS)
-                // =========================================================
-                Debug.Log("[CaptureStudio] === PASS 3: 4 Challenge Events ===");
+                Debug.Log("[CaptureStudio] === PASS 3: 4 Challenge Events (Clean Isolated) ===");
                 var ev = gc.ChallengeEvents;
                 if (ev != null)
                 {
-                    gc.Restart();
-                    yield return new WaitForSeconds(1.1f);
-                    gc.FitCamera();
-                    SuppressAdsAndTutorials();
-                    yield return AutoPlayMoves(gc, 6, 0.36f);
-                    yield return new WaitForSeconds(0.35f);
+                    yield return CaptureIsolatedEvent(gc, ev, ChallengeEventKind.FrostCurrent, "07_Event_FrostCurrent_3D", 4, 1.2f);
+                    yield return CaptureIsolatedEvent(gc, ev, ChallengeEventKind.ShrinkingPond, "08_Event_StormTailwind_3D", 4, 1.2f);
+                    yield return CaptureIsolatedEvent(gc, ev, ChallengeEventKind.WhirlpoolSeal, "09_Event_WhirlpoolSeal_3D", 2, 1.15f);
+                    yield return CaptureIsolatedEvent(gc, ev, ChallengeEventKind.ReverseGate, "10_Event_ReverseGate_3D", 4, 1.2f);
 
-                    ev.DebugTriggerFrostCurrent();
-                    yield return new WaitForSeconds(1.4f);
-                    SuppressAdsAndTutorials();
-                    yield return CapturePng("07_Event_FrostCurrent_3D");
-
-                    ev.DebugTriggerStormTailwind();
-                    yield return new WaitForSeconds(1.4f);
-                    SuppressAdsAndTutorials();
-                    yield return CapturePng("08_Event_StormTailwind_3D");
-
-                    ev.DebugTriggerWhirlpoolSeal();
-                    yield return new WaitForSeconds(1.4f);
-                    SuppressAdsAndTutorials();
-                    yield return CapturePng("09_Event_WhirlpoolSeal_3D");
-
-                    ev.DebugTriggerReverseGate();
-                    yield return new WaitForSeconds(1.4f);
-                    SuppressAdsAndTutorials();
-                    yield return CapturePng("10_Event_ReverseGate_3D");
-
-                    // Record Video 02: Dynamic 4-event showcase (~13s @ 60fps)
-                    gc.Restart();
-                    yield return new WaitForSeconds(1.0f);
-                    gc.FitCamera();
-                    SuppressAdsAndTutorials();
-                    yield return AutoPlayMoves(gc, 6, 0.35f);
-                    StartMovie("02_Events_Showcase_4Events_60fps");
-
-                    ev.DebugTriggerFrostCurrent();
-                    yield return new WaitForSeconds(1.0f);
-                    yield return AutoPlayMoves(gc, 2, 0.55f);
-                    yield return new WaitForSeconds(1.1f);
-
-                    ev.DebugTriggerStormTailwind();
-                    yield return new WaitForSeconds(1.0f);
-                    yield return AutoPlayMoves(gc, 2, 0.55f);
-                    yield return new WaitForSeconds(1.1f);
-
-                    ev.DebugTriggerWhirlpoolSeal();
-                    yield return new WaitForSeconds(1.0f);
-                    yield return AutoPlayMoves(gc, 2, 0.55f);
-                    yield return new WaitForSeconds(1.1f);
-
-                    ev.DebugTriggerReverseGate();
-                    yield return new WaitForSeconds(1.0f);
-                    yield return AutoPlayMoves(gc, 2, 0.55f);
-                    yield return new WaitForSeconds(1.1f);
-
-                    StopMovie();
+                    // Record Video 02: Interactive 4-event showcase with real swipe/tap clears
+                    yield return RecordInteractiveEventsVideo(gc, ev, startMovieName: "02_Events_Showcase_4Events_60fps");
                     ev.ResetImmediate();
+                }
+
+                if (eventsOnly)
+                {
+                    WriteManifest("SUCCESS");
+                    Debug.Log($"[CaptureStudio] EVENTS-ONLY COMPLETE! Screenshots={_capturedScreenshots.Count}, Videos={_capturedVideos.Count}");
+                    EditorApplication.isPlaying = false;
+                    yield break;
                 }
 
                 // =========================================================
@@ -677,6 +766,136 @@ namespace CarpFlow.EditorTools
                 WriteManifest("SUCCESS");
                 Debug.Log($"[CaptureStudio] COMPLETE! Screenshots={_capturedScreenshots.Count}, Videos={_capturedVideos.Count}");
                 EditorApplication.isPlaying = false;
+            }
+
+            private IEnumerator CaptureIsolatedEvent(
+                GameController gc,
+                ChallengeEventController ev,
+                ChallengeEventKind kind,
+                string fileNoExt,
+                int setupMoves,
+                float waitSec)
+            {
+                ev.ResetImmediate();
+                gc.Restart();
+                yield return new WaitForSecondsRealtime(0.8f);
+                DismissBlockingOverlays(gc);
+                var hud = Services.Get<UIRouter>()?.Get<GameHUD>();
+                hud?.ApplyResponsiveLayout();
+                hud?.Refresh();
+                gc.FitCamera();
+                EnsureFullAspectCoverage(gc);
+
+                if (setupMoves > 0)
+                {
+                    yield return AutoPlayMoves(gc, setupMoves, 0.36f);
+                    ResetHintIdleTimer(gc);
+                    yield return new WaitForSeconds(0.35f);
+                }
+
+                ResetHintIdleTimer(gc);
+                ev.DebugTriggerEvent(kind);
+                yield return new WaitForSeconds(waitSec);
+
+                if (ev.ActiveKind != kind)
+                {
+                    Debug.LogWarning($"[CaptureStudio] {kind} ended early (active={ev.ActiveKind}); re-triggering once cleanly.");
+                    ev.ResetImmediate();
+                    yield return new WaitForSeconds(0.2f);
+                    ev.DebugTriggerEvent(kind);
+                    yield return new WaitForSeconds(1.0f);
+                }
+
+                ResetHintIdleTimer(gc);
+                yield return WaitForNoGateFlyingFish(0.65f);
+                ResetHintIdleTimer(gc);
+                ClearAllFishFlashes();
+                DismissBlockingOverlays(gc);
+                EnsureFullAspectCoverage(gc);
+                yield return CapturePng(fileNoExt);
+                ev.ResetImmediate();
+                yield return new WaitForSeconds(0.2f);
+            }
+
+            private static void ResetHintIdleTimer(GameController gc)
+            {
+                if (gc == null) return;
+                var f = typeof(GameController).GetField("_idleTimer", BindingFlags.Instance | BindingFlags.NonPublic);
+                if (f != null) f.SetValue(gc, 0f);
+            }
+
+            private static void ClearAllFishFlashes()
+            {
+                var tweenField = typeof(Fish).GetField("_flashTween", BindingFlags.Instance | BindingFlags.NonPublic);
+                var fishes = UnityEngine.Object.FindObjectsByType<Fish>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                for (int i = 0; i < fishes.Length; i++)
+                {
+                    var fish = fishes[i];
+                    if (fish == null) continue;
+                    if (tweenField != null && tweenField.GetValue(fish) is Tween tw)
+                    {
+                        tw.Kill();
+                        tweenField.SetValue(fish, null);
+                    }
+                    fish.SetFlash(0f);
+                }
+            }
+
+            private static IEnumerator WaitForNoGateFlyingFish(float maxWaitSec = 0.65f)
+            {
+                float elapsed = 0f;
+                while (elapsed < maxWaitSec)
+                {
+                    bool anyFlying = false;
+                    var fishes = UnityEngine.Object.FindObjectsByType<Fish>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                    for (int i = 0; i < fishes.Length; i++)
+                    {
+                        if (fishes[i] != null && fishes[i].State == FishState.ToGate)
+                        {
+                            anyFlying = true;
+                            break;
+                        }
+                    }
+                    if (!anyFlying) yield break;
+                    yield return new WaitForSeconds(0.05f);
+                    elapsed += 0.05f;
+                }
+            }
+
+            private static void EnsureFullAspectCoverage(GameController gc)
+            {
+                if (gc == null) return;
+                var bgField = typeof(GameController).GetField("background", BindingFlags.Instance | BindingFlags.NonPublic);
+                var camField = typeof(GameController).GetField("worldCamera", BindingFlags.Instance | BindingFlags.NonPublic);
+                var bg = bgField?.GetValue(gc) as SpriteRenderer;
+                var cam = camField?.GetValue(gc) as Camera;
+                if (bg == null || bg.sprite == null || cam == null) return;
+
+                float targetAspect = Mathf.Max((float)OutW / OutH, (float)Screen.width / Mathf.Max(1, Screen.height));
+                float viewH = cam.orthographicSize * 2f;
+                float viewW = viewH * targetAspect;
+                float requiredH = viewH + Mathf.Abs(cam.transform.position.y - bg.transform.position.y) * 2f;
+                var sz = bg.sprite.bounds.size;
+                float s = Mathf.Max(viewW / Mathf.Max(0.01f, sz.x), requiredH / Mathf.Max(0.01f, sz.y), 1f);
+                bg.transform.localScale = Vector3.one * s;
+            }
+
+            private static void DismissBlockingOverlays(GameController gc)
+            {
+                var router = Services.Get<UIRouter>();
+                router?.Get<DifficultyBanner>()?.DismissImmediate();
+
+                var views = UnityEngine.Object.FindObjectsByType<UIView>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                for (int i = 0; i < views.Length; i++)
+                {
+                    var v = views[i];
+                    if (v == null || v is HomeScreen || v is GameHUD) continue;
+                    v.HideImmediate();
+                }
+
+                gc?.SetPaused(false);
+                Time.timeScale = 1f;
+                SuppressAdsAndTutorials();
             }
 
             private IEnumerator CapturePng(string nameNoExt)
@@ -802,24 +1021,25 @@ namespace CarpFlow.EditorTools
                 EnsureIntLen(ref d.fishLevels, 29);
                 EnsureIntLen(ref d.fishExp, 29);
 
-                for (int i = 0; i < 29; i++) d.fishSummoned[i] = false;
-                int[] showcaseKoi = { 28, 0, 1, 2, 3, 7, 12 };
-                for (int i = 0; i < showcaseKoi.Length; i++)
+                for (int i = 0; i < 29; i++)
                 {
-                    int id = showcaseKoi[i];
-                    if (id < 0 || id >= 29) continue;
-                    d.fishClaimed[id] = true;
-                    d.fishUnlockSeen[id] = true;
-                    d.fishGrafted[id] = true;
-                    d.fishBlessingSteps[id] = 3;
-                    d.fishSummoned[id] = true;
-                    d.fishLevels[id] = 2;
-                    d.fishExp[id] = 35;
+                    d.fishSummoned[i] = false;
+                    d.fishLevels[i] = 1;
+                    d.fishExp[i] = 0;
                 }
                 for (int id = 0; id < 16; id++)
                 {
                     d.fishClaimed[id] = true;
                     d.fishUnlockSeen[id] = true;
+                    d.fishGrafted[id] = true;
+                    d.fishBlessingSteps[id] = 3;
+                }
+                // Pond strictly holds 1 Lv.4 Kohaku Red (id 0, near-full EXP) + 6 Lv.1 Koi (id 1..6)
+                for (int id = 0; id <= 6; id++)
+                {
+                    d.fishSummoned[id] = true;
+                    d.fishLevels[id] = id == 0 ? 4 : 1;
+                    d.fishExp[id] = id == 0 ? 115 : 0;
                 }
 
                 var feedSvc = Services.Get<KoiFeedService>();
@@ -836,7 +1056,7 @@ namespace CarpFlow.EditorTools
                         d.foodIds.Add(f.foodId);
                         d.foodCounts.Add(50);
                     }
-                    d.selectedFoodId = feedSvc.Config.foods[0].foodId;
+                    d.selectedFoodId = "shrimp";
                 }
 
                 d.tutorialsDone ??= new List<string>();
@@ -850,6 +1070,8 @@ namespace CarpFlow.EditorTools
                             d.tutorialsDone.Add(e.tutorial.tutorialId);
                     }
                 }
+
+                save.CommitAuthorizedMutation();
             }
 
             private static void SuppressAdsAndTutorials()
@@ -967,6 +1189,683 @@ namespace CarpFlow.EditorTools
                     gc.BeginBooster(BoosterId.DragonStorm);
                     gc.CompleteSlotWithStorm(target);
                 }
+            }
+
+            private void LoadExistingTrailerTimestamps()
+            {
+                _clipTimestamps.Clear();
+                string path = Path.Combine(_projectRoot, OutputRoot, "trailer_clip_timestamps.json");
+                if (!File.Exists(path)) return;
+                try
+                {
+                    string[] lines = File.ReadAllLines(path);
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        string ln = lines[i].Trim().TrimEnd(',');
+                        int colon = ln.IndexOf(':');
+                        if (colon <= 0) continue;
+                        string key = ln.Substring(0, colon).Trim().Trim('"');
+                        string valStr = ln.Substring(colon + 1).Trim();
+                        if (!string.IsNullOrEmpty(key) && float.TryParse(valStr, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v))
+                        {
+                            _clipTimestamps[key] = v;
+                        }
+                    }
+                    Debug.Log($"[CaptureStudio] Loaded {_clipTimestamps.Count} existing timestamps from {path}");
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogWarning($"[CaptureStudio] Failed to load existing timestamps: {ex.Message}");
+                }
+            }
+
+            private static void SuppressAutoEventScheduler(ChallengeEventController ev)
+            {
+                if (ev == null) return;
+                var t = typeof(ChallengeEventController);
+                t.GetField("_firstFishReleased", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(ev, true);
+                t.GetField("_nextTriggerTime", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(ev, float.MaxValue);
+            }
+
+            private static IEnumerator WaitGuardedNoAutoEvent(ChallengeEventController ev, float seconds)
+            {
+                float elapsed = 0f;
+                while (elapsed < seconds)
+                {
+                    SuppressAutoEventScheduler(ev);
+                    yield return null;
+                    elapsed += Time.deltaTime;
+                }
+                SuppressAutoEventScheduler(ev);
+            }
+
+            private void RecordTs(string key)
+            {
+                float t = _recordedFrames / 60f;
+                _clipTimestamps[key] = t;
+                Debug.Log($"[CaptureStudio] TS {key} = {t:F3}s (frame {_recordedFrames})");
+            }
+
+            private void WriteTrailerTimestamps()
+            {
+                string path = Path.Combine(_projectRoot, OutputRoot, "trailer_clip_timestamps.json");
+                var sb = new System.Text.StringBuilder();
+                sb.AppendLine("{");
+                int idx = 0;
+                foreach (var kv in _clipTimestamps)
+                {
+                    string comma = (idx < _clipTimestamps.Count - 1) ? "," : "";
+                    sb.AppendLine($"  \"{kv.Key}\": {kv.Value.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)}{comma}");
+                    idx++;
+                }
+                sb.AppendLine("}");
+                File.WriteAllText(path, sb.ToString());
+                Debug.Log($"[CaptureStudio] Wrote timestamps: {path}");
+            }
+
+            private void ConfigureHomeTrailerShowcaseProfile()
+            {
+                // Same clean showcase profile: 1x Lv.4 Kohaku Red (115/150 EXP) + 6x Lv.1 Koi, Shrimp selected
+                ConfigureShowcaseProfile();
+            }
+
+            private void EnsureTouchCursor()
+            {
+                if (_cursorRoot != null) return;
+                var router = Services.Get<UIRouter>();
+                if (router == null) return;
+                _cursorCanvasRt = router.transform as RectTransform;
+                if (_cursorCanvasRt == null) return;
+
+                _cursorDotSprite = CreateCursorSprite(isRing: false, out _cursorDotTex);
+                _cursorRingSprite = CreateCursorSprite(isRing: true, out _cursorRingTex);
+
+                var rootGo = new GameObject("__CaptureTouchCursor__", typeof(RectTransform), typeof(CanvasGroup));
+                rootGo.layer = router.gameObject.layer;
+                rootGo.transform.SetParent(_cursorCanvasRt, false);
+                rootGo.transform.SetAsLastSibling();
+                _cursorRoot = (RectTransform)rootGo.transform;
+                _cursorRoot.anchorMin = Vector2.zero;
+                _cursorRoot.anchorMax = Vector2.one;
+                _cursorRoot.offsetMin = Vector2.zero;
+                _cursorRoot.offsetMax = Vector2.zero;
+                var cg = rootGo.GetComponent<CanvasGroup>();
+                cg.blocksRaycasts = false;
+                cg.interactable = false;
+
+                var dotGo = new GameObject("TouchDot", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                dotGo.layer = router.gameObject.layer;
+                dotGo.transform.SetParent(_cursorRoot, false);
+                _cursorDotRt = (RectTransform)dotGo.transform;
+                _cursorDotRt.sizeDelta = new Vector2(54f, 54f);
+                _cursorDotImg = dotGo.GetComponent<UnityEngine.UI.Image>();
+                _cursorDotImg.sprite = _cursorDotSprite;
+                _cursorDotImg.raycastTarget = false;
+                _cursorDotImg.color = new Color(1f, 0.98f, 0.90f, 0.88f);
+                dotGo.SetActive(false);
+            }
+
+            private static Sprite CreateCursorSprite(bool isRing, out Texture2D tex)
+            {
+                const int size = 128;
+                tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+                {
+                    wrapMode = TextureWrapMode.Clamp,
+                    filterMode = FilterMode.Bilinear
+                };
+                float half = (size - 1) * 0.5f;
+                var px = new Color32[size * size];
+                for (int y = 0; y < size; y++)
+                {
+                    for (int x = 0; x < size; x++)
+                    {
+                        float dx = (x - half) / half;
+                        float dy = (y - half) / half;
+                        float r = Mathf.Sqrt(dx * dx + dy * dy);
+                        Color c;
+                        if (!isRing)
+                        {
+                            float core = Mathf.Clamp01((0.52f - r) * 14f);
+                            float rim = Mathf.Exp(-Mathf.Pow((r - 0.68f) / 0.14f, 2f)) * 0.92f;
+                            float glow = Mathf.Clamp01(1f - r) * 0.30f;
+                            float a = Mathf.Clamp01(Mathf.Max(core, Mathf.Max(rim, glow)));
+                            c = Color.Lerp(new Color(1f, 0.84f, 0.34f, a), new Color(1f, 1f, 1f, a), core);
+                        }
+                        else
+                        {
+                            float band = Mathf.Exp(-Mathf.Pow((r - 0.78f) / 0.085f, 2f));
+                            float fade = Mathf.Clamp01((1f - r) * 8f);
+                            float a = Mathf.Clamp01(band * fade);
+                            c = new Color(1f, 0.95f, 0.72f, a);
+                        }
+                        px[y * size + x] = c;
+                    }
+                }
+                tex.SetPixels32(px);
+                tex.Apply(false, true);
+                return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            }
+
+            private Vector2 ScreenToCursorLocal(Vector2 screenPos)
+            {
+                if (_cursorCanvasRt == null) return Vector2.zero;
+                var canvas = _cursorCanvasRt.GetComponent<Canvas>();
+                Camera uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(_cursorCanvasRt, screenPos, uiCam, out Vector2 local);
+                return local;
+            }
+
+            private void SetTouchDotScreenPos(Vector2 screenPos, bool visible, float scale = 1f)
+            {
+                EnsureTouchCursor();
+                if (_cursorDotRt == null) return;
+                _cursorRoot?.SetAsLastSibling();
+                _cursorDotRt.gameObject.SetActive(visible);
+                if (!visible) return;
+                _cursorDotRt.anchoredPosition = ScreenToCursorLocal(screenPos);
+                _cursorDotRt.localScale = Vector3.one * scale;
+            }
+
+            private void SpawnTouchTapRipple(Vector2 screenPos)
+            {
+                EnsureTouchCursor();
+                if (_cursorRoot == null || _cursorRingSprite == null) return;
+                _cursorRoot.SetAsLastSibling();
+                var go = new GameObject("TouchRipple", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                go.layer = _cursorRoot.gameObject.layer;
+                go.transform.SetParent(_cursorRoot, false);
+                var rt = (RectTransform)go.transform;
+                rt.anchoredPosition = ScreenToCursorLocal(screenPos);
+                rt.sizeDelta = new Vector2(48f, 48f);
+                var img = go.GetComponent<UnityEngine.UI.Image>();
+                img.sprite = _cursorRingSprite;
+                img.raycastTarget = false;
+                img.color = new Color(1f, 0.96f, 0.78f, 0.92f);
+                _cursorRipples.Add(go);
+
+                var captured = go;
+                DOTween.Sequence()
+                    .Append(rt.DOSizeDelta(new Vector2(156f, 156f), 0.32f).SetEase(Ease.OutCubic))
+                    .Join(img.DOFade(0f, 0.32f).SetEase(Ease.InQuad))
+                    .OnComplete(() =>
+                    {
+                        _cursorRipples.Remove(captured);
+                        if (captured != null) Destroy(captured);
+                    });
+            }
+
+            private void HideTouchCursor()
+            {
+                if (_cursorDotRt != null) _cursorDotRt.gameObject.SetActive(false);
+            }
+
+            private void DestroyTouchCursor()
+            {
+                for (int i = _cursorRipples.Count - 1; i >= 0; i--)
+                {
+                    if (_cursorRipples[i] != null) Destroy(_cursorRipples[i]);
+                }
+                _cursorRipples.Clear();
+                if (_cursorRoot != null)
+                {
+                    Destroy(_cursorRoot.gameObject);
+                    _cursorRoot = null;
+                    _cursorDotRt = null;
+                    _cursorDotImg = null;
+                }
+                if (_cursorDotSprite != null) { Destroy(_cursorDotSprite); _cursorDotSprite = null; }
+                if (_cursorRingSprite != null) { Destroy(_cursorRingSprite); _cursorRingSprite = null; }
+                if (_cursorDotTex != null) { Destroy(_cursorDotTex); _cursorDotTex = null; }
+                if (_cursorRingTex != null) { Destroy(_cursorRingTex); _cursorRingTex = null; }
+            }
+
+            private static Vector2 WorldToCaptureScreen(GameController gc, Vector3 worldPos)
+            {
+                Camera cam = (gc != null && gc.WorldCamera != null) ? gc.WorldCamera : Camera.main;
+                return cam != null ? (Vector2)cam.WorldToScreenPoint(worldPos) : Vector2.zero;
+            }
+
+            private IEnumerator RunTrailerUpdateCapture(HomeScreen home, GameController gc)
+            {
+                _clipTimestamps.Clear();
+                _loggedTimingCheck = false;
+
+                // --- PART A: Interactive 4 Challenge Events (02_Events_Showcase_4Events_60fps.mp4) ---
+                Debug.Log("[CaptureStudio] === TRAILER UPDATE A: Interactive 4 Events ===");
+                home.SwitchTab(HomeTab.Home);
+                home.Refresh();
+                yield return new WaitForSecondsRealtime(0.4f);
+
+                home.StartLevel(30);
+                yield return new WaitForSecondsRealtime(0.8f);
+                DismissBlockingOverlays(gc);
+                var hud = Services.Get<UIRouter>()?.Get<GameHUD>();
+                hud?.ApplyResponsiveLayout();
+                hud?.Refresh();
+                gc.FitCamera();
+                EnsureFullAspectCoverage(gc);
+
+                var ev = gc.ChallengeEvents;
+                if (ev != null)
+                {
+                    yield return RecordInteractiveEventsVideo(gc, ev, "02_Events_Showcase_4Events_60fps");
+                    ev.ResetImmediate();
+                }
+
+                // --- PART B: Post-fix Smooth Home Feed (1x Lv.4 + 6x Lv.1) + KoiDex Lv.4->Lv.5 Upgrade ---
+                Debug.Log("[CaptureStudio] === TRAILER UPDATE B: Smooth Home Feed + Lv.4->5 Upgrade ===");
+                ConfigureHomeTrailerShowcaseProfile();
+                var router = Services.Get<UIRouter>();
+                router?.Hide<GameHUD>();
+                gc.ClearBoard();
+                router?.Show<HomeScreen>();
+                yield return null;
+
+                var feedCtrl = UnityEngine.Object.FindFirstObjectByType<HomeFeedModeController>(FindObjectsInactive.Include);
+                home.SwitchTab(HomeTab.Home);
+                home.Refresh();
+                home.OpenHomeFeedMode();
+                yield return new WaitForSeconds(1.4f);
+                SuppressAdsAndTutorials();
+                HideTouchCursor();
+
+                StartMovie("04_Home_CozyFeed_3DKoi_60fps");
+                RecordTs("feed_start");
+                yield return new WaitForSeconds(0.45f);
+
+                var tryFeedMethod = feedCtrl != null
+                    ? typeof(HomeFeedModeController).GetMethod("TryFeedAtScreenPosition", BindingFlags.NonPublic | BindingFlags.Instance)
+                    : null;
+
+                if (tryFeedMethod != null)
+                {
+                    Vector2 pt1 = GetSwimmerAimScreenPos(home, targetFishId: 0, leadPx: 95f);
+                    SetTouchDotScreenPos(pt1, true, 0.90f);
+                    SpawnTouchTapRipple(pt1);
+                    tryFeedMethod.Invoke(feedCtrl, new object[] { pt1 });
+                    RecordTs("feed_tap1");
+                    yield return new WaitForSeconds(0.12f);
+                    HideTouchCursor();
+                    yield return new WaitForSeconds(0.93f);
+
+                    Vector2 pt2 = GetSwimmerAimScreenPos(home, targetFishId: 0, leadPx: 85f);
+                    SetTouchDotScreenPos(pt2, true, 0.90f);
+                    SpawnTouchTapRipple(pt2);
+                    tryFeedMethod.Invoke(feedCtrl, new object[] { pt2 });
+                    RecordTs("feed_tap2");
+                    yield return new WaitForSeconds(0.12f);
+                    HideTouchCursor();
+                    yield return new WaitForSeconds(0.98f);
+
+                    Vector2 pt3 = new Vector2(Screen.width * 0.48f, Screen.height * 0.52f);
+                    SetTouchDotScreenPos(pt3, true, 0.90f);
+                    SpawnTouchTapRipple(pt3);
+                    tryFeedMethod.Invoke(feedCtrl, new object[] { pt3 });
+                    RecordTs("feed_tap3");
+                    yield return new WaitForSeconds(0.12f);
+                    HideTouchCursor();
+                    yield return new WaitForSeconds(0.93f);
+                }
+                else
+                {
+                    yield return new WaitForSeconds(3.2f);
+                }
+
+                RecordTs("feed_end");
+
+                // Safety check: guarantee Kohaku Red (id 0) is ready to upgrade Lv.4 -> Lv.5
+                var feedSvc = Services.Get<KoiFeedService>();
+                var saveSvc = Services.Get<SaveService>();
+                if (feedSvc != null && !feedSvc.IsFishReadyToUpgrade(0) && saveSvc?.Data != null)
+                {
+                    int req = Mathf.Max(150, feedSvc.GetFishExpRequired(0));
+                    saveSvc.Data.fishLevels[0] = 4;
+                    saveSvc.Data.fishExp[0] = req;
+                    saveSvc.CommitAuthorizedMutation();
+                }
+
+                if (feedCtrl != null) feedCtrl.SetFeedMode(false);
+                home.SwitchTab(HomeTab.KoiDex);
+
+                var sanctuary = UnityEngine.Object.FindFirstObjectByType<KoiSanctuaryTabView>(FindObjectsInactive.Include);
+                Button blessBtn = null;
+                if (sanctuary != null)
+                {
+                    var biField = typeof(KoiSanctuaryTabView).GetField("_showBiColor", BindingFlags.Instance | BindingFlags.NonPublic);
+                    var selField = typeof(KoiSanctuaryTabView).GetField("_selectedFishId", BindingFlags.Instance | BindingFlags.NonPublic);
+                    biField?.SetValue(sanctuary, false);
+                    selField?.SetValue(sanctuary, 0);
+                    sanctuary.Refresh();
+                    var bField = typeof(KoiSanctuaryTabView).GetField("blessButton", BindingFlags.Instance | BindingFlags.NonPublic);
+                    blessBtn = bField?.GetValue(sanctuary) as Button;
+                }
+
+                yield return null;
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                RecordTs("koidex_start");
+                yield return new WaitForSeconds(0.85f);
+
+                if (blessBtn != null && blessBtn.gameObject.activeInHierarchy)
+                {
+                    var btnRt = blessBtn.transform as RectTransform;
+                    var canvas = router != null ? router.GetComponent<Canvas>() : null;
+                    Camera uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+                    Vector2 btnScreen = RectTransformUtility.WorldToScreenPoint(uiCam, btnRt.TransformPoint(btnRt.rect.center));
+
+                    SetTouchDotScreenPos(btnScreen, true, 0.92f);
+                    SpawnTouchTapRipple(btnScreen);
+                    RecordTs("upgrade_click");
+                    blessBtn.transform.DOPunchScale(Vector3.one * -0.07f, 0.14f, 2, 0.5f);
+                    blessBtn.onClick.Invoke();
+                    yield return new WaitForSeconds(0.12f);
+                    HideTouchCursor();
+                }
+                else
+                {
+                    Debug.LogError("[CaptureStudio] blessButton not found or inactive in KoiSanctuaryTabView!");
+                    RecordTs("upgrade_click");
+                }
+
+                yield return new WaitForSeconds(2.75f);
+                RecordTs("koidex_end");
+
+                if (feedSvc != null)
+                {
+                    Debug.Log($"[CaptureStudio] Post-upgrade check: Kohaku Red lv={feedSvc.GetFishLevel(0)}, isMax={feedSvc.IsFishMaxLevel(0)}");
+                }
+                StopMovie();
+            }
+
+            private IEnumerator RecordInteractiveEventsVideo(GameController gc, ChallengeEventController ev, string startMovieName)
+            {
+                ev.ResetImmediate();
+                SuppressAutoEventScheduler(ev);
+                gc.Restart();
+                yield return new WaitForSecondsRealtime(0.8f);
+                DismissBlockingOverlays(gc);
+                var vidHud = Services.Get<UIRouter>()?.Get<GameHUD>();
+                vidHud?.ApplyResponsiveLayout();
+                vidHud?.Refresh();
+                gc.FitCamera();
+                EnsureFullAspectCoverage(gc);
+                SuppressAutoEventScheduler(ev);
+                yield return AutoPlayMoves(gc, 5, 0.34f);
+                SuppressAutoEventScheduler(ev);
+                ResetHintIdleTimer(gc);
+                HideTouchCursor();
+
+                StartMovie(startMovieName);
+
+                // 1) Frost Current: 360 deg CCW pond swipe -> shatter burst
+                RecordTs("frost_start");
+                ev.DebugTriggerFrostCurrent();
+                SuppressAutoEventScheduler(ev);
+                yield return WaitGuardedNoAutoEvent(ev, 0.70f);
+                {
+                    bool recordedClear = false;
+                    Vector2 prevSp = Vector2.zero;
+                    const int totalFrames = 57;
+                    for (int f = 0; f <= totalFrames; f++)
+                    {
+                        SuppressAutoEventScheduler(ev);
+                        float t = f / (float)totalFrames;
+                        float angRad = Mathf.Lerp(90f, 475f, t) * Mathf.Deg2Rad;
+                        Vector2 worldPt = gc.Layout.pondCenter + new Vector2(
+                            Mathf.Cos(angRad) * gc.Layout.ringRadius.x,
+                            Mathf.Sin(angRad) * gc.Layout.ringRadius.y);
+                        Vector2 sp = WorldToCaptureScreen(gc, worldPt);
+                        Vector2 delta = f == 0 ? Vector2.zero : (sp - prevSp);
+                        gc.Pond.NotifyPointerSwipe(sp, delta);
+                        SetTouchDotScreenPos(sp, true, 1.0f);
+                        if (f == 0) SpawnTouchTapRipple(sp);
+                        prevSp = sp;
+
+                        if (!recordedClear && ev.ActiveKind != ChallengeEventKind.FrostCurrent)
+                        {
+                            recordedClear = true;
+                            RecordTs("frost_shatter");
+                            SuppressAutoEventScheduler(ev);
+                            // Continue gracefully 4 frames then lift finger
+                            for (int tail = 0; tail < 4; tail++)
+                            {
+                                SuppressAutoEventScheduler(ev);
+                                yield return null;
+                                float ta = Mathf.Lerp(90f, 475f, Mathf.Min(1f, (f + tail + 1) / (float)totalFrames)) * Mathf.Deg2Rad;
+                                Vector2 tw = gc.Layout.pondCenter + new Vector2(Mathf.Cos(ta) * gc.Layout.ringRadius.x, Mathf.Sin(ta) * gc.Layout.ringRadius.y);
+                                SetTouchDotScreenPos(WorldToCaptureScreen(gc, tw), true, 1.0f);
+                            }
+                            break;
+                        }
+                        yield return null;
+                    }
+                    gc.Pond.ResetPointerSwipe();
+                    SuppressAutoEventScheduler(ev);
+                    HideTouchCursor();
+                    if (!recordedClear) RecordTs("frost_shatter");
+                    Debug.Log($"[CaptureStudio] FrostCurrent after swipe: active={ev.ActiveKind}, resolvedEarly={recordedClear}");
+                }
+                yield return WaitGuardedNoAutoEvent(ev, 0.95f);
+                RecordTs("frost_end");
+
+                // 2) Wind Storm: 3 clean directional swipes along bottom SwipeGuideArc -> golden burst + dragon pearls
+                ev.ResetImmediate();
+                SuppressAutoEventScheduler(ev);
+                ResetHintIdleTimer(gc);
+                if (gc.Pond.Count < 4)
+                {
+                    yield return AutoPlayMoves(gc, 4 - gc.Pond.Count, 0.25f);
+                    SuppressAutoEventScheduler(ev);
+                }
+                yield return WaitGuardedNoAutoEvent(ev, 0.25f);
+
+                RecordTs("storm_start");
+                ev.DebugTriggerStormTailwind();
+                SuppressAutoEventScheduler(ev);
+                yield return WaitGuardedNoAutoEvent(ev, 0.65f);
+                {
+                    int flowDir = gc.Pond.SwimDirection >= 0 ? 1 : -1;
+                    float aStart = flowDir > 0 ? 220f : 320f;
+                    float aEnd = flowDir > 0 ? 320f : 220f;
+                    bool recordedClear = false;
+                    for (int stroke = 0; stroke < 4; stroke++)
+                    {
+                        if (ev.ActiveKind != ChallengeEventKind.ShrinkingPond) break;
+                        Vector2 prevSp = Vector2.zero;
+                        const int strokeFrames = 15;
+                        for (int f = 0; f <= strokeFrames; f++)
+                        {
+                            SuppressAutoEventScheduler(ev);
+                            float t = f / (float)strokeFrames;
+                            float angRad = Mathf.Lerp(aStart, aEnd, t) * Mathf.Deg2Rad;
+                            Vector2 worldPt = gc.Layout.pondCenter + new Vector2(
+                                Mathf.Cos(angRad) * gc.Layout.ringRadius.x,
+                                Mathf.Sin(angRad) * gc.Layout.ringRadius.y);
+                            Vector2 sp = WorldToCaptureScreen(gc, worldPt);
+                            Vector2 delta = f == 0 ? Vector2.zero : (sp - prevSp);
+                            gc.Pond.NotifyPointerSwipe(sp, delta);
+                            SetTouchDotScreenPos(sp, true, 1.0f);
+                            if (f == 0) SpawnTouchTapRipple(sp);
+                            prevSp = sp;
+                            if (!recordedClear && ev.ActiveKind != ChallengeEventKind.ShrinkingPond)
+                            {
+                                recordedClear = true;
+                                RecordTs("storm_clear");
+                                SuppressAutoEventScheduler(ev);
+                            }
+                            yield return null;
+                        }
+                        gc.Pond.ResetPointerSwipe();
+                        SuppressAutoEventScheduler(ev);
+                        HideTouchCursor();
+                        if (ev.ActiveKind != ChallengeEventKind.ShrinkingPond) break;
+                        yield return WaitGuardedNoAutoEvent(ev, 0.20f);
+                    }
+                    if (!recordedClear) RecordTs("storm_clear");
+                    Debug.Log($"[CaptureStudio] StormTailwind after swipes: active={ev.ActiveKind}, resolvedEarly={recordedClear}");
+                }
+                yield return WaitGuardedNoAutoEvent(ev, 1.05f);
+                RecordTs("storm_end");
+
+                // 3) Whirlpool Seal: 3 rapid taps on vortex -> explosive water geyser + freed koi jumps!
+                ev.ResetImmediate();
+                SuppressAutoEventScheduler(ev);
+                ResetHintIdleTimer(gc);
+                yield return WaitGuardedNoAutoEvent(ev, 0.25f);
+
+                RecordTs("whirlpool_start");
+                ev.DebugTriggerWhirlpoolSeal();
+                SuppressAutoEventScheduler(ev);
+                yield return WaitGuardedNoAutoEvent(ev, 0.60f);
+                {
+                    Lane sealedLane = null;
+                    for (int i = 0; i < gc.Lanes.Count; i++)
+                    {
+                        if (ev.IsLaneSealed(gc.Lanes[i]))
+                        {
+                            sealedLane = gc.Lanes[i];
+                            break;
+                        }
+                    }
+                    Vector3 vortexPos = sealedLane != null
+                        ? (sealedLane.Head != null ? sealedLane.Head.transform.position : sealedLane.SlotPos(0))
+                        : new Vector3(gc.Layout.pondCenter.x, gc.Layout.pondCenter.y - 2.2f, 0f);
+                    Vector2 vortexScreen = WorldToCaptureScreen(gc, vortexPos);
+
+                    bool recordedClear = false;
+                    for (int tap = 0; tap < 3; tap++)
+                    {
+                        SuppressAutoEventScheduler(ev);
+                        SetTouchDotScreenPos(vortexScreen, true, 0.85f);
+                        SpawnTouchTapRipple(vortexScreen);
+                        ev.TryHandleTap(vortexPos, sealedLane);
+                        SuppressAutoEventScheduler(ev);
+                        if (tap == 2 || ev.ActiveKind != ChallengeEventKind.WhirlpoolSeal)
+                        {
+                            if (!recordedClear)
+                            {
+                                recordedClear = true;
+                                RecordTs("whirlpool_clear");
+                            }
+                        }
+                        yield return WaitGuardedNoAutoEvent(ev, 0.10f);
+                        HideTouchCursor();
+                        if (tap < 2) yield return WaitGuardedNoAutoEvent(ev, 0.24f);
+                    }
+                    Debug.Log($"[CaptureStudio] WhirlpoolSeal after taps: active={ev.ActiveKind}, resolvedEarly={ev.ActiveKind == ChallengeEventKind.None}");
+                    yield return WaitGuardedNoAutoEvent(ev, 0.15f);
+                    if (sealedLane != null && sealedLane.CanRelease && !gc.Pond.IsFull)
+                    {
+                        gc.TryRelease(sealedLane);
+                        SuppressAutoEventScheduler(ev);
+                    }
+                }
+                yield return WaitGuardedNoAutoEvent(ev, 0.85f);
+                RecordTs("whirlpool_end");
+                Debug.Log($"[CaptureStudio] Whirlpool tail check (MUST be None): active={ev.ActiveKind}");
+
+                // 4) Reverse Gate: reverse directional swipe -> crimson fog dispel + fish dash into gate
+                ev.ResetImmediate();
+                SuppressAutoEventScheduler(ev);
+                ResetHintIdleTimer(gc);
+                if (gc.Pond.Count < 5)
+                {
+                    yield return AutoPlayMoves(gc, 5 - gc.Pond.Count, 0.22f);
+                    SuppressAutoEventScheduler(ev);
+                }
+                yield return WaitGuardedNoAutoEvent(ev, 0.25f);
+
+                RecordTs("reverse_start");
+                ev.DebugTriggerReverseGate();
+                SuppressAutoEventScheduler(ev);
+                yield return WaitGuardedNoAutoEvent(ev, 0.75f);
+                {
+                    int reqDir = -gc.Pond.SwimDirection;
+                    float aStart = reqDir < 0 ? 325f : 215f;
+                    float aEnd = reqDir < 0 ? 210f : 330f;
+                    bool recordedClear = false;
+                    Vector2 prevSp = Vector2.zero;
+                    const int revFrames = 19;
+                    for (int f = 0; f <= revFrames; f++)
+                    {
+                        SuppressAutoEventScheduler(ev);
+                        float t = f / (float)revFrames;
+                        float angRad = Mathf.Lerp(aStart, aEnd, t) * Mathf.Deg2Rad;
+                        Vector2 worldPt = gc.Layout.pondCenter + new Vector2(
+                            Mathf.Cos(angRad) * gc.Layout.ringRadius.x,
+                            Mathf.Sin(angRad) * gc.Layout.ringRadius.y);
+                        Vector2 sp = WorldToCaptureScreen(gc, worldPt);
+                        Vector2 delta = f == 0 ? Vector2.zero : (sp - prevSp);
+                        gc.Pond.NotifyPointerSwipe(sp, delta);
+                        SetTouchDotScreenPos(sp, true, 1.0f);
+                        if (f == 0) SpawnTouchTapRipple(sp);
+                        prevSp = sp;
+
+                        if (!recordedClear && ev.ActiveKind != ChallengeEventKind.ReverseGate)
+                        {
+                            recordedClear = true;
+                            RecordTs("reverse_clear");
+                            SuppressAutoEventScheduler(ev);
+                            for (int tail = 0; tail < 3; tail++)
+                            {
+                                SuppressAutoEventScheduler(ev);
+                                yield return null;
+                                float ta = Mathf.Lerp(aStart, aEnd, Mathf.Min(1f, (f + tail + 1) / (float)revFrames)) * Mathf.Deg2Rad;
+                                Vector2 tw = gc.Layout.pondCenter + new Vector2(Mathf.Cos(ta) * gc.Layout.ringRadius.x, Mathf.Sin(ta) * gc.Layout.ringRadius.y);
+                                SetTouchDotScreenPos(WorldToCaptureScreen(gc, tw), true, 1.0f);
+                            }
+                            break;
+                        }
+                        yield return null;
+                    }
+                    gc.Pond.ResetPointerSwipe();
+                    SuppressAutoEventScheduler(ev);
+                    HideTouchCursor();
+                    if (!recordedClear) RecordTs("reverse_clear");
+                    Debug.Log($"[CaptureStudio] ReverseGate after swipe: active={ev.ActiveKind}, resolvedEarly={recordedClear}");
+                }
+                yield return WaitGuardedNoAutoEvent(ev, 1.15f);
+                RecordTs("reverse_end");
+                Debug.Log($"[CaptureStudio] Reverse tail check (MUST be None): active={ev.ActiveKind}");
+
+                StopMovie();
+            }
+
+            private static Vector2 GetSwimmerAimScreenPos(HomeScreen home, int targetFishId, float leadPx)
+            {
+                Vector2 fallback = new Vector2(Screen.width * 0.50f, Screen.height * 0.50f);
+                if (home == null) return fallback;
+
+                var swField = typeof(HomeScreen).GetField("_zenSwimmers", BindingFlags.Instance | BindingFlags.NonPublic);
+                var pondField = typeof(HomeScreen).GetField("zenPondContainer", BindingFlags.Instance | BindingFlags.NonPublic);
+                var pondRt = pondField?.GetValue(home) as RectTransform;
+                var listObj = swField?.GetValue(home) as IList;
+                if (pondRt == null || listObj == null) return fallback;
+
+                Rect pr = pondRt.rect;
+                float padX = pr.width * 0.15f;
+                float padY = pr.height * 0.15f;
+                for (int i = 0; i < listObj.Count; i++)
+                {
+                    object item = listObj[i];
+                    if (item == null) continue;
+                    var it = item.GetType();
+                    int fid = (int)it.GetField("fishId").GetValue(item);
+                    if (fid != targetFishId) continue;
+
+                    Vector2 pos = (Vector2)it.GetField("pos").GetValue(item);
+                    float headingDeg = (float)it.GetField("headingDeg").GetValue(item);
+                    float rad = headingDeg * Mathf.Deg2Rad;
+                    Vector2 aimLocal = pos + new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * leadPx;
+                    aimLocal.x = Mathf.Clamp(aimLocal.x, pr.xMin + padX, pr.xMax - padX);
+                    aimLocal.y = Mathf.Clamp(aimLocal.y, pr.yMin + padY, pr.yMax - padY);
+
+                    var canvas = home.GetComponentInParent<Canvas>(true);
+                    Camera uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+                    Vector3 worldPt = pondRt.TransformPoint(aimLocal);
+                    return RectTransformUtility.WorldToScreenPoint(uiCam, worldPt);
+                }
+                return fallback;
             }
 
             private void WriteManifest(string status)

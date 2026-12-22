@@ -2838,7 +2838,7 @@ namespace CarpFlow.EditorTools
             DestroyImmediateIfExists(starterBadge != null ? starterBadge.transform : null);
             var saleTag = Place(Child(starterBtn.transform, "SaleTag"), new Vector2(0f, 66f), new Vector2(124f, 36f));
             Img(saleTag, "Common/v4_pill_red.png", Color.white, false, false);
-            TextStretch(saleTag, "Label", "-80% OFF", 19f, Color.white, TextAlignmentOptions.Center, true);
+            TextStretch(saleTag, "Label", "-75% OFF", 19f, Color.white, TextAlignmentOptions.Center, true);
             passBtn = BuildSideBadge(rightCol, "PassBtn", "Icons/v4_icon_pass.png", "Pass", out var passBadge, out _);
             passBadge.SetActive(false);
             streakBadgeBtn = BuildSideBadge(rightCol, "StreakBtn", "Icons/v4_icon_flame.png", "Streak 0", out var streakBadgeAlert, out streakBadgeLbl);
@@ -3724,6 +3724,30 @@ namespace CarpFlow.EditorTools
             var sumLbl = Text(sumBtn.transform, "Label", "SUMMON", 28.5f, Vector2.zero, new Vector2(160f, 56f), new Color32(154, 184, 217, 255), TextAlignmentOptions.Center, false);
             sumLbl.textWrappingMode = TextWrappingModes.NoWrap;
 
+            var rewardPill = Place(Child(sumBtn.transform, "RewardPill"), new Vector2(0f, -21f), new Vector2(146f, 40f));
+            var rewardPillImg = Img(rewardPill, "Sanctuary/v4_sanctuary_bonus_pill.png", Color.white, false, false);
+            rewardPillImg.type = Image.Type.Sliced;
+            rewardPillImg.pixelsPerUnitMultiplier = 1.4f;
+            Get<LayoutElement>(rewardPill.gameObject).ignoreLayout = true;
+            var rpHlg = Get<HorizontalLayoutGroup>(rewardPill.gameObject);
+            rpHlg.childAlignment = TextAnchor.MiddleCenter;
+            rpHlg.spacing = 6f;
+            rpHlg.padding = new RectOffset(16, 16, 0, 0);
+            rpHlg.childControlWidth = true;
+            rpHlg.childControlHeight = false;
+            rpHlg.childForceExpandWidth = false;
+            rpHlg.childForceExpandHeight = false;
+            var rpGem = Place(Child(rewardPill, "GemIcon"), Vector2.zero, new Vector2(26f, 31f));
+            Img(rpGem, "Icons/v4_icon_gem_coin.png", Color.white, false, true);
+            var rpGemLe = Get<LayoutElement>(rpGem.gameObject);
+            rpGemLe.minWidth = 26f;
+            rpGemLe.preferredWidth = 26f;
+            rpGemLe.preferredHeight = 31f;
+            var claimRewardAmtTxt = Text(rewardPill, "Amount", "+20", 27f, Vector2.zero, new Vector2(72f, 36f), new Color32(255, 232, 120, 255), TextAlignmentOptions.Center, false);
+            claimRewardAmtTxt.enableAutoSizing = false;
+            claimRewardAmtTxt.textWrappingMode = TextWrappingModes.NoWrap;
+            rewardPill.gameObject.SetActive(false);
+
             var so = new SerializedObject(ks);
             SetProp(so, "unlockedCounterText", unlockedTxt);
             SetProp(so, "gemPlusButton", gemPlusBtn);
@@ -3784,6 +3808,8 @@ namespace CarpFlow.EditorTools
             SetProp(so, "summonRecallLabel", sumLbl);
             SetProp(so, "summonRecallBg", sumBg);
             SetProp(so, "summonLockIcon", sumLock.gameObject);
+            SetProp(so, "claimRewardPill", rewardPill.gameObject);
+            SetProp(so, "claimRewardGemText", claimRewardAmtTxt);
             SetProp(so, "btnGreenSprite", Spr("Buttons/v4_btn_green.png"));
             SetProp(so, "btnBlueSprite", Spr("Buttons/v4_btn_blue.png"));
             SetProp(so, "btnPurpleSprite", Spr("Buttons/v4_btn_purple.png"));
@@ -5755,10 +5781,14 @@ namespace CarpFlow.EditorTools
                 starFillArr[i] = fill.gameObject;
             }
 
-            // Preserved Dragon art
+            // Preserved Dragon art (3 star states)
+            var dragon1Spr = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/CarpFlow/Art/Popups/victory_dragon_1star.png");
+            var dragon2Spr = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/CarpFlow/Art/Popups/victory_dragon_2star.png");
+            var dragon3Spr = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/CarpFlow/Art/Popups/victory_dragon_3star.png");
+
             var dragRt = Place(Child(panel, "DragonArt"), new Vector2(0f, 94f), new Vector2(356f, 356f));
             var dragImg = Get<Image>(dragRt.gameObject);
-            dragImg.sprite = dragonSpr != null ? dragonSpr : Spr("Icons/v4_koi_redyellow.png");
+            dragImg.sprite = dragon3Spr != null ? dragon3Spr : (dragonSpr != null ? dragonSpr : Spr("Icons/v4_koi_redyellow.png"));
             dragImg.preserveAspect = true;
             dragImg.raycastTarget = false;
 
@@ -5770,7 +5800,7 @@ namespace CarpFlow.EditorTools
 
             var contBtn = Btn(panel, "ContinueBtn", "Buttons/v4_btn_green.png", new Vector2(0f, -334f), new Vector2(428f, 128f), "CONTINUE", 46f);
 
-            Wire(p, ("panel", panel), ("rewardText", rewTxt), ("dragonArt", dragRt), ("continueButton", contBtn));
+            Wire(p, ("panel", panel), ("rewardText", rewTxt), ("dragonArt", dragRt), ("dragonArtImage", dragImg), ("dragon1StarSprite", dragon1Spr), ("dragon2StarSprite", dragon2Spr), ("dragon3StarSprite", dragon3Spr), ("continueButton", contBtn));
             WireArray(p, "starEmpty", starEmptyArr);
             WireArray(p, "starFill", starFillArr);
             EditorUtility.SetDirty(p);

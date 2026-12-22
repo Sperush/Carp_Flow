@@ -985,55 +985,126 @@ export async function syncMarketChannel(db, marketCode, { days = 28 } = {}) {
 
   const uploadsPl = ch.contentDetails?.relatedPlaylists?.uploads;
   const localRows = listMarketVideos(db, code);
-  const videoIdSet = new Set();
+  const liveIdSet = new Set();
+  let fetchedAllUploads = false;
   if (uploadsPl) {
     try {
-      const plRes = await youtube.playlistItems.list({
-        part: ['contentDetails'],
-        playlistId: uploadsPl,
-        maxResults: 50
-      });
-      for (const it of plRes.data.items || []) {
-        if (it.contentDetails?.videoId) videoIdSet.add(it.contentDetails.videoId);
+      let pageToken = undefined;
+      for (let page = 0; page < 2; page++) {
+        const plRes = await youtube.playlistItems.list({
+          part: ['contentDetails'],
+          playlistId: uploadsPl,
+          maxResults: 50,
+          pageToken
+        });
+        for (const it of plRes.data.items || []) {
+          if (it.contentDetails?.videoId) liveIdSet.add(it.contentDetails.videoId);
+        }
+        pageToken = plRes.data.nextPageToken;
+        if (!pageToken) {
+          fetchedAllUploads = true;
+          break;
+        }
       }
     } catch (err) {
       warnings.push(`Chưa đọc được danh sách uploads: ${err.message}`);
     }
   }
-  for (const r of localRows) {
-    if (r.youtube_video_id) videoIdSet.add(r.youtube_video_id);
+
+  const liveIdList = Array.from(liveIdSet);
+  const liveVideos = [];
+  for (let i = 0; i < liveIdList.length; i += 50) {
+    const chunk = liveIdList.slice(i, i + 50);
+    const vRes = await youtube.videos.list({
+      part: ['snippet', 'statistics', 'status'],
+      id: chunk
+    });
+    liveVideos.push(...(vRes.data.items || []));
   }
-  const videoIds = Array.from(videoIdSet);
+
+  const liveMap = new Map(liveVideos.map((v) => [v.id, v]));
+  const matchedLiveIds = new Set();
+  const nowIso = new Date().toISOString();
 
   let totalVideoViews = 0;
   let totalLikes = 0;
   let totalComments = 0;
-  if (videoIds.length) {
-    const vRes = await youtube.videos.list({
-      part: ['snippet', 'statistics'],
-      id: videoIds.slice(0, 50)
-    });
-    for (const v of vRes.data.items || []) {
-      const likes = Number(v.statistics?.likeCount || 0);
-      const cmts = Number(v.statistics?.commentCount || 0);
-      const views = Number(v.statistics?.viewCount || 0);
-      totalVideoViews += views;
-      totalLikes += likes;
-      totalComments += cmts;
-      const matched = localRows.find((r) => r.youtube_video_id === v.id);
-      if (matched) {
-        updateMarketVideo(db, matched.id, {
-          status: 'uploaded',
-          views,
-          likes,
-          comments_count: cmts
-        });
-      }
+  for (const v of liveVideos) {
+    totalVideoViews += Number(v.statistics?.viewCount || 0);
+    totalLikes += Number(v.statistics?.likeCount || 0);
+    totalComments += Number(v.statistics?.commentCount || 0);
+  }
+
+  // Reconcile existing local rows against live YouTube videos
+  for (const row of localRows) {
+    if (!row.youtube_video_id) continue;
+    const live = liveMap.get(row.youtube_video_id);
+    if (live) {
+      matchedLiveIds.add(live.id);
+      updateMarketVideo(db, row.id, {
+        status: 'uploaded',
+        title: live.snippet?.title || row.title,
+        description: live.snippet?.description ?? row.description,
+        tags: live.snippet?.tags || row.tags || [],
+        privacy_status: live.status?.privacyStatus || row.privacy_status,
+        views: Number(live.statistics?.viewCount || 0),
+        likes: Number(live.statistics?.likeCount || 0),
+        comments_count: Number(live.statistics?.commentCount || 0),
+        error_message: ''
+      });
+    } else if (fetchedAllUploads) {
+      updateMarketVideo(db, row.id, {
+        status: 'deleted',
+        views: 0,
+        likes: 0,
+        comments_count: 0,
+        error_message: 'Video đã bị xóa trên YouTube'
+      });
     }
+  }
+
+  // Auto-import any live YouTube video missing from local DB
+  const insertStmt = db.prepare(`
+    INSERT INTO market_videos (
+      market_code, code, title, description, tags, default_language,
+      video_local_path, video_original_name, video_size_bytes,
+      privacy_status, schedule_hint, status, upload_progress,
+      youtube_video_id, views, likes, comments_count,
+      error_message, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, '', '', 0, ?, ?, 'uploaded', 100, ?, ?, ?, ?, '', ?, ?)
+  `);
+  let importIdx = 1;
+  const existingCodes = new Set(localRows.map((r) => r.code));
+  for (const v of liveVideos) {
+    if (matchedLiveIds.has(v.id)) continue;
+    let newCode = `${code}_YT_${String(importIdx).padStart(2, '0')}`;
+    while (existingCodes.has(newCode)) {
+      importIdx += 1;
+      newCode = `${code}_YT_${String(importIdx).padStart(2, '0')}`;
+    }
+    existingCodes.add(newCode);
+    importIdx += 1;
+    insertStmt.run(
+      code,
+      newCode,
+      v.snippet?.title || 'Untitled',
+      v.snippet?.description || '',
+      JSON.stringify(v.snippet?.tags || []),
+      meta?.language_code || 'en',
+      v.status?.privacyStatus || 'public',
+      meta?.golden_hours_vn || '',
+      v.id,
+      Number(v.statistics?.viewCount || 0),
+      Number(v.statistics?.likeCount || 0),
+      Number(v.statistics?.commentCount || 0),
+      v.snippet?.publishedAt || nowIso,
+      nowIso
+    );
   }
 
   let targetCountryViews = 0;
   let avgViewPct = 0;
+  let analyticsHasRows = false;
   try {
     const { startDate, endDate } = getDateRange(days);
     const aRes = await ytAnalytics.reports.query({
@@ -1044,6 +1115,7 @@ export async function syncMarketChannel(db, marketCode, { days = 28 } = {}) {
       dimensions: 'country'
     });
     const rows = aRes.data.rows || [];
+    if (rows.length > 0) analyticsHasRows = true;
     const targetSet = new Set(meta?.country_codes || [code]);
     let weightedSum = 0;
     for (const [country, v, pct] of rows) {
@@ -1054,8 +1126,28 @@ export async function syncMarketChannel(db, marketCode, { days = 28 } = {}) {
       }
     }
     avgViewPct = targetCountryViews > 0 ? Number((weightedSum / targetCountryViews).toFixed(1)) : 0;
+
+    if (targetCountryViews === 0) {
+      const totRes = await ytAnalytics.reports.query({
+        ids: 'channel==MINE',
+        startDate,
+        endDate,
+        metrics: 'views,averageViewPercentage'
+      });
+      const totRow = totRes.data.rows?.[0];
+      if (totRow && Number(totRow[0] || 0) > 0) {
+        analyticsHasRows = true;
+        if (Number(totRow[1] || 0) > 0) {
+          avgViewPct = Number(Number(totRow[1]).toFixed(1));
+        }
+      }
+    }
+
+    if (!analyticsHasRows && totalVideoViews > 0) {
+      warnings.push('YouTube Analytics API trễ 48–72h nên Views đúng nước & % Giữ chân sẽ hiện sau khi YouTube xử lý xong.');
+    }
   } catch (err) {
-    warnings.push(`YouTube Analytics chưa sẵn sàng (thường trễ 24–48h với kênh mới): ${err.message}`);
+    warnings.push(`YouTube Analytics chưa sẵn sàng (thường trễ 48–72h với kênh mới): ${err.message}`);
   }
 
   const channelUrl = ch.snippet?.customUrl
@@ -1069,13 +1161,13 @@ export async function syncMarketChannel(db, marketCode, { days = 28 } = {}) {
     channel_handle: ch.snippet?.customUrl || `@KoiFlow-${code}`,
     channel_url: channelUrl,
     subscriber_count: Number(ch.statistics?.subscriberCount || 0),
-    view_count: Math.max(totalVideoViews, Number(ch.statistics?.viewCount || 0)),
-    video_count: Math.max(videoIds.length, Number(ch.statistics?.videoCount || 0)),
+    view_count: totalVideoViews > 0 ? totalVideoViews : Number(ch.statistics?.viewCount || 0),
+    video_count: fetchedAllUploads ? liveVideos.length : Number(ch.statistics?.videoCount || liveVideos.length),
     target_country_views: targetCountryViews,
     avg_view_pct: avgViewPct,
     likes: totalLikes,
     comments_count: totalComments,
-    last_sync_at: new Date().toISOString()
+    last_sync_at: nowIso
   });
 
   return { channel: updated, warnings };

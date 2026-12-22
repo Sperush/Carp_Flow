@@ -400,9 +400,10 @@ namespace CarpFlow.UI
         {
             if (countdownText == null) return;
             var cos = Services.Get<ChapterCosmeticService>();
-            countdownText.text = cos != null && cos.HasActiveFlashOffer
-                ? cos.FormatOfferCountdown(shortHomeFormat: false)
-                : "23:59:59";
+            int chNum = _offer != null ? _offer.chapterNumber : 0;
+            countdownText.text = cos != null && chNum > 0 && cos.HasActiveFlashOfferForChapter(chNum)
+                ? cos.FormatOfferCountdown(chNum, shortHomeFormat: false)
+                : (cos != null && cos.HasActiveFlashOffer ? cos.FormatOfferCountdown(shortHomeFormat: false) : "23:59:59");
         }
 
         private void OnPreviewSoundClicked()

@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 from audio_utils import build_clean_audio_filters, measure_audio_db
 
 ROOT = r"d:\ProjectLearn3D\Carp_Flow\Tools\koi-flow-yt"
-INPUT_VIDEO = r"c:\Users\Admin\Videos\Lv1-12\2026-12-18 21-20-08.mp4"
+INPUT_VIDEO = r"c:\Users\Admin\Videos\EP01_Lv10_ASO_V2_AnimatedMascot\EP01_Lv10_ASO_V2_AnimatedMascot.mp4"
 OUTPUT_VIDEO = os.path.join(ROOT, "outputs", "EP01_Lv10_ASO_V2_AnimatedMascot.mp4")
 
 ASSETS_DIR = os.path.join(ROOT, "assets", "figma_v2")
@@ -16,49 +16,56 @@ FONT_PATH = os.path.join(ROOT, "assets", "fonts", "TitanOne-Regular.ttf")
 OV_W, OV_H = 840, 560  # Placed at (0, 1232) on native 840x1792 canvas
 OV_Y = 1232
 OV_FPS = 30
-SKY_SHIFT_PX = 142  # Shift gameplay UP 142px into empty mountain sky so all 4 lanes sit above the banner
-HUD_H = 152         # Pin top HUD (0..152px) cleanly with 10px bottom alpha feather
+SKY_SHIFT_PX = 55   # Shift gameplay UP 55px so REVERSE GATE, FROST CURRENT, COMBO x18 & all 4 lanes sit cleanly above banner
+HUD_H = 142         # Pin top HUD (0..142px) cleanly with 10px bottom alpha feather
 
-# Segments of Level 10 Super Hard (first ~41.6s fail run)
+# Segments of Level 10 Super Hard (first ~41.5s fail run)
 SEGMENTS = [
-    {"start": 0.0,  "end": 1.9,  "speed": 1.15},  # 1.65s -> SUPER HARD intro
-    {"start": 1.9,  "end": 23.5, "speed": 1.38},  # 15.65s -> fast gameplay + cloud traps
-    {"start": 23.5, "end": 38.9, "speed": 1.15},  # 13.39s -> 10/12 tension -> COMBO x15 -> 12/12 FULL
-    {"start": 38.9, "end": 41.6, "speed": 1.00},  # 2.70s -> POND FULL! popup (+ 0.8s freeze hold)
+    {"start": 0.00, "end": 2.00,  "speed": 1.15},  # 1.74s -> SUPER HARD intro
+    {"start": 2.00, "end": 21.50, "speed": 1.35},  # 14.44s -> opening + REVERSE GATE + cloud traps
+    {"start": 21.50, "end": 33.20, "speed": 1.25}, # 9.36s -> COMBO x13..x18 + FROST CURRENT ice shatter
+    {"start": 33.20, "end": 39.50, "speed": 1.12}, # 5.63s -> rapid fill -> 11/12 red @28.75s -> 12/12 FULL @29.11s
+    {"start": 39.50, "end": 41.50, "speed": 1.00}, # 2.00s + 0.85s hold -> POND FULL! popup
 ]
-HOLD_TAIL_SEC = 0.80
-PANIC_START_SEC = 27.0
+HOLD_TAIL_SEC = 0.85
+PANIC_START_SEC = 28.7
+CLIFF_START_SEC = 31.2
 
 HEADLINES = [
     {
-        "start": 0.0, "end": 10.5,
+        "start": 0.0, "end": 9.0,
         "line1": "SUPER HARD", "color1": (255, 224, 102, 255),
         "line2": "LEVEL 10!", "color2": (255, 255, 255, 255),
     },
     {
-        "start": 10.5, "end": 20.0,
-        "line1": "DON'T FILL", "color1": (255, 255, 255, 255),
-        "line2": "THE POND!", "color2": (255, 166, 43, 255),
+        "start": 9.0, "end": 16.2,
+        "line1": "REVERSE GATE!", "color1": (255, 255, 255, 255),
+        "line2": "WATCH OUT!", "color2": (255, 166, 43, 255),
     },
     {
-        "start": 20.0, "end": 27.0,
-        "line1": "COMBO x12!", "color1": (255, 230, 109, 255),
-        "line2": "WATCH OUT!", "color2": (255, 255, 255, 255),
+        "start": 16.2, "end": 22.6,
+        "line1": "COMBO x18!", "color1": (255, 230, 109, 255),
+        "line2": "SO CLEAN!", "color2": (255, 255, 255, 255),
     },
     {
-        "start": 27.0, "end": 30.7,
-        "line1": "12/12 FULL", "color1": (255, 118, 118, 255),
+        "start": 22.6, "end": 28.7,
+        "line1": "FROZEN POND!", "color1": (132, 240, 255, 255),
+        "line2": "SHATTER IT!", "color2": (255, 255, 255, 255),
+    },
+    {
+        "start": 28.7, "end": 31.2,
+        "line1": "12/12 FULL!", "color1": (255, 118, 118, 255),
         "line2": "OH NO!!", "color2": (255, 230, 109, 255),
     },
     {
-        "start": 30.7, "end": 35.0,
+        "start": 31.2, "end": 34.8,
         "line1": "99% FAIL!", "color1": (255, 224, 102, 255),
         "line2": "YOUR TURN!", "color2": (255, 255, 255, 255),
     },
 ]
 
-# Blink schedule during Happy phase (0.0..27.0s): each blink ~0.20s (5-stage)
-BLINK_TIMES = [2.3, 4.7, 7.1, 9.5, 11.9, 14.3, 16.7, 19.1, 21.5, 23.9, 26.1, 26.5]
+# Blink schedule during Happy phase (0.0..28.7s): each blink ~0.20s (5-stage)
+BLINK_TIMES = [2.3, 4.7, 7.1, 9.5, 11.9, 14.3, 16.7, 19.1, 21.5, 23.9, 26.3, 28.1]
 
 
 def lerp(a, b, t):
@@ -259,7 +266,7 @@ def main():
     concat_in = "".join(f"{v_labels[i]}{a_labels[i]}" for i in range(n_seg))
     filters.append(f"{concat_in}concat=n={n_seg}:v=1:a=1[vcat][acat]")
 
-    # Native 840x1792: shift gameplay UP 142px into sky + pin top HUD (0..152px) so all 4 lanes sit above banner
+    # Native 840x1792: shift gameplay UP 55px into sky + pin top HUD (0..142px) so mechanics & all 4 lanes sit above banner
     filters.append("[vcat]eq=contrast=1.03:saturation=1.08:brightness=0.01,unsharp=3:3:0.30[vpolish]")
     filters.append("[vpolish]split=2[vtop_src][vmain_src]")
     filters.append(f"[vmain_src]crop=840:{1792 - SKY_SHIFT_PX}:0:{SKY_SHIFT_PX},pad=840:1792:0:0:color=0x480EB8[vmain]")
@@ -339,7 +346,7 @@ def main():
                 base_sprite = panic_sprite
                 dt_panic = t - PANIC_START_SEC
                 pop_sc = ease_out_back(dt_panic / 0.25) if dt_panic < 0.25 else 1.0
-                if t < 30.7:
+                if t < CLIFF_START_SEC:
                     # Frantic head-holding shiver as pond hits 12/12
                     wag_freq = 2.8
                     amp_px = 24.0
@@ -349,7 +356,7 @@ def main():
                     breath = (1.0 + 0.045 * math.sin(t * 2.0 * math.pi * 2.4)) * pop_sc
                 else:
                     # POND FULL! cliffhanger shocked jump
-                    dt_end = t - 30.7
+                    dt_end = t - CLIFF_START_SEC
                     wag_freq = 2.0
                     amp_px = 20.0
                     bob_y = abs(math.sin(dt_end * math.pi * 1.9)) * -22.0

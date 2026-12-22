@@ -58,6 +58,8 @@ namespace CarpFlow.UI
         [SerializeField] private TMP_Text summonRecallLabel;
         [SerializeField] private Image summonRecallBg;
         [SerializeField] private GameObject summonLockIcon;
+        [SerializeField] private GameObject claimRewardPill;
+        [SerializeField] private TMP_Text claimRewardGemText;
         [SerializeField] private Sprite btnGreenSprite;
         [SerializeField] private Sprite btnBlueSprite;
         [SerializeField] private Sprite btnPurpleSprite;
@@ -1439,8 +1441,8 @@ namespace CarpFlow.UI
                     : Color.white;
 
                 var hlg = summonRecallButton.GetComponent<HorizontalLayoutGroup>();
-                bool useLayoutGroup = hlg != null && hlg.enabled;
                 bool isPurpleGlossy = false;
+                bool showClaimReward = false;
                 Vector2 fallbackLabelPos = Vector2.zero;
 
                 if (isRainbow && !unlocked)
@@ -1481,6 +1483,8 @@ namespace CarpFlow.UI
                         summonRecallLabel.color = Color.white;
                         loc?.ApplyFontAndMaterial(summonRecallLabel);
                     }
+                    showClaimReward = def.rewardGems > 0;
+                    if (showClaimReward) EnsureClaimRewardPill();
                 }
                 else if (summoned)
                 {
@@ -1507,15 +1511,159 @@ namespace CarpFlow.UI
                     }
                 }
 
-                if (useLayoutGroup)
+                if (showClaimReward && claimRewardPill != null)
                 {
-                    hlg.padding.bottom = isPurpleGlossy ? 12 : 0;
-                    LayoutRebuilder.MarkLayoutForRebuild(summonRecallButton.transform as RectTransform);
+                    if (hlg != null) hlg.enabled = false;
+                    claimRewardPill.SetActive(true);
+                    if (claimRewardPill.transform is RectTransform rpRt)
+                    {
+                        rpRt.anchorMin = new Vector2(0.5f, 0.5f);
+                        rpRt.anchorMax = new Vector2(0.5f, 0.5f);
+                        rpRt.pivot = new Vector2(0.5f, 0.5f);
+                        rpRt.anchoredPosition = new Vector2(0f, -21f);
+                        rpRt.sizeDelta = new Vector2(146f, 40f);
+                    }
+                    if (claimRewardGemText != null)
+                    {
+                        claimRewardGemText.text = $"+{def.rewardGems}";
+                        claimRewardGemText.color = new Color32(255, 232, 120, 255);
+                        loc?.ApplyFontAndMaterial(claimRewardGemText);
+                    }
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(claimRewardPill.transform as RectTransform);
+                    if (summonRecallLabel != null)
+                    {
+                        var lblRt = summonRecallLabel.rectTransform;
+                        lblRt.anchorMin = new Vector2(0f, 0.5f);
+                        lblRt.anchorMax = new Vector2(1f, 0.5f);
+                        lblRt.pivot = new Vector2(0.5f, 0.5f);
+                        lblRt.anchoredPosition = new Vector2(0f, 21f);
+                        lblRt.sizeDelta = new Vector2(-40f, 40f);
+                        summonRecallLabel.enableAutoSizing = true;
+                        summonRecallLabel.fontSizeMin = 20f;
+                        summonRecallLabel.fontSizeMax = 32f;
+                    }
                 }
-                else if (summonRecallLabel != null)
+                else
                 {
-                    summonRecallLabel.rectTransform.anchoredPosition = fallbackLabelPos;
+                    if (claimRewardPill != null) claimRewardPill.SetActive(false);
+                    if (summonRecallLabel != null)
+                    {
+                        summonRecallLabel.enableAutoSizing = true;
+                        summonRecallLabel.fontSizeMin = 19f;
+                        summonRecallLabel.fontSizeMax = 28.5f;
+                        summonRecallLabel.fontSize = 28.5f;
+                    }
+                    if (hlg != null)
+                    {
+                        hlg.enabled = true;
+                        if (summonRecallLabel != null)
+                        {
+                            var lblRt = summonRecallLabel.rectTransform;
+                            lblRt.anchorMin = new Vector2(0f, 1f);
+                            lblRt.anchorMax = new Vector2(0f, 1f);
+                            lblRt.pivot = new Vector2(0.5f, 0.5f);
+                            lblRt.sizeDelta = new Vector2(160f, 56f);
+                        }
+                        hlg.padding.bottom = isPurpleGlossy ? 12 : 0;
+                        LayoutRebuilder.ForceRebuildLayoutImmediate(summonRecallButton.transform as RectTransform);
+                    }
+                    else if (summonRecallLabel != null)
+                    {
+                        var lblRt = summonRecallLabel.rectTransform;
+                        lblRt.anchorMin = new Vector2(0.5f, 0.5f);
+                        lblRt.anchorMax = new Vector2(0.5f, 0.5f);
+                        lblRt.pivot = new Vector2(0.5f, 0.5f);
+                        lblRt.anchoredPosition = fallbackLabelPos;
+                        lblRt.sizeDelta = new Vector2(160f, 56f);
+                    }
                 }
+            }
+        }
+
+        private void EnsureClaimRewardPill()
+        {
+            if (summonRecallButton == null) return;
+            if (claimRewardPill == null)
+            {
+                claimRewardPill = summonRecallButton.transform.Find("RewardPill")?.gameObject;
+            }
+            if (claimRewardPill == null)
+            {
+                var pillGo = new GameObject("RewardPill", typeof(RectTransform), typeof(Image), typeof(LayoutElement), typeof(HorizontalLayoutGroup));
+                pillGo.layer = summonRecallButton.gameObject.layer;
+                pillGo.transform.SetParent(summonRecallButton.transform, false);
+                var pillRt = pillGo.transform as RectTransform;
+                pillRt.anchorMin = new Vector2(0.5f, 0.5f);
+                pillRt.anchorMax = new Vector2(0.5f, 0.5f);
+                pillRt.pivot = new Vector2(0.5f, 0.5f);
+                pillRt.anchoredPosition = new Vector2(0f, -21f);
+                pillRt.sizeDelta = new Vector2(146f, 40f);
+
+                var le = pillGo.GetComponent<LayoutElement>();
+                le.ignoreLayout = true;
+
+                var pillImg = pillGo.GetComponent<Image>();
+                pillImg.raycastTarget = false;
+                var srcCostPillImg = blessButton != null ? blessButton.transform.Find("CostPill")?.GetComponent<Image>() : null;
+                if (srcCostPillImg != null && srcCostPillImg.sprite != null)
+                {
+                    pillImg.sprite = srcCostPillImg.sprite;
+                    pillImg.type = srcCostPillImg.type;
+                    pillImg.pixelsPerUnitMultiplier = srcCostPillImg.pixelsPerUnitMultiplier;
+                    pillImg.color = Color.white;
+                }
+                else
+                {
+                    pillImg.color = new Color(0.05f, 0.25f, 0.16f, 0.78f);
+                }
+
+                var rpHlg = pillGo.GetComponent<HorizontalLayoutGroup>();
+                rpHlg.childAlignment = TextAnchor.MiddleCenter;
+                rpHlg.spacing = 6f;
+                rpHlg.padding = new RectOffset(16, 16, 0, 0);
+                rpHlg.childControlWidth = true;
+                rpHlg.childControlHeight = false;
+                rpHlg.childForceExpandWidth = false;
+                rpHlg.childForceExpandHeight = false;
+
+                var gemGo = new GameObject("GemIcon", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                gemGo.layer = pillGo.layer;
+                gemGo.transform.SetParent(pillGo.transform, false);
+                var gemRt = gemGo.transform as RectTransform;
+                gemRt.sizeDelta = new Vector2(26f, 31f);
+                var gemLe = gemGo.GetComponent<LayoutElement>();
+                gemLe.minWidth = 26f;
+                gemLe.preferredWidth = 26f;
+                gemLe.preferredHeight = 31f;
+                var gemImg = gemGo.GetComponent<Image>();
+                gemImg.raycastTarget = false;
+                gemImg.preserveAspect = true;
+                var srcGemImg = blessButton != null ? blessButton.transform.Find("CostPill/GemIcon")?.GetComponent<Image>() : null;
+                if (srcGemImg != null && srcGemImg.sprite != null)
+                    gemImg.sprite = srcGemImg.sprite;
+
+                var amtGo = new GameObject("Amount", typeof(RectTransform), typeof(TextMeshProUGUI));
+                amtGo.layer = pillGo.layer;
+                amtGo.transform.SetParent(pillGo.transform, false);
+                var amtRt = amtGo.transform as RectTransform;
+                amtRt.sizeDelta = new Vector2(72f, 36f);
+                var amtTxt = amtGo.GetComponent<TextMeshProUGUI>();
+                CopyFontAndMaterial(amtTxt, blessCostText != null ? blessCostText : summonRecallLabel);
+                amtTxt.color = new Color32(255, 232, 120, 255);
+                amtTxt.fontSize = 27f;
+                amtTxt.enableAutoSizing = false;
+                amtTxt.textWrappingMode = TextWrappingModes.NoWrap;
+                amtTxt.alignment = TextAlignmentOptions.Center;
+                amtTxt.raycastTarget = false;
+
+                pillGo.SetActive(false);
+                claimRewardPill = pillGo;
+                claimRewardGemText = amtTxt;
+            }
+            if (claimRewardGemText == null && claimRewardPill != null)
+            {
+                claimRewardGemText = claimRewardPill.transform.Find("Amount")?.GetComponent<TMP_Text>()
+                                     ?? claimRewardPill.GetComponentInChildren<TMP_Text>(true);
             }
         }
 

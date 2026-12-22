@@ -75,12 +75,13 @@ namespace CarpFlow.EditorTools
 
             HomeFeedModeController feedCtrl = null;
             HomeLimitedPackWidget limitedWidget = null;
+            HomeLimitedPackWidget[] limitedWidgets = null;
             ShopTabController shopTabCtrl = null;
             CollectionTabController colTabCtrl = null;
 
             if (home != null)
             {
-                BuildHomeFeedAndLimitedPack(home, out feedCtrl, out limitedWidget);
+                BuildHomeFeedAndLimitedPack(home, out feedCtrl, out limitedWidget, out limitedWidgets);
             }
             if (shop != null)
             {
@@ -104,6 +105,7 @@ namespace CarpFlow.EditorTools
                 SetProp(hSo, "shopTabController", shopTabCtrl);
                 SetProp(hSo, "collectionTabController", colTabCtrl);
                 SetProp(hSo, "limitedPackWidget", limitedWidget);
+                SetObjectArray(hSo, "limitedPackWidgets", limitedWidgets);
                 EditorUtility.SetDirty(home);
             }
 
@@ -1154,13 +1156,15 @@ namespace CarpFlow.EditorTools
         private static void BuildHomeFeedAndLimitedPack(
             HomeScreen home,
             out HomeFeedModeController feedCtrl,
-            out HomeLimitedPackWidget limitedWidget)
+            out HomeLimitedPackWidget limitedWidget,
+            out HomeLimitedPackWidget[] limitedWidgets)
         {
             var homeContent = home.transform.Find("HomeContent") as RectTransform;
             if (homeContent == null)
             {
                 feedCtrl = null;
                 limitedWidget = null;
+                limitedWidgets = null;
                 return;
             }
 
@@ -1178,43 +1182,63 @@ namespace CarpFlow.EditorTools
                 winStreak.anchoredPosition = new Vector2(0f, -322f);
             }
 
-            // Replace StreakBtn in RightSideBadges with LimitedPackBadge
+            // Replace StreakBtn in RightSideBadges with 3 chapter-specific LimitedPackBadges (Ch.2 Halloween, Ch.3 Christmas, Ch.4 Lunar New Year)
             var rightBadges = homeContent.Find("RightSideBadges") as RectTransform;
             limitedWidget = null;
+            limitedWidgets = null;
             if (rightBadges != null)
             {
                 var oldStreak = rightBadges.Find("StreakBtn");
                 if (oldStreak != null) DestroyImmediateIfExists(oldStreak);
                 DestroyImmediateIfExists(rightBadges.Find("LimitedPackBadge"));
+                DestroyImmediateIfExists(rightBadges.Find("LimitedPackBadge_Ch3"));
+                DestroyImmediateIfExists(rightBadges.Find("LimitedPackBadge_Ch4"));
 
-                var badgeRt = Place(Child(rightBadges, "LimitedPackBadge"), Vector2.zero, new Vector2(144f, 150f));
-                var orb = Place(Child(badgeRt, "Orb"), new Vector2(0f, 8f), new Vector2(134f, 134f));
-                var orbImg = Img(orb, "Icons/v4_side_badge_orb.png", Color.white, true, true);
-                var btn = Get<Button>(badgeRt.gameObject);
-                btn.targetGraphic = orbImg;
-                Get<UIButtonFx>(badgeRt.gameObject);
+                var specs = new[]
+                {
+                    (ch: 2, name: "LimitedPackBadge", icon: "Themes/v4_icon_limited_pack.png"),
+                    (ch: 3, name: "LimitedPackBadge_Ch3", icon: "SoundPacks/v4_sfx_theme_christmas_noel.png"),
+                    (ch: 4, name: "LimitedPackBadge_Ch4", icon: "SoundPacks/v4_sfx_theme_tet_xuan.png"),
+                };
+                var built = new HomeLimitedPackWidget[specs.Length];
+                for (int s = 0; s < specs.Length; s++)
+                {
+                    var spec = specs[s];
+                    var badgeRt = Place(Child(rightBadges, spec.name), Vector2.zero, new Vector2(144f, 158f));
+                    var orb = Place(Child(badgeRt, "Orb"), new Vector2(0f, 4f), new Vector2(134f, 134f));
+                    var orbImg = Img(orb, "Icons/v4_side_badge_orb.png", Color.white, true, true);
+                    var btn = Get<Button>(badgeRt.gameObject);
+                    btn.targetGraphic = orbImg;
+                    Get<UIButtonFx>(badgeRt.gameObject);
 
-                var iconRt = Place(Child(orb, "Icon"), new Vector2(0f, 2f), new Vector2(90f, 90f));
-                Img(iconRt, "Themes/v4_icon_limited_pack.png", Color.white, false, true);
+                    var iconRt = Place(Child(orb, "Icon"), new Vector2(0f, 2f), new Vector2(90f, 90f));
+                    var iconImg = Img(iconRt, spec.icon, Color.white, false, true);
 
-                var alertRt = PlaceTopRight(Child(orb, "Badge"), new Vector2(-10f, -10f), new Vector2(34f, 34f));
-                Img(alertRt, "Icons/v4_alert_badge_red.png", Color.white, false, true);
+                    var alertRt = PlaceTopRight(Child(orb, "Badge"), new Vector2(-10f, -10f), new Vector2(34f, 34f));
+                    Img(alertRt, "Icons/v4_alert_badge_red.png", Color.white, false, true);
 
-                var titlePill = Place(Child(badgeRt, "TitlePill"), new Vector2(0f, -52f), new Vector2(150f, 34f));
-                Img(titlePill, "Common/v4_solid_rounded.png", new Color32(18, 36, 80, 235), false, false);
-                var titleLbl = TextStretch(titlePill, "Label", "LIMITED PACK", 15f, Color.white, TextAlignmentOptions.Center, true);
+                    var titlePill = Place(Child(badgeRt, "TitlePill"), new Vector2(0f, 69f), new Vector2(166f, 40f));
+                    Img(titlePill, "Common/v4_pill_red.png", Color.white, false, false);
+                    var titleLbl = TextStretch(titlePill, "Label", "LIMITED PACK", 21f, Color.white, TextAlignmentOptions.Center, true);
 
-                var timerPill = PlaceBottom(Child(badgeRt, "TimerPill"), new Vector2(0f, 2f), new Vector2(126f, 32f));
-                Img(timerPill, "Common/v4_pill_red.png", Color.white, false, false);
-                var timerTxt = TextStretch(timerPill, "Label", "24:00", 16f, Color.white, TextAlignmentOptions.Center, false);
+                    var timerPill = PlaceBottom(Child(badgeRt, "TimerPill"), new Vector2(0f, 12f), new Vector2(144f, 46f));
+                    Img(timerPill, "Meta/v4_meta_popup_timer_pill.png", Color.white, false, false);
+                    var timerTxt = TextStretch(timerPill, "Label", "24:00", 28f, Color.white, TextAlignmentOptions.Center, false);
 
-                limitedWidget = Get<HomeLimitedPackWidget>(badgeRt.gameObject);
-                var lwSo = new SerializedObject(limitedWidget);
-                SetProp(lwSo, "packButton", btn);
-                SetProp(lwSo, "titleLabel", titleLbl);
-                SetProp(lwSo, "timerText", timerTxt);
-                SetProp(lwSo, "alertDot", alertRt.gameObject);
-                badgeRt.gameObject.SetActive(false);
+                    var w = Get<HomeLimitedPackWidget>(badgeRt.gameObject);
+                    var lwSo = new SerializedObject(w);
+                    lwSo.FindProperty("chapterNumber").intValue = spec.ch;
+                    SetProp(lwSo, "packButton", btn);
+                    SetProp(lwSo, "iconImage", iconImg);
+                    SetProp(lwSo, "titleLabel", titleLbl);
+                    SetProp(lwSo, "timerText", timerTxt);
+                    SetProp(lwSo, "alertDot", alertRt.gameObject);
+                    lwSo.ApplyModifiedPropertiesWithoutUndo();
+                    badgeRt.gameObject.SetActive(false);
+                    built[s] = w;
+                }
+                limitedWidget = built[0];
+                limitedWidgets = built;
             }
 
             // SprinkleFoodLayer strictly beneath water (above Bg)

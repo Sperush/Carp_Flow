@@ -897,18 +897,26 @@ export function createApiRouter(db) {
       view_count: Number(usOverview.totals.views || usChannel.viewCount || 0),
       video_count: Number(usOverview.totals.video_count || usChannel.videoCount || 0),
       target_country_views: Number(usOverview.totals.us_views || 0),
-      avg_view_pct: Number(usOverview.totals.us_avg_view_pct || 0),
+      avg_view_pct: Number(usOverview.totals.us_avg_view_pct || usOverview.totals.global_avg_view_pct || 0),
+      likes: Number(usOverview.totals.likes || 0),
+      comments_count: Number(usOverview.totals.comments_count || 0),
       golden_hours_vn: '05:30 – 08:30 & 23:00 VN (US Peak)'
     };
 
     const allVideos = listMarketVideos(db, 'all');
     const markets = listMarketChannels(db).map((m) => {
-      const sumVideoViews = allVideos
-        .filter((v) => v.market_code === m.market_code)
-        .reduce((acc, v) => acc + Number(v.views || 0), 0);
+      const uploadedVids = allVideos.filter(
+        (v) => v.market_code === m.market_code && v.status === 'uploaded'
+      );
+      const sumVideoViews = uploadedVids.reduce((acc, v) => acc + Number(v.views || 0), 0);
+      const sumLikes = uploadedVids.reduce((acc, v) => acc + Number(v.likes || 0), 0);
+      const sumComments = uploadedVids.reduce((acc, v) => acc + Number(v.comments_count || 0), 0);
       return {
         ...m,
-        view_count: Math.max(Number(m.view_count || 0), sumVideoViews),
+        view_count: uploadedVids.length > 0 ? sumVideoViews : Number(m.view_count || 0),
+        video_count: uploadedVids.length > 0 ? uploadedVids.length : Number(m.video_count || 0),
+        likes: uploadedVids.length > 0 ? sumLikes : Number(m.likes || 0),
+        comments_count: uploadedVids.length > 0 ? sumComments : Number(m.comments_count || 0),
         hasToken: hasMarketToken(m.market_code),
         is_connected: hasMarketToken(m.market_code) ? 1 : 0
       };
@@ -927,7 +935,8 @@ export function createApiRouter(db) {
     if (getAuthStatus(db).isConnected) {
       try {
         const sr = await syncLiveData(db, { days });
-        results.US = { ok: true, views: getOverviewData(db, 'live', { playlistId: 'all', days }).totals.views };
+        const usTotals = getOverviewData(db, 'live', { playlistId: 'all', days }).totals;
+        results.US = { ok: true, views: usTotals.views, videoCount: usTotals.video_count };
         if (sr.warnings?.length) warnings.push(...sr.warnings);
         syncedCount += 1;
       } catch (err) {

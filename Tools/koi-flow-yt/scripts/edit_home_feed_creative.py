@@ -11,8 +11,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from audio_utils import build_clean_audio_filters, measure_audio_db
 
 ROOT = r"d:\ProjectLearn3D\Carp_Flow\Tools\koi-flow-yt"
-CLIP1 = r"c:\Users\Admin\Videos\Home_Feed\2026-12-18 23-48-22.mp4"
-CLIP2 = r"c:\Users\Admin\Videos\Home_Feed\2026-12-18 23-50-32.mp4"
+CLIP1 = r"c:\Users\Admin\Videos\Creative_HomeFeed_MascotCyanKoi\2026-12-21 15-25-15.mp4"
+CLIP2 = r"c:\Users\Admin\Videos\Creative_HomeFeed_MascotCyanKoi\2026-12-21 15-26-20.mp4"
 OUTPUT_VIDEO = os.path.join(ROOT, "outputs", "Creative_HomeFeed_MascotCyanKoi.mp4")
 
 ASSETS_DIR = os.path.join(ROOT, "assets", "figma_v2")
@@ -22,38 +22,38 @@ OV_W, OV_H = 840, 560  # Placed at (0, 1232) on native 840x1792 canvas
 OV_Y = 1232
 OV_FPS = 30
 
-# Seamless pacing across Clip 1 (Home -> Feed) & Clip 2 (Collection -> UPGRADE -> LV.5 MAX)
-SEG1 = {"start": 7.20, "end": 21.80, "speed": 1.12}   # dur1 = 13.0357s (Teal Home -> Feed)
-SEG2 = {"start": 5.70, "end": 13.40, "speed": 1.05}   # dur2 = 7.3333s + 1.00s hold (Purple Collection -> LV.5 MAX)
+# Seamless pacing across Clip 1 (Winter Home -> Feed) & Clip 2 (Collection -> UPGRADE -> LV.5 MAX)
+SEG1 = {"start": 6.50, "end": 20.80, "speed": 1.12}   # dur1 = 12.77s (Winter Home -> Feed -> +24 EXP / EXP MAX)
+SEG2 = {"start": 7.50, "end": 14.90, "speed": 1.02}   # dur2 = 7.25s + 1.00s hold (Collection -> UPGRADE -> LV.5 MAX)
 HOLD_TAIL_SEC = 1.00
 XFADE_DUR = 0.50
-CLIMAX_START_SEC = 16.6
+CLIMAX_START_SEC = 16.2
 
 HEADLINES = [
     {
-        "start": 0.0, "end": 4.6,
+        "start": 0.0, "end": 3.8,
         "line1": "COZY KOI", "color1": (255, 255, 255, 255),
         "line2": "SANCTUARY!", "color2": (255, 230, 102, 255),
     },
     {
-        "start": 4.6, "end": 12.55,
+        "start": 3.8, "end": 12.25,
         "line1": "TAP TO FEED", "color1": (255, 255, 255, 255),
         "line2": "& GROW!", "color2": (255, 230, 102, 255),
     },
     {
-        "start": 12.55, "end": 16.6,
+        "start": 12.25, "end": 16.2,
         "line1": "UNLOCK &", "color1": (255, 230, 102, 255),
         "line2": "LEVEL UP!", "color2": (255, 255, 255, 255),
     },
     {
-        "start": 16.6, "end": 22.0,
+        "start": 16.2, "end": 21.2,
         "line1": "LV.5 MAX!", "color1": (255, 224, 92, 255),
         "line2": "+12% GEMS!", "color2": (255, 255, 255, 255),
     },
 ]
 
 # Right-eye blink schedule across Happy & Climax phases (each blink 0.20s)
-BLINK_TIMES = [2.2, 4.8, 7.5, 10.3, 13.4, 15.8, 17.2, 17.65, 19.3]
+BLINK_TIMES = [2.0, 4.6, 7.3, 10.1, 13.2, 15.6, 17.0, 17.45, 19.1]
 
 
 def lerp(a, b, t):

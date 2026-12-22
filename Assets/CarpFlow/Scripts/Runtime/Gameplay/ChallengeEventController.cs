@@ -580,6 +580,8 @@ namespace CarpFlow.Gameplay
             {
                 _activeHandler.OnReset(this);
                 _activeHandler = null;
+                _ctrl?.Pond?.SetWaterCausticsOverride(1f, 1f);
+                EventBus<ChallengeEventEndedEvent>.Raise(new ChallengeEventEndedEvent { kind = ChallengeEventKind.None });
             }
 
             _activeHandler = handler;

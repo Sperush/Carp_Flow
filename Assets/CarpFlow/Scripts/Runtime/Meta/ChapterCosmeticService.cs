@@ -77,10 +77,13 @@ namespace CarpFlow.Meta
             D.unlockedThemeIds ??= new List<string>();
             D.chapterOfferTriggered ??= new List<int>();
             D.chapterOfferPurchased ??= new List<int>();
+            D.activeOfferChapters ??= new List<int>();
+            D.activeOfferExpiryUtcTicksList ??= new List<long>();
             if (!IsThemeUnlocked("default"))
             {
                 D.unlockedThemeIds.Add("default");
             }
+            MigrateLegacyActiveOfferInternal();
             PurgeExpiredOfferInternal();
         }
 
@@ -309,13 +312,82 @@ namespace CarpFlow.Meta
 
         // ── 24h Chapter Clear Flash Sale ─────────────────────────────────────
 
-        private void PurgeExpiredOfferInternal()
+        private void SyncOfferListsIntegrity()
         {
-            if (D == null || D.activeOfferChapter <= 0) return;
-            if (D.activeOfferExpiryUtcTicks <= DateTime.UtcNow.Ticks)
+            if (D == null) return;
+            D.activeOfferChapters ??= new List<int>();
+            D.activeOfferExpiryUtcTicksList ??= new List<long>();
+            while (D.activeOfferExpiryUtcTicksList.Count < D.activeOfferChapters.Count)
+                D.activeOfferExpiryUtcTicksList.Add(0L);
+            if (D.activeOfferExpiryUtcTicksList.Count > D.activeOfferChapters.Count)
+                D.activeOfferExpiryUtcTicksList.RemoveRange(
+                    D.activeOfferChapters.Count,
+                    D.activeOfferExpiryUtcTicksList.Count - D.activeOfferChapters.Count);
+        }
+
+        private bool MigrateLegacyActiveOfferInternal()
+        {
+            if (D == null) return false;
+            SyncOfferListsIntegrity();
+            if (D.activeOfferChapter > 0 && D.activeOfferExpiryUtcTicks > 0 &&
+                !D.activeOfferChapters.Contains(D.activeOfferChapter))
+            {
+                D.activeOfferChapters.Add(D.activeOfferChapter);
+                D.activeOfferExpiryUtcTicksList.Add(D.activeOfferExpiryUtcTicks);
+                return true;
+            }
+            return false;
+        }
+
+        private void SyncLegacyActiveOfferSnapshot()
+        {
+            if (D == null) return;
+            SyncOfferListsIntegrity();
+            int bestChapter = 0;
+            long bestExpiry = long.MaxValue;
+            for (int i = 0; i < D.activeOfferChapters.Count; i++)
+            {
+                int chNum = D.activeOfferChapters[i];
+                long exp = D.activeOfferExpiryUtcTicksList[i];
+                if (chNum > 0 && exp > 0 && exp < bestExpiry)
+                {
+                    bestExpiry = exp;
+                    bestChapter = chNum;
+                }
+            }
+            if (bestChapter > 0)
+            {
+                D.activeOfferChapter = bestChapter;
+                D.activeOfferExpiryUtcTicks = bestExpiry;
+            }
+            else
             {
                 D.activeOfferChapter = 0;
                 D.activeOfferExpiryUtcTicks = 0;
+            }
+        }
+
+        private void PurgeExpiredOfferInternal()
+        {
+            if (D == null) return;
+            SyncOfferListsIntegrity();
+            bool dirty = MigrateLegacyActiveOfferInternal();
+            long nowTicks = DateTime.UtcNow.Ticks;
+            for (int i = D.activeOfferChapters.Count - 1; i >= 0; i--)
+            {
+                int chNum = D.activeOfferChapters[i];
+                long exp = D.activeOfferExpiryUtcTicksList[i];
+                var ch = _config?.GetByChapter(chNum);
+                if (chNum <= 0 || exp <= nowTicks || ch == null || IsOfferFullyPurchased(chNum))
+                {
+                    D.activeOfferChapters.RemoveAt(i);
+                    D.activeOfferExpiryUtcTicksList.RemoveAt(i);
+                    dirty = true;
+                }
+            }
+            if (dirty)
+            {
+                SyncLegacyActiveOfferSnapshot();
                 _save.Save();
             }
         }
@@ -325,31 +397,99 @@ namespace CarpFlow.Meta
             get
             {
                 PurgeExpiredOfferInternal();
-                if (D == null || D.activeOfferChapter <= 0) return false;
-                var ch = _config?.GetByChapter(D.activeOfferChapter);
-                if (ch == null || IsOfferFullyPurchased(D.activeOfferChapter)) return false;
-                return D.activeOfferExpiryUtcTicks > DateTime.UtcNow.Ticks;
+                return D?.activeOfferChapters != null && D.activeOfferChapters.Count > 0;
             }
         }
 
-        public ChapterMonetizationConfig.ChapterOfferDefinition ActiveOffer =>
-            HasActiveFlashOffer ? _config?.GetByChapter(D.activeOfferChapter) : null;
-
-        public TimeSpan GetActiveOfferRemaining()
+        public bool HasActiveFlashOfferForChapter(int chapterNumber)
         {
-            if (!HasActiveFlashOffer) return TimeSpan.Zero;
-            long rem = D.activeOfferExpiryUtcTicks - DateTime.UtcNow.Ticks;
+            if (chapterNumber <= 0) return false;
+            PurgeExpiredOfferInternal();
+            if (D?.activeOfferChapters == null) return false;
+            int idx = D.activeOfferChapters.IndexOf(chapterNumber);
+            if (idx < 0 || idx >= D.activeOfferExpiryUtcTicksList.Count) return false;
+            var ch = _config?.GetByChapter(chapterNumber);
+            if (ch == null || IsOfferFullyPurchased(chapterNumber)) return false;
+            return D.activeOfferExpiryUtcTicksList[idx] > DateTime.UtcNow.Ticks;
+        }
+
+        public ChapterMonetizationConfig.ChapterOfferDefinition ActiveOffer
+        {
+            get
+            {
+                PurgeExpiredOfferInternal();
+                if (D?.activeOfferChapters == null || D.activeOfferChapters.Count == 0) return null;
+                int bestChapter = 0;
+                long bestExpiry = long.MaxValue;
+                for (int i = 0; i < D.activeOfferChapters.Count; i++)
+                {
+                    int chNum = D.activeOfferChapters[i];
+                    long exp = D.activeOfferExpiryUtcTicksList[i];
+                    if (chNum > 0 && exp > 0 && exp < bestExpiry)
+                    {
+                        bestExpiry = exp;
+                        bestChapter = chNum;
+                    }
+                }
+                return bestChapter > 0 ? _config?.GetByChapter(bestChapter) : null;
+            }
+        }
+
+        public ChapterMonetizationConfig.ChapterOfferDefinition GetActiveOfferForSoundPack(string soundPackId)
+        {
+            if (string.IsNullOrEmpty(soundPackId) || _config == null) return null;
+            var ch = _config.GetBySoundPackId(soundPackId);
+            if (ch == null) return null;
+            return HasActiveFlashOfferForChapter(ch.chapterNumber) ? ch : null;
+        }
+
+        public void GetActiveFlashOffers(List<ChapterMonetizationConfig.ChapterOfferDefinition> dest)
+        {
+            dest?.Clear();
+            if (dest == null || _config == null) return;
+            PurgeExpiredOfferInternal();
+            if (D?.activeOfferChapters == null || D.activeOfferChapters.Count == 0) return;
+            for (int i = 0; i < D.activeOfferChapters.Count; i++)
+            {
+                var ch = _config.GetByChapter(D.activeOfferChapters[i]);
+                if (ch != null) dest.Add(ch);
+            }
+            dest.Sort((a, b) => a.chapterNumber.CompareTo(b.chapterNumber));
+        }
+
+        public TimeSpan GetOfferRemaining(int chapterNumber)
+        {
+            if (chapterNumber <= 0) return TimeSpan.Zero;
+            PurgeExpiredOfferInternal();
+            if (D?.activeOfferChapters == null) return TimeSpan.Zero;
+            int idx = D.activeOfferChapters.IndexOf(chapterNumber);
+            if (idx < 0 || idx >= D.activeOfferExpiryUtcTicksList.Count) return TimeSpan.Zero;
+            long rem = D.activeOfferExpiryUtcTicksList[idx] - DateTime.UtcNow.Ticks;
             return rem > 0 ? TimeSpan.FromTicks(rem) : TimeSpan.Zero;
         }
 
-        public string FormatOfferCountdown(bool shortHomeFormat)
+        public TimeSpan GetActiveOfferRemaining()
         {
-            TimeSpan t = GetActiveOfferRemaining();
+            var offer = ActiveOffer;
+            return offer != null ? GetOfferRemaining(offer.chapterNumber) : TimeSpan.Zero;
+        }
+
+        public string FormatOfferCountdown(int chapterNumber, bool shortHomeFormat)
+        {
+            TimeSpan t = GetOfferRemaining(chapterNumber);
             if (t <= TimeSpan.Zero) return shortHomeFormat ? "00:00" : "00:00:00";
             int totalH = (int)t.TotalHours;
             return shortHomeFormat
                 ? $"{totalH:D2}:{t.Minutes:D2}"
                 : $"{totalH:D2}:{t.Minutes:D2}:{t.Seconds:D2}";
+        }
+
+        public string FormatOfferCountdown(bool shortHomeFormat)
+        {
+            var offer = ActiveOffer;
+            return offer != null
+                ? FormatOfferCountdown(offer.chapterNumber, shortHomeFormat)
+                : (shortHomeFormat ? "00:00" : "00:00:00");
         }
 
         public bool IsOfferPurchased(int chapterNumber) =>
@@ -367,14 +507,32 @@ namespace CarpFlow.Meta
 
         public bool CheckAndTriggerChapterClearOffer(int wonLevel)
         {
+            return CheckAndTriggerChapterClearOffer(wonLevel, out _);
+        }
+
+        public bool CheckAndTriggerChapterClearOffer(int wonLevel, out int triggeredChapterNumber)
+        {
+            triggeredChapterNumber = 0;
             if (_config == null || D == null) return false;
             var ch = _config.GetByClearLevel(wonLevel);
             if (ch == null) return false;
             if (IsOfferFullyPurchased(ch.chapterNumber)) return false;
             if (D.chapterOfferTriggered != null && D.chapterOfferTriggered.Contains(ch.chapterNumber))
-                return HasActiveFlashOffer && D.activeOfferChapter == ch.chapterNumber;
+            {
+                if (HasActiveFlashOfferForChapter(ch.chapterNumber))
+                {
+                    triggeredChapterNumber = ch.chapterNumber;
+                    return true;
+                }
+                return false;
+            }
 
-            return TriggerOfferInternal(ch);
+            if (TriggerOfferInternal(ch))
+            {
+                triggeredChapterNumber = ch.chapterNumber;
+                return true;
+            }
+            return false;
         }
 
         public bool DebugTriggerChapterOffer(int chapterNumber)
@@ -387,11 +545,22 @@ namespace CarpFlow.Meta
         private bool TriggerOfferInternal(ChapterMonetizationConfig.ChapterOfferDefinition ch)
         {
             if (D == null || ch == null) return false;
+            SyncOfferListsIntegrity();
             D.chapterOfferTriggered ??= new List<int>();
             if (!D.chapterOfferTriggered.Contains(ch.chapterNumber))
                 D.chapterOfferTriggered.Add(ch.chapterNumber);
-            D.activeOfferChapter = ch.chapterNumber;
-            D.activeOfferExpiryUtcTicks = DateTime.UtcNow.AddHours(Mathf.Max(1, ch.offerDurationHours)).Ticks;
+
+            long expiry = DateTime.UtcNow.AddHours(Mathf.Max(1, ch.offerDurationHours)).Ticks;
+            int idx = D.activeOfferChapters.IndexOf(ch.chapterNumber);
+            if (idx >= 0)
+                D.activeOfferExpiryUtcTicksList[idx] = expiry;
+            else
+            {
+                D.activeOfferChapters.Add(ch.chapterNumber);
+                D.activeOfferExpiryUtcTicksList.Add(expiry);
+            }
+
+            SyncLegacyActiveOfferSnapshot();
             _save.Save();
             EventBus<ChapterOfferChangedEvent>.Raise(new ChapterOfferChangedEvent { chapterNumber = ch.chapterNumber });
             EventBus<ChapterOfferTrackedEvent>.Raise(new ChapterOfferTrackedEvent
@@ -462,11 +631,16 @@ namespace CarpFlow.Meta
             D.chapterOfferPurchased ??= new List<int>();
             if (!D.chapterOfferPurchased.Contains(ch.chapterNumber))
                 D.chapterOfferPurchased.Add(ch.chapterNumber);
-            if (D.activeOfferChapter == ch.chapterNumber && (!includeBundleRewards || IsOfferFullyPurchased(ch.chapterNumber)))
+            if (!includeBundleRewards || IsOfferFullyPurchased(ch.chapterNumber))
             {
-                // Close active popup banner once purchased (keep active if user only bought Basic? Best UX: close active flash offer cleanly)
-                D.activeOfferChapter = 0;
-                D.activeOfferExpiryUtcTicks = 0;
+                SyncOfferListsIntegrity();
+                int idx = D.activeOfferChapters.IndexOf(ch.chapterNumber);
+                if (idx >= 0)
+                {
+                    D.activeOfferChapters.RemoveAt(idx);
+                    D.activeOfferExpiryUtcTicksList.RemoveAt(idx);
+                }
+                SyncLegacyActiveOfferSnapshot();
             }
             _save.Save();
             EventBus<ChapterOfferChangedEvent>.Raise(new ChapterOfferChangedEvent { chapterNumber = ch.chapterNumber });
@@ -548,7 +722,7 @@ namespace CarpFlow.Meta
             if (pack.isChapterExclusive)
             {
                 var ch = _config?.GetBySoundPackId(pack.packId);
-                if (ch != null && CurrentPlayerLevel > ch.clearLevel && (!HasActiveFlashOffer || D.activeOfferChapter != ch.chapterNumber))
+                if (ch != null && CurrentPlayerLevel > ch.clearLevel && !HasActiveFlashOfferForChapter(ch.chapterNumber))
                     return SoundPackOwnershipState.ExclusiveMissed;
                 return SoundPackOwnershipState.ExclusiveLocked;
             }
@@ -893,6 +1067,15 @@ namespace CarpFlow.Meta
                 var p = cat.packs[i];
                 if (p != null) _feedback.UnlockSoundPack(p.packId);
             }
+            EventBus<CosmeticCollectionChangedEvent>.Raise(new CosmeticCollectionChangedEvent());
+        }
+
+        public void ResetRuntimeState()
+        {
+            _pendingUnlockedChapterNumber = 0;
+            EnsureInitialized();
+            SyncActiveThemeForProgress();
+            EventBus<ChapterOfferChangedEvent>.Raise(new ChapterOfferChangedEvent { chapterNumber = 0 });
             EventBus<CosmeticCollectionChangedEvent>.Raise(new CosmeticCollectionChangedEvent());
         }
     }

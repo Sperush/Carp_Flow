@@ -159,6 +159,8 @@ namespace CarpFlow.Core
             Data.unlockedThemeIds ??= new List<string>();
             Data.chapterOfferTriggered ??= new List<int>();
             Data.chapterOfferPurchased ??= new List<int>();
+            Data.activeOfferChapters ??= new List<int>();
+            Data.activeOfferExpiryUtcTicksList ??= new List<long>();
             Data.dailyMilestonesClaimed ??= Array.Empty<bool>();
             Data.levelBestStars ??= Array.Empty<int>();
             Data.unlockedSoundPackIds ??= new List<string>();
@@ -277,6 +279,8 @@ namespace CarpFlow.Core
             Data.languageCode = "en";
             Data.themeId = "";
             Data.lastCatalogDefaultThemeId = "";
+            Data.soundPackId = "";
+            Data.unlockedSoundPackIds?.Clear();
             Data.dailyDate = "";
             Data.dailyTaskIds = Array.Empty<int>();
             Data.dailyTaskRewards = Array.Empty<Reward>();
@@ -315,6 +319,7 @@ namespace CarpFlow.Core
             Data.levelsWon = 0;
             Data.levelsPlayedSinceInterstitial = 0;
             Data.levelBestStars = Array.Empty<int>();
+            Data.lastSeenFeatureUnlockLevel = 0;
             Data.challengeStage = 1;
             Data.challengeBestStars = new int[5];
             Data.challengeChestClaimed = false;
@@ -353,6 +358,8 @@ namespace CarpFlow.Core
             Data.chapterOfferPurchased?.Clear();
             Data.activeOfferChapter = 0;
             Data.activeOfferExpiryUtcTicks = 0;
+            Data.activeOfferChapters?.Clear();
+            Data.activeOfferExpiryUtcTicksList?.Clear();
             Data.soundTrialDate = "";
             Data.soundTrialAdsUsed = 0;
             Data.activeTrialSoundPackId = "";
@@ -368,6 +375,7 @@ namespace CarpFlow.Core
 
             PlayerPrefs.DeleteKey(StoreKey);
             PlayerPrefs.DeleteKey(LegacyKey);
+            PlayerPrefs.DeleteKey("cf_sp_prompt_date");
             PlayerProfileStore.ResetUnlockedAvatars();
             PlayerProfileStore.ResetUnlockedFrames();
             PlayerPrefs.Save();

@@ -145,6 +145,8 @@ namespace CarpFlow.Core
         public List<int> chapterOfferPurchased = new();
         public int activeOfferChapter;
         public long activeOfferExpiryUtcTicks;
+        public List<int> activeOfferChapters = new();
+        public List<long> activeOfferExpiryUtcTicksList = new();
         public string soundTrialDate = "";
         public int soundTrialAdsUsed;
         public string activeTrialSoundPackId = "";

@@ -6995,17 +6995,17 @@ MonoBehaviour:
   - key: ui.home.sale_80_off
     translations:
     - code: en
-      text: -80% OFF
+      text: -75% OFF
     - code: vi
-      text: "GI\u1EA2M 80%"
+      text: "GI\u1EA2M 75%"
     - code: ko
-      text: "-80% \uD560\uC778"
+      text: "-75% \uD560\uC778"
     - code: ja
-      text: 80% OFF
+      text: 75% OFF
     - code: zh
-      text: "\u770180%"
+      text: "\u770175%"
     - code: zh-TW
-      text: "\u770180%"
+      text: "\u770175%"
   - key: ui.home.sale_off_fmt
     translations:
     - code: en

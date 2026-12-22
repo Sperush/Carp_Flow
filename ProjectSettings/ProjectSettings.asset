@@ -271,7 +271,7 @@ PlayerSettings:
   useCustomGradlePropertiesTemplate: 1
   useCustomGradleSettingsTemplate: 1
   useCustomProguardFile: 0
-  AndroidTargetArchitectures: 3
+  AndroidTargetArchitectures: 2
   AndroidAllowedArchitectures: -1
   AndroidSplashScreenScale: 0
   androidSplashScreen: {fileID: 0}
@@ -1027,7 +1027,7 @@ PlayerSettings:
   cloudProjectId: c4a5a162-304a-487d-b781-2cb92067f596
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: 'Koi Flow: Fish Loop Puzzle'
+  projectName: Carp Flow:Fish Sort
   organizationId: dtanh1801
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0

@@ -427,9 +427,11 @@ namespace CarpFlow.UI
                     {
                         cos.TryEquipSoundPack(capturedId);
                     }
-                    else if (cos.HasActiveFlashOffer && cos.ActiveOffer?.exclusiveSoundPackId == capturedId)
+                    else if (cos.GetActiveOfferForSoundPack(capturedId) is { } activeSfxOffer)
                     {
-                        Services.Get<UIRouter>()?.Show<ChapterClearPopup>();
+                        var router = Services.Get<UIRouter>();
+                        router?.Get<ChapterClearPopup>()?.Setup(activeSfxOffer.chapterNumber);
+                        router?.Show<ChapterClearPopup>();
                     }
                 });
             }

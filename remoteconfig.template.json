@@ -1,34 +1,128 @@
 {
   "parameterGroups": {
-    "Weekly Challenge": {
-      "description": "Shared Weekly Challenge seeding and mechanic spotlight configuration.",
+    "Sperush SDK Ads": {
+      "description": "Core ad mediation and capping timers used by Sperush Ad SDK.",
       "parameters": {
-        "challenge_seed": {
+        "sperush_sdk_ad_mediation": {
           "defaultValue": {
-            "value": "0"
+            "value": "max"
           },
-          "description": "Shared seed (>0) for Weekly Challenge across all clients. 0 = fallback to deterministic weekly seasonNumber seed.",
-          "valueType": "NUMBER"
-        },
-        "challenge_stage_seeds": {
-          "defaultValue": {
-            "value": ""
-          },
-          "description": "Optional comma-separated per-stage seeds for Challenge stages 1..5 (e.g. 101,202,303,404,505). 0 or empty falls back to challenge_seed/season.",
+          "description": "Active ad mediation SDK ('max' or 'admob').",
           "valueType": "STRING"
         },
-        "challenge_spotlight": {
+        "sperush_sdk_ad_interval": {
           "defaultValue": {
-            "value": "-1"
+            "value": "30"
           },
-          "description": "Challenge mechanic spotlight override (-1 = auto by seed/season, 0 = Mist & Cavern, 1 = Lock & Sluice, 2 = Spirit School).",
+          "description": "Minimum interval in seconds between interstitial ads.",
           "valueType": "NUMBER"
         },
-        "challenge_level_codes": {
+        "sperush_sdk_ad_interval_mintegral": {
           "defaultValue": {
-            "value": "{\"1\":\"CF1AWNksOaSYZBLTEhIBGIgCUIgCGZCiERJhv8MjIwMQMAIRmAGhGZgEANJAqVBUnBFYAWiUBmwYrAUI7IWCGBkRFCMDACmuA\"}"
+            "value": "20"
           },
-          "description": "Optional CF1 level codes per Challenge stage 1..5 (comma/newline-separated, empty = fallback to seed).",
+          "description": "Minimum interstitial interval in seconds for Mintegral campaign traffic.",
+          "valueType": "NUMBER"
+        },
+        "sperush_sdk_ad_first_session": {
+          "defaultValue": {
+            "value": "60"
+          },
+          "description": "Delay in seconds before showing first interstitial in a session.",
+          "valueType": "NUMBER"
+        },
+        "sperush_sdk_ad_first_session_mintegral": {
+          "defaultValue": {
+            "value": "20"
+          },
+          "description": "Delay in seconds before first interstitial for Mintegral campaign traffic.",
+          "valueType": "NUMBER"
+        },
+        "sperush_sdk_ad_inter_reward": {
+          "defaultValue": {
+            "value": "false"
+          },
+          "description": "Enable ShowRewardedCompare waterfall behavior when showing rewarded video.",
+          "valueType": "BOOLEAN"
+        }
+      }
+    },
+    "Level Rewards": {
+      "description": "Base gem rewards by difficulty and global reward multiplier.",
+      "parameters": {
+        "reward_normal": {
+          "defaultValue": {
+            "value": "8"
+          },
+          "description": "Gem reward for Normal levels (when no per-level override is set).",
+          "valueType": "NUMBER"
+        },
+        "reward_hard": {
+          "defaultValue": {
+            "value": "15"
+          },
+          "description": "Gem reward for Hard levels.",
+          "valueType": "NUMBER"
+        },
+        "reward_super_hard": {
+          "defaultValue": {
+            "value": "25"
+          },
+          "description": "Gem reward for Super Hard levels.",
+          "valueType": "NUMBER"
+        },
+        "reward_bonus": {
+          "defaultValue": {
+            "value": "14"
+          },
+          "description": "Gem reward for Bonus levels.",
+          "valueType": "NUMBER"
+        },
+        "reward_multiplier": {
+          "defaultValue": {
+            "value": "1"
+          },
+          "description": "Global multiplier applied to all level gem rewards (1 = unchanged).",
+          "valueType": "NUMBER"
+        }
+      }
+    },
+    "Gameplay & A/B": {
+      "description": "Level curve A/B assignment, tutorials, and analytics flags.",
+      "parameters": {
+        "level_curve": {
+          "defaultValue": {
+            "value": "default"
+          },
+          "description": "Level curve ID ('default' or an ID configured in GameConfig > Level Curves).",
+          "valueType": "STRING"
+        },
+        "level_curve_sticky": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "description": "true = keep first assigned curve for player; false = always follow server value.",
+          "valueType": "BOOLEAN"
+        },
+        "tutorial_enabled": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "description": "Enable/disable all tutorials.",
+          "valueType": "BOOLEAN"
+        },
+        "action_log_enabled": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "description": "Send action_log analytics events for gameplay replay/analysis.",
+          "valueType": "BOOLEAN"
+        },
+        "level_code_overrides": {
+          "defaultValue": {
+            "value": "{\"1\":\"CF1AWNkkODhYGBJSExIZGP4z8DAyAhEYBYDIxABAOKf\",\"2\":\"CF1AWNiUODhYGBLSkhMTEhiY_jPwMTEwMjEAGYxMDAxMkJYjIyMDAA3-w\",\"3\":\"CF1AWNmUODhYOBITEgCIw6G_wyMDAxMTIwMjDA2IxBB2EyMQMwAAHQI\",\"4\":\"CF1AWNhMOHhYOBMSE5KBKKEBDaG_wwgwMzEDmIxg1iMECYTIyOcycTIzAgAw1U\",\"5\":\"CF1AWNlMOHhYOBMSEpMSEpOSExmY_jPwMykzMigyA5kMTAzKzIxMIKZTIwMTMwMcCYDMwCerg\",\"6\":\"CF1AWNj0OThZ-BKTkqEoEQuhv8MzMyMzExAxMQI5jExMgJ5jIxgHhMTM1iOkREAgvU\",\"7\":\"CF1AWNnMOHhYOBKTElKSExOSUhKZmf4z8DIyMLCoMwCZjIzMTExs3BAmAoMjAzMIDYLixKQz8AEAEM9\",\"8\":\"CF1AeNgMOHhYOBOTEpIAeHk5AROhv8MjIxMDAwsLAwsHCAOMzMDM6MSE4ytrMLAAGIzMTExsDAysAAAdOY\",\"9\":\"CF1ATXHwQmAMBBE0Z2_c9EErMOysqb_FjQQvDx4R9z9ijbHM0ctq3q8YWUaS0Dbt7ATzr9CyQdOTA\",\"10\":\"CF1AR3HyQ2AIBQFwPe3RAkNcJOlAxti7b8EDN5mHF4f4Fevc7Rex1zNYcMKiwCs5TpTS5kN97HkRBH0h0SNovLzAcSx\",\"11\":\"CF1AR3IyQ2AMAwEwF3bK4FIEZEQHVBQzv5L4Mhz5sCdNqTWZx2lzzZq2fHAQrRMcQHO8O8WTCJd-UecHgG_8AJ5hw\",\"12\":\"CF1AeNhMOHhYOBNS01ISk5MAZKJySlcDP8Z2FgZFZgZlBhZWThBPBYGJmYmRmYGkBQrKwOTMiMziwoLVCETMyMLUAwAv9w\",\"13\":\"CF1AR3J2QmAMBRE0Zm3gUqsIUYrsCK32H8HSvJz4XAT9mlGqu99POdVe0d8gISpuq1s8kynKUsemjaJYhT0ZUu4QiE_rWo\",\"14\":\"CF1AR3JwQnAMAwEwUPHfWJQDUYhDaQiY-H-S3AifxaWcbzN4TnHyrGqc2bDBkUjukReZ587YCEcpMx-trBCqaYT-ABRbQ\",\"15\":\"CF1ASXIuRHAMAwDMEoiVeXsObKV__03SAqjRMX7VJS2-thntr7G2bPgA5IGN48kM-6YOZUuS90hzaUIwBU_Gd8\",\"16\":\"CF1AR3HxxGAMAwEwJMcjgGGoQTMAxqgINsE9V8BaX87YusbDHaUvV6n5WLVcosbVAmOCsz_GOkgkdq9C14ml1TDyq_0XoRYSDwW4A\",\"17\":\"CF1ARNkMOHhYOBLSUtMTUhOSk9PTE9IT-Ji-M_AwszIxMquwMjMwA3ksakxsYMAAzsTiMuixq7OyqrIwMzABFbLzsjICJRkYgIA2kk\",\"18\":\"CF1ASXHyQ2AMAwEwLVzrAQoDyoA8fCfihIu918Bh5jfjFiHgnK14_St7s29une4kRNmShTwn-gSJzP276iiMRlp9jUTAUEI8gEr0g\",\"19\":\"CF1AR3KuQ3AIBBE0VmuCbDswBWAZJG7IsDH9l-BD8Kn_1fsccbS23lrvY7etKpqxAMTbKFzADkNCrO4TLL8mdYkeJGAQYMtefu95AuCMw\",\"20\":\"CF1ARNhMOaWZOBPSElKT01OTEtIT0wHAm6G_wwM7CyqDEqK7Ors7CAuK5sCMxsTkzqQD5ZVZmRkYFRkV1Vn52FhBPIZ2cGAmYWFDQCj3w\",\"21\":\"CF1AR3Htw2AMBAAwE_4eWGJit5QwAIM5ABY3n8A0nU3we57GM8Wr3SUXGtMreQBbkAzUWNAoK-dKIdAYIZ_WY10mQXZC76nDdS5FZnpASVr\",\"22\":\"CF1ARXJSwqAMAxF0ZekGkMLzhwLotC5C-pHLe5_AX6G99wJexgw5nqX1I7zynctLXk8IPRKK8iAP1VcjNtsjjn810nHTLKowjv6oJPe2JRFX2b-\",\"23\":\"CF1AR3ISwqAIBQF0Pue5kWsaNY4gsBpK9J-4v4XYNTwnBl7GDHdJdUjn9dTajpyLQMauhjVQhbvo7L_Y6UQJnpK-KzWGYIL2FtpkE0Br-pI-wLXDg\",\"24\":\"CF1AR2JSQ6AIAwA27I0jcR49IqJabz6IsCF8P8HKDq3mZlhH0aYUj2Pdl-p1NxyqS3AA2CckPoYifhzA8yekXQR-b-os9YyKm7BYg8roJGOB3oBpOw\",\"25\":\"CF1AZNk0OThZ-BJSU1OTMpMB1M8DP8ZWFiZGVk52dmZmBmZ4HwmThAF5zMxcbKzsDAzAgAD9w\",\"26\":\"CF1ASXIsQ5AMBAG4P_uyrnQMNtINLF7IFo0Ju8_ETF-X4_FV-jueFzbmvJ-xu1KefV40NIAFhEmUjRfwElRKJvht4w6OTMdZqkdPdDA7EKpRngBWMY\",\"27\":\"CF1AR3IOwqAMBAFwLefuC4oYm0jCoJVGg9k4g8r718pOOV0WOoSbdqP-1q3nJ79us-8rTVekEJmH40iW_-HhMCOwVUK_MExkGFSOEul9EKVGjVjMS8-H3A\",\"28\":\"CF1ASXKuwqAMAxG4T-xJQSswd1FB4uT4BN5l059_8kLTgc-ToOprFBvVz7Tvi7XfOT0JeBG0Ts1E-4VXn5gOPFMgwDlC4oYXUcEbxwcvcdorbRiqiT8AK57\",\"29\":\"CF1AZNlMOLmYxBMTc7MT09ISksEUymJ6TwM_xlY-dnYGZj4NRn4Gdl5wXxlZgZGRkYWFk5FJpAAu4IaMxO7JqcSPwtQBQsjUAmnghK7Pjs7UB8bJwDVCg\",\"30\":\"CF1ARXIOwqAMBAFwJc1cVmILpY2QlQUKwsv5D9Yef_KTzlTYfIlinjv17rNZ1yOe52vuHg84EGV0FoeUWe_JUFXp2kfVCW35psGbXAgYUpYvTUEFzg4NkYI8gICMw\",\"31\":\"CF1ARXKuw5AMBQA0Pui7oBE7F4RMVl8ULVoTBb_j64np4E1z6AKz-msP8LtN7df9tr2HF4wUBLxiEYQtIjAKTEmfakDosSS1HUKNAssrXSF4H_MLyw6KZPKB0cq\",\"32\":\"CF1ARXKOQ6AMAwF0e_YYFyESIgDRGwn4EDsiIqG-0OoRnqaiNEXqM7pWO55P9fteqZlTinxAqC-CYHVUePMJ9EsH9R1RFyD_0WjtuYMGctI5oUSseQSahIzyAfXTw\",\"33\":\"CF1AR3Iyw2AIAwA0BaBponQxDAA6AaGgRR_4cTF_dX4ji_B3HsYjmW7z2ste233taylNgcPBEoKLEZKooL_wlgAYh2ReBT5x1jNTEpLHJmdRgScKAeUnJV03QtmXw\",\"34\":\"CF1AR3KOwqAMBAFwLeaD4voguwBNBbBSvBE_iWVjfdXtB0mYCwq1Mt0n_N6belY7nmfznSVeJD5HDR4tb1Gkg9i1yBnx1mwEP4PiTESnEWUtjREME7RehZiVX0BlKY\",\"35\":\"CF1AS3IwQmAMBAEwD12uSMgXBG-7CohIeLLIixcUZznrNiWRPZRz3bMsdfWx-yJGyrwpDPCKOdbF0kVpTlg_wlIsyLFVw-tJw\",\"36\":\"CF1ARXLvQ5AMBAA4LvenepABx2MBiF2Qx-H_hCTxeDtSdcv-UZYmxq68O5nTvEJ25n3eN1H2ix8oKRHrUZtLCoauC3E4gWYxNFUQREaPM4yE7qFGVrG8tBYqqwGp1D_sQo\",\"37\":\"CF1AR3IuQ2AIBQA0H8h0kAhBSUmHgs4EN6xsrFwHwdV4itfC4MtoVrPJc33Pq3jtlz7lMb5cPACKxewh7qX6NFEm0sFLQRQUIGe6R_tqGnlYWbwhqxgPuw4oBitySn5ACfE\",\"38\":\"CF1AVNjMOLhYxBOTMksSU6qyE9PS0hNTMpMT85P4Gf4z8Co3MnMycmkYMGgpM7ExM7ABxJTYWHil2BXZmVUZuDUB4uwSPCr87MxqzIyM3Ay87EwMjGwsymwMnLyM7Hzs4mIiAAANys\",\"39\":\"CF1AR3KvQ5AMBQG0M9ttWmEG8kdupZId_FA_sVkMdg9OGI9ORFtVkD2ft3O4djHZZuG4xr7-ZxKPHBWgM4ZrmNC0FLzjwlCY1x6K6WC9r9JYCYyFDx3Suf666mHjUIVLLN7AaVG\",\"40\":\"CF1AR3Iuw6CQBAF0Duzr0woptli7cSNUSoK9oN4KISKhsIP8X-FeMrzRFddEJdhW6fX-Jm3dV_G6d0Pe6_4ITR1nW1sg4ijgH9lS9YnfeQbHBV1dJ5nY-T6NaUYZk5nEpJwewdFQFW9HIIm\",\"41\":\"CF1AdNkMOHlYBDJSs9MSMlPrEhOS01KSClJT05MTeJn-M_Axd7PzK_PzMjAxsrOIsLKBBFj5LRgYWNlVGI2UWJUAgmxS3AyM7CwMilYMLKwM7PyszIClTEpsLAyiLArMzJzsjGwAAChwQ\",\"42\":\"CF1ASXKvQqDMBQG0O_mJrmNUO6SIWMRQ8G5D-S_6NLFwdkXV0vXw6nxeT4Q-6Ftxmnel-3btf24NsPcKU6w9ZQoeF_WsIX5k0SEHJkqluL1I5uUYs4qnMS4tzq628GlEUcOVSBAL5VA\",\"43\":\"CF1AdNmMOLmYxBNSE5JT0rNz0xLzEpPKqnITExIzi8RYPjPwMDOqsrPxMbJxWgioaSsbwEWU-dnZuJk49ISkeBk4GcWAYsxMTOzMqqzKzFxMqhz8ovwszIyMvCzazYyA2lmERM2FhYWRgAr6w\",\"44\":\"CF1AdNhMOLhYxBNTM0sSU5Iz8_KLEmpSE5KT8xPS0gSYPjPwCiiwMqqzM_JxSnByM7Gr8QPEmNm1-di4FLhFGFmV2BgAitjUOdnZe9k5uS0UGFi1GdkEmBlZGJgYWMTEeFXVmZSYBIRkWBmBwAlnA\",\"45\":\"CF1AR3KQQqAIBCF4feUGRGCwWO06E4aaLTqCq26do2tfvj4N6yLofRrr-Ns_fDU1kcreCHGAM0q6Y4ARDnVTBwzUwpPVBX-KhL8JWdAXz-rKg\",\"46\":\"CF1AdNjMOHjYBBNLEhOzUwpScpKqEhOTElPTatIyEriZ_jPwMgpwCLCysqgoq7MyijBJQASYjEQYWaS4GRXVVBjZFBhAouJcDExcLEys7CyMUtwcakLsDL-Z2CawSxhwcnGwMjEoiTAxczMAACu2Q\",\"47\":\"CF1AdNnMOHlYBBLTilIqkhMS8hKT05KrUhJSMzMT0vNEmD4z8DCKMCmxMDOqMzCoCghwc8GEmMGkkxaFsxMDEyMnGwsXIIgMRYFLiZ1CyZWRc5WZlVWfgkuQVZGoLAEI5smPysbCwMrFwuXADszAFJ0\",\"48\":\"CF1ATNgMOLmYxBLz0pMKUhKyC_JSqxIKkhNSEvOryhJFmL4z8DOwiAiwMQiYaDFxKDG1szMrGwhABI24BfhEjDhl2AwYGTTt2AGizF1MXNxMegrMbEyMFtIiDALsDIyMjCwGLBysfLzM4mIMIIAAE4L\",\"49\":\"CF1ATNkMOLmYxDLT0pITCmoSE_OTMxKKkhNSE-uyMpPE2D4z8DPaMDEYqDFycnEzsjOJcEvCBZrYmZiYlZnYWUQYGTW0udSA6tkkZBgN2BnZuZiYmVn1lcVZGVkZJBQFGBQUGaUEGCzYGNgYODkAgBkNw\",\"50\":\"CF1AR3IOw6CQBAA0Pm4bDIWMzRmLSGYzVZutPE4_IRIAyW9B1fjK98N7scznNp1mfpu317zs133pe_GYZsHgw9AYVpjThGQrGEu_3dVEkkXrd_MLDGWDn8t3jnVB1UHTxgwmEOCQhKGIA3n7CGAfQGa9g\",\"51\":\"CF1ARXKvQqDMBAA4LvcXWgCJbFwNKMIdchUaPs-_oMuugi-fWvXj-8F7-sF7tvet8s4DVu3LsfeN-00zGPXFPAFH1UQ2QTyJaoTuJ0YRS3FHDIwJisPU_5rtFwRmpxqtI4rMIXgqaxPCj7Jp2anRPADb3M\",\"52\":\"CF1ARXISw6CMBAA0Pm0E9vEZDBO7BIVXLjugfgnsGIBibdXfMuXIZ9PcFv3bmjaZRo_Q7fu7dg38zYt_QW-oOATpliBMwi-jDkWx6JZlMrRA1k0oDz_qe8XUU2q9xryNTIXHo8V85QcGLtggp5_2FA\",\"53\":\"CF1ASXKTQ6CMBAG0G86pU3GxIKZxjW6YGlj7H34UUnYwAIuxSU10e3Ly7gfjji_-rWdtvk9Ppd16Ka5b8dtGboKHxRGgvfZJonBxBTS6YfZaWhsyQ8yEYnrfw2qzpakyF74dqkKMnA7izA8NVciAMpfJ2o\",\"54\":\"CF1ATNjMOLmYxBPzi8tyEpMT0jKL00rSEzPSk5ILUlKKRFk-M_AzK8lyqjEJMpmYMrIzirCIAIR5FKfwGwgwKXExcjMysIkwgAW1VdkYGfg52dkZmcTUWJhEBFiZWRkYORnN9XiUhNQYmYxYWUXFWUQAAAbIA\",\"55\":\"CF1AR3Kuw2AMAxFUdvPcoGQSJEMwQTMk49cUFHAAjA4hLT33I3WeaG4V8_n0a5Ss5fmrebikV6azFgiQlJhww2RHgY8ADhCNWlfWExhA9CHEDQJs4nq3z9krg\",\"56\":\"CF1AR3KvQrCQAwA4ORyCWYQjtIcN1ate4cifZz-Q7cOtrj7JD6pUtePr4H6fIK09-04des2D8vz1XbrOO39vA1LBl-Id_BIoJZLDK70ooeic-Avmjdyc5Wo8fV_g3iuq2TwJiI14ZgxHl58CDEYlcoPc8DpB9RC\",\"57\":\"CF1AR3KOwrDMAwAUMmWrHoomICMx6S06ZqhGHqb_EO2LAm9fX_r4z3hcT5BGpZ2nI9Xtwz71I9Ht6373PbTVsAbrJMIV9GEGeusFZi_RptKcpYYNYBjc_tpuqMCaTQNe0PAIRSM38wXyuJrNY0PKGLdB0mt\",\"58\":\"CF1ASXIvQrCMBAA4EvuUjgEE8pdcYwKrgbRDD5N_xQ6tUPb3ZfwdRX0G787XDZb2DXjo53qYenm9llPQ7P049yt_VrCB4z1PinawMULzV4y0r8jA1q4it7kjTl7-XVI6iOrFIGVkM5UOmOA4zHx4YREVeWdcxa-JvU\",\"59\":\"CF1AR3ISwrCMBAA0MlMPlBBBiVD3CULCbgqQkHwMv1poatsWnoGL63St3xPuB-OcBnLvL2nZR2Hft5KOy2voe_K2nZn-IJ-MFv9oeqGukEBUwPuHzJb-X-VySMrVSva32bvxXkhDBBMkphORiGEGF1DSImvQoGd5h8xVw\",\"60\":\"CF1AR3IvQ6CMBQG0O_2tjSpy420TdgEUVYSxcmH4U9JmBiAh_IlNfGM54nbIUO2zMM-TtvSDvN77btlnF57365bl-ILieHDzpXNiR0Zqi4x0P9F26opXXHNbR2hLOWpIUaiAOHaPTR8CEok8UdDBBu912dtVIG7F2aOP0VZ\",\"61\":\"CF1ARXKvQrCMBAA4LskFwzBxd4dddNYhODq4OK79B9K17b49pWuH98X3ucTXOehqX99uy3j2s3N1rdTN9TruEwF7BBjmeSmT6cPh1ksZ3-wI0QF_ogzd6vkg8-XYxtC9tZWJlAkhcQF4Q5axhTsC0EqEGbyIH-Slw\",\"62\":\"CF1AR3IOw6DMAwAUDuxI6RIRCpxlG581C4dWJh7Fv4LAwugnoTrUrVvfG9o0gTuW7vs_TFM6zwufTcc09zuW_cZ1xtc4OHxwvKprTOavcFI2W9zqdWpQ6gUcQAxEdz_rRhlg-ai5lwqRHIZ4wVQFqwNifJNJGetUPgCgSI\",\"63\":\"CF1AR3IvQrCMBAA4Ltc4nIgAS9HcBKtXVxEbHHzVfqnS5cOTejoU_l6in7jd4cLr2GblmHspjb1y9w1-fEc-ik1uZ3HvIEPBPYGOZIRtcfDSkX43ybu-VYRuF3hy0KvfJJfnzFGH8TUjqoSQ3iTqjhEwEAaXwTgySPUaK0V8wXgXw\",\"64\":\"CF1AXNgMOLmY5BKLMlOKStNT0wGUqmlmQkl6WVJpclpmQlJIgz_GRhFxNgZ1ZlZxDhNVBVEmpiZmNjYlCESZquZubUZuc04WUVE2ZU4TZk5GYRBEiai2oyiQB0MrOxm7JwMosqcwqyMTAws6twsDGKiomJMTKJsCiwszGKiAMBO\",\"65\":\"CF1ARWKMQoCQRAEG3q6kxXcZMc3-Ax_suDeJSYmGgs-XOeiKqi64Xo6I9d72-_PuR6F11yzMPct8UN0hb8k1RAWRRjWOBJSQX8ItBH2IGRfjpJZ1ns0yRx11iP9AeBg\",\"66\":\"CF1ARXLPQqDQBBA4RlnZzfskGLJsEVKTRTSCZID5CT-C1oJ4gFS5NpJbB_fe0F1PsF1X7t5a6dmrPd1aYdt6vplbOah7i_whViVmcOgsVBxmIl60COngfBhNbAWSAa9N_eDO1ta70HelKQ3IWEGVsb_EJ5JYj6U58LgjEEgiD9-yQ\",\"67\":\"CF1ARXJSwrCMBAA0EkmCQ5ByKCTjZu2oCBuXGgv4EXSL5Ru2kV7Aq_iObW-7XvBY7-D0zhV3TqkdqqXbujT3Ix126dlrebmCF_wMSj44NkGCnz1lxxydLIF6bsyEgtHSIw6Y0GGf3gIKtgo7o3G3BxKfJaMB6u2ogwYtIPSq8IY0db-ALa_\",\"68\":\"CF1ASXJOw7CMAwAUCdOWCyRWCJeOrWVujCUItETcJD-YMnQZmhmTsF1QYL1vTtc6QjFPuWY1nF-LMP0XPctDuOc0xK3nE7wgUBlJU6Zw60ljyCXDuXvle5La-omBGreKEKm-wW3rkc0zpMGVYtRnoNVGuwLAbyuFBsgz2cmy-y-dI4\",\"69\":\"CF1AR3LSwrCMBCA4Zk8GsiAEGhm002woouuKrQ38B59aaFZZdHczPNpdfv9_A-40wmqNc5pW8Y8Deu8vHJ87mncphyHPZXwAdMqtMqIGtSNnMDek_M_t6Qkm-slsEZt37LrGqD_YRtCrkURmI7Se-eg1IiArSqYpBVnPiywlMJ9AdCq\",\"70\":\"CF1ARXJSwrCMBAA0MkkEULcDGQC0k2hpVCyKlaP4Dn6UyhZBdqcxFt4SK1v-x5wPV-gyNs8LjGt057HZZifcU_b-hrilLKDL3ih3tL1iiqJLCrNNzqV_I9jPtJaMkay8LXuTUnBaaGAEa0L3AVE30JHQho4AkFoW0PbEDq6N9Z7r0D-APjA\",\"71\":\"CF1ARXLuwrCMBSA4ZPLSYSDQ4JHMjhEKi6ZKgq-ga-R3odMLRT69lrX_-P_wPN4gMvSd2Voxy2vTV_mKW9rW7p5XIapyWf4gketSLIIGiwFdtIkVOL0F3lTKIx-E0P1MNKTjbx3o1WSuqY6cri64C2KChjFfgRISHdn7SuCYZRWgPsBDLg\",\"72\":\"CF1AR3LOwrCQBAA0Jn9BGHAZRedbGERiNnGQhQLj-AxNt9mi5AUIXfwFJ5Ug_XjveCx38EpDl3ql3Uepyb1bVyGtZnHOk2xa-sDfAGqwMq_JREBsdaCMuuPG7CxwSsnpK74njm28JGI_-IzpwwVWgZhPF5vhZK5xg2sBH6icIbwAupclk4YK37_rQ\",\"73\":\"CF1AR3JMQ7CIBQA0A8fGCAx4Ye_ORTd7ETTHsJbtLZ1kAnS3sAjeF813V7y7tC5E5zz9Nhec9nrc83jn_ucp7otZVxKZfiCCzbKazK-CYj0wT4oUP6YXsRErJ28sZOtf6NSQMdYxIscqNXSssVILpFnLSSwa4IZQAhQFDqfKBhtf5Ly\",\"74\":\"CF1ASXKOw7DIAwAUBtCBixVMsJbhyZCXTIV5RQ9RX7tECYQuUnv21bK_N4TIl3gmvd5PbbplVN5L3WfUjm2Jde5rKkKfIFt14AY19LoAgQlqDs6Ieib8L21XmDoo3La-xNAG-pZ2WiFHuzdgCQGEbBRI8UAFD__q9mh0Sw_1vQ\",\"75\":\"CF1AUXJSwqDQBAE0ILqrkEMyMzOI3gWLzEwHwlZ6QmyyL0TcWGWj7dieUyYa8vP0vet5aO8-qlaai8t9xlfmGMglCIdPpIfmgEu171JaQzXim8CMPG_ijEEJyUzNzvP9QOI7A\",\"76\":\"CF1ARWMuwrCMBRAbx43mMHhhniHgEM1FhwLxcFv8CPSJ3RMKB3682rn8_hAez7BtezruEypy8O29GnO41TWbpjzXtLWM3zB2YAeSIGxDYIznoKC20EwQCvinWuyWjrfvJ2qWV6OBipP-vW0FB_SV8EJMJJRHDeMjE6C-TusiEUgpX-TVQ\",\"77\":\"CF1ARXLOw6DMBAA0TX22mlSrCU70koUQAR1UHKM3MH8a1uCgoPkuolTTPU0b3heL1CmYT22McR5Oabt3NO8rOGc4pDGPcQbfMEaUWj4SO-57xSD4wpqR-SzFUKAJi_lC7UClNxYl_F_gcLH3RtT99hKRwUDWYciS9Ox8q0BqqzLkUKNP6He\",\"78\":\"CF1AR3LOwrCQBAA0JmdbJoFmVnGFAuCxGCtS6o9hGfI1yZNElLlFNZeVtH68R4Q3QFOzTQu6zDv3Ta1S9_s63Nou21f-nnd5gI-AJK9iDmZiHLOEoZUiq_5-KPoXHxTCGIFUoho7kL-nzJXGWsNXXIsvVLFelMuLBpQcs5dUX2dV0jsWQRUvw_2\",\"79\":\"CF1AR3JOw7CMAwAUDtOyWAJOR4q5AEBAro2HbkEV-gPOnRpO_ZKTJwQBG99d6h4C_txrh_LOvTTc-7Wpamnce67ZVibcWrbIYcPcFYkn6S4enwRs0-lyRFP_9Lbm2I8b1QJMZWEJKHg3a8qCxexaAYHiL5SM3bOhTxDBCBSEW-kIQRxjgEy3XwBzGI\",\"80\":\"CF1AR3JOw6CQBAA0NkPJBurmUzGOIUJggUlaig4hUfgp8mWEEJB5Rm8sBpf--5w3R3guGzzc-yHaW3jo1-2bhriOi7d3E5r3OY9fIA5ddoU-HIA1rILXF8yCPq_1HurJyd1aW8NCntTYUmSGA8hSTxWnOdvR6QQRJBN0N8ZcOnZqsmKjKAURQlCRPgFQvg\",\"81\":\"CF1ARXLuwrCMBQA0Jv3hYCBO1TIUJRacSsUp_yFf5C-Ax0KGfPzWufD-cD7glBvKcd1LPtyzMM-jVtehzSXOC1HTiVe4QsaiTxYx5nBJ79Lgr71GKqTDH9ZUEw_BLGAxgSBLfT_ZDwqcJoFbQVyCaR06BAqxU6TnFkrJPfQ3BrXkVXk5A-tiw\",\"82\":\"CF1ARXLOw6CQBAA0Nn_NCa7U0gyhUFRQwnGimN4guVPCVtyecX65X3gfUK4zMueYreN7TSse0z9Mm57HLq57ZdpTWf4ApayqUHaoAUVyC9nr0r67BAX-EGkwasa2QCLXFVI9E8ODQu4eTZYmaDvBZRWusyIg3IGMqEBqfCpPTkhrNX0A-NQ\",\"83\":\"CF1AR3LzQqCQBAA4NkfZSCImWWhmEuiGR1r8eRr9AL-FR512ZMvX-H543tBOBzh0q9dWt7DOMU5rVs3xPmzTFsa536J2xrP8AXl6ycVpeNGCnQ29_beCjt32i1j0iawFnw4oUopZA47EdclQIUskDtP5qpa-q9MabAOEP1Na2wMEgUR672xP-6q\",\"84\":\"CF1ASXJOwqDQBAA0NnZNbMQSDEwY9gmigjWW1h4jhzAX6L1ghZWOU5umUDy2neHeL7A7dmn5TEfYz-kdZ-2Y07LuG_rNCzp2Pb1Ch84kQtFhozs1XGnlQlv631n83--LBToWIWFgpRionj9XV13gblotAoRWyFqvBXNM4NApTFMhNg6F4mDqLcW5AuF_w\",\"85\":\"CF1AVXMOwpCMRSE4YE5cwhBkKTMXYELsg_kgdhpaWXjujVcbG41P3wwV1xOZ2yzjfp83Wcfrd4e-8w5em29bvjCCwFTcXN7r6Sc7jLQsHv8UMpZbkYxIEEHJ4VcYlyBEFJaR3_-ASFS\",\"86\":\"CF1ARXLuwqDMBSA4RNz4Sw9gRCwZBGjlU4dilMepLN3nBSCk1OfoS_cpvzjx_-C9oJQbPPeTWe_xmnfznHolmON_dgt5zoP2xFz-IJ43oIuQde1Cx9uDJSWe_-w12QUBDGNxLnOlGMNlw2Rsvj_iEl02mSienMAe6-cBGcN5pIlBPCqFchAuUyiSUlD-gcqMw\",\"87\":\"CF1AR3JOwqDQBAA0BlnP8NCtloQJs0iisHCyioXSetfsbCy8gLpcmVD8tr3gubGEPtzH9flmLduX9vl7If9GLd5atdh2bpzalO4IGEpIaj8Q3WdMJdGs9NO9P-s48YbAHpYMqHQoCi64v6rgAZt5dVTqPbK5QYivcla5JhqvMCgZJyFyjIGEhQHIs77L8BT\",\"88\":\"CF1ASXJOwqDQBAA0NmfDGwYmGaQqdZUghBIihR7kpRGTRAEwcbCA-RIuV4iSfWKd4PLgSDNj3Xon-04Ld0w92O7btN8H5edbmfbSvgAeQjBNehrgrcTqbCJYmrlX7qXK4roPTtrVTGfTyZWzPU_E4YUCcFpZG2uZDHbrGUwBtDva30kFiVzzGpQRJi_vJA\",\"89\":\"CF1ASXJvQqDMBAA4EsuloODDFl6vUmEiiA4OIlv0s2_loDg4CQZ-xh92ba03_rdoGUP-TLO8Ujrfdj2Y4xrmvZtjo8jTcO-xm1JF3iDIzaCGDrfY_BPtEWOnHtHKr-VF_Z6hc5UtXpPZdFKq-6fYgxzhlIbW-GpFAVhJX_OjAUC0qaxgTR8MTUuM8TwASvQ\",\"90\":\"CF1AR3KSwrCMBAA0EnSlAkjQ3baWRWzaSlIwNu46kclpRC6ziE8kJdTcf3eDa6HBtpcpvTc5zWXMS33ac7buJc15e2xlHVP2wk-wJfOvY2I8oyBovPYUxC07o91HaNWSkswL8MshKbvrafGKgNSnVtABJGBCcR3caC6-uWjVRo0QqWU1-yQQaizwTlm_AJOpg\",\"91\":\"CF1AR3JOwqDQBAA0Jn9MSxkil0GLEUTEMsYT5PGP7KFheIlcmkDvvZ94fMgyPd0rGc39OO2HOuczm3vhzFNW3fu67FMcwYXBNF5VOSkqdgEUewDx9bRfTkXEV2UKlhsS2AmC84096ka2emKXoBlYTxgHflpKbN4ATZkf9rXSosRCc7Yd_BeR_4DbNM\",\"92\":\"CF1AR3MuwqDQBBA0dknw0J2imXA0hgJYhELk79J4RvZQgvxF0L-OjGpD_c-4X5CSJe1b-c9TuvWtfO4D1Nslm7f1jj2c7NsQwIf8EWlLJKT-FJXC57YEd4utf8hB1IkahbGGfZBhrKEoNO_OVLn8FaI0jJkmeaKjNMF6MSIYyseR5J7zoNRyhlMa2-FkF_A1w\",\"93\":\"CF1ARXJSwrCMBAA0JlMKxOEITAQ607Uit2UotDbCP2opJtQCPRY4g2Vvu17wG0rcAhzF6f32Ie0xGF-vroU-3kJ45DitIQ0FfADFmwqQkZ1cM9KVncSVl_t16ud21y9t2fNxX_JOTKtZVvxbl27Ib7oh2qB0kiTkRHrlYscEehoPNSKiN6oqNWWAUDlD_jk\",\"94\":\"CF1AR3JSwrCMBAA0EnSlgFhhmQWXbhpLUJXgab3kX5UskppcwNv4IkVfdt3g3AiaKa0rXPc87Gl5b7HfKxpWuaYt8f-PGLKZ_gAGEWkArJGKZwTEHUdxIYKpf51ZwlHkgIL9zL6gkyhpAr_p_Bt7MDOeqN15xHKyrH4ulQKxFhGMb5p235k25Mws6Mv6sI\",\"95\":\"CF1ATWMOwrDQBBDBaMRSzC7hdnOF8ipYtgPIUVShJwgB0_GhdUI9B664boUbI_R2_6e9_Hq7bnP8emtRfVY54YfLk5zrMlRRM908WsROIlTKFiVYqmWTVWHAIjUKQRX8kKzDFUe1ONAf8YE\",\"96\":\"CF1AR3JSwqDMBAA0EliQlczMIGJS21Dly00pV7H_1JBQbc9Qy9swbd9NbzxAkUz7ss6TFs77_UyDes2dks97VvTtXO_9nMOB6h0JUsIofLoMBjWpKJJdJ69PyTw10AhxloOSCLe6OeZ-AmV_hnm5PBlIYjLJNMUc6sOEPbWMBaYfCk-qhtF53SgP2tk\",\"97\":\"CF1AR3MPQqDQBBA4VlndwksmWZgZ0ojYhOwMSQex_9GsBHUMvfJIRNM_fheC4_rBdJt7pv9WLexbeZl2tdhPLqlnfZ56JduPTaFL0S5K_IbAdQr20zIMtZliGfUW2CMHwwBJM8ckcGCJHnav-QQ0QERp47UiOcyiVXI1Zlz-_LW1ZnxhSR1JRowOmfMD533\",\"98\":\"CF1ASXJwQqCQBCA4dlddQeCYWAO4zGKck9L5KHXUbP0tAge9hF6m16xBG__zzfA_UBwzOOw9l1apmHN87OblndOr35atktpXucafqASDd-MnoKXs5K_NsoogrtRUcDHNd65BzHHigNRG3Y0AAV5BBAuzcUrMrWiWJfGAAewvtUtK_26GFFRrLVi_5oC\",\"99\":\"CF1AR3JPQqDQBBA4dld12ZhYGaKSbpoQpqAoCn2Ov4ljSCoxR4lh8ghE7F6PL4BmoBwmbpt7tdXu4xp7rZ-XdL0bod5W9I6pT1n-EGofGGZFDP7cVFzfmDcV4hOhxpTAiCZkuucAFkCaY2HWfYMhUjGdHdXlK8LgSKKemPAm6e9KQK4KEErlUZECP8JoQ\",\"100\":\"CF1ARXJsQrCMBAA0EvSlIPAZTjwEBzauggFM2To77S1SqGQDBnyF_6On6f41rdBdGfojrS_1rwccyrrlve6lGfKR93LY065lirwBdf6_m2IQCsaGlHBjvEuzJf_uXbwjrRyY8eNFy9MJIbCx8gkVhloNDnXi4HIQBKQIyFbfbJKgW_9DZUNHq_gZUJGROAfvkg\",\"101\":\"CF1ARXJSwrCMBAA0MmvuJEhzEDMrlBdS2kh9Db9xW0pKYTcwwt4UrVv-yL01wvUZY3HvE95fU1H2val5CPNcVvGktO-pfEGX5DaPozQkp_2rZgVYW08EsKZvq0-SojQd1Y0nqhtgreuVeTPFNpVd2bCZghSSoTQoUIAZ8R_WVrvHBs0A5ElAqe1qX5Gyg\",\"102\":\"CF1AR2Muw6DMAwAnZBUXerFlmJv9AFjlyDB5_AeWYIEfH1LO55OdzNUtyvkw3KM29SmZZ-Pvk3rsk39nrr1GIct7d0q8IEsSP5wMSCg1AUTasxMvPPfFRcldagajI-WOTgJjat-DhAVT7QeckvUGNWMzDOIN2d4bqQsrfcWxBC_3rUwM30BiBA\",\"103\":\"CF1ASXJSwqDMBAA0JlEJRDoZmDG2anQImRXwdLbqP0JLoVIztAT9XQt1NVbvBec_QGqLd2GcZ22OA_j43lfppjmdVviupNK-IKAKjqpc4DAjjwLt0Ss_6vJSMeQZ9npbYNvyKkI655oriR8LDJuEEX7tg18USpzRDBQOG-q_mNVhXxH3hFba90PzDw\",\"104\":\"CF1ASXJvQrCMBAA4EualAPBDDekd5O2CN0KOgR9mrb-kK1DhpA-iq_hA6rot34Rjpst7MZc0mOZ4rjecllSvK5zvpcpLWucS06xgTcAORVqfFVE6LvzxfqTcyiof1l_cwAIzCSt5YMix33w_0OvnpWIcbrXYWCRfUsk2FilAD25CrALrFAzeyQyzGw-JzA\",\"105\":\"CF1AU2MzQaAQBhFL99PIlqMkaEX6K2G-UnrJK2j166vRbS6jnPcBVPXY8wpHnXel1zWmLaaS4yp2qRa8ogbTGhZtRnYO5aTiLyCwUIq_AVBzBsD4i9SFZDyLwjBDlpxDmRCAFjz-geHuw\",\"106\":\"CF1AR3JOwqDQBAA0NmPMk2KgYVxmMZfwDawjbfxkwRJJwiLeI3cNzHpHrwXxAtCeczrPqZpS-tz2e_bdAzjeuKRjmGb9yUV8AHjHHd9FE8UuQziga6d6_F3yrklIYMsthLrNXu7EBj5n3UTbn1upK3VUJtVrCiNcJGZM9GrQonRMiiBE-TAnNMXChY\",\"107\":\"CF1AR3JOQ7CMBBA0fGSCE8x7WTkJhuFKaiQUG6TDaQEKW1k5SAcFwzd138vuNEJymPul314xrXf9uWY1sc2xzHVusVhn8ZYwAfYttU1d8CADcqZvEGSwP5nvmrzEsS9DTNm7CySEak1_zFHlgs5H0zWaaK6u7NqxBeZSpiuV2Stlk4pzS6gEAJ8AS17\",\"108\":\"CF1AR3LOwrDMAwAUNlOgqFQpEkVWtKUQtZ2CcGXSdIPGTokkzE-SW_QW_Y3P94Dzpst1ENaL3larimO85TX-y3NQ1zGNc8pLnHOO3gDuKeTXu1h36icuoZbYlaDXn4YCrZc-FarqqQeW0V8Oe9V_9WiYNGLhkpq8Gw8C3JALo0BdHQ0pQdLFES6LxIRmw-KJw\",\"109\":\"CF1AR3JvQqDMBAA4EtiJFC49bzcIhRKJocugnkZtT-4mDXEvEPXPm4Lfuu3w_2C0Jc6p-35XkpN25EfZa2v-chlS3VZ85FTBz_goWkDNNEPpK0wBPoYRMf6TBRxCm4YyOje-iDINHg6L8SmBYWTo6sAfw2NwjhO1FmlgTlGscZPrEUppbUndMrzH6X2\",\"110\":\"CF1ARXJOw6DMAwAUDshREoPYLteKEsk1g7AbYB-IjF0DVGO0oP0eK361veC60mg23O9PY-tpMe-1OOeyravR81lSWupOeUzfCFY5l5a_7aqxoHyhWQSkFEj_XtoP3YcWzbi547jjMogpOTQgkoQmIzCEKJSJE_ceNewQwPeh9CrGKKAFD0iztZq436DPA\",\"111\":\"CF1AR2MuwrCQBAA915B2JO7Mss2eYBNBFPYSH4mT5sELu1xrX_hx2q0HIaZAPfzCYptnFOc1iXtIU7zsO7hGdPQb2Ffx9hvKYcPWFJOa3yrjglJZYRCSkceflL5SqJh1lR7eBTXzltyYKt_2EjzUlqXbS34Rlxa74Bt2-VGHNYxlZhdRAMtuoOQzHFVX8-7\",\"112\":\"CF1AR3JOwrDMAwAUDuyQxEqGE0RXtwQOmUopUvIZfJrh5DBZDM-Sk_S0_X31hfV7XhQIY5z3oYU98eU13vah20Z57invKzblNNaqbdypHWQJ_Q9yVVbujAbxrb3v1SFlrJwiNycAjYvEEGSuvunk7MDrlsbgJzVznvCQgxWVn-z9Iq8NwCdqhm9QXHMAB9lHA\",\"113\":\"CF1ASXMPQ6DMAxAYYcQFkddvNjyUqBbM5UlFZcBWrqQpWIBcYVeoKft7_SGT3p3OOEO9l0_r8t2S-N1Wpeh2-bpkpZ1m_tp-DYxvABEi4KDVBAz9CbS8WlFOPM_ZPWlHpxohVBbbiiWrQ_yN2MK5xC5BUI51_iwwSsrO2PAC-fakKhBzT4z1EBEubwBsaE\",\"114\":\"CF1AR3JSwrCMBAA0EnSdOPgrIYYZmO7FgpCkZDLtPWzChSEUEIO4lk8nULf9r3hejjCOU3lVfN2X5dnKluuy_woaa1T3uZU6ppP8ANs3RCN596PLjZBobgOB0f7CYB8jQ_GspbgqQGPIp73ZAP8Mc6RqItGigQMGNR4skoDObY9omow8s2zUDfattX6DyPO\",\"115\":\"CF1AR3KvQoCMRRE4TBz72ARYilh9wV8rfyxhdhYiFgKvrbupjrF-R7hGs9h7e1Vy_ven1sdpfXbmBmtllHX8Au-WAYW-uUUYfBoFCD7kMQEKWdC-2cUzPxLiS47MoEZuaR0iB24a0YG8Q9YxA\",\"116\":\"CF1ASXLvQ6CMBAA4Cul5pK722luIWgIg2wuhJfhRw0J7eZC-mg-nNY4f_lecBOEOqZp2bdjTWHe47LdwzGvz7g_0hGmLYZUwQdoxLr2ooRI3Ap5Eies_DNB9WAbISnJG6HybVXZ4x8HPrMZTVGwNRY7x8NwBewrZzI2TR4nW7ROL8oAXW9Nvl-vWw\",\"117\":\"CF1AR3LvQqDMBAA4EtipMPdkIOAcItU6KSDpU55GX9qp2RQyJSH79_88WV40AXaFJc8b89yrGk-45bXo-wpvpYzlxSPszTwBmqdHkzl79AJOFTSe0bH4WcGsVJCjL0fINipvmrvWOT_KhSlnAeYtK0N3VgNHGhsrPqiRt-Nlgwqdj4IYS9OE38A0tA\",\"118\":\"CF1AR3JzwqCQBCA8dld9dJMp8FZGAIX8uZeQijwZcr-nPQmKfgoPUPPWFunH3zfEw6bLVTjMl-ny3kY5_WW6Kd1fNyHeUn2iVXgA-RChUxdhliw5B5fTju0Wv4fYIvRGbFBoWZ8OyKU3W-x9z6AqKkaa5ViLXhiaxtJvcyNASPZHrgtiqNXFtVIKiJfboQ\",\"119\":\"CF1ASWJOw6CQBBAZ3eBasadTpxpVqNWEBJLuYzgp4K4nclyBi_k5RRi9V7ee8EJVxDifRrGR4rd9BwuY0wzrmOfbnHqltBv4At8UHk7qrd85NASoXWze9rherm5clMYZMKz9zYTNYGRyv8yXuHjRJRbdLLPXBPU1mVuLKAXRvVQWWElX4E1iErFD_G1\",\"120\":\"CF1AR2MuxKCMBAALwnhCi_1Sa4BH2NjKgtm-BrwRZPUOMmn-LGKVlvs7L7gsmmgfZblOueYyrQy5jQ-7vMy3XIcU1lSLFv4QK3d24gghY41tRWafQuOhP6yRu8Jnai-RzdUbA6ORYitMqC7sDuxgt4ePQTPEnDNfGOVAq81Dg5QKUvCgzv_jswsXyrZ\"}"
+          },
+          "description": "Full Adventure 120-level CF1 curve or partial overrides (JSON {\"1\":\"CF1...\",...} or key:CF1...). Empty = use built-in assets.",
           "valueType": "STRING"
         }
       }
@@ -87,130 +181,36 @@
         }
       }
     },
-    "Level Rewards": {
-      "description": "Base gem rewards by difficulty and global reward multiplier.",
+    "Weekly Challenge": {
+      "description": "Shared Weekly Challenge seeding and mechanic spotlight configuration.",
       "parameters": {
-        "reward_normal": {
+        "challenge_seed": {
           "defaultValue": {
-            "value": "8"
+            "value": "0"
           },
-          "description": "Gem reward for Normal levels (when no per-level override is set).",
+          "description": "Shared seed (>0) for Weekly Challenge across all clients. 0 = fallback to deterministic weekly seasonNumber seed.",
           "valueType": "NUMBER"
         },
-        "reward_hard": {
-          "defaultValue": {
-            "value": "14"
-          },
-          "description": "Gem reward for Hard levels.",
-          "valueType": "NUMBER"
-        },
-        "reward_super_hard": {
-          "defaultValue": {
-            "value": "25"
-          },
-          "description": "Gem reward for Super Hard levels.",
-          "valueType": "NUMBER"
-        },
-        "reward_bonus": {
-          "defaultValue": {
-            "value": "15"
-          },
-          "description": "Gem reward for Bonus levels.",
-          "valueType": "NUMBER"
-        },
-        "reward_multiplier": {
-          "defaultValue": {
-            "value": "1"
-          },
-          "description": "Global multiplier applied to all level gem rewards (1 = unchanged).",
-          "valueType": "NUMBER"
-        }
-      }
-    },
-    "Gameplay & A/B": {
-      "description": "Level curve A/B assignment, tutorials, and analytics flags.",
-      "parameters": {
-        "level_curve": {
-          "defaultValue": {
-            "value": "default"
-          },
-          "description": "Level curve ID ('default' or an ID configured in GameConfig > Level Curves).",
-          "valueType": "STRING"
-        },
-        "level_curve_sticky": {
-          "defaultValue": {
-            "value": "true"
-          },
-          "description": "true = keep first assigned curve for player; false = always follow server value.",
-          "valueType": "BOOLEAN"
-        },
-        "tutorial_enabled": {
-          "defaultValue": {
-            "value": "true"
-          },
-          "description": "Enable/disable all tutorials.",
-          "valueType": "BOOLEAN"
-        },
-        "action_log_enabled": {
-          "defaultValue": {
-            "value": "true"
-          },
-          "description": "Send action_log analytics events for gameplay replay/analysis.",
-          "valueType": "BOOLEAN"
-        },
-        "level_code_overrides": {
+        "challenge_stage_seeds": {
           "defaultValue": {
             "value": ""
           },
-          "description": "Override main progression levels via CF1 Level Codes (e.g. 10:CF1...,60:CF1... or JSON {\"10\":\"CF1...\"}). Empty = use built-in assets.",
-          "valueType": "STRING"
-        }
-      }
-    },
-    "Sperush SDK Ads": {
-      "description": "Core ad mediation and capping timers used by Sperush Ad SDK.",
-      "parameters": {
-        "sperush_sdk_ad_mediation": {
-          "defaultValue": {
-            "value": "max"
-          },
-          "description": "Active ad mediation SDK ('max' or 'admob').",
+          "description": "Optional comma-separated per-stage seeds for Challenge stages 1..5 (e.g. 101,202,303,404,505). 0 or empty falls back to challenge_seed/season.",
           "valueType": "STRING"
         },
-        "sperush_sdk_ad_interval": {
+        "challenge_spotlight": {
           "defaultValue": {
-            "value": "30"
+            "value": "-1"
           },
-          "description": "Minimum interval in seconds between interstitial ads.",
+          "description": "Challenge mechanic spotlight override (-1 = auto by seed/season, 0 = Mist & Cavern, 1 = Lock & Sluice, 2 = Spirit School).",
           "valueType": "NUMBER"
         },
-        "sperush_sdk_ad_interval_mintegral": {
+        "challenge_level_codes": {
           "defaultValue": {
-            "value": "20"
+            "value": "{\"1\":\"CF1AQ3IKxKDMBAA0P1kw2TKsCYiddCIFIUgB-LPoDCIHqz3a3nyvaF_PMHv43nMy_TZzuPap3kdxmvw8ANv2qaJXXJOsMggCK0v7y9MNDZoii_ASvgOS8zpyzkzEYVKCIGCUwGsa1W17g_NFA\",\"2\":\"CF1ARXIuxKCMBAF0Lu7eUyGYpsUsRMzDlBRkA_ioTJUNBR-mP8nesrTYqguiOu0b8tjfr_27Vjn5TlOx6j4IpqurnPfhGDJw__Lm2xc0ibfYKmQWvmdY5Hu-pFShJmTWiZwCv0dFAFVdeEEPbA\"}"
           },
-          "description": "Minimum interstitial interval in seconds for Mintegral campaign traffic.",
-          "valueType": "NUMBER"
-        },
-        "sperush_sdk_ad_first_session": {
-          "defaultValue": {
-            "value": "60"
-          },
-          "description": "Delay in seconds before showing first interstitial in a session.",
-          "valueType": "NUMBER"
-        },
-        "sperush_sdk_ad_first_session_mintegral": {
-          "defaultValue": {
-            "value": "20"
-          },
-          "description": "Delay in seconds before first interstitial for Mintegral campaign traffic.",
-          "valueType": "NUMBER"
-        },
-        "sperush_sdk_ad_inter_reward": {
-          "defaultValue": {
-            "value": "false"
-          },
-          "description": "Enable ShowRewardedCompare waterfall behavior when showing rewarded video.",
-          "valueType": "BOOLEAN"
+          "description": "Optional CF1 level codes per Challenge stage 1..5 (comma/newline-separated, empty = fallback to seed).",
+          "valueType": "STRING"
         }
       }
     }

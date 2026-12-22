@@ -5,7 +5,10 @@
         "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
-    "excludePlatforms": [],
+    "excludePlatforms": [
+        "Android",
+        "iOS"
+    ],
     "allowUnsafeCode": false,
     "autoReferenced": true,
     "overrideReferences": false,

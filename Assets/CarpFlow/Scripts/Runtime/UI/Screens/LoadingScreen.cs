@@ -167,6 +167,8 @@ namespace CarpFlow.UI
             }
 
             // Give Remote Config a short extra window so the first session already uses server values.
+            if (!RemoteConfig.Remote.IsReady && !Sperush.IRemoteConfig.TryGet(out _))
+                _ = RemoteConfig.Remote.RefreshAsync();
             float waitUntil = Time.realtimeSinceStartup + MaxRemoteConfigWait;
             while (!RemoteConfig.Remote.IsReady && Time.realtimeSinceStartup < waitUntil)
                 yield return null;

@@ -78,6 +78,7 @@ namespace CarpFlow.UI
         [SerializeField] private ShopTabController shopTabController;
         [SerializeField] private CollectionTabController collectionTabController;
         [SerializeField] private HomeLimitedPackWidget limitedPackWidget;
+        [SerializeField] private HomeLimitedPackWidget[] limitedPackWidgets;
 
         [Header("V4 FTUE Feature Locks")]
         [SerializeField] private GameObject dailyLockOverlay;
@@ -207,6 +208,7 @@ namespace CarpFlow.UI
         private Tween _featureLockedToastTween;
         private Sequence _unlockCelebrationSeq;
         private bool _isStartingChallenge;
+        private bool _isStartingAdventure;
         protected override void Awake()
         {
             base.Awake();
@@ -363,12 +365,15 @@ namespace CarpFlow.UI
             EventBus<ThemeChangedEvent>.Subscribe(OnThemeChanged);
             EventBus<ProfileChangedEvent>.Subscribe(OnProfileChanged);
             EventBus<HeartsChangedEvent>.Subscribe(OnHeartsChanged);
+            EventBus<ChapterOfferChangedEvent>.Subscribe(OnChapterOfferChanged);
             LocalizationManager.OnLanguageChanged += OnLanguageChanged;
+            CarpFlow.RemoteConfig.Remote.Changed += OnRemoteConfigChanged;
         }
 
         private void OnDisable()
         {
             _isStartingChallenge = false;
+            _isStartingAdventure = false;
             ResetHomeCheatTap();
             StopWaterDrag();
             KillWinStreakTweens(resetTransform: true);
@@ -383,7 +388,18 @@ namespace CarpFlow.UI
             EventBus<ThemeChangedEvent>.Unsubscribe(OnThemeChanged);
             EventBus<ProfileChangedEvent>.Unsubscribe(OnProfileChanged);
             EventBus<HeartsChangedEvent>.Unsubscribe(OnHeartsChanged);
+            EventBus<ChapterOfferChangedEvent>.Unsubscribe(OnChapterOfferChanged);
             LocalizationManager.OnLanguageChanged -= OnLanguageChanged;
+            CarpFlow.RemoteConfig.Remote.Changed -= OnRemoteConfigChanged;
+        }
+
+        private void OnRemoteConfigChanged()
+        {
+            if (Application.isPlaying && IsVisible)
+            {
+                Refresh();
+                mapTabView?.Refresh();
+            }
         }
 
         private void OnLanguageChanged(string _) => Refresh();
@@ -501,8 +517,36 @@ namespace CarpFlow.UI
             RefreshZenPondSwimmers();
             RefreshThemeToggleVisual();
             RefreshV4LobbyHeader(currentLevel, daily);
-            limitedPackWidget?.Refresh();
+            RefreshLimitedPackWidgets();
             feedModeController?.Refresh();
+        }
+
+        private void OnChapterOfferChanged(ChapterOfferChangedEvent _) => RefreshLimitedPackWidgets();
+
+        private void RefreshLimitedPackWidgets()
+        {
+            if (limitedPackWidgets != null && limitedPackWidgets.Length > 0)
+            {
+                for (int i = 0; i < limitedPackWidgets.Length; i++)
+                    limitedPackWidgets[i]?.Refresh();
+            }
+            else
+            {
+                var found = GetComponentsInChildren<HomeLimitedPackWidget>(true);
+                if (found != null && found.Length > 0)
+                {
+                    limitedPackWidgets = found;
+                    for (int i = 0; i < found.Length; i++)
+                        found[i]?.Refresh();
+                }
+                else
+                {
+                    limitedPackWidget?.Refresh();
+                }
+            }
+
+            if (homeContent != null && homeContent.transform.Find("RightSideBadges") is RectTransform rightBadges)
+                LayoutRebuilder.MarkLayoutForRebuild(rightBadges);
         }
 
         private void RefreshV4LobbyHeader(int currentLevel, DailyTaskService daily)
@@ -1092,9 +1136,13 @@ namespace CarpFlow.UI
                         float aheadDot = Vector2.Dot(curForward, -awayDir);
                         if (aheadDot > 0.35f)
                         {
+                            float aheadBlend = Mathf.SmoothStep(0.35f, 0.80f, aheadDot);
                             Vector2 side = new Vector2(-curForward.y, curForward.x);
-                            float sideSign = Vector2.Dot(side, awayDir) >= 0f ? 1f : -1f;
-                            sepVec += side * (sideSign * w * aheadDot * 0.65f);
+                            float sideDot = Vector2.Dot(side, awayDir);
+                            float sideSign = Mathf.Abs(sideDot) > 0.12f
+                                ? Mathf.Sign(sideDot)
+                                : (i < j ? 1f : -1f);
+                            sepVec += side * (sideSign * w * aheadBlend * 0.55f);
                         }
                     }
                 }
@@ -1109,8 +1157,8 @@ namespace CarpFlow.UI
                 {
                     // Gentle organic S-curve tail/body meander while cruising
                     float tMeander = Time.unscaledTime;
-                    desiredAngle += Mathf.Sin(tMeander * 0.65f + s.speedModPhase) * 20f
-                                  + Mathf.Sin(tMeander * 1.35f + s.phase) * 9f;
+                    desiredAngle += Mathf.Sin(tMeander * 0.65f + s.speedModPhase) * 16f
+                                  + Mathf.Sin(tMeander * 1.35f + s.phase) * 6f;
                 }
 
                 float deltaAngle = Mathf.DeltaAngle(s.headingDeg, desiredAngle);
@@ -1379,6 +1427,7 @@ namespace CarpFlow.UI
 
         public void StartLevel(int levelNumber)
         {
+            if (_isStartingAdventure) return;
             var eco = Services.Get<EconomyService>();
             if (eco != null && !eco.HasPlayableHeart)
             {
@@ -1386,6 +1435,39 @@ namespace CarpFlow.UI
                 CurrencyView.TryShowHeartRefillOrToast(Router, isOutOfHearts: true);
                 return;
             }
+            if (Application.isPlaying && !CarpFlow.RemoteConfig.Remote.IsReady && FirestoreCloudService.IsNetworkAvailable())
+            {
+                _ = StartAdventureLevelAfterRemoteSyncAsync(levelNumber);
+                return;
+            }
+            LaunchAdventureLevelImmediate(levelNumber);
+        }
+
+        private async System.Threading.Tasks.Task StartAdventureLevelAfterRemoteSyncAsync(int levelNumber)
+        {
+            _isStartingAdventure = true;
+            try
+            {
+                var refreshTask = CarpFlow.RemoteConfig.Remote.RefreshAsync(force: false);
+                await System.Threading.Tasks.Task.WhenAny(refreshTask, System.Threading.Tasks.Task.Delay(2000));
+                if (this == null || !isActiveAndEnabled) return;
+                var eco = Services.Get<EconomyService>();
+                if (eco != null && !eco.HasPlayableHeart)
+                {
+                    Services.Get<IFeedbackService>()?.Play(FeedbackId.UI_TAB_LOCKED);
+                    CurrencyView.TryShowHeartRefillOrToast(Router, isOutOfHearts: true);
+                    return;
+                }
+                LaunchAdventureLevelImmediate(levelNumber);
+            }
+            finally
+            {
+                _isStartingAdventure = false;
+            }
+        }
+
+        private void LaunchAdventureLevelImmediate(int levelNumber)
+        {
             var curveSvc = Services.Get<LevelCurveService>();
             var def = curveSvc != null ? curveSvc.Get(levelNumber) : GameServices.Config?.levels?.Get(levelNumber);
             var ctrl = Services.Get<Gameplay.GameController>();

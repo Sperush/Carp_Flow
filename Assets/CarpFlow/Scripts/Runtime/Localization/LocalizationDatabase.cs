@@ -822,7 +822,7 @@ namespace CarpFlow.Localization
             AddTerm("ui.home.streak_count", "Streak {0}", "Chuỗi {0}", "연승 {0}", "連勝 {0}", "连胜 {0}");
             AddTerm("ui.home.lv_diff_fmt", "Lv.{0} - {1}", "Màn {0} - {1}", "Lv.{0} - {1}", "Lv.{0} - {1}", "第{0}关 - {1}");
             AddTerm("ui.home.sale_off_fmt", "-{0}% OFF", "GIẢM {0}%", "-{0}% 할인", "{0}% OFF", "省{0}%");
-            AddTerm("ui.home.sale_80_off", "-80% OFF", "GIẢM 80%", "-80% 할인", "80% OFF", "省80%");
+            AddTerm("ui.home.sale_80_off", "-75% OFF", "GIẢM 75%", "-75% 할인", "75% OFF", "省75%");
             AddTerm("ui.streak.claimed_toast", "+{0} Gems! Next chest: +{1} Gems", "+{0} Ngọc! Rương tiếp: +{1} Ngọc", "+{0} 보석! 다음 상자: +{1} 보석", "+{0} ジェム！次の宝箱: +{1} ジェム", "+{0} 宝石！下个宝箱：+{1} 宝石");
             AddTerm("ui.streak.progress_toast", "Win {0} more in a row to claim +{1} Gems!", "Thắng thêm {0} màn liên tiếp để nhận +{1} Ngọc!", "연승 {0}회 추가 달성 시 +{1} 보석 획득!", "あと{0}連勝で +{1} ジェム獲得！", "再连胜 {0} 关即可领取 +{1} 宝石！");
             AddTerm("ui.currency.full", "FULL", "ĐẦY", "가득 참", "満タン", "已满");

@@ -621,7 +621,9 @@ namespace CarpFlow.UI
                 if (cos != null && cos.DebugTriggerChapterOffer(2))
                 {
                     Hide();
-                    Services.Get<UIRouter>()?.Show<ChapterClearPopup>();
+                    var router = Services.Get<UIRouter>();
+                    router?.Get<ChapterClearPopup>()?.Setup(2);
+                    router?.Show<ChapterClearPopup>();
                 }
             });
             if (triggerThemeUnlockButton != null) triggerThemeUnlockButton.onClick.AddListener(() =>
@@ -1041,8 +1043,9 @@ namespace CarpFlow.UI
             var save = Services.Get<SaveService>();
             int startGems = GameServices.Config?.economy != null ? GameServices.Config.economy.startGems : 100;
             save?.ResetAll(startGems);
-            Services.Get<ChapterCosmeticService>()?.SyncActiveThemeForProgress();
-            EventBus<CosmeticCollectionChangedEvent>.Raise(new CosmeticCollectionChangedEvent());
+            Services.Get<IFeedbackService>()?.ResetToDefaultSoundPack();
+            Services.Get<ChapterCosmeticService>()?.ResetRuntimeState();
+            Services.Get<DailyTaskService>()?.Refresh();
             EventBus<GemsChangedEvent>.Raise(new GemsChangedEvent { value = save?.Data?.gems ?? startGems, delta = 0, placement = "cheat_reset" });
             EventBus<HeartsChangedEvent>.Raise(default);
             EventBus<NoAdsChangedEvent>.Raise(new NoAdsChangedEvent { noAds = false });

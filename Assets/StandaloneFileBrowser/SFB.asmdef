@@ -1,3 +1,7 @@
 {
-	"name": "SFB"
+    "name": "SFB",
+    "excludePlatforms": [
+        "Android",
+        "iOS"
+    ]
 }

@@ -31,7 +31,7 @@ MonoBehaviour:
   profile: {fileID: 11400000, guid: 2dc26e97947a3c948841fcfc5d250e66, type: 2}
   metaProgression: {fileID: 11400000, guid: 75e89d1c013881f45b55096c7c82caad, type: 2}
   challengeEvents: {fileID: 11400000, guid: 8fcf2bd786d6d2c43894dc9271df817b, type: 2}
-  themes: {fileID: 11400000, guid: 419c934251f8c634dbf3b8e8d734679c, type: 2}
+  themes: {fileID: 0}
   v4Themes: {fileID: 11400000, guid: b363296410cdfd3478faa7f718c22279, type: 2}
   cavePrefab: {fileID: 8740739859807624624, guid: 696362ad05f56234cbfb795a71e82609, type: 3}
   bambooPrefab: {fileID: 5629614477567474078, guid: 48ad69d4316be994cb227dcdb3c66096, type: 3}

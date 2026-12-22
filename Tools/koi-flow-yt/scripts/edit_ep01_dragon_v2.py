@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 from audio_utils import build_clean_audio_filters, measure_audio_db
 
 ROOT = r"d:\ProjectLearn3D\Carp_Flow\Tools\koi-flow-yt"
-INPUT_VIDEO = r"c:\Users\Admin\Videos\Lv1-12\Edit cho EP01.mp4"
+INPUT_VIDEO = r"c:\Users\Admin\Videos\EP01_DontFillPond_MascotDragon_V2\EP01_DontFillPond_MascotDragon_V2.mp4"
 OUTPUT_VIDEO = os.path.join(ROOT, "outputs", "EP01_DontFillPond_MascotDragon_V2.mp4")
 
 ASSETS_DIR = os.path.join(ROOT, "assets", "figma_v2")
@@ -16,44 +16,45 @@ FONT_PATH = os.path.join(ROOT, "assets", "fonts", "TitanOne-Regular.ttf")
 OV_W, OV_H = 840, 560  # Placed at (0, 1232) on native 840x1792 canvas
 OV_Y = 1232
 OV_FPS = 30
-SKY_SHIFT_PX = 142  # Shift gameplay UP 142px into sky so all 4 lanes sit above banner
-HUD_H = 152         # Pin top HUD (0..152px) cleanly with 10px bottom alpha feather
+SKY_SHIFT_PX = 55   # Shift gameplay UP 55px so LEVEL 41, FEVER OVERDRIVE! COMBO x59 & all 4 lanes stay unobstructed
+HUD_H = 142         # Pin top HUD (0..142px) cleanly with 10px bottom alpha feather
 
-# Level 11 COMBO x34 clear -> 3-star Victory
+# Level 41 Winter World -> 13/13 FULL tension -> COMBO x59 clear -> 3-star Victory
 SEGMENTS = [
-    {"start": 1.90, "end": 21.00, "speed": 1.22},  # 15.66s -> opening + COMBO x2..x9
-    {"start": 21.00, "end": 30.00, "speed": 1.15}, # 7.83s  -> 11/12 & 12/12 red-bar tension COMBO x11..x22
-    {"start": 30.00, "end": 35.60, "speed": 1.05}, # 5.33s + 1.10s hold -> COMBO x27..x34 + VICTORY
+    {"start": 1.20, "end": 21.20, "speed": 1.32},  # 15.15s -> icy pond opening + lock break + COMBO x3..x26
+    {"start": 21.20, "end": 29.20, "speed": 1.22}, # 6.56s  -> COMBO x26..x32, pond filling fast
+    {"start": 29.20, "end": 32.50, "speed": 0.92}, # 3.59s  -> dramatic tension: 11/13 -> 12/13 red -> 13/13 FULL
+    {"start": 32.50, "end": 37.40, "speed": 1.00}, # 4.90s + 1.00s hold -> COMBO x42..x59 clean sweep -> VICTORY
 ]
-HOLD_TAIL_SEC = 1.10
-TENSION_START_SEC = 15.4
-VICTORY_START_SEC = 23.0
+HOLD_TAIL_SEC = 1.00
+TENSION_START_SEC = 21.7
+VICTORY_START_SEC = 25.4
 
 HEADLINES = [
     {
-        "start": 0.0, "end": 7.8,
+        "start": 0.0, "end": 9.0,
         "line1": "DON'T FILL", "color1": (255, 255, 255, 255),
         "line2": "THE POND!", "color2": (255, 224, 96, 255),
     },
     {
-        "start": 7.8, "end": 15.4,
-        "line1": "TRAIN YOUR", "color1": (255, 255, 255, 255),
-        "line2": "BRAIN!", "color2": (255, 224, 96, 255),
+        "start": 9.0, "end": 21.7,
+        "line1": "COMBO x30+", "color1": (255, 255, 255, 255),
+        "line2": "KEEP FLOWING!", "color2": (255, 224, 96, 255),
     },
     {
-        "start": 15.4, "end": 23.0,
-        "line1": "12/12 FULL!", "color1": (255, 230, 102, 255),
+        "start": 21.7, "end": 25.4,
+        "line1": "13/13 FULL!", "color1": (255, 230, 102, 255),
         "line2": "OH NO!!", "color2": (255, 255, 255, 255),
     },
     {
-        "start": 23.0, "end": 31.5,
-        "line1": "COMBO x34!", "color1": (255, 224, 92, 255),
+        "start": 25.4, "end": 32.0,
+        "line1": "COMBO x59!", "color1": (255, 224, 92, 255),
         "line2": "CLEAN CLEAR!", "color2": (255, 255, 255, 255),
     },
 ]
 
-# Natural 2-eye blink schedule across the ~29.9s video
-BLINK_TIMES = [2.4, 4.9, 7.6, 10.4, 13.2, 16.2, 19.0, 22.0, 24.4, 27.1]
+# Natural 2-eye blink schedule across the ~31.2s video
+BLINK_TIMES = [2.4, 5.1, 7.8, 10.6, 13.5, 16.4, 19.2, 26.8, 29.3]
 
 
 def lerp(a, b, t):
@@ -253,7 +254,7 @@ def main():
     concat_in = "".join(f"{v_labels[i]}{a_labels[i]}" for i in range(n_seg))
     filters.append(f"{concat_in}concat=n={n_seg}:v=1:a=1[vcat][acat]")
 
-    # Native 840x1792: shift gameplay UP 142px + pin top HUD (0..152px) so all 4 lanes stay unobstructed
+    # Native 840x1792: shift gameplay UP 55px + pin top HUD (0..142px) so all 4 lanes & combo text stay unobstructed
     filters.append("[vcat]eq=contrast=1.03:saturation=1.08:brightness=0.01,unsharp=3:3:0.30[vpolish]")
     filters.append("[vpolish]split=2[vtop_src][vmain_src]")
     filters.append(f"[vmain_src]crop=840:{1792 - SKY_SHIFT_PX}:0:{SKY_SHIFT_PX},pad=840:1792:0:0:color=0x0060E8[vmain]")

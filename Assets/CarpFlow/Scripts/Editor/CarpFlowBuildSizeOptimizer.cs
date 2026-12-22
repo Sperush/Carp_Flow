@@ -161,14 +161,16 @@ namespace CarpFlow.EditorTools
             "tab", "slot", "bar", "box", "chip", "track", "fill", "excl",
             "header", "toast", "popup", "hero_bg", "info", "banner", "ribbon",
             "button", "strip", "row", "tile", "slider", "dialog", "ring", "outline",
-            "avatar_frame"
+            "avatar_frame", "dock", "tray", "field", "input", "status", "timestar",
+            "prog_", "avatar", "plate", "tag_", "_tag", "mask", "podium", "crest",
+            "shell", "spin_rim", "spin_wheel", "logo_carpflow", "_node_"
         };
 
         private static readonly string[] SoftOrBackdropKeywords =
         {
-            "glow", "shadow", "aura", "ray", "flare", "sunburst", "vignette",
+            "glow", "shadow", "aura", "_rays", "sunray", "flare", "sunburst", "vignette",
             "mist", "fog", "cloud", "particle", "v4_bg_", "bg_home", "bg_game",
-            "bgr_", "water", "thumb", "preview", "poster", "heroposter", "v4_theme_hero_"
+            "bgr_", "water", "thumb", "poster", "heroposter", "v4_theme_hero_"
         };
 
         private static readonly string[] HighCrispChromeKeywords =
@@ -179,9 +181,13 @@ namespace CarpFlow.EditorTools
 
         public static bool IsCrispUiChrome(string lowerPath, string fileLower)
         {
-            if (!(lowerPath.Contains("/ui_v4/") || lowerPath.Contains("/themes_v4/") ||
-                  lowerPath.Contains("/ui/") || lowerPath.Contains("/themes/")))
+            if (!(lowerPath.Contains("/ui_v4/") || lowerPath.Contains("/themes_v4/") || lowerPath.Contains("/challengeevents/")))
                 return false;
+
+            if ((fileLower.Contains("border") || fileLower.Contains("mask")) &&
+                !fileLower.Contains("glow") &&
+                !fileLower.Contains("shadow"))
+                return true;
 
             for (int i = 0; i < SoftOrBackdropKeywords.Length; i++)
             {
@@ -222,10 +228,25 @@ namespace CarpFlow.EditorTools
             if (imp != null && imp.textureType == TextureImporterType.NormalMap)
                 return (TextureImporterFormat.ASTC_6x6, 512);
 
-            // 3. Glows / sunbursts / soft VFX / particles / shadows
+            // 3. Crisp bordered / 9-sliced UI chrome (MUST run BEFORE glow/VFX and thumb/preview fallbacks so no border is ever downgraded!)
+            bool isActiveUiFolder = lower.Contains("/ui_v4/") || lower.Contains("/themes_v4/") || lower.Contains("/challengeevents/");
+            bool isLegacyActiveUi = lower.Contains("/art/ui/");
+            bool has9Slice = imp != null && imp.spriteBorder != Vector4.zero;
+            if ((has9Slice && (isActiveUiFolder || isLegacyActiveUi)) || (isActiveUiFolder && IsCrispUiChrome(lower, fileLower)))
+            {
+                int srcW = 1024, srcH = 1024;
+                if (imp != null)
+                    imp.GetSourceTextureWidthAndHeight(out srcW, out srcH);
+                int maxDim = Mathf.Max(srcW, srcH);
+                int nativeCap = maxDim <= 512 ? 512 : (maxDim <= 1024 ? 1024 : 2048);
+                return (TextureImporterFormat.ASTC_4x4, nativeCap);
+            }
+
+            // 4. Glows / sunbursts / soft VFX / particles / shadows
             if (fileLower.Contains("glow") ||
                 fileLower.Contains("sunburst") ||
-                fileLower.Contains("ray") ||
+                fileLower.Contains("_rays") ||
+                fileLower.Contains("sunray") ||
                 fileLower.Contains("aura") ||
                 fileLower.Contains("flare") ||
                 fileLower.Contains("vignette") ||
@@ -238,24 +259,13 @@ namespace CarpFlow.EditorTools
                 lower.Contains("/vfx/"))
                 return (TextureImporterFormat.ASTC_8x8, 512);
 
-            // 4. Thumbnails & previews
+            // 5. Thumbnails & chapter preview art (ASTC 6x6 @ 512 so art inside cards stays clean without 8x8 mush)
             if (fileLower.Contains("roadmap_thumb") || fileLower.Contains("thumb") || fileLower.Contains("preview"))
-                return (TextureImporterFormat.ASTC_8x8, 512);
+                return (TextureImporterFormat.ASTC_6x6, 512);
 
-            // 5. Crisp bordered UI chrome (must run BEFORE /themes_v4/ & /themes/ catch-all so seasonal borders stay sharp!)
-            if (IsCrispUiChrome(lower, fileLower))
-            {
-                int srcW = 1024, srcH = 1024;
-                if (imp != null)
-                    imp.GetSourceTextureWidthAndHeight(out srcW, out srcH);
-                int maxDim = Mathf.Max(srcW, srcH);
-                int nativeCap = maxDim <= 512 ? 512 : (maxDim <= 1024 ? 1024 : 2048);
-
-                TextureImporterFormat fmt = (maxDim <= 512 || ContainsHighCrispChromeKeyword(fileLower))
-                    ? TextureImporterFormat.ASTC_4x4
-                    : TextureImporterFormat.ASTC_5x5;
-                return (fmt, nativeCap);
-            }
+            // 5b. Theme unlock artwork (990x714 hero art inside unlock modal)
+            if (fileLower.Contains("v4_theme_unlock_art_"))
+                return (TextureImporterFormat.ASTC_6x6, 1024);
 
             // 6. Full-screen backdrops, backgrounds, water, hero banners
             if (fileLower.StartsWith("v4_bg_") ||

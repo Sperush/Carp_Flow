@@ -1,3 +1,4 @@
+import argparse
 import asyncio
 import os
 import re
@@ -24,84 +25,88 @@ VOICES = {
 SCRIPTS = {
     "lv10": {
         "US": [
-            (0.3, "+4%", "+0Hz", "Super Hard Level 10! Almost nobody clears this pond on their first try."),
-            (10.5, "+4%", "+0Hz", "Tap the right koi before the pond fills up, and watch out for those cloud traps!"),
-            (20.2, "+6%", "+2Hz", "Nice, twelve combo! Wait... it's getting way too crowded!"),
-            (27.0, "+10%", "+4Hz", "Oh no! Twelve out of twelve, the pond is full!"),
-            (30.8, "+5%", "+1Hz", "Ninety-nine percent fail here. Think you can beat it?"),
+            (0.3, "+4%", "+0Hz", "Super Hard Level 10! Almost nobody beats this pond on their first try."),
+            (9.1, "+5%", "+1Hz", "Watch out! The dragon gate just reversed—clear those cloud traps fast!"),
+            (16.4, "+6%", "+2Hz", "Whoa, eighteen combo! Everything is flowing so smooth!"),
+            (22.7, "+7%", "+2Hz", "Wait—the pond froze solid! Swipe to shatter the ice before it jams!"),
+            (28.6, "+12%", "+4Hz", "Oh no! Twelve out of twelve, it's full!"),
+            (31.1, "+6%", "+1Hz", "Ninety-nine percent fail here. Think you can beat it?"),
         ],
         "JP": [
             (0.3, "+4%", "+0Hz", "超激ムズのレベル10！初見クリアはほぼ無理かも。"),
-            (10.5, "+4%", "+0Hz", "池がいっぱいになる前に、雲のワナに気をつけて錦鯉をタップ！"),
-            (20.2, "+6%", "+2Hz", "いいぞ、12コンボ！あ、でもちょっと危ないかも！"),
-            (27.0, "+10%", "+4Hz", "やばい！12分の12で池が満タンだよ！"),
-            (30.8, "+4%", "+1Hz", "99パーセントが失敗。キミなら勝てる？"),
+            (9.1, "+5%", "+1Hz", "気をつけて！門が逆回転したよ、雲のワナも急いで消して！"),
+            (16.4, "+6%", "+2Hz", "すごい、18コンボ！めちゃくちゃ気持ちよく流れてる！"),
+            (22.7, "+7%", "+2Hz", "えっ、池が凍っちゃった！スワイプして氷を砕いて！"),
+            (28.6, "+12%", "+4Hz", "やばい！12匹で満タンだ！"),
+            (31.1, "+14%", "+1Hz", "99%が失敗！勝てるかな？"),
         ],
         "KR": [
             (0.3, "+4%", "+0Hz", "극악 난이도 레벨 10! 한 번에 깨는 사람이 거의 없어요."),
-            (10.5, "+4%", "+0Hz", "연못이 넘치기 전에 구름 함정을 피해 맞는 비단잉어를 눌러주세요!"),
-            (20.2, "+6%", "+2Hz", "좋아요, 12콤보! 어, 잠깐만요, 너무 많아졌어요!"),
-            (27.0, "+10%", "+4Hz", "큰일 났다! 열두 마리 가득 차서 연못이 꽉 찼어요!"),
-            (30.8, "+4%", "+1Hz", "99퍼센트가 실패했어요. 직접 도전해 볼래요?"),
+            (9.1, "+5%", "+1Hz", "조심해요! 신전 문이 거꾸로 돌고 있어요, 구름 함정도 빨리 치워야 해요!"),
+            (16.4, "+6%", "+2Hz", "우와, 18콤보! 진짜 시원하게 잘 풀리는데요!"),
+            (22.7, "+7%", "+2Hz", "어, 연못이 꽁꽁 얼었어요! 빨리 문질러서 얼음을 깨야 해요!"),
+            (28.6, "+12%", "+4Hz", "큰일났다! 12마리 꽉 찼어요!"),
+            (31.1, "+8%", "+1Hz", "99% 실패! 도전할래요?"),
         ],
         "TW": [
             (0.3, "+4%", "+0Hz", "地獄級第10關！幾乎沒人第一次就能過關。"),
-            (10.5, "+4%", "+0Hz", "趁魚池爆滿前，避開雲朵陷阱，點對順序送錦鯉進門！"),
-            (20.2, "+6%", "+2Hz", "漂亮，12連擊！等等，池子裡越來越擠了！"),
-            (27.0, "+10%", "+4Hz", "糟了！12隻滿池，魚池完全爆滿啦！"),
-            (30.8, "+4%", "+1Hz", "99%的人都在這裡失敗，換你來挑戰看看！"),
+            (9.1, "+5%", "+1Hz", "小心！傳送門反轉了，趕快清掉那些雲朵陷阱！"),
+            (16.4, "+6%", "+2Hz", "哇，18連擊！這波節奏流暢得超舒服！"),
+            (22.7, "+7%", "+2Hz", "等等，魚池突然結冰了！快滑動水面把冰塊敲碎！"),
+            (28.6, "+12%", "+4Hz", "糟了！12隻滿池爆滿啦！"),
+            (31.1, "+8%", "+1Hz", "99%都失敗！換你挑戰！"),
         ],
     },
     "dragon": {
         "US": [
-            (0.3, "+4%", "+0Hz", "Don't fill the pond! One wrong koi and the whole loop jams."),
-            (8.0, "+4%", "+0Hz", "Spot the right colors and keep the temple gate flowing!"),
-            (15.4, "+10%", "+4Hz", "Whoa, twelve out of twelve! The pond is about to overflow!"),
-            (23.0, "+7%", "+3Hz", "Insane thirty-four combo! What a clean comeback!"),
+            (0.3, "+4%", "+0Hz", "Don't fill the icy pond! One wrong koi and the whole loop jams."),
+            (9.2, "+5%", "+1Hz", "Match the right colors and watch the combo explode past thirty!"),
+            (21.8, "+10%", "+4Hz", "Whoa, thirteen out of thirteen! The pond is about to burst!"),
+            (25.5, "+7%", "+3Hz", "Insane fifty-nine combo! What an unbelievable comeback!"),
         ],
         "JP": [
-            (0.3, "+4%", "+0Hz", "池をあふれさせるな！順番を間違えるとすぐ詰まっちゃうよ。"),
-            (8.0, "+4%", "+0Hz", "色を見極めて、気持ちよく門へ流し込もう！"),
-            (15.4, "+10%", "+4Hz", "うわ、12分の12で限界！もう溢れそう、大ピンチ！"),
-            (23.0, "+7%", "+3Hz", "すごい、34コンボで大逆転！最高にスッキリなクリア！"),
+            (0.3, "+4%", "+0Hz", "凍える池をあふれさせるな！順番を間違えるとすぐ詰まっちゃうよ。"),
+            (9.2, "+5%", "+1Hz", "色を見極めて流し込もう！あっという間に30コンボ突破！"),
+            (21.7, "+12%", "+4Hz", "うわ、13匹で限界！大ピンチ！"),
+            (25.5, "+7%", "+3Hz", "すごすぎる、59コンボで大逆転！最高にスッキリなクリア！"),
         ],
         "KR": [
-            (0.3, "+4%", "+0Hz", "연못을 채우지 마세요! 순서가 꼬이면 바로 막혀 버려요."),
-            (8.0, "+4%", "+0Hz", "색깔을 잘 맞춰서 신전 문으로 시원하게 보내세요!"),
-            (15.4, "+10%", "+4Hz", "어어, 12마리 한계! 연못이 넘치기 직전이에요!"),
-            (23.0, "+7%", "+3Hz", "미쳤다, 34콤보 대역전! 진짜 속 시원한 완벽 클리어!"),
+            (0.3, "+4%", "+0Hz", "얼음 연못을 채우지 마세요! 순서가 꼬이면 바로 막혀 버려요."),
+            (9.2, "+5%", "+1Hz", "색깔을 잘 맞춰서 보내 보세요! 순식간에 30콤보 돌파!"),
+            (21.8, "+10%", "+4Hz", "어어, 13마리 한계! 연못이 넘치기 직전이에요!"),
+            (25.5, "+7%", "+3Hz", "미쳤다, 59콤보 대역전! 진짜 속 시원한 완벽 클리어!"),
         ],
         "TW": [
-            (0.3, "+4%", "+0Hz", "千萬別讓魚池爆滿！點錯一隻整圈就會卡死。"),
-            (8.0, "+4%", "+0Hz", "看準顏色順序，讓錦鯉順順游進傳送門！"),
-            (15.4, "+10%", "+4Hz", "哇，12隻滿池千鈞一髮！魚池快要炸開啦！"),
-            (23.0, "+7%", "+3Hz", "太扯了，34連擊極限翻盤！這波清場真的超紓壓！"),
+            (0.3, "+4%", "+0Hz", "千萬別讓冰凍魚池爆滿！點錯一隻整圈就會卡死。"),
+            (9.2, "+5%", "+1Hz", "看準顏色順序送進門，連擊瞬間衝破30次！"),
+            (21.8, "+10%", "+4Hz", "哇，13隻滿池千鈞一髮！魚池快要炸開啦！"),
+            (25.5, "+7%", "+3Hz", "太扯了，59連擊極限翻盤！這波清場真的超紓壓！"),
         ],
     },
     "home": {
         "US": [
-            (0.3, "+0%", "+0Hz", "Welcome to your cozy koi sanctuary."),
-            (5.0, "+2%", "+1Hz", "Tap the pond to feed your koi and watch them grow!"),
-            (12.9, "+4%", "+2Hz", "Unlock mythic koi and level up your collection!"),
-            (16.6, "+3%", "+2Hz", "Level five max! Which koi is your favorite?"),
+            (0.3, "+0%", "+0Hz", "Welcome to your cozy winter koi sanctuary."),
+            (4.1, "+2%", "+1Hz", "Tap the pond to feed your koi and watch them grow!"),
+            (12.5, "+4%", "+2Hz", "Open your collection and upgrade your favorite koi!"),
+            (16.3, "+3%", "+2Hz", "Level five max! Which koi is your favorite?"),
         ],
         "JP": [
-            (0.3, "+0%", "+0Hz", "癒やしの錦鯉の池へようこそ。"),
-            (5.0, "+2%", "+1Hz", "池をタップしてエサをあげると、ぐんぐん育つよ！"),
-            (12.9, "+4%", "+2Hz", "レアな錦鯉を解放して、コレクションを強化しよう！"),
-            (16.6, "+3%", "+2Hz", "レベル5マックス！あなたの推し鯉はどれ？"),
+            (0.3, "+0%", "+0Hz", "雪景色の癒やし錦鯉の池へようこそ。"),
+            (4.1, "+2%", "+1Hz", "池をタップしてエサをあげると、ぐんぐん育つよ！"),
+            (12.5, "+4%", "+2Hz", "コレクションを開いて、お気に入りの錦鯉を強化しよう！"),
+            (16.3, "+3%", "+2Hz", "レベル5マックス！あなたの推し鯉はどれ？"),
         ],
         "KR": [
-            (0.3, "+0%", "+0Hz", "힐링 가득한 나만의 비단잉어 연못이에요."),
-            (5.0, "+2%", "+1Hz", "연못을 터치해 먹이를 주면 쑥쑥 자라나요!"),
-            (12.9, "+4%", "+2Hz", "신화 등급 비단잉어를 해금하고 강화해 보세요!"),
-            (16.6, "+3%", "+2Hz", "레벨 5 맥스 달성! 어떤 비단잉어가 제일 예뻐요?"),
+            (0.3, "+0%", "+0Hz", "겨울 감성 가득한 나만의 비단잉어 연못이에요."),
+            (4.1, "+2%", "+1Hz", "연못을 터치해 먹이를 주면 쑥쑥 자라나요!"),
+            (12.5, "+4%", "+2Hz", "컬렉션을 열어 마음에 드는 비단잉어를 강화해 보세요!"),
+            (16.3, "+3%", "+2Hz", "레벨 5 맥스 달성! 어떤 비단잉어가 제일 예뻐요?"),
         ],
         "TW": [
-            (0.3, "+0%", "+0Hz", "歡迎來到超療癒的錦鯉魚池。"),
-            (5.0, "+2%", "+1Hz", "輕點水面餵魚，看著錦鯉一步步長大！"),
-            (12.9, "+4%", "+2Hz", "解鎖稀有的神話錦鯉，收集升級拿獎勵！"),
-            (16.6, "+3%", "+2Hz", "衝到滿級5等！你最喜歡哪一隻錦鯉呢？"),
+            (0.3, "+0%", "+0Hz", "歡迎來到超療癒的冬日錦鯉魚池。"),
+            (4.1, "+2%", "+1Hz", "輕點水面餵魚，看著錦鯉一步步長大！"),
+            (12.5, "+4%", "+2Hz", "打開魚池圖鑑，把最喜歡的錦鯉升到滿級！"),
+            (16.3, "+3%", "+2Hz", "衝到滿級5等！你最喜歡哪一隻錦鯉呢？"),
         ],
     },
 }
@@ -264,13 +269,13 @@ async def synth_cue(text, voice, rate, pitch, out_mp3):
     raise last_err
 
 
-async def build_voiced_video(ffmpeg, market, script_key, src_video, out_base, gender, tmp_dir):
+async def build_voiced_video(ffmpeg, market, script_key, src_video, out_base, gender, tmp_dir, force=False):
     voice = VOICES[market][gender]
     cues = SCRIPTS[script_key][market]
     out_dir = os.path.join(VOICED_DIR, market)
     os.makedirs(out_dir, exist_ok=True)
     out_mp4 = os.path.join(out_dir, f"{out_base}_{gender}.mp4")
-    if os.path.exists(out_mp4) and os.path.getsize(out_mp4) > 5_000_000:
+    if (not force) and os.path.exists(out_mp4) and os.path.getsize(out_mp4) > 5_000_000:
         mean_db, max_db = measure_vol(ffmpeg, out_mp4)
         print(f"SKIP {market}/{out_base}_{gender}.mp4 (already exists) | mean={mean_db} dB max={max_db} dB", flush=True)
         return
@@ -291,13 +296,16 @@ async def build_voiced_video(ffmpeg, market, script_key, src_video, out_base, ge
         max_dur = max(0.8, next_start - start_sec)
         cur_dur = len(trimmed) / SR
         tempo = 1.0
+        trunc_tag = ""
         if cur_dur > max_dur:
-            tempo = min(1.28, cur_dur / max_dur)
+            tempo = min(1.28, cur_dur / max(0.5, max_dur - 0.06))
             sped = decode_audio_pcm(ffmpeg, mp3_path, channels=1, atempo=tempo)
             trimmed = trim_silence(sped)
             cur_dur = len(trimmed) / SR
             if cur_dur > max_dur:
                 # Truncate softly if still slightly over to prevent overlap
+                if cur_dur - max_dur > 0.08:
+                    trunc_tag = "[TRUNC]"
                 keep = int(max_dur * SR)
                 trimmed = trimmed[:keep].copy()
 
@@ -306,12 +314,12 @@ async def build_voiced_video(ffmpeg, market, script_key, src_video, out_base, ge
         idx1 = min(n_samples, idx0 + len(normed))
         if idx1 > idx0:
             voice_mono[idx0:idx1] += normed[: idx1 - idx0]
-        placed_notes.append(f"c{ci+1}:{start_sec:.1f}s/{len(normed)/SR:.2f}s(x{tempo:.2f})")
+        placed_notes.append(f"c{ci+1}:{start_sec:.1f}s/{len(normed)/SR:.2f}s(x{tempo:.2f}){trunc_tag}")
 
     duck_env = compute_duck_envelope(voice_mono, duck_level=0.34, attack_ms=110, release_ms=260)
     voice_stereo = np.stack([voice_mono, voice_mono], axis=1)
-    mixed = game_stereo * duck_env[:, None] + voice_stereo * 0.95
-    mixed = soft_limit(mixed, knee=0.88, ceiling=0.94)
+    mixed = game_stereo * 0.88 * duck_env[:, None] + voice_stereo * 0.92
+    mixed = soft_limit(mixed, knee=0.80, ceiling=0.87)
 
     wav_path = os.path.join(tmp_dir, f"{out_base}_{gender}.wav")
     write_wav_stereo(wav_path, mixed)
@@ -335,17 +343,25 @@ async def build_voiced_video(ffmpeg, market, script_key, src_video, out_base, ge
 
 
 async def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--gender", choices=["all", "Female", "Male"], default="all")
+    parser.add_argument("--force", action="store_true")
+    parser.add_argument("--only", default="")
+    args = parser.parse_args()
+
+    genders = ("Female", "Male") if args.gender == "all" else (args.gender,)
+    jobs = [j for j in JOBS if (not args.only) or (args.only in j[3])]
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-    total = len(JOBS) * 2
+    total = len(jobs) * len(genders)
     idx = 0
     with tempfile.TemporaryDirectory(prefix="koiflow_vo_") as tmp_dir:
-        for market, script_key, src_video, out_base in JOBS:
+        for market, script_key, src_video, out_base in jobs:
             if not os.path.exists(src_video):
                 raise FileNotFoundError(f"Missing source video: {src_video}")
-            for gender in ("Female", "Male"):
+            for gender in genders:
                 idx += 1
                 print(f"[{idx}/{total}] {market} {out_base} ({gender} -> {VOICES[market][gender]}) ...", flush=True)
-                await build_voiced_video(ffmpeg, market, script_key, src_video, out_base, gender, tmp_dir)
+                await build_voiced_video(ffmpeg, market, script_key, src_video, out_base, gender, tmp_dir, force=args.force)
     print("ALL_VOICED_DONE", flush=True)
 
 

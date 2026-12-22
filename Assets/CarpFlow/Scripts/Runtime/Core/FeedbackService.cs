@@ -27,6 +27,7 @@ namespace CarpFlow.Core
         bool IsSoundPackUnlocked(string packId);
         bool UnlockSoundPack(string packId);
         bool SwitchSoundPack(string packId, bool persistToSave = true, bool immediateBgmSwap = false);
+        void ResetToDefaultSoundPack();
 
         void Play(FeedbackId id);
         void Play(FeedbackId id, in FeedbackContext context);
@@ -243,6 +244,14 @@ namespace CarpFlow.Core
 
             EventBus<SoundPackChangedEvent>.Raise(new SoundPackChangedEvent { packId = target.packId });
             return true;
+        }
+
+        public void ResetToDefaultSoundPack()
+        {
+            string defaultId = (_soundPackCatalog != null && !string.IsNullOrEmpty(_soundPackCatalog.defaultPackId))
+                ? _soundPackCatalog.defaultPackId
+                : "zen_classic";
+            SwitchSoundPack(defaultId, persistToSave: true, immediateBgmSwap: true);
         }
 
         private void PreallocateTables()

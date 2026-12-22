@@ -1527,7 +1527,7 @@ function setupEventHandlers() {
       await Promise.all([loadMarketsTab(), loadOverview()]);
       const summary = Object.entries(res.results || {})
         .filter(([, r]) => r.ok)
-        .map(([k, r]) => `${k}: ${fmtNum(r.views || 0)} views`)
+        .map(([k, r]) => `${k}: ${r.videoCount ?? '?'} video / ${fmtNum(r.views || 0)} views`)
         .join(' • ');
       showToast(`Đã đồng bộ ${res.syncedCount || 0} kênh! (${summary || 'Xong'})`);
     } catch (err) {
@@ -1598,7 +1598,7 @@ function renderMarketsCards(us, markets) {
           </div>
           <div>
             <div class="market-kpi-label">Views đúng nước (${esc(code)})</div>
-            <div class="market-kpi-val">${fmtNum(m.target_country_views)}</div>
+            <div class="market-kpi-val">${Number(m.target_country_views || 0) === 0 && Number(m.view_count || 0) > 0 ? `0 <span class="muted" style="font-size:0.7rem">(chờ 48h)</span>` : fmtNum(m.target_country_views)}</div>
           </div>
           <div>
             <div class="market-kpi-label">Subscribers</div>
@@ -1606,10 +1606,10 @@ function renderMarketsCards(us, markets) {
           </div>
           <div>
             <div class="market-kpi-label">Video / Giữ chân</div>
-            <div class="market-kpi-val">${fmtNum(m.video_count)} / ${Number(m.avg_view_pct || 0)}%</div>
+            <div class="market-kpi-val">${fmtNum(m.video_count)} / ${Number(m.avg_view_pct || 0) > 0 ? `${Number(m.avg_view_pct)}%` : 'Chờ 48h'}</div>
           </div>
         </div>
-        <div class="muted" style="font-size:0.76rem;">⏰ Giờ vàng: ${esc(m.golden_hours_vn || '—')}</div>
+        <div class="muted" style="font-size:0.76rem;">👍 ${fmtNum(m.likes || 0)} • 💬 ${fmtNum(m.comments_count || 0)} • ⏰ ${esc(m.golden_hours_vn || '—')}</div>
         ${!isUs && m.last_sync_at ? `<div class="muted" style="font-size:0.73rem;">↻ Đồng bộ: ${new Date(m.last_sync_at).toLocaleTimeString('vi-VN')}</div>` : ''}
         <div class="toolbar">
           ${isUs
@@ -1740,9 +1740,14 @@ function renderMarketVideos(videos) {
         : '<span class="pill pill-yellow">Đang render...</span>',
       uploading: `<span class="pill pill-orange">Đang upload ${v.upload_progress}%</span>`,
       uploaded: '<span class="pill pill-green">Đã lên YouTube</span>',
+      deleted: '<span class="pill pill-red">Đã xóa trên YT</span>',
       failed: '<span class="pill pill-red">Lỗi upload</span>'
     }[v.status] || `<span class="pill">${esc(v.status)}</span>`;
 
+    const privPillCls = v.privacy_status === 'public' ? 'pill-green' : v.privacy_status === 'unlisted' ? 'pill-blue' : 'pill-yellow';
+    const shortsUrl = v.youtube_video_id
+      ? `https://www.youtube.com/shorts/${encodeURIComponent(v.youtube_video_id)}`
+      : '';
     const studioUrl = v.youtube_video_id
       ? `https://studio.youtube.com/video/${encodeURIComponent(v.youtube_video_id)}/edit`
       : 'https://studio.youtube.com/';
@@ -1818,8 +1823,10 @@ function renderMarketVideos(videos) {
           ${v.status !== 'uploaded' && v.status !== 'uploading'
             ? `<button type="button" class="btn btn-primary btn-xs btn-mv-pub">🚀 Upload lên kênh ${esc(v.market_code)}</button>`
             : ''}
-          ${v.status === 'uploaded'
-            ? `<a class="btn btn-xs" href="${studioUrl}" target="_blank" rel="noreferrer">Mở YouTube Studio ↗</a>`
+          ${v.status === 'uploaded' && shortsUrl
+            ? `<span class="pill ${privPillCls}">${esc(v.privacy_status || 'private')}</span>
+               <a class="btn btn-xs" href="${shortsUrl}" target="_blank" rel="noreferrer">Xem Shorts ↗</a>
+               <a class="btn btn-xs" href="${studioUrl}" target="_blank" rel="noreferrer">Mở YouTube Studio ↗</a>`
             : ''}
           ${v.status === 'uploaded'
             ? `<span class="muted" style="font-size:0.78rem">👁 ${fmtNum(v.views || 0)} views • 👍 ${fmtNum(v.likes || 0)} • 💬 ${fmtNum(v.comments_count || 0)}</span>`

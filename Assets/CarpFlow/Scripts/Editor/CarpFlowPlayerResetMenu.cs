@@ -50,6 +50,8 @@ namespace CarpFlow.EditorTools
                     ResetAssetDirect(asset, startGems);
                 }
 
+                Services.Get<IFeedbackService>()?.ResetToDefaultSoundPack();
+                Services.Get<ChapterCosmeticService>()?.ResetRuntimeState();
                 Services.Get<DailyTaskService>()?.Refresh();
                 EventBus<GemsChangedEvent>.Raise(new GemsChangedEvent { value = startGems, delta = 0, placement = "editor_reset" });
                 EventBus<DailyTasksChangedEvent>.Raise(default);

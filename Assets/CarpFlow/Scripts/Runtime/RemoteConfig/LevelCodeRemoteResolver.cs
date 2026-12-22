@@ -21,6 +21,22 @@ namespace CarpFlow.RemoteConfig
         private static readonly Dictionary<int, LevelDefinition> _challengeDefs = new();
         private static readonly HashSet<int> _challengeInvalid = new();
 
+        public static int MainOverrideCount
+        {
+            get
+            {
+                string raw = RemoteKeys.LevelCodeOverrides.Value ?? string.Empty;
+                if (!string.Equals(raw, _cachedMainRaw, StringComparison.Ordinal))
+                {
+                    bool seq = !raw.Contains(":") && !raw.Contains("=");
+                    RebuildMap(raw, _mainCodes, _mainDefs, _mainInvalid, ref _cachedMainRaw, sequentialStartsAtOne: seq);
+                }
+                return _mainCodes.Count;
+            }
+        }
+
+        public static bool HasAnyMainOverride => MainOverrideCount > 0;
+
         public static bool TryGetLevelOverride(int levelNumber, out LevelDefinition def)
         {
             def = null;
@@ -29,7 +45,8 @@ namespace CarpFlow.RemoteConfig
             string raw = RemoteKeys.LevelCodeOverrides.Value ?? string.Empty;
             if (!string.Equals(raw, _cachedMainRaw, StringComparison.Ordinal))
             {
-                RebuildMap(raw, _mainCodes, _mainDefs, _mainInvalid, ref _cachedMainRaw, sequentialStartsAtOne: false);
+                bool seq = !raw.Contains(":") && !raw.Contains("=");
+                RebuildMap(raw, _mainCodes, _mainDefs, _mainInvalid, ref _cachedMainRaw, sequentialStartsAtOne: seq);
             }
 
             if (_mainDefs.TryGetValue(levelNumber, out var cached) && cached != null)

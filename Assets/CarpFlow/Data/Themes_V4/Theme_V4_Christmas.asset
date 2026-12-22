@@ -130,9 +130,6 @@ MonoBehaviour:
   - spriteName: v4_bg_spin_starburst
     defaultSprite: {fileID: 21300000, guid: e1ff4ebfe2b99764da93379f7fc2ee0e, type: 3}
     themedSprite: {fileID: 21300000, guid: d9bdc391a74d8d84c8eaa3d26764ccb1, type: 3}
-  - spriteName: v4_booster_locked_face
-    defaultSprite: {fileID: 21300000, guid: cd18fb1b56f87454bb79f0b3491336f3, type: 3}
-    themedSprite: {fileID: 21300000, guid: 87d7d894917469349ad5f83be98d634d, type: 3}
   - spriteName: v4_booster_locked_face_blue
     defaultSprite: {fileID: 21300000, guid: a76697c0caf483843bc4767109003fd3, type: 3}
     themedSprite: {fileID: 21300000, guid: 6c23a30d5c6c3a249a873066efe40981, type: 3}
@@ -475,9 +472,6 @@ MonoBehaviour:
   - spriteName: v4_shop_gem_card_gold
     defaultSprite: {fileID: 21300000, guid: 789dc12ccdb53204ca2de10ba8a01977, type: 3}
     themedSprite: {fileID: 21300000, guid: 28e9aa1b77cb38c4ebc2b15ad59186f2, type: 3}
-  - spriteName: v4_shop_item_card
-    defaultSprite: {fileID: 21300000, guid: de46384a5bdd66a4bb8927a478a8fbca, type: 3}
-    themedSprite: {fileID: 21300000, guid: f2b8f9ab635503e42ae7fdfe634fcbb6, type: 3}
   - spriteName: v4_shop_silver_card
     defaultSprite: {fileID: 21300000, guid: 8631287efc6c49244a5cd9b510c9217e, type: 3}
     themedSprite: {fileID: 21300000, guid: 4b2daccd225365046b531dd9e01e75f5, type: 3}
@@ -514,18 +508,12 @@ MonoBehaviour:
   - spriteName: v4_meta_btn_play_circle
     defaultSprite: {fileID: 21300000, guid: 6f59d39721e8d0741aa75f0c066f222f, type: 3}
     themedSprite: {fileID: 21300000, guid: 865b60ac6561f9440968558d3de94cb5, type: 3}
-  - spriteName: v4_meta_card_active_ch
-    defaultSprite: {fileID: 21300000, guid: 91efd1aa222431e4b8add2ba16622e25, type: 3}
-    themedSprite: {fileID: 21300000, guid: 41333d279f5caaf4692474ed227a5de8, type: 3}
   - spriteName: v4_meta_card_default
     defaultSprite: {fileID: 21300000, guid: 6ee3e4c577ca62c4c9da81dd56f4dc75, type: 3}
     themedSprite: {fileID: 21300000, guid: 583b20b7743c29d4988bea1f24669aa2, type: 3}
   - spriteName: v4_meta_card_equipped
     defaultSprite: {fileID: 21300000, guid: 6a6782106154a914cbe37ddf6b70dc19, type: 3}
     themedSprite: {fileID: 21300000, guid: 5edbcdb9e03fe71488c7b8ba408d0fb4, type: 3}
-  - spriteName: v4_meta_card_selected
-    defaultSprite: {fileID: 21300000, guid: c419d63c45d7cef4db701cacd45c5ebb, type: 3}
-    themedSprite: {fileID: 21300000, guid: 6d6ce6d32ec52c143bdc77682f4e4832, type: 3}
   - spriteName: v4_meta_counter_pill
     defaultSprite: {fileID: 21300000, guid: 30c3f8a1565026940a0cfb7244f76fa3, type: 3}
     themedSprite: {fileID: 21300000, guid: b17b6284b9dc8cf418d153e45cce5a04, type: 3}

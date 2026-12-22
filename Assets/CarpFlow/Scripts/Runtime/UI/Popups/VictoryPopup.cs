@@ -23,6 +23,10 @@ namespace CarpFlow.UI
         [Header("Reward")]
         [SerializeField] private TMP_Text rewardText;
         [SerializeField] private Transform dragonArt;
+        [SerializeField] private Image dragonArtImage;
+        [SerializeField] private Sprite dragon1StarSprite;
+        [SerializeField] private Sprite dragon2StarSprite;
+        [SerializeField] private Sprite dragon3StarSprite;
 
         [Header("Buttons")]
         [SerializeField] private Button continueButton;
@@ -50,6 +54,26 @@ namespace CarpFlow.UI
             _earnedGems = gems;
         }
 
+        private void OnDestroy()
+        {
+            if (dragonArt != null) dragonArt.DOKill();
+        }
+
+        public void ApplyDragonState(int stars)
+        {
+            if (dragonArtImage == null && dragonArt != null)
+                dragonArtImage = dragonArt.GetComponent<Image>();
+
+            Sprite target = stars <= 1
+                ? dragon1StarSprite
+                : (stars == 2 ? dragon2StarSprite : dragon3StarSprite);
+            if (target == null)
+                target = dragon2StarSprite != null ? dragon2StarSprite : (dragon3StarSprite != null ? dragon3StarSprite : dragon1StarSprite);
+
+            if (dragonArtImage != null && target != null)
+                dragonArtImage.sprite = target;
+        }
+
         protected override void OnShow()
         {
             base.OnShow();
@@ -65,12 +89,18 @@ namespace CarpFlow.UI
                 if (starFill != null && i < starFill.Length) starFill[i].SetActive(false);
             }
 
+            ApplyDragonState(_earnedStars);
+
             if (dragonArt != null)
             {
-                dragonArt.localScale = Vector3.one * 0.7f;
-                dragonArt.DOScale(1f, 0.5f).SetEase(Ease.OutBack).SetUpdate(true);
+                dragonArt.DOKill();
+                float startScale = _earnedStars <= 1 ? 0.8f : (_earnedStars == 2 ? 0.7f : 0.62f);
+                float dur = _earnedStars >= 3 ? 0.55f : 0.48f;
+                dragonArt.localScale = Vector3.one * startScale;
+                dragonArt.DOScale(1f, dur).SetEase(Ease.OutBack).SetUpdate(true);
             }
 
+            StopAllCoroutines();
             StartCoroutine(StarAnimRoutine());
         }
 
@@ -91,6 +121,13 @@ namespace CarpFlow.UI
                         totalStars = _earnedStars,
                     });
                 }
+
+                if (i == _earnedStars - 1 && dragonArt != null)
+                {
+                    float punch = _earnedStars >= 3 ? 0.14f : (_earnedStars == 2 ? 0.09f : 0.06f);
+                    dragonArt.DOPunchScale(Vector3.one * punch, 0.32f, 6, 0.7f).SetUpdate(true);
+                }
+
                 yield return new WaitForSecondsRealtime(0.25f);
             }
         }
@@ -196,7 +233,8 @@ namespace CarpFlow.UI
             int nextLevel = prog != null ? prog.CurrentLevel : wonLevel + 1;
             bool isProgressionAdvance = !wasChallenge && nextLevel == wonLevel + 1;
             var cosSvc = Services.Get<ChapterCosmeticService>();
-            bool triggeredOffer = isProgressionAdvance && cosSvc != null && cosSvc.CheckAndTriggerChapterClearOffer(wonLevel);
+            int offerChapter = 0;
+            bool triggeredOffer = isProgressionAdvance && cosSvc != null && cosSvc.CheckAndTriggerChapterClearOffer(wonLevel, out offerChapter);
 
             int pendingThemeCh = isProgressionAdvance && cosSvc != null ? cosSvc.PendingUnlockedThemeChapter : 0;
             if (pendingThemeCh <= 0 && isProgressionAdvance && cosSvc?.Config != null)
@@ -235,12 +273,12 @@ namespace CarpFlow.UI
                 }
             }
 
-            if (triggeredOffer && cosSvc.ActiveOffer != null)
+            if (triggeredOffer && offerChapter > 0)
             {
                 System.Action onClearClosed = pendingThemeCh > 0
                     ? () => DOVirtual.DelayedCall(0.18f, () => ShowThemeUnlocked(pendingThemeCh)).SetUpdate(true)
                     : null;
-                Router.Get<ChapterClearPopup>()?.Setup(cosSvc.ActiveOffer.chapterNumber, onClearClosed);
+                Router.Get<ChapterClearPopup>()?.Setup(offerChapter, onClearClosed);
                 Router.Show<ChapterClearPopup>();
                 return true;
             }

@@ -44,6 +44,9 @@ namespace CarpFlow.RemoteConfig
         private static bool _lastReady;
         private static readonly List<RemoteValueBase> _all = new();
 
+        /// <summary>Raised whenever <see cref="Invalidate"/> runs (server fetch, local edit, or override toggle).</summary>
+        public static event Action Changed;
+
         /// <summary>Bumped whenever any layer changes, so cached values re-resolve lazily.</summary>
         internal static int Generation { get; private set; }
 
@@ -66,7 +69,11 @@ namespace CarpFlow.RemoteConfig
         }
 
         /// <summary>Forces every value to re-resolve (call after editing values at runtime).</summary>
-        public static void Invalidate() => Generation++;
+        public static void Invalidate()
+        {
+            Generation++;
+            Changed?.Invoke();
+        }
 
         public static System.Threading.Tasks.Task<bool> RefreshAsync(bool force = false)
         {

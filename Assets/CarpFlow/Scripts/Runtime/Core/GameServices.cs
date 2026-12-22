@@ -202,6 +202,7 @@ namespace CarpFlow.Core
                     ApplyTargetFrameRate();
                     if (Time.realtimeSinceStartup - _pausedAtRealtime >= ResumeAoaMinBackgroundSeconds)
                     {
+                        _ = RemoteConfig.Remote.RefreshAsync();
                         if (_resumeAoaRoutine != null) StopCoroutine(_resumeAoaRoutine);
                         _resumeAoaRoutine = StartCoroutine(TryShowAoaAfterResumeRoutine());
                     }

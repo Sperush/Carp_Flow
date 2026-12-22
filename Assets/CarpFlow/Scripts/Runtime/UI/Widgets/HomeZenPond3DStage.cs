@@ -70,6 +70,7 @@ namespace CarpFlow.UI
             public float prevFinalZ;
             public bool hasPrevFinalZ;
             public float headingDeg;
+            public float swayPhase;
             public float swayYaw;
             public float speedXYWorld;
             public float chompPitch;
@@ -287,6 +288,7 @@ namespace CarpFlow.UI
 
             pivotGo.SetActive(false);
 
+            float initDivePhase = index * 1.47f + UnityEngine.Random.Range(0f, 1.2f);
             return new Swimmer3D
             {
                 fishId = -1,
@@ -296,7 +298,8 @@ namespace CarpFlow.UI
                 animator = animator,
                 smr = smr,
                 mpb = new MaterialPropertyBlock(),
-                divePhase = index * 1.47f + UnityEngine.Random.Range(0f, 1.2f),
+                divePhase = initDivePhase,
+                swayPhase = initDivePhase,
                 diveZ = UnityEngine.Random.Range(-0.25f, 0.85f),
                 blinkPhase = index * 2.13f + UnityEngine.Random.Range(0f, 3.0f),
             };
@@ -366,12 +369,17 @@ namespace CarpFlow.UI
         {
             if (!_initialized || index < 0 || index >= _swimmers.Count) return;
             var sw = _swimmers[index];
+            bool sameFishAlreadyActive = sw.active && active && def != null && sw.fishId == def.id;
             sw.active = active && def != null;
             sw.fishId = sw.active ? def.id : -1;
-            sw.hasPrevFinalZ = false;
-            sw.diveVelZ = 0f;
-            sw.pitchDeg = 0f;
-            sw.collisionZBias = 0f;
+            if (!sameFishAlreadyActive)
+            {
+                sw.hasPrevFinalZ = false;
+                sw.diveVelZ = 0f;
+                sw.pitchDeg = 0f;
+                sw.swayYaw = 0f;
+                sw.collisionZBias = 0f;
+            }
 
             if (sw.pivot != null)
             {
@@ -382,7 +390,10 @@ namespace CarpFlow.UI
             if (sw.animator != null && sw.animator.gameObject.activeInHierarchy)
             {
                 sw.animator.SetBool(IsSwimmingHash, true);
-                sw.animator.Play(SwimStateHash, 0, UnityEngine.Random.value);
+                if (!sameFishAlreadyActive)
+                {
+                    sw.animator.Play(SwimStateHash, 0, UnityEngine.Random.value);
+                }
             }
 
             if (sw.smr != null)
@@ -514,24 +525,26 @@ namespace CarpFlow.UI
             }
 
             // 3D banking / roll into curves + gentle swaying rock
-            float targetRoll = Mathf.Clamp(sw.smoothedAngVel * 0.28f, -26f, 26f)
-                             + Mathf.Sin(t * 1.4f + sw.divePhase) * 9f;
-            sw.rollDeg = Mathf.Lerp(sw.rollDeg, targetRoll, 1f - Mathf.Exp(-3.8f * safeDt));
+            float targetRoll = Mathf.Clamp(sw.smoothedAngVel * 0.24f, -22f, 22f)
+                             + Mathf.Sin(t * 1.2f + sw.divePhase) * 5.5f;
+            sw.rollDeg = Mathf.Lerp(sw.rollDeg, targetRoll, 1f - Mathf.Exp(-3.5f * safeDt));
 
-            // Subtle organic S-wave yaw sway (calmed during sharper turns so it complements curves)
+            // Subtle organic S-wave yaw sway using integrated phase accumulator (prevents t * variableFreq phase jumps!)
             float speedNorm = Mathf.Clamp01(currentSpeed / Mathf.Max(10f, cruiseSpeed * 2.2f));
             float turnCalm = 1f - Mathf.Clamp01(Mathf.Abs(sw.smoothedAngVel) / 110f) * 0.65f;
-            float swayYaw = Mathf.Sin(t * (2.5f + speedNorm * 1.5f) + sw.divePhase) * (6.0f + speedNorm * 2.5f) * turnCalm;
+            float swayFreq = 2.0f + speedNorm * 1.0f;
+            sw.swayPhase = Mathf.Repeat(sw.swayPhase + swayFreq * safeDt, Mathf.PI * 2f);
+            float targetSwayYaw = Mathf.Sin(sw.swayPhase) * (2.2f + speedNorm * 1.0f) * turnCalm;
+            sw.swayYaw = Mathf.Lerp(sw.swayYaw, targetSwayYaw, 1f - Mathf.Exp(-6.0f * safeDt));
 
             sw.headingDeg = headingDeg;
-            sw.swayYaw = swayYaw;
             sw.chompPitch = chompPitch;
             sw.speedXYWorld = (currentSpeed / Mathf.Max(1f, pondRect.height)) * stageH;
 
             sw.pivot.localPosition = new Vector3(worldX, worldY, sw.diveZ);
             // Provisional rotation for accurate capsule orientation during Resolve3DCollisions;
             // final post-collision pitch is applied at the end of Resolve3DCollisions.
-            sw.pivot.localRotation = Quaternion.Euler(0f, 0f, headingDeg + swayYaw)
+            sw.pivot.localRotation = Quaternion.Euler(0f, 0f, headingDeg + sw.swayYaw)
                                    * Quaternion.Euler(sw.rollDeg, sw.pitchDeg, 0f);
 
             float baseScale = (195f / Mathf.Max(1f, pondRect.height)) * stageH / 1.85f;
@@ -598,8 +611,11 @@ namespace CarpFlow.UI
 
             const float minZ = -1.05f;
             const float maxZ = 2.65f;
-            const int iterations = 4;
+            const int iterations = 2;
             float safeDt = Mathf.Clamp(dt, 0.0001f, 0.05f);
+            float stepFrac = Mathf.Min(0.18f, safeDt * 6.5f);
+            float maxPushXY = 0.75f * safeDt;
+            float maxPushZ = 1.40f * safeDt;
 
             if (count >= 2)
             {
@@ -649,14 +665,25 @@ namespace CarpFlow.UI
                                           || (posB.z > minZ + 0.05f && posB.z < maxZ - 0.05f);
                             if (canShiftZ)
                             {
-                                normal.z *= 1.45f;
+                                normal.z *= 1.8f;
                                 normal.Normalize();
                             }
                         }
 
+                        float oldXA = posA.x;
+                        float oldYA = posA.y;
                         float oldZA = posA.z;
                         float oldZB = posB.z;
-                        Vector3 push = normal * (pen * 0.52f);
+                        Vector3 push = normal * (pen * stepFrac);
+                        push.z = Mathf.Clamp(push.z, -maxPushZ, maxPushZ);
+                        Vector2 pushXY = new Vector2(push.x, push.y);
+                        float pushXYMag = pushXY.magnitude;
+                        if (pushXYMag > maxPushXY && pushXYMag > 1e-5f)
+                        {
+                            pushXY *= maxPushXY / pushXYMag;
+                            push.x = pushXY.x;
+                            push.y = pushXY.y;
+                        }
                         posA += push;
                         posB -= push;
                         posA.z = Mathf.Clamp(posA.z, minZ, maxZ);
@@ -664,7 +691,7 @@ namespace CarpFlow.UI
 
                         // If Z clamping left residual overlap, resolve cleanly in XY so meshes never interpenetrate
                         Vector3 newDelta = (posA + (cA - (posA - push))) - (posB + (cB - (posB + push)));
-                        float dz = posA.z - posB.z;
+                        float dz = newDelta.z;
                         float residualSq = minDist * minDist - dz * dz;
                         if (residualSq > 0.0001f)
                         {
@@ -676,7 +703,7 @@ namespace CarpFlow.UI
                                 Vector2 xyDir = curXy > 0.0001f
                                     ? (xyDelta / curXy)
                                     : new Vector2(i < j ? 1f : -1f, 0f);
-                                float xyPush = (reqXy - curXy) * 0.52f;
+                                float xyPush = Mathf.Min((reqXy - curXy) * stepFrac, maxPushXY);
                                 posA.x += xyDir.x * xyPush;
                                 posA.y += xyDir.y * xyPush;
                                 posB.x -= xyDir.x * xyPush;
@@ -684,14 +711,18 @@ namespace CarpFlow.UI
                             }
                         }
 
+                        bool movedXY = (Mathf.Abs(posA.x - oldXA) + Mathf.Abs(posA.y - oldYA)) > 1e-5f;
                         a.pivot.localPosition = posA;
                         b.pivot.localPosition = posB;
                         a.diveZ = posA.z;
                         b.diveZ = posB.z;
-                        a.collisionZBias = Mathf.Clamp(a.collisionZBias + (posA.z - oldZA) * 0.35f, -1.2f, 1.2f);
-                        b.collisionZBias = Mathf.Clamp(b.collisionZBias + (posB.z - oldZB) * 0.35f, -1.2f, 1.2f);
-                        a.wasPushedXY = true;
-                        b.wasPushedXY = true;
+                        a.collisionZBias = Mathf.Clamp(a.collisionZBias + (posA.z - oldZA) * 0.22f, -1.2f, 1.2f);
+                        b.collisionZBias = Mathf.Clamp(b.collisionZBias + (posB.z - oldZB) * 0.22f, -1.2f, 1.2f);
+                        if (movedXY)
+                        {
+                            a.wasPushedXY = true;
+                            b.wasPushedXY = true;
+                        }
                     }
                 }
                 }
@@ -705,16 +736,16 @@ namespace CarpFlow.UI
                 if (!sw.active || sw.pivot == null) continue;
 
                 float curZ = sw.pivot.localPosition.z;
-                float actualVelZ = sw.hasPrevFinalZ ? (curZ - sw.prevFinalZ) / safeDt : 0f;
+                float actualVelZ = sw.hasPrevFinalZ ? Mathf.Clamp((curZ - sw.prevFinalZ) / safeDt, -1.6f, 1.6f) : 0f;
                 sw.prevFinalZ = curZ;
                 sw.hasPrevFinalZ = true;
                 sw.diveZ = curZ;
-                sw.diveVelZ = Mathf.Lerp(sw.diveVelZ, actualVelZ, 1f - Mathf.Exp(-8.5f * safeDt));
+                sw.diveVelZ = Mathf.Lerp(sw.diveVelZ, actualVelZ, 1f - Mathf.Exp(-4.2f * safeDt));
 
-                float targetPitch = Mathf.Atan2(-sw.diveVelZ * 1.25f, Mathf.Max(0.32f, sw.speedXYWorld)) * Mathf.Rad2Deg
+                float targetPitch = Mathf.Atan2(-sw.diveVelZ * 0.85f, Mathf.Max(0.65f, sw.speedXYWorld)) * Mathf.Rad2Deg
                                   + sw.chompPitch;
-                targetPitch = Mathf.Clamp(targetPitch, -42f, 42f);
-                sw.pitchDeg = Mathf.Lerp(sw.pitchDeg, targetPitch, 1f - Mathf.Exp(-7.5f * safeDt));
+                targetPitch = Mathf.Clamp(targetPitch, -24f, 24f);
+                sw.pitchDeg = Mathf.Lerp(sw.pitchDeg, targetPitch, 1f - Mathf.Exp(-4.5f * safeDt));
 
                 sw.pivot.localRotation = Quaternion.Euler(0f, 0f, sw.headingDeg + sw.swayYaw)
                                        * Quaternion.Euler(sw.rollDeg, sw.pitchDeg, 0f);
